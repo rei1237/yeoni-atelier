@@ -29,7 +29,7 @@ test('수동은 주문을 기다리며, 한 번 조리·한 번 서빙 후 이�
   tick(s, 20000);
   assert.equal(table.state, 'dirty', '수동에서 저절로 정리되면 안 된다');
   assert.equal(s.tasks.filter(t => t.type === 'clean').length, 0);
-  assert.match(panelHtml(s, {}), /data-action="table.firstDirty"/);
+  assert.match(panelHtml(s, {cafeDrawer:'orders'}), /data-action="table.firstDirty"/);
   const view=computeView(390,440), badge=tableBadgesHtml(s,view).match(/data-action="(clean)" data-no="(\d+)"/);
   assert.ok(badge,'정리 배지에 실제 엔진 명령이 있어야 한다');assert.equal(Number(badge[2]),table.no);
   assert.match(tablePopHtml(s,view,{tablePop:{no:table.no}}),/data-action="clean"/);

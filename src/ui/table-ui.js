@@ -9,6 +9,19 @@ import { assetIcon } from './asset-html.js';
 import { btn, esc } from './dom.js';
 import { cellToPx } from '../render/cafe-view.js';
 
+// 모바일 전체 보기에서는 44px 터치 영역끼리 겹칠 수 있다. 겹친 부분은 가까운 상판에 속한다.
+export function tableAtTap(tables,view,x,y,defaultNo){
+  const half=Math.max(44,Math.round(view.tile*1.3))/2;
+  let no=defaultNo,distance=Infinity;
+  for(const t of tables){
+    const p=cellToPx(view,t.table.x+.5,t.table.y+.5),dx=x-p.x,dy=y-p.y;
+    if(Math.abs(dx)>half||Math.abs(dy)>half)continue;
+    const d=dx*dx+dy*dy;
+    if(d<distance||d===distance&&t.no===defaultNo){no=t.no;distance=d;}
+  }
+  return no;
+}
+
 // 주문과 무관하게 손님이 지금 무엇을 하는지: 들어오는 중·계산·퇴장 손님을 '주문'으로 보이지 않게 한다.
 export function guestMotion(c){
   if(!c)return '';
@@ -61,9 +74,10 @@ export function tableBadgesHtml(state,v) {
     const p=cellToPx(v,t.table.x+.5,t.table.y+.15);
     if(p.x<0||p.x>v.w||p.y<0||p.y>v.h)return '';
     if(dense&&!dirty&&!cleaning&&(!order||c?.state==='entering'))return '';
+    p.x=Math.max(42,Math.min(v.w-42,p.x));
     if(dense&&placed.some(q=>Math.abs(q.x-p.x)<104&&Math.abs(q.y-p.y)<48))return '';
     const worker=Object.values(state.staff||{}).find(s=>s.servicePose?.tableNo===t.no);
-    if(worker)p.x+=p.x<v.w/2?Math.max(62,v.tile*1.6):-Math.max(62,v.tile*1.6);
+    if(worker&&!dense)p.x+=p.x<v.w/2?Math.max(62,v.tile*1.6):-Math.max(62,v.tile*1.6);
     placed.push(p);
     // 남은 주문이 둘 이상이면 메뉴 아이콘을 최대 3개까지 늘어놓고 개수를 붙인다(첫 메뉴만 보이지 않게)
     // 완성 접시가 있는 자리는 말풍선 한 번으로 바로 전달한다

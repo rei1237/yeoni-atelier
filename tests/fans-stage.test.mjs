@@ -15,6 +15,30 @@ import { quietShift, seat, tickTo } from './helpers.mjs';
 const reload = s => { const r = deserialize(serialize(s)); assert.ok(r.ok, r.reason); if (r.state.paused) dispatch(r.state, { type: 'resume' }); return r.state; };
 const join = (s, id) => { s.roster[id] = { usableFrom: 1 }; s.people[id] = { activity: 'idle', form: 'human', visitId: null, tableNo: null, endAt: null }; }; // 테스트 준비: 영입했다
 
+test('응원금 그림은 실제로 던진 시각에 한 번 나오고 복원·다음 공연에 누적액을 재사용하지 않는다', async () => {
+  const {stageThrowAge} = await import('../src/render/cafe-view.js');
+  let s = quietShift();
+  join(s,'solv');
+  const {vid} = seat(s,{kind:'regular'});
+  addFever(s,100,'test');
+  assert.ok(dispatch(s,{type:'stage.perform'}).ok);
+  assert.equal(stageThrowAge(s.shift,{stageThrown:500}),null,'구 저장의 과거 누적액');
+  const first=s.stage.nextThrowAt;
+  tickTo(s,first);
+  const bill=s.visits[vid].bill, gold=s.stage.gold;
+  assert.ok(gold>0);
+  assert.equal(stageThrowAge(s.shift,s.visits[vid]),0);
+  tick(s,600);
+  s=reload(s);
+  assert.equal(stageThrowAge(s.shift,s.visits[vid]),600);
+  tick(s,500);
+  assert.equal(stageThrowAge(s.shift,s.visits[vid]),null);
+  assert.equal(s.visits[vid].bill,bill);
+  assert.equal(s.stage.gold,gold);
+  tickTo(s,first+TEMP.STAGE.THROW_EVERY_MS);
+  assert.equal(stageThrowAge(s.shift,s.visits[vid]),0);
+});
+
 test('멤버 인기: 팬 수로 단계가 오르고, 단계만큼 팁·지명료 배율과 지명 가중치가 오른다', () => {
   const s = createGame({ seed: 3 });
   assert.equal(fanTier(s, 'neo'), 0);

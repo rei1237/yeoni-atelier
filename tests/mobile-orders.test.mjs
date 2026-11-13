@@ -7,7 +7,7 @@ import {createGame} from '../src/game/state.js';
 import {MENUS} from '../src/data/menus.js';
 import {huntCheck} from '../src/game/hunt.js';
 import {depthScale,maxHuntDepth} from '../src/game/hunt-growth.js';
-const ui={selectedSlot:null,dev:false};
+const ui={selectedSlot:null,dev:false,cafeDrawer:'orders'};
 test('주문 현황은 빈 칸 대신 고민·메뉴명·조리·운반 상태를 나타낸다',()=>{
  const s=quietShift();const {vid}=seat(s,{kind:'regular'});const v=s.visits[vid],c=s.customers[v.customerId];
  c.state='thinking';v.orderIds=[];let html=panelHtml(s,ui);assert.ok(html.includes('메뉴 고르는 중'));assert.ok(!html.includes('빈 칸'));

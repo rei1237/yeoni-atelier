@@ -1,4 +1,6 @@
 import {drawCafeFloor} from './cafe-floor.js';
+import {stagePositions} from './stage-positions.js';
+import {tightSeating} from './seat-spacing.js';
 import {catCafeActive} from '../game/cat-cafe-rules.js';
 import {customerPose} from './customer-pose.js';
 import {cookingPose,staffCookingPose} from './cooking-pose.js';
@@ -154,18 +156,25 @@ export function drawCafe(ctx, state, v, opts = {}) {
   }
 
   // 가구(테이블·의자·막는 장식)
-  const pieces=[];
+  const pieces=[], stageRain=[];
   // 계산대 앞판은 직원의 다리 앞, 손님의 몸 뒤다. 상판 위 손과 얼굴은 가리지 않는다.
   const cashier=FIXTURES.find(f=>f.id==='counter'),cb=cellsBox(cashier.cells),cp=P(cb.x,cb.y);
   pieces.push({depth:layout.counterArt?.depth??SPOTS.yeoniHome.y+1,paint:()=>{ctx.save();ctx.beginPath();if(layout.counterArt){const a=layout.counterArt,p=P(a.x,a.y);ctx.rect(p.x,P(0,a.frontY).y,T*a.w,T*(a.y+a.h-a.frontY));ctx.clip();drawObjectImage(ctx,'objects',a.key||(!luxurious?'basic_counter':'counter'),p.x,p.y,T*a.w,T*a.h);}else{ctx.rect(cp.x-T*.25,cp.y+T*1.05,cb.w*T+T*.5,T*.85);ctx.clip();drawObjectImage(ctx,'objects',!luxurious?'basic_counter':'counter',cp.x-T*.25,cp.y,cb.w*T+T*.5,T*1.9);}ctx.restore();}});
   const tablesByUid = new Map((state.tables || []).map(tb => [tb.uid, tb]));
+  const tight=tightSeating(editing?state.interior.draft.furniture:state.interior.furniture,editing);
+  const narrowGuests=new Set((state.tables||[]).filter(tb=>tb.customerId&&tight.chairs.has(tb.chairUid)).map(tb=>tb.customerId));
   for(const f of list){
     const def=FURNITURE[f.defId];if(isFloorDef(def))continue;
     if(def.chair){const p=P(f.x,f.y);pieces.push({depth:f.y+.65,paint:()=>drawChair(ctx,p,T,f.rot,luxurious)});if((state.tables||[]).some(tb=>tb.chairUid===f.uid&&tb.customerId))pieces.push({depth:f.y+.94,paint:()=>drawChairBack(ctx,p,T,f.rot)});continue;}
     if(!def.table){const cells=furnitureCells(f);pieces.push({depth:Math.max(...cells.map(c=>c.y))+1,paint:()=>{if(!drawWhole(ctx,f,P,T))for(const c of cells)drawDecor(ctx,f.defId,def,P(c.x,c.y),T);}});continue;}
-    const footprint=furnitureCells(f);if(def.table&&footprint.filter(c=>c.kind==='table').length>1){const box=cellsBox(footprint.map(c=>[c.x,c.y])),p=P(box.x,box.y),k=(Math.max(box.w,box.h)+.9)/1.9;pieces.push({depth:box.y+box.h+.1,paint:()=>drawTable(ctx,state,{x:p.x+(box.w-k)*T/2,y:p.y+(box.h-k)*T/2},T*k,f,tablesByUid.get(f.uid),t,luxurious)});continue;}
+    const footprint=furnitureCells(f);if(def.table&&footprint.filter(c=>c.kind==='table').length>1){const box=cellsBox(footprint.map(c=>[c.x,c.y])),p=P(box.x,box.y),k=(Math.max(box.w,box.h)+.9)/1.9;pieces.push({depth:box.y+box.h+.1,paint:()=>drawTable(ctx,state,{x:p.x+(box.w-k)*T/2,y:p.y+(box.h-k)*T/2},T*k,f,tablesByUid.get(f.uid),t,luxurious,stageRain,v)});continue;}
     for(const c of footprint){const p=P(c.x,c.y);
-      if(c.kind==='table')pieces.push({depth:c.y+1.1,paint:()=>drawTable(ctx,state,p,T,f,tablesByUid.get(f.uid),t,luxurious)});
+      if(c.kind==='table'){
+        // 인접 상판은 원본 비율을 유지한 채 자기 칸 중심에 맞춘다. 번호와 접시도 같은 좌표계를 쓴다.
+        const size=tight.tables.has(f.uid)?T*.55:T;
+        const origin=size===T?p:{x:p.x+(T-size)/2,y:p.y+(T-size)/2};
+        pieces.push({depth:c.y+1.1,paint:()=>drawTable(ctx,state,origin,size,f,tablesByUid.get(f.uid),t,luxurious,stageRain,v)});
+      }
       else if(c.kind==='chair')pieces.push({depth:c.y+.65,paint:()=>drawObjectImage(ctx,'objects',luxurious?'chair':'basic_chair',p.x-T*.18,p.y-T*.58,T*1.36,T*1.36)});
     }
   }
@@ -178,7 +187,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
     for (const c of Object.values(state.customers)) {
       if(c.enterWaiting)continue;
       const pose=customerPose(state,c,opts.reducedMotion);
-      actors.push({key:pose.key,x:c.x,y:c.y,seated:pose.seated,seatBlend:pose.seatBlend,cashierFront:layout.id==='legacy'&&c.state==='checkout'&&c.x>SPOTS.yeoniHome.x&&c.y<SPOTS.checkout.y+1.2,o:{state:pose.state,facing:pose.facing,walkDistance:c.walkDistance,animationFrame:pose.animationFrame,flipX:pose.flipX,name:null}});
+      actors.push({key:pose.key,x:c.x,y:c.y,seated:pose.seated,seatBlend:pose.seatBlend,narrowSeat:narrowGuests.has(c.id),cashierFront:layout.id==='legacy'&&c.state==='checkout'&&c.x>SPOTS.yeoniHome.x&&c.y<SPOTS.checkout.y+1.2,o:{state:pose.state,facing:pose.facing,walkDistance:c.walkDistance,animationFrame:pose.animationFrame,flipX:pose.flipX,name:null}});
     }
     for (const s of Object.values(state.staff)) {
       if(onStage(state,s.id))continue; // 공연자는 아래 무대 줄에 한 번만 그린다
@@ -201,15 +210,16 @@ export function drawCafe(ctx, state, v, opts = {}) {
   const tags = [];
   const bodies=[];
   for(const a of actors){
-    const p=P(a.x,a.y),blend=a.seatBlend,actorSize=(blend==null?(a.seated?2.2:1.8):1.8+.4*blend)*ACTOR_SCALE;
-    const foot=p.y+T*(blend==null?(a.seated?-.10:.32):.32+(-.10+17/128*2.2*ACTOR_SCALE-.32)*blend);
+    const p=P(a.x,a.y),blend=a.seatBlend,seatSize=a.narrowSeat?1.55:2.2;
+    const actorSize=(blend==null?(a.seated?seatSize:1.8):1.8+(seatSize-1.8)*blend)*ACTOR_SCALE;
+    const foot=p.y+T*(blend==null?(a.seated?-.10:.32):.32+(-.10+17/128*seatSize*ACTOR_SCALE-.32)*blend);
     pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot,size:T*actorSize,idleMotion:!a.seated&&!editing&&!state.paused,reducedMotion:opts.reducedMotion,t})});
     const h=T*actorSize*(a.seated?.77:.88),w=T*actorSize*.49;
     bodies.push({x:p.x,y:foot-h,w,h});
     if(a.o.name)tags.push({text:a.o.name,x:p.x,y:foot+4,up:foot-h-26,bodyW:w,color:a.o.tagColor});
   }
   pieces.sort((a,b)=>a.depth-b.depth);for(const piece of pieces)piece.paint();
-  for (const paint of stageRain.splice(0)) paint(); // 손님 위, 주문 말풍선 아래
+  for (const drop of stageRain) drawStageRain(ctx, drop.p, drop.tile, drop.age, drop.tableNo); // 손님 위, 주문 말풍선 아래
   if(state.mode==='shift')drawStations(ctx,state,v);
   // 피할 자리: 화면이 실제 말풍선·확대 버튼 크기를 넘겨 주면(opts.tagAvoid) 그것을, 없으면 tableBadgesHtml 기준점과 최소 폭 44px로 어림한다
   const badges = opts.tagAvoid || (state.mode === 'shift' ? state.tables.filter(t => t.customerId || t.state === 'dirty' || t.state === 'cleaning').map(t => { const b = P(t.table.x + .5, t.table.y + .15); return { x: b.x, y: b.y - 44 - T * .35, w: 44, h: 46 }; }) : []);
@@ -257,7 +267,7 @@ function staffName(state, id) {
   return id.startsWith('dev_') ? 'DEV' : personName(state,id);
 }
 
-function drawTable(ctx, state, p, T, f, tb, t, luxurious) {
+function drawTable(ctx, state, p, T, f, tb, t, luxurious, stageRain, view) {
   const visit = tb?.customerId ? state.visits[state.customers[tb.customerId]?.visitId] : null;
   if (visit?.fevered && state.fever.activeUntil != null) {
     ctx.fillStyle = `rgba(255,200,60,${0.35 + Math.sin(t / 150) * 0.15})`;
@@ -268,7 +278,10 @@ function drawTable(ctx, state, p, T, f, tb, t, luxurious) {
     roundRect(ctx, p.x + T * 0.08, p.y + T * 0.12, T * 0.84, T * 0.76, T * 0.18); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(p.x + T * 0.14, p.y + T * 0.16, T * 0.72, T * 0.12);
   }
-  if (visit?.stageThrown && state.stage?.activeUntil != null) stageRain.push(() => drawStageRain(ctx, p, T, t, visit.tableNo || 0));
+  const age = stageThrowAge(state.shift, visit);
+  if (age != null && p.x + 2*T >= 0 && p.x - T <= view.w && p.y + T >= 0 && p.y - T <= view.h) {
+    stageRain.push({p, tile:T, age, tableNo:tb.no});
+  }
   if (tb?.state === 'dirty' || tb?.state === 'cleaning') {
     ctx.save();
     ctx.globalAlpha=tb.state==='cleaning'?Math.max(0,(tb.cleanEndAt-state.shift.elapsedMs)/(tb.cleanMs||PDF.CLEAN_MS)):1;
@@ -305,24 +318,29 @@ function drawTable(ctx, state, p, T, f, tb, t, luxurious) {
 
 // 무대 공연: 네오를 가운데에, 나머지 멤버를 좌우로 홀 가운데 줄에 세우고 노래 → 춤 → 인사를 3초씩 돈다.
 // 계산대가 비어 있으면 연이는 박수·응원봉을 흔들고, 금화가 날아온 직후에는 금화를 받아 든다.
-const STAGE_BEAT_MS=3000,STAGE_ROW_Y=7,STAGE_GAP=1.5; // 기본 배치에서 비어 있는 LP 플레이어 옆 줄
+const STAGE_BEAT_MS=3000;
 const onStage=(state,id)=>state.stage?.activeUntil!=null&&state.people[id]?.activity==='performing'&&!(id==='neo'&&catCafeActive(state));
 export function stageLineup(state,actors,reduced){
  const st=state.stage,now=state.shift.elapsedMs,start=st.activeUntil-TEMP.STAGE.DURATION_MS;
  const phase=['sing','dance','greet'][Math.floor(Math.max(0,now-start)/STAGE_BEAT_MS)%3];
- const ids=(st.performers||[]).filter(id=>onStage(state,id)).sort((a,b)=>(b==='neo')-(a==='neo'));
+ const positions=stagePositions(state);
  const yeoni=actors.find(a=>a.key==='yeoni');
  if(yeoni&&ASSETS.actors.yeoni_cheer&&(yeoni.o.state||'idle')==='idle'&&!yeoni.o.gesture&&!yeoni.o.carry){
   const since=now-(st.nextThrowAt-TEMP.STAGE.THROW_EVERY_MS);
   Object.assign(yeoni,{key:'yeoni_cheer',o:{...yeoni.o,state:st.gold>0&&since>=0&&since<1200?'count':Math.floor(now/STAGE_BEAT_MS)%2?'cheer':'clap',facing:'down',outfitId:null,animationFrame:reduced?0:null}});
  }
- return ids.map((id,i)=>{const side=i?Math.ceil(i/2)*(i%2?-1:1):0,key=ASSETS.actors[id+'_stage']?id+'_stage':id;
-  return {key,x:6+side*STAGE_GAP,y:STAGE_ROW_Y,o:{state:key===id?'idle':phase,facing:'down',animationFrame:reduced?0:null,name:staffName(state,id)}};});
+ return Object.entries(positions).map(([id,point])=>{const key=ASSETS.actors[id+'_stage']?id+'_stage':id;
+  return {key,...point,o:{state:key===id?'idle':phase,facing:'down',animationFrame:reduced?0:null,name:staffName(state,id)}};});
 }
 
 // 여러 칸짜리 가구 그림을 한 장으로 그린다(러그·책장 등). 그림이 없으면 false.
 // 무대 공연: 금화를 던진 테이블 위로 꽃잎 지폐와 금화가 흩날린다(캐릭터를 그린 뒤 한꺼번에, 효과 시트가 없으면 도트)
-const stageRain = [];
+// 누적 응원금과 화면 효과의 수명을 분리한다. 마지막 박자는 종료 안내 중에도 한 번 흩날린다.
+export function stageThrowAge(shift, visit) {
+  if (!shift || !Number.isFinite(visit?.lastStageThrowAt)) return null;
+  const age = shift.elapsedMs - visit.lastStageThrowAt;
+  return age >= 0 && age < 1100 ? age : null;
+}
 function drawStageRain(ctx, p, T, t, seed) {
   const fx = imageFor('effects/stage_fx');
   if (fx) { // 줄 0 꽃잎 지폐 · 1 금화 · 2 벚꽃잎, 칸마다 4프레임

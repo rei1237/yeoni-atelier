@@ -47,10 +47,12 @@ test('한 손님이 여러 개 주문해도 팝오버·말풍선·주문 칩에 
   assert.match(tableBadgesHtml(s,v),new RegExp(`data-no="${guest.tableNo}"[^>]*aria-label="[^"]*남은 주문 4건"`));
  }
  const chips=orderChipsHtml(s,visit);assert.equal((chips.match(/class="order-chip/g)||[]).length,4);assert.match(chips,/×2/);assert.match(chips,/st-done/);assert.match(chips,/가져가는 중/);
- const panel=panelHtml(s,{selectedSlot:null});assert.match(panel,new RegExp(`data-action="table.inspect"[^>]*data-no="${guest.tableNo}"[^>]*data-key="order-${guest.cid}"`));assert.match(panel,/남은 주문 4건/);
+ const panel=panelHtml(s,{cafeDrawer:'orders'});assert.match(panel,new RegExp(`data-action="table.inspect"[^>]*data-no="${guest.tableNo}"[^>]*data-key="order-${guest.cid}"`));assert.match(panel,/남은 주문 4건/);
 });
 test('주방 설비는 한 번만 나오고 잠긴 자동화에는 인연 조건이 있다',()=>{
- const s=quietShift();assert.equal((panelHtml(s,{selectedSlot:null}).match(/class="station-dock"/g)||[]).length,1);
+ const closed=panelHtml(quietShift(),{});
+ assert.doesNotMatch(closed,/data-cafe-tab=|class="station-dock"/,'닫힌 서랍의 주문·주방·동료 DOM을 만들지 않는다');
+ const s=quietShift();assert.equal((panelHtml(s,{cafeDrawer:'kitchen'}).match(/class="station-dock"/g)||[]).length,1);
  const html=automationChips(s);assert.match(html,/aria-describedby="auto-tip-kitchen"/);assert.match(html,/루나 언니/);assert.match(html,/Rank 6/);
  assert.equal(dispatch(s,{type:'automation.toggle',ability:'kitchen'}).ok,false);assert.equal(s.automation.kitchen,false);
 });

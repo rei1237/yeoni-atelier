@@ -2,7 +2,7 @@
 // 초안은 저장하지 않는다. 적용할 때만 실제 배치(state.interior.furniture)가 바뀐다.
 
 import { FURNITURE, GRID, cafeLayout } from '../data/layout.js';
-import { inBounds, validateLayout, lockedSet, furnitureCells } from './space.js';
+import { inBounds, validateLayout, lockedSet, furnitureCells, buildGrid, tableGeometry } from './space.js';
 
 export function editCheck(state) {
   if (state.mode !== 'prep') return { ok: false, reason: state.mode === 'shift' ? '영업 중에는 인테리어를 바꿀 수 없습니다' : state.mode === 'hunt' ? '사냥 중에는 인테리어를 바꿀 수 없습니다' : '결산을 닫은 뒤 편집할 수 있습니다' };
@@ -95,9 +95,26 @@ export function suggestSpot(state, uid, near) {
   if (!open.length) { Object.assign(f, saved); return null; }
   const c0 = near && Number.isFinite(near.x) ? near : saved.x != null ? saved : open.reduce((m, p) => ({ x: m.x + p.x / open.length, y: m.y + p.y / open.length }), { x: 0, y: 0 });
   open.sort((a, b) => Math.hypot(a.x - c0.x, a.y - c0.y) - Math.hypot(b.x - c0.x, b.y - c0.y));
+  const tables=d.furniture.filter(o=>o.x!=null&&FURNITURE[o.defId].table);
+  if (FURNITURE[f.defId].table) {
+    // 여유가 있는 동안은 이웃 상판과 의자 사이에 통로를 한 칸 이상 남긴다.
+    const occupied=tables.flatMap(furnitureCells).filter(c=>c.kind==='table');
+    for(const p of open)p.cramped=occupied.some(c=>Math.abs(c.x-p.x)<3&&Math.abs(c.y-p.y)<3);
+    open.sort((a,b)=>Number(a.cramped)-Number(b.cramped));
+  }
+  if (FURNITURE[f.defId].chair) {
+    const grid=buildGrid(d.furniture,areas,layout);
+    const unseated=tables.filter(t=>!tableGeometry(grid,t).chair).flatMap(furnitureCells).filter(c=>c.kind==='table');
+    // 의자의 앞 칸이 실제 상판이어야 영업 좌석으로 등록된다.
+    for(const p of open){
+      const top=unseated.find(c=>Math.abs(c.x-p.x)+Math.abs(c.y-p.y)===1);
+      if(top)p.faceTable=top.y<p.y?0:top.x>p.x?1:top.y>p.y?2:3;
+    }
+    open.sort((a,b)=>Number(b.faceTable!=null)-Number(a.faceTable!=null));
+  }
   const rots = [saved.rot, ...[0, 1, 2, 3].filter(r => r !== saved.rot)];
   let tries = 0, found = null;
-  outer: for (const p of open) for (const rot of rots) {
+  outer: for (const p of open) for (const rot of p.faceTable!=null?[p.faceTable]:rots) {
     const cells = furnitureCells({ ...f, x: p.x, y: p.y, rot });
     if (cells.some(c => !inBounds(c.x, c.y) || blocked.has(k(c.x, c.y)))) continue;
     Object.assign(f, { x: p.x, y: p.y, rot });

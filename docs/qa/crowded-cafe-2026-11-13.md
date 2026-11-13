@@ -23,5 +23,5 @@
 
 ## 재현·자료
 - [회차별 표본 수·최대값·시계 진행량 JSON](crowded-cafe-2026-11-13.json). 원본 18개 시계열·CPU 진단 8개·캡처는 이 PC의 `C:/Users/user/ego/atelier-perf-20261113/`. 수정 직전 소스 사본은 이 폴더의 `snap-before/`. 개인의 일반 저장 키는 사용하지 않았다.
-- 개발자 재현: 저장소에서 `node tools/qa/crowded-cafe.mjs "$env:TEMP/atelier-crowded-cafe-qa/fixtures"` 실행. 두 서버를 위 포트에 띄운 뒤 ego-browser에서 `tools/qa/compare-cafe.mjs` 실행. 새 비교라면 결과가 없는 새 출력 폴더를 지정한다(기존 측정은 덮어쓰지 않는다). 로컬 ES 모듈의 절대 file URL을 쓴다. raw JSON의 `rows`는 게임 갱신, `intervals`는 rAF, `timer`는 독립 타이머 표본이다.
+- 개발자 재현: 저장소에서 `node tools/qa/crowded-cafe.mjs "$env:TEMP/atelier-crowded-cafe-qa/fixtures" --packed` 실행. 두 서버를 위 포트에 띄운 뒤 ego-browser에서 `tools/qa/compare-cafe.mjs` 실행. 새 비교라면 결과가 없는 새 출력 폴더를 지정한다(기존 측정은 덮어쓰지 않는다). 로컬 ES 모듈의 절대 file URL을 쓴다. raw JSON의 `rows`는 게임 갱신, `intervals`는 rAF, `timer`는 독립 타이머 표본이다.
 - 회귀 검증: `npm test` 515/515, `node tools/check-assets.mjs` 565/565, `git diff --check` 통과. 전경 보완과 재개 시 중복 호출 방지, 숨김 시 취소, 바닥의 화면 이동/확대/회전 시 재생성을 별도로 검사했다. 게임 시간 상한, 영업·접대 기간, 결제 및 저장 원장·일반 저장은 변경하지 않았다.

@@ -15,7 +15,7 @@ import {WORLD_NAV} from './world-navigation-data.js';
 import {townCheck} from '../game/town.js';
 import {drawActor} from '../render/sprite-renderer.js';
 import { worldScreenHtml, WORLD_PLACES } from './world-screen.js';
-import { tableBadgesHtml, tablePopHtml } from './table-ui.js';
+import { tableBadgesHtml, tablePopHtml, tableAtTap } from './table-ui.js';
 import { bondQuestion } from '../data/bond-dialogues.js';
 import { talkCheck } from '../game/bonds.js';
 import {CAFE_LINES,PATRON_TIP_LINES,selectLine} from '../data/cafe-dialogue.js';
@@ -56,7 +56,7 @@ import { AREAS } from '../data/layout.js';
 import { gardenItem } from '../game/grounds.js';
 import { decorDirty, purchaseGate, placedNote } from './decor-screen.js';
 import { drawHunt } from '../render/hunt-view.js';
-import { $, morph, toast, floater, shake } from './dom.js';
+import { $, morph, toast, floater, stageTipFloaters, shake } from './dom.js';
 import { topbarHtml, panelHtml, bubblesHtml, hitsHtml, won, huntFullscreenEnds } from './hud.js';
 import { DEMAND_KINDS } from '../game/counter-demand.js';
 import { sheetHtml, overlayHtml, tiredLine } from './sheets.js';
@@ -89,7 +89,8 @@ import { GAG_SHIFT_START, GAG_KITCHEN, GAG_MOKA_BUY, GAG_MOKA_DELIVERY, GAG_LUNA
 // ── 부팅
 const DEV = new URLSearchParams(location.search).get('dev') === '1';
 const HOST_DEMO=DEV&&new URLSearchParams(location.search).get('demo')==='host';
-const SAVE_KEY = HOST_DEMO?HOST_DEMO_SAVE_KEY:DEV ? SAVE_KEYS.dev : SAVE_KEYS.normal;
+const SEAT_PREVIEW=DEV&&new URLSearchParams(location.search).get('qa')==='seats';
+const SAVE_KEY = SEAT_PREVIEW?'yeoni-atelier.qa-seats.v1':HOST_DEMO?HOST_DEMO_SAVE_KEY:DEV ? SAVE_KEYS.dev : SAVE_KEYS.normal;
 let storage = browserStorage();
 const storageOk = !!storage;
 if (!storage) storage = memoryStorage();
@@ -108,6 +109,7 @@ const el = { topbar: $('#topbar'), panel: $('#panel'), stage: $('#stage'), canva
   sheetWrap: $('#sheet-wrap'), sheet: $('#sheet'), overlay: $('#overlay') };
 const ctx = el.canvas.getContext('2d');
 let view = null, cssW = 0, cssH = 0, dpr = 1;
+let canvasWidth = 0, canvasHeight = 0;
 let lastUi = 0;
 const tablePx = {}; // 마감 뒤에도 떠오르는 숫자 위치를 알 수 있게 테이블 화면 좌표를 기억
 
@@ -118,7 +120,7 @@ function resize() {
   document.documentElement.style.setProperty('--cafe-stage-height', `${r.height}px`);
   cssW = Math.max(1, el.stage.clientWidth); cssH = Math.max(1, el.stage.clientHeight);
   dpr = canvasDpr(cssW, cssH, window.devicePixelRatio, mobileAssetTier(window));
-  el.canvas.width = Math.round(cssW * dpr); el.canvas.height = Math.round(cssH * dpr);
+  canvasWidth = Math.round(cssW * dpr); canvasHeight = Math.round(cssH * dpr);
   el.canvas.style.width = `${cssW}px`; el.canvas.style.height = `${cssH}px`;
   view = computeView(cssW, cssH,{...ui.camera,...stageBounds()});
   lastUi = 0;
@@ -631,7 +633,12 @@ document.addEventListener('click', e => {
   if (!fn) { console.warn('unknown action', action); return; }
   if (!state && !action.startsWith('game.') && !action.startsWith('confirm.') && !action.startsWith('audio.') && !action.startsWith('lore.')) return;
   unlockAudio(); sound('tap');
-  fn(b.dataset);
+  const data={...b.dataset};
+  if(action==='table.tap'&&b.classList.contains('hit')&&e.detail>0){
+    const p=canvasPoint(e);
+    data.no=tableAtTap(state.tables,view,p.x,p.y,Number(data.no));
+  }
+  fn(data);
   render(true);
 });
 
@@ -684,6 +691,7 @@ function handleEvents(events) {
   }
 
   if (!events?.length) return;
+  const stageTips = [];
   for (const ev of events) {
     if(['served','cooked','takeawayDone'].includes(ev.type))sound('cook');
     const soundKind={huntAttack:ev.weapon,huntHit:'hit',huntHurt:'hurt',huntDeath:'death',huntGem:'gem',huntPickup:'moon',huntLevelUp:'level',huntChest:'chest',huntEvolve:'level',huntEnemyAttack:'aura',feverOn:'level'}[ev.type];if(soundKind)sound(soundKind);
@@ -721,7 +729,10 @@ function handleEvents(events) {
       case 'helpMissed': showHelpFeedback({...ev,quality:'missed',gain:-1}); break;
       case 'feverOn': toast(ev.tycoon ? `대부호의 앙코르! 팁 ${ev.tip}G · 데스티노바 피버` : `🔥 피버! ${ev.tables.join('·')}번 테이블 정산 팁 2배`, 'good', 3200); shake(el.panel); break;
       case 'stageOn': toast(`🎤 카페 무대 · ${ev.performers.map(id => personName(state, id)).join('·')} · 30초 동안 손님이 꽃잎 지폐를 던져요`, 'good', 3200); sound('bond'); shake(el.panel); break;
-      case 'stageThrow': if (p) floater(p.x, p.y - 24, `✿ +${ev.gold}G`, '#b5476b'); break;
+      case 'stageThrow':
+        if (p && p.x >= -64 && p.x <= cssW+64 && p.y >= 0 && p.y <= cssH+80)
+          stageTips.push({x:p.x, y:p.y-24, gold:ev.gold});
+        break;
       case 'stageOff': toast(`무대 끝 · 던져 준 ${ev.gold.toLocaleString('ko-KR')}G는 계산대에서 받아요`, 'good', 3000); break;
       case 'concertHeld': sound('level'); toast(`🎶 정기 콘서트 ${ev.seats}석 매진 · 티켓 +${ev.gold.toLocaleString('ko-KR')}G`, 'good', 3600); break;
       case 'fansGain': if (ev.tierUp) toast(`✦ ${personName(state, ev.id)} 인기 단계 「${ev.tierUp}」 · 지명과 팁이 늘어요`, 'good', 3200); break;
@@ -776,6 +787,7 @@ function handleEvents(events) {
       default: break;
     }
   }
+  if (stageTips.length) stageTipFloaters(stageTips);
 }
 
 // ── 그리기
@@ -842,6 +854,9 @@ function draw(t) {
   if(ui.screen){drawInlinePortraits(t);drawWorldMarker(t);return;}
   if (state && ui.sheet?.kind === 'outfits') drawDressroom(state, ui, t);
   drawInlinePortraits(t);
+  // 비트맵 크기를 쓰면 그림이 지워진다. 다음 장면을 그리는 틱까지 기존 화면을 보존한다.
+  if (el.canvas.width !== canvasWidth) el.canvas.width = canvasWidth;
+  if (el.canvas.height !== canvasHeight) el.canvas.height = canvasHeight;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = true; // 고해상도 일러스트 축소
   if (state?.mode === 'hunt' && state.hunt) {
@@ -897,6 +912,20 @@ installDialogFocus();
 // 개발 모드에서만 콘솔 확인용 핸들 노출(일반 플레이에는 없음)
 if (DEV) window.__yeoni = { get state() { return state; }, ui, audioStatus };
 if (DEV && new URLSearchParams(location.search).get('qa') === 'actors') import('./qa-actors.js').then(m => m.mountActorQA());
+if (SEAT_PREVIEW) {
+  // 검수 전용 슬롯을 처음 열 때만 분산 배치 저장을 읽는다. 이후에는 해당 슬롯에서 이어간다.
+  (async () => {
+    if (!hasSave(storage,SAVE_KEY)) {
+      const res=await fetch('./tests/fixtures/crowded-seats.json');
+      if (!res.ok) throw Error('좌석 검수 저장을 불러오지 못했어요.');
+      storage.setItem(SAVE_KEY,await res.text());
+    }
+    ui.camera.overview=true;
+    await ACTIONS['game.continue']();
+    resize();
+    render(true);
+  })().catch(()=>toast('좌석 검수 저장을 열지 못했어요. 페이지를 새로고침해 주세요.','bad'));
+}
 
 document.addEventListener('change',e=>{if(e.target.id==='hunt-stage'){ui.huntStage=Number(e.target.value);render(true);}});
 

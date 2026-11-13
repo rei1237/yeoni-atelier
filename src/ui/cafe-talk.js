@@ -4,11 +4,13 @@ import {CAFE_LINES,CAFE_REPLIES,PREP_SCENES,STAFF_SITUATIONS,selectLine} from '.
 import {waitingSatisfaction} from '../game/reputation.js';
 import {cellToPx,prepSpots} from '../render/cafe-view.js';
 import {imageFor} from '../render/assets.js';
+import {stagePositions} from '../render/stage-positions.js';
+import {occupiedChair} from '../render/customer-pose.js';
+import {tightSeating} from '../render/seat-spacing.js';
 
 export const TALK_MS=3600,TALK_MAX=2,REPLY_DELAY=1400,STAFF_GAP=9000,SITU_GAP=25000,PREP_FIRST=2500,PREP_GAP=11000,PREP_LINE=2300;
 export const newTalk=()=>({items:[],queue:[],seq:0,lastStaff:-1e9,turn:0,prepTurn:0,prepAt:null});
 const NAMES={yeoni:'연이',luna:'루나',luna_sis:'루나 언니',neo:'네오'};
-const SEATED=new Set(['thinking','requesting','waiting_food','eating']);
 
 function push(talk,e,now){
   talk.items=talk.items.filter(i=>now<i.until&&i.who!==e.who);
@@ -93,14 +95,22 @@ export function stepTalk(talk,state,now){
 export function anchorCell(state,who){
   if(state?.mode==='prep')return who.startsWith('c:')?null:prepSpots(state)[who]||null;
   if(state?.mode!=='shift')return null;
-  if(who.startsWith('c:')){const c=state.customers[who.slice(2)];return c&&!c.enterWaiting?{x:c.x,y:c.y,seated:SEATED.has(c.state)}:null;}
+  if(who.startsWith('c:')){
+    const c=state.customers[who.slice(2)];
+    if(!c||c.enterWaiting)return null;
+    const chair=occupiedChair(state,c);
+    const seated=!!chair&&(c.checkoutWaiting||!['leaving','checkout','walking'].includes(c.state));
+    const narrowSeat=seated&&tightSeating(state.interior.furniture).chairs.has(chair.chairUid);
+    return {x:c.x,y:c.y,seated,narrowSeat};
+  }
+  const stagePoint=stagePositions(state)?.[who];if(stagePoint)return {...stagePoint,seated:false};
   const s=state.staff?.[who];return s?{x:s.x,y:s.y,seated:false}:null;
 }
 
 // 화면 좌표(머리 위). 앉은 손님은 그림이 더 크고 발이 의자 위에 있어 조금 더 높다.
 export function talkPoint(state,view,who){
   const a=anchorCell(state,who);if(!a||!view)return null;
-  const p=cellToPx(view,a.x,a.y);return {x:p.x,y:p.y-view.tile*(a.seated?1.75:1.45)};
+  const p=cellToPx(view,a.x,a.y);return {x:p.x,y:p.y-view.tile*(a.narrowSeat?1.26:a.seated?1.75:1.45)};
 }
 
 // 겹치는 말풍선 비켜 놓기: 먼저 뜬 말풍선은 제자리, 다음 것은 위→아래→옆 순서로 빈 곳을 찾는다.

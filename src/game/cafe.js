@@ -860,6 +860,11 @@ function patronTip(state,visit){
 const counterVersion=state=>state.interior?.checkoutLayout==='entrance-left'?4:state.interior?.checkoutLayout==='entrance'?3:2;
 export function migrateCounter(state){
  const version=counterVersion(state);
+ if(state.mode==='shift'&&state.staff&&Object.values(state.staff).some(a=>!a.home)){
+  const sp=cafeSpots(state),hosts=Object.keys(state.staff).filter(id=>id!=='yeoni'&&!STAFF_CREW.includes(id));
+  const homes={yeoni:sp.yeoniHome,luna:sp.lunaHome,luna_sis:sp.sisHome,...hostHomes(hosts.slice(0,3),sp)};
+  for(const a of Object.values(state.staff))a.home??={...(homes[a.id]||{x:Math.floor(a.x),y:Math.floor(a.y)})};
+ }
  if(state.mode==='shift'&&state.staff&&state.cafeAisleVersion!==1){
   const grid=getGrid(state),ids=Object.keys(state.staff).filter(id=>!['yeoni',...STAFF_CREW].includes(id));
   if(grid.layout.id==='entrance-left'){

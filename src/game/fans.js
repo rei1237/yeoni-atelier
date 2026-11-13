@@ -95,6 +95,7 @@ export function stepStage(state) {
       if (v.paid || v.kind === 'takeaway' || !cheering(state.customers[v.customerId])) continue;
       const g = Math.round(per * patronTipMultiplier(v.wealthId));
       v.bill = (v.bill || 0) + g; v.stageThrown = (v.stageThrown || 0) + g;
+      v.lastStageThrowAt = st.nextThrowAt;
       sh.stageTips = (sh.stageTips || 0) + g; st.gold += g;
       emit('stageThrow', { tableNo: v.tableNo, gold: g });
     }

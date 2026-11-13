@@ -1,6 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {drawCafeFloor} from '../src/render/cafe-floor.js';
+import {computeView} from '../src/render/cafe-view.js';
+
+test('공연 종료로 패널 한 줄이 닫혀도 바닥을 새로 합성하지 않는다',()=>{
+ let tiles=0;
+ const layer={setTransform(){},clearRect(){},fillRect(){tiles++;}};
+ const canvas={width:683,height:926,ownerDocument:{createElement:()=>({getContext:()=>layer})}};
+ const ctx={canvas,getTransform:()=>({a:1.75}),save(){},setTransform(){},drawImage(){},restore(){}};
+ const camera={cols:20,rows:24};
+ drawCafeFloor(ctx,computeView(390,529,camera));
+ const count=tiles;
+ canvas.height=1043;
+ drawCafeFloor(ctx,computeView(390,596,camera));
+ assert.ok(count>0);
+ assert.equal(tiles,count);
+});
 
 test('증축 바닥은 같은 시점에서 재사용하고 이동·확대·화면 회전 시 보이는 범위만 다시 그린다',()=>{
  const fills=[],layer={setTransform(){},clearRect(){},fillRect(x,y){fills.push([x,y]);}};

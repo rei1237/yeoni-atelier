@@ -1,4 +1,4 @@
-// 한 타일의 여유를 둬서 상태 패널 높이가 조금 바뀌어도 같은 바닥을 옮겨 그린다.
+// 좌우 한 칸, 위아래 두 칸의 여유로 공연 버튼 줄이 사라져도 같은 바닥을 옮겨 그린다.
 import {imageFor} from './assets.js';
 const caches=new WeakMap();
 export function drawCafeFloor(ctx,v){
@@ -10,12 +10,12 @@ export function drawCafeFloor(ctx,v){
  let dx=(ox-c.ox)*dpr,dy=(oy-c.oy)*dpr;
  if(c.dpr!==dpr||c.T!==T||c.cols!==cols||c.rows!==rows||c.floor!==floor||c.wall!==wall||
     dx>0||dy>0||c.canvas.width+dx<width||c.canvas.height+dy<height||
-    c.canvas.width>width+4*T*dpr||c.canvas.height>height+4*T*dpr){
-  const pad=Math.ceil(T*dpr);
-  Object.assign(c,{dpr,T,ox:ox+pad/dpr,oy:oy+pad/dpr,cols,rows,floor,wall});
-  dx=dy=-pad;
-  if(c.canvas.width!==width+2*pad)c.canvas.width=width+2*pad;
-  if(c.canvas.height!==height+2*pad)c.canvas.height=height+2*pad;
+    c.canvas.width>width+4*T*dpr||c.canvas.height>height+6*T*dpr){
+  const padX=Math.ceil(T*dpr),padY=Math.ceil(2*T*dpr);
+  Object.assign(c,{dpr,T,ox:ox+padX/dpr,oy:oy+padY/dpr,cols,rows,floor,wall});
+  dx=-padX;dy=-padY;
+  if(c.canvas.width!==width+2*padX)c.canvas.width=width+2*padX;
+  if(c.canvas.height!==height+2*padY)c.canvas.height=height+2*padY;
   const w=c.canvas.width/dpr,h=c.canvas.height/dpr;
   const g=c.canvas.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';

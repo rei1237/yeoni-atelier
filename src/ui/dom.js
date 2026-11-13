@@ -69,13 +69,27 @@ export function floater(x, y, text, color, kind = '') {
   const box = $('#floaters');
   if (!box) return;
   if (kind === 'hunt-loot') box.querySelectorAll('.hunt-loot').forEach(node => node.remove());
+  const el = floaterNode(x, y, text, color, kind);
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+function floaterNode(x, y, text, color, kind = '') {
   const el = document.createElement('div');
   el.className = `floater ${kind}`;
   el.style.left = `${x}px`; el.style.top = `${y}px`;
   if (color) el.style.color = color;
   el.textContent = text;
-  box.appendChild(el);
-  setTimeout(() => el.remove(), 1500);
+  return el;
+}
+
+// 동시에 던진 손님의 숫자는 한 번에 붙이고 같은 타이머로 지운다.
+export function stageTipFloaters(tips) {
+  const box = $('#floaters');
+  if (!box || !tips.length) return;
+  const nodes = tips.map(({x,y,gold}) => floaterNode(x,y,`✿ +${gold}G`, '#b5476b'));
+  box.append(...nodes);
+  setTimeout(() => { for (const node of nodes) node.remove(); }, 1500);
 }
 
 export function shake(el) {
