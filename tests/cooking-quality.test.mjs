@@ -7,7 +7,7 @@ import {placeOrder,chooseMenu} from '../src/game/cafe.js';
 import {serialize,deserialize} from '../src/core/save.js';
 import {MENUS,ingredientCostOf} from '../src/data/menus.js';
 import {cookingDifficulty,qualityForTiming,foodScore} from '../src/data/cooking-quality.js';
-function setup(){const s=quietShift(),g=seat(s,{kind:'regular'});s.customers[g.cid].state='waiting_food';return {s,g,v:s.visits[g.vid]};}
+function setup(){const s=quietShift({neoDayOff:true}),g=seat(s,{kind:'regular'});s.customers[g.cid].state='waiting_food';return {s,g,v:s.visits[g.vid]};}
 test('3단계 품질 경계와 대기·분위기 합성은 단조롭고 완벽도 긴 대기를 지우지 않는다',()=>{
  for(const id of ['americano','fortune_latte','black_moon_brown_rice']){const d=cookingDifficulty(id);assert.equal(qualityForTiming(d.min-.01,id),'normal');assert.equal(qualityForTiming(d.min,id),'good');assert.equal(qualityForTiming(d.perfectMin,id),'perfect');assert.equal(qualityForTiming(d.perfectMax,id),'perfect');assert.equal(qualityForTiming(d.perfectMax+.01,id),'good');assert.equal(qualityForTiming(d.max+.01,id),'normal');}
  const values=['normal','good','perfect'].map(q=>foodScore(80,0,q).score);assert.ok(values[0]<values[1]&&values[1]<values[2]);assert.ok(foodScore(200,0,'perfect').score<60);assert.equal(qualityForTiming(undefined,'americano'),'good');assert.equal(qualityForTiming(NaN,'americano'),'normal');

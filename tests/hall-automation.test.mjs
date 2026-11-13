@@ -25,7 +25,7 @@ test('옛 홀 자동 저장은 루나만 계승하고 무권한 저장은 실행
 });
 test('한쪽만 켜면 그 직원만 자동 청소하고 둘 다 켜면 서로 다른 작업을 맡는다',()=>{
  for(const keys of [[],['hall'],['hall_neo'],['hall','hall_neo']]){
-  const s=quietShift();enableAutomation(s,keys);s.tables.slice(0,3).forEach(t=>t.state='dirty');tick(s,200);
+  const s=quietShift({neoDayOff:!keys.includes('hall_neo')});enableAutomation(s,keys);s.tables.slice(0,3).forEach(t=>t.state='dirty');tick(s,200);
   const ids=s.tasks.filter(t=>t.assignedTo).map(t=>t.assignedTo);assert.equal(ids.length,keys.length);assert.deepEqual(new Set(ids),new Set(keys.map(k=>k==='hall'?'luna':'neo')));
   assert.equal(new Set(s.tasks.map(t=>t.tableNo)).size,s.tasks.length);
   if(keys.length){tick(s,20000);assert.equal(s.tables.filter(t=>t.state==='dirty'||t.state==='cleaning').length,0);}
@@ -33,7 +33,7 @@ test('한쪽만 켜면 그 직원만 자동 청소하고 둘 다 켜면 서로 �
 });
 test('자동 서빙은 허용된 직원만 배정하고 주문·음식 예약을 중복하지 않는다',()=>{
  for(const key of ['hall','hall_neo']){
-  const s=quietShift();enableAutomation(s,[key]);const g=seat(s,{kind:'regular'}),v=s.visits[g.vid];s.customers[g.cid].state='waiting_food';const o=placeOrder(s,v,'fortune_latte');s.tray[0]={id:'served-one',menuId:o.menuId,orderId:o.id};s.shift.autoAt=0;tick(s,200);
+  const s=quietShift({neoDayOff:key==='hall'});enableAutomation(s,[key]);const g=seat(s,{kind:'regular'}),v=s.visits[g.vid];s.customers[g.cid].state='waiting_food';const o=placeOrder(s,v,'fortune_latte');s.tray[0]={id:'served-one',menuId:o.menuId,orderId:o.id};s.shift.autoAt=0;tick(s,200);
   const task=s.tasks.find(t=>t.orderId===o.id);assert.equal(task.assignedTo,key==='hall'?'luna':'neo');assert.equal(dispatch(s,{type:'serve',itemId:'served-one',tableNo:g.tableNo}).ok,false);
   const back=deserialize(serialize(s)).state;dispatch(back,{type:'resume'});tick(back,20000);assert.equal(back.orders[o.id].status,'served');assert.equal(Object.keys(back.ledger.sales).filter(id=>id===o.id).length,1);
  }

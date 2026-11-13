@@ -1,5 +1,5 @@
 import {runningJobs,queuedJobs,stationJobs,stationItems,activeSlotNames,heldKey} from './station-slots.js';
-// 자동 운영: 사람이 누르는 것과 같은 명령만 낸다(run(cmd)). 상태를 직접 바꾸지 않는다.
+// 자동 운영과 네오의 기본 일손은 같은 음식 예약·운반·정리 경로를 사용한다.
 // 홀 자동(루나·네오 각자 인연) = 그 직원의 서빙·정리, 주방 자동(루나 언니 인연) = 대기 주문 조리. 둘 다 permissions.js 권한과 켜짐을 함께 본다.
 // 담당 직원이 쉬는 중이면 그 자동은 멈추고(automationStatus 가 사유를 알려 준다), 재료가 없는 주문은 건너뛴다.
 // 전체 자동(state.auto)은 시뮬·테스트 전용이며 1)~3) 접대 판단까지 한다.
@@ -11,9 +11,10 @@ import { MENUS } from '../data/menus.js';
 import { PEOPLE } from '../data/companions.js';
 import { bestHelpChoice } from '../data/help.js';
 import { acceptCheck, hostingPreview, topPref, feverCheck, hostingVisits } from './nomination.js';
-import { findServeTarget, stockCheck, staffAvailable } from './cafe.js';
+import { findServeTarget, stockCheck, staffAvailable, helpHallAsNeo } from './cafe.js';
 import { ABILITIES, HALL_ABILITIES, abilityCheck, automationOn, museongKitchenActive } from './permissions.js';
 import { stageCheck } from './fans.js';
+import { isResting } from './stress.js';
 
 // 화면 표시용(상태를 바꾸지 않는다): 잠김·꺼짐·멈춤 사유와 지금 돌아가는지
 export function automationStatus(state, ability) {
@@ -65,10 +66,16 @@ export function autoStep(state, run) {
   const fv = state.autoFever ?? 'stage';
   if (full && fv === 'stage' && stageCheck(state).ok) run({ type: 'stage.perform' });
   else if (full && fv !== 'off' && feverCheck(state).ok) run({ type: 'fever.activate' });
-  // 수동 영업에서는 조리·서빙·정리 모두 플레이어가 누른다(정리 = 빈 테이블 탭). 아래는 자동 모드에서만 명령한다.
-  const hall = full || HALL_ABILITIES.some(key=>automationOn(state,key) && staffAvailable(state,ABILITIES[key].id));
+  // 직원 배정은 이 판단 전에 처리한다. 수동 지시를 마친 네오는 준비된 홀 일 하나를 돕는다.
+  if (!automationOn(state, 'hall_neo')) helpHallAsNeo(state);
+  const hall = full || HALL_ABILITIES.some(key => {
+    if (!automationOn(state, key)) return false;
+    const id = ABILITIES[key].id;
+    if (staffAvailable(state, id)) return true;
+    return id === 'neo' && state.people.neo?.activity === 'idle' && !isResting(state, id)
+      && ['deliver', 'clean'].includes(state.staff[id]?.job?.kind);
+  });
   const kitchen = automationOn(state, 'kitchen') && (full || !state.resting?.[ABILITIES.kitchen.id]);
-  if (hall) for (const t of state.tables) if (t.state === 'dirty' && !t.cleanQueued) run({ type: 'clean', tableNo: t.no, autoHall:!full });
   if (kitchen) for (const o of Object.values(state.orders)) if (o.status === 'waiting' && state.visits[o.visitId]?.kind === 'takeaway' && stockCheck(state, o.menuId).ok) run({ type: 'order.quick', orderId: o.id });
   // 4) 서빙
   if (hall) for (const it of state.tray) {
@@ -76,6 +83,7 @@ export function autoStep(state, run) {
     const t = findServeTarget(state, it);
     if (t != null) run({ type: 'serve', itemId: it.id, tableNo: t, autoHall:!full });
   }
+  if (hall) for (const t of state.tables) if (t.state === 'dirty' && !t.cleanQueued) run({ type: 'clean', tableNo: t.no, autoHall:!full });
   // 6) 조리: 대기 주문 중 트레이·조리 중인 것으로 아직 덮이지 않은 메뉴
   if (!kitchen) return;
   const supply = {},bound=new Set();

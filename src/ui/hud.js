@@ -52,7 +52,7 @@ import { debtStage, recruitView } from '../game/economy.js';
 import { preview as interiorPreview } from '../game/interior.js';
 import { cellToPx } from '../render/cafe-view.js';
 import { btn, esc } from './dom.js';
-import { guestMotion, orderChipsHtml, cafeTasks } from './table-ui.js';
+import { guestMotion, hostActivity, orderChipsHtml, cafeTasks } from './table-ui.js';
 
 const won = n => n === 100_000_000 ? '1억 골드' : `${Math.floor(n).toLocaleString('ko-KR')}G`;
 
@@ -220,7 +220,7 @@ function shiftPanel(state, ui) {
   const hosts = usableHosts(state).filter(id => state.staff[id]);
   const hostCards = hosts.map(id => {
     const busy = personBusyReason(state, id);
-    const txt = busy ? busy.replace(`${personName(state, id)}: `, '') : staffStatusText(state, id) || '대기';
+    const txt = busy && state.people[id]?.activity!=='hosting' ? busy.replace(`${personName(state, id)}: `, '') : staffStatusText(state, id) || '대기';
     const color = id === 'neo' ? '#5b6fb0' : '#9a9a9a';
     return btn({ action: 'sheet.open', args: { sheet: 'companions' }, cls: 'hostcard', title: `${personName(state, id)} 상태: ${txt}`,
       label: `<span class="av" style="background:${color}">${esc(personName(state, id).slice(0, 1))}</span><span class="txt"><b>${esc(personName(state, id))}</b><span class="small">${esc(txt)}</span></span>` });
@@ -331,7 +331,7 @@ function customerOrders(state){
   const job=order&&Object.values(state.stations).flatMap(s=>stationJobs(s)).find(j=>j&&j.orderId===order.id);
   const tray=order&&state.tray.some(it=>it?.menuId===order.menuId&&!it.reservedFor&&(!it.orderId||it.orderId===order.id)), help=v.help?.some(h=>h.status==='open');
   const score=waitingSatisfaction(state,v),mood=score>=80?'여유':score>=55?'기다림':'서둘러요';
-  const status=help?'도움 요청':c.state==='checkout'?guestMotion(c):job?'조리 중':tray?'완성 · 전달하기':order?.status==='assigned'?'가져가는 중':order?'주문 · 만들기':c.state==='eating'?'맛있게 먹는 중':c.state==='requesting'?'지명 요청':c.state==='entering'?'자리로 안내 중':'메뉴 고르는 중';
+  const status=help?'도움 요청':c.state==='checkout'?guestMotion(c):job?'조리 중':tray?'완성 · 전달하기':order?.status==='assigned'?'가져가는 중':order?'주문 · 만들기':c.state==='eating'?'맛있게 먹는 중':c.state==='requesting'?'지명 요청':c.state==='entering'?'자리로 안내 중':c.state==='hosted'?hostActivity(state,v):'메뉴 고르는 중';
   return btn({action:c.tableNo&&pending.length>1?'table.inspect':help?'table.tap':order?.status==='waiting'&&!job?'order.quick':'table.tap',args:{id:order?.id||'',no:c.tableNo,key:'order-'+c.id},disabled:c.tableNo===0&&(!order||!!job),cls:'customer-order',title:`${c.tableNo?c.tableNo+'번':'포장'} · ${items||status} · ${status}`,label:`<span class="order-no" aria-hidden="true">${v.kind==='takeaway'?'포장':c.tableNo}</span><span class="order-content"><b>${v.kind==='takeaway'?'포장':`${c.tableNo}번`} · ${esc(CUSTOMER_WEALTH[v.wealthId]?.name||'손님')}</b>${pending.length>1?`<small class="order-count">남은 주문 ${pending.length}건</small>`:''}${chips?`<span class="order-chips">${chips}</span>`:''}<small>${pending.length>1&&c.tableNo?'눌러서 주문별 상태 확인':status}</small>${pending.length?`<span class="patience ${score<55?'urgent':''}"><meter min="0" max="100" value="${score}" aria-label="손님 만족도 ${score}점"></meter><small>${mood}</small></span>`:''}</span>`});
  }).join('');
  return `<div class="customer-orders" aria-label="손님 주문 현황">${rows||'<p class="tray-guide">곧 첫 손님이 찾아와요. 재료와 주방을 준비해 주세요.</p>'}</div>`;
@@ -347,6 +347,6 @@ export function automationChips(state) {
  return `<div class="automation-chips">${['kitchen','hall','hall_neo'].map(ability=>{
   const st=automationStatus(state,ability),a=abilityCheck(state,ability),label=ability==='kitchen'?'자동 조리':'홀 자동',detail=`${a.name} · 지금 Rank ${a.current} / 필요 Rank ${a.need} · ${st.reason}`;
   const next=st.locked?(a.current<a.need?'동료와 대화하고 좋아하는 선물을 전해 주세요.':'동료 수첩에서 이 단계의 인연 이야기를 만나세요.'):(st.on?'누르면 자동 업무를 쉬어요.':'누르면 이 동료의 자동 업무를 켜요.');
-  return `<span class="automation-tip"><button data-action="automation.toggle" data-ability="${ability}" data-locked="${st.locked}" title="${esc(detail)}" aria-label="${esc(a.name+' '+label+' · '+detail)}" aria-describedby="auto-tip-${ability}" aria-pressed="${st.on}"><span class="auto-portrait">${assetIcon('badges/'+a.who)}</span><span class="auto-copy"><b>${esc(a.name)} <span class="auto-state">${st.locked?uiIcon('lock')+'인연으로 열기':st.on?'사용 중':'쉬는 중'}</span></b><span>${label} · 현재 Rank ${a.current} / 필요 Rank ${a.need}</span><small>${esc(next)}</small></span><progress max="${a.need}" value="${Math.min(a.current,a.need)}" aria-label="${esc(a.name)} 인연 ${a.current} / ${a.need}"></progress></button><span id="auto-tip-${ability}" role="tooltip">${esc(detail)}</span></span>`;
+  return `<span class="automation-tip"><button data-action="automation.toggle" data-ability="${ability}" data-locked="${st.locked}" title="${esc(detail)}" aria-label="${esc(a.name+' '+label+' · '+detail)}" aria-describedby="auto-tip-${ability}" aria-pressed="${st.on}"><span class="auto-portrait">${assetIcon('badges/'+a.who)}</span><span class="auto-copy"><b>${esc(a.name)} <span class="auto-state">${st.locked?uiIcon('lock')+'인연으로 열기':st.on?'사용 중':'쉬는 중'}</span></b><span>${label} · 현재 Rank ${a.current} / 필요 Rank ${a.need}</span><small>${esc(next)}${ability==='hall_neo'?' 출근한 네오는 손이 비면 완성 접시와 빈자리를 하나씩 챙겨요.':''}</small></span><progress max="${a.need}" value="${Math.min(a.current,a.need)}" aria-label="${esc(a.name)} 인연 ${a.current} / ${a.need}"></progress></button><span id="auto-tip-${ability}" role="tooltip">${esc(detail)}</span></span>`;
  }).join('')}</div>`;
 }

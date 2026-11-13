@@ -8,8 +8,8 @@ import { tableBadgesHtml,tablePopHtml } from '../src/ui/table-ui.js';
 import { computeView } from '../src/render/cafe-view.js';
 import { newCraft, mixCraft, craftShortage, craftingSheet, deliverable } from '../src/ui/crafting.js';
 
-test('수동은 주문을 기다리며, 한 번 조리·한 번 서빙 후 이동만 보조하고 정리는 플레이어가 누른다', () => {
-  const s = quietShift();
+test('네오 휴무일에는 플레이어가 조리·서빙·정리를 직접 지시한다', () => {
+  const s = quietShift({ neoDayOff: true });
   const guest = seat(s, { kind: 'regular' });
   while (!s.visits[guest.vid].orderIds.length) tick(s, 100);
   const order = s.orders[s.visits[guest.vid].orderIds[0]];

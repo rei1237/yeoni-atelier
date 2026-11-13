@@ -16,6 +16,7 @@ import { visitAt, customerAt, chooseMenu, placeOrder, customerLeave, sendHostToT
 import { nextRandom } from '../core/rng.js';
 import { HELP_SCENES, helpQuality, bestHelpChoice, HELP_REACTIONS } from '../data/help.js';
 import { changeStress, isResting, stressOf } from './stress.js';
+import { neoFortuneLine } from '../data/neo-fortunes.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -255,6 +256,15 @@ export function settleDue(state) {
 export function stepHosting(state) {
   const now = state.shift.elapsedMs;
   for (const v of hostingVisits(state)) {
+    const job=state.staff.neo?.job;
+    if(v.nominee==='neo'&&job?.kind==='host'&&job.stage==='hosting'&&job.tableNo===v.tableNo){
+      v.fortuneStartedAt ??= now; // 늦게 도착해도 첫마디부터 들려준다.
+      const part=Math.min(2,Math.floor(3*(now-v.fortuneStartedAt)/(v.endAt-v.acceptAt)));
+      if(part>(v.fortunePart??-1)){
+        v.fortunePart=part;
+        emit('neoFortune',{visitId:v.id,line:neoFortuneLine(v,part)});
+      }
+    }
     for (const h of v.help) {
       if (h.status === 'pending' && now >= h.at) { h.status = 'open'; emit('helpOpen', { tableNo: v.tableNo, kind: h.kind, label: HELP_KINDS[h.kind].label }); }
       if (h.status === 'open' && now >= h.until) {

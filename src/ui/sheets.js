@@ -6,6 +6,7 @@ import {arcanaSymbol} from './arcana.js';
 import {fortuneSheet,FORTUNE_SITE} from './fortune-sheet.js';
 import {loreSheet} from './lore.js';
 import { ASSETS, responsiveAssetPath } from '../render/assets.js';
+import {neoFortuneLine} from '../data/neo-fortunes.js';
 import {hostFeeQuote} from '../game/host-fees.js';
 import {catCafeActive} from '../game/cat-cafe-rules.js';
 import {worldCastSheet} from './world-cast.js';
@@ -145,7 +146,7 @@ function tableSheet(state, no, ui) {
 
 function ordersHtml(state, visit, no) {
   const orders = visit.orderIds.map(id => state.orders[id]).filter(Boolean);
-  if (!orders.length) return '<p class="small muted">아직 주문 전입니다 (메뉴 고르는 중).</p>';
+  if (!orders.length) return '<p class="small muted">아직 들어온 주문이 없어요.</p>';
   const usedItems = new Set();
   return `${tableCookingOrders(state,no).length>1?btn({action:'order.table',args:{no},cls:'primary big',label:'이 테이블 주문 한 번에 만들기'}):''}<div class="list">${orders.map(o => {
     const m = MENUS[o.menuId];
@@ -190,6 +191,7 @@ function nominationCard(state, visit, c, now, foodText, ui) {
   if(others.length)out.push(`<details class="host-score-details"><summary>다른 동료 추천</summary>${others.map(id=>btn({action:'nomination.propose',args:{no:visit.tableNo,person:id},label:`${esc(personName(state,id))} 추천 · 예상 ${hostingPreview(state,visit,id).H.toFixed(0)}`})).join('')}</details>`);
  }else{
   out.push(`<div class="host-running-summary"><b>완료 시 ${won(fee)} + 음식값·팁</b>${bar((now-visit.acceptAt)/(visit.endAt-visit.acceptAt)*100)}</div>`);
+  if(pid==='neo'&&visit.fortunePart!=null)out.push(`<p class="host-reading"><b>${esc(personName(state,pid))}</b> · ${esc(neoFortuneLine(visit,visit.fortunePart))}</p>`);
   const open=visit.help.filter(h=>h.status==='open'),pending=visit.help.find(h=>h.status==='pending');
   out.push(open.length?open.map(h=>helpHtml(state,visit,h,now)).join(''):`<p class="host-next-help">${pending?`다음 도움 요청 · ${HELP_KINDS[pending.kind].label} · ${fmtTime(pending.at-now)} 뒤`:'도움 요청 완료 · 접대를 마무리하고 있어요'}</p>`);
   out.push(`<p class="host-preview">현재 만족도 <b>${pv.H.toFixed(0)} · ${esc(pv.grade.label)}</b>${visit.fevered?' · 피버 팁 2배':''}</p>`);
@@ -507,7 +509,7 @@ function stressLine(state, id) {
 
 function companionSheet(state,ui) {
   const neoStats = STAT_KEYS.map(k => `${STAT_LABELS[k]} ${hostStats(state, 'neo')[k]}`).join(' · ');
-  const neoStatus = personBusyReason(state, 'neo') || (state.mode === 'shift' ? staffStatusText(state, 'neo') : state.people.neo.activity === 'hunting' ? '영냥이 모습으로 월정석 사냥 중' : '대기');
+  const neoStatus = state.mode==='shift' && state.staff.neo ? staffStatusText(state,'neo') : personBusyReason(state,'neo') || '대기';
   const rows = [
     `<div class="item">${companionPortrait('yeoni')}<div class="meta grow"><b>연이 · 사장</b><span>계산·농장 담당 · 동료들과 함께 가게를 꾸려요${state.mode === 'shift' ? ` · ${esc(staffStatusText(state, 'yeoni'))}` : ''}</span></div></div>`,
     `<div class="item">${companionPortrait('neo')}<div class="meta grow"><b>네오 · ${state.hostbar.open ? '대화 담당' : '손님맞이 담당'}</b>${state.hostbar.open ? `<span>${neoStats}</span>` : ''}<span>${esc(PEOPLE.neo.profile)}</span><span>${esc(PEOPLE.neo.specialty)}</span><span>상태: ${esc(neoStatus)} · 고양이 모습일 때 이름은 영냥이(같은 사람)</span>${stressLine(state, 'neo')}</div></div>`,

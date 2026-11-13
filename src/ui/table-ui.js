@@ -2,6 +2,7 @@ import {tableCookingOrders} from '../game/table-cooking.js';
 import {runningJobs,queuedJobs,stationJobs,stationItems,activeSlotNames,heldKey} from '../game/station-slots.js';
 import {qualityOf} from '../data/cooking-quality.js';
 import { MENUS } from '../data/menus.js';
+import { personName } from '../game/state.js';
 import { waitingSatisfaction } from '../game/reputation.js';
 import { HELP_KINDS } from '../data/lines.js';
 import { HELP_SCENES } from '../data/help.js';
@@ -22,7 +23,12 @@ export function tableAtTap(tables,view,x,y,defaultNo){
   return no;
 }
 
-// 주문과 무관하게 손님이 지금 무엇을 하는지: 들어오는 중·계산·퇴장 손님을 '주문'으로 보이지 않게 한다.
+export function hostActivity(state, visit){
+  const job=state.staff[visit.nominee]?.job,name=personName(state,visit.nominee);
+  return job?.kind==='host'&&job.stage==='hosting'&&job.tableNo===visit.tableNo
+    ? `${name} 접대 중` : `${name} 기다리는 중`;
+}
+// 입장·계산·퇴장은 주문보다 먼저 표시한다.
 export function guestMotion(c){
   if(!c)return '';
   if(c.state==='entering')return '자리로 가는 중';
@@ -83,7 +89,11 @@ export function tableBadgesHtml(state,v) {
     // 완성 접시가 있는 자리는 말풍선 한 번으로 바로 전달한다
     const ready=!dirty&&!cleaning&&serves.find(k=>k.no===t.no);
     const motion=guestMotion(c),multi=!dirty&&!cleaning&&!motion&&visit&&c.state!=='requesting'?visitOrders(state,visit).filter(o=>o.status!=='served'):[];
-    const text=ready?'전달하기':multi.length>1?`주문 ${multi.length}건`:cleaning?'닦는 중':dirty?(t.cleanQueued?'정리하러 가는 중':'정리하기'):motion||(c.state==='eating'?'식사 중':c.state==='requesting'?'지명 요청':order?MENUS[order.menuId].short:'메뉴 고르는 중');
+    let activity='메뉴 고르는 중';
+    if(c?.state==='hosted'&&visit?.nominee){
+      activity=hostActivity(state,visit);
+    }else if(multi.some(o=>o.status==='assigned'))activity='서빙 중';
+    const text=ready?'전달하기':multi.length>1?`주문 ${multi.length}건`:cleaning?'닦는 중':dirty?(t.cleanQueued?'정리하러 가는 중':'정리하기'):motion||(c.state==='eating'?'식사 중':c.state==='requesting'?'지명 요청':order?MENUS[order.menuId].short:activity);
     // 10-29 말풍선 문법: 버튼은 44px 터치 영역만, 보이는 것은 안쪽 pill(대화창과 같은 크림 바탕·색 테두리·꼬리)
     const tone=ready?'ready':cleaning?'cleaning':dirty?(t.cleanQueued?'queued':'dirty'):c?.state==='requesting'?'request':motion?'moving':order?'order':'calm';
     const urgent=visit&&waitingSatisfaction(state,visit)<55;
@@ -99,7 +109,7 @@ export function tablePopHtml(state,v,ui) {
   const c=state.customers[t.customerId],visit=c&&state.visits[c.visitId];
   const p=cellToPx(v,t.table.x+.5,t.table.y+.5),narrow=v.w<560,width=narrow?v.w-16:Math.min(300,v.w-16);
   let body='<p>다음 손님을 기다리는 자리예요.</p>',est=130,count='';
-  if(t.state==='dirty'||t.state==='cleaning')body=`<p>${t.state==='cleaning'?'루나가 테이블을 반짝반짝 닦고 있어요.':t.cleanQueued?'루나가 행주를 들고 오는 중이에요.':'손님이 떠난 자리예요. 치워야 다음 손님을 앉힐 수 있어요.'}</p>`+btn({action:'clean',args:{no:t.no},disabled:t.cleanQueued||t.state==='cleaning',label:t.state==='cleaning'?'닦는 중':t.cleanQueued?'정리하러 가는 중':'정리하기',cls:'primary'}),est=170;
+  if(t.state==='dirty'||t.state==='cleaning')body=`<p>${t.state==='cleaning'?'직원이 테이블을 닦고 있어요.':t.cleanQueued?'직원이 행주를 들고 오는 중이에요.':'손님이 떠난 자리예요. 치워야 다음 손님을 앉힐 수 있어요.'}</p>`+btn({action:'clean',args:{no:t.no},disabled:t.cleanQueued||t.state==='cleaning',label:t.state==='cleaning'?'닦는 중':t.cleanQueued?'정리하러 가는 중':'정리하기',cls:'primary'}),est=170;
   if(visit){
     const orders=visitOrders(state,visit),sts=orders.map(o=>orderState(state,o)),score=waitingSatisfaction(state,visit),left=sts.filter(x=>x.kind!=='done').length;
     if(orders.length)count=`<small class="pop-count">${left?`남은 주문 ${left} / ${orders.length}`:`${orders.length}개 다 나갔어요`}</small>`;

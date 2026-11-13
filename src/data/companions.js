@@ -13,7 +13,7 @@ import { DEST1NOVA_MEMBERS } from './dest1nova-profiles.js';
 export const PEOPLE = Object.freeze({
   yeoni: { id: 'yeoni', name: '연이', role: 'owner', work: 'cashier', color: '#f2a1b3', canServe: false, canHost: false },
   neo: {
-    id: 'neo', name: '네오', role: 'host', color: '#5b6fb0', canServe: false, canHost: true,
+    id: 'neo', name: '네오', role: 'host', color: '#5b6fb0', canServe: true, canHost: true,
     stats: NEO_STATS,
     profile: DEST1NOVA_MEMBERS[0].personality,
     specialty: '대화·외모 중심 손님',

@@ -5,7 +5,15 @@ import {quietShift,seat} from './helpers.mjs';
 import {dispatch,tick} from '../src/game/engine.js';
 import {placeOrder} from '../src/game/cafe.js';
 import {serialize,deserialize} from '../src/core/save.js';
-function setup(){const s=quietShift(),g=seat(s,{kind:'regular'});s.customers[g.cid].state='waiting_food';const v=s.visits[g.vid];
+// 네오 휴무일에 루나와 윤달이 수동으로 접수한 주문을 나눠 맡는다.
+function manualShift() {
+ return quietShift({neoDayOff:true,beforeStart(s) {
+  s.roster.yun = {id:'yun',usableFrom:1};
+  s.people.yun = {activity:'idle',form:'human'};
+  s.staffing = {selected:['yun']};
+ }});
+}
+function setup(){const s=manualShift(),g=seat(s,{kind:'regular'});s.customers[g.cid].state='waiting_food';const v=s.visits[g.vid];
  const a=placeOrder(s,v,'americano'),b=placeOrder(s,v,'americano');
  for(const o of [a,b])assert.ok(dispatch(s,{type:'order.quick',orderId:o.id,timing:50}).ok);
  tick(s,10000);return {s,g,a,b};}
@@ -26,7 +34,7 @@ test('같은 테이블 두 접시는 한 직원이 한 번에 들고 간다',()=
 });
 
 test('이미 출발한 뒤 나온 주문은 다른 직원이 따로 가지 않고 기다린다',()=>{
- const s=quietShift(),g=seat(s,{kind:'regular'});s.customers[g.cid].state='waiting_food';const v=s.visits[g.vid];
+ const s=manualShift(),g=seat(s,{kind:'regular'});s.customers[g.cid].state='waiting_food';const v=s.visits[g.vid];
  const a=placeOrder(s,v,'americano');assert.ok(dispatch(s,{type:'order.quick',orderId:a.id,timing:50}).ok);tick(s,10000);
  assert.ok(serveOf(s,g,a).ok);
  for(let i=0;i<100&&!Object.values(s.staff).some(m=>m.job?.stage==='toTable');i++)tick(s,100);
@@ -38,7 +46,7 @@ test('이미 출발한 뒤 나온 주문은 다른 직원이 따로 가지 않�
 });
 
 test('서빙은 가장 가까운 한 사람만 도맡지 않고 홀 직원이 번갈아 맡는다',()=>{
- const s=quietShift(),by={};
+ const s=manualShift(),by={};
  for(let k=0;k<4;k++){
   const g=seat(s,{kind:'regular'});s.customers[g.cid].state='waiting_food';const o=placeOrder(s,s.visits[g.vid],'americano');
   assert.ok(dispatch(s,{type:'order.quick',orderId:o.id,timing:50}).ok);tick(s,10000);assert.ok(serveOf(s,g,o).ok);
@@ -50,12 +58,12 @@ test('서빙은 가장 가까운 한 사람만 도맡지 않고 홀 직원이 �
 });
 
 test('함께 만든 테이블 주문은 동시에 완성되고, 설비에 남은 접시가 있으면 먼저 나온 접시도 기다렸다 한 번에 간다',()=>{
- const s=quietShift(),g=seat(s,{kind:'regular'});s.customers[g.cid].state='waiting_food';const v=s.visits[g.vid];
+ const s=manualShift(),g=seat(s,{kind:'regular'});s.customers[g.cid].state='waiting_food';const v=s.visits[g.vid];
  const a=placeOrder(s,v,'americano'),b=placeOrder(s,v,'fortune_latte');s.learned.fortune_latte=true;s.stock.bean=9;s.stock.milk=9;s.stock.moon_syrup=9;
  const r=dispatch(s,{type:'order.table',no:g.tableNo,timing:50});assert.ok(r.ok,r.reason);
  const jobs=Object.values(s.stations).flatMap(st=>[st.current,st.parallel,st.next,...(st.queue||[])]).filter(j=>j&&r.jobIds.includes(j.id));
  assert.equal(new Set(jobs.map(j=>j.durationMs)).size,1,'같은 조리 시간');
- const quick=quietShift(),qg=seat(quick,{kind:'regular'});quick.customers[qg.cid].state='waiting_food';const qv=quick.visits[qg.vid];
+ const quick=manualShift(),qg=seat(quick,{kind:'regular'});quick.customers[qg.cid].state='waiting_food';const qv=quick.visits[qg.vid];
  const x=placeOrder(quick,qv,'americano'),y=placeOrder(quick,qv,'americano');
  assert.ok(dispatch(quick,{type:'order.quick',orderId:x.id,timing:50}).ok);tick(quick,10000);
  assert.ok(dispatch(quick,{type:'order.quick',orderId:y.id,timing:50}).ok);assert.ok(serveOf(quick,qg,x).ok);

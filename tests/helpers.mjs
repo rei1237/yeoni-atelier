@@ -23,10 +23,11 @@ export function enableAutomation(s, abilities) {
 
 // 영업을 시작하고 대본·무작위 입장을 끈다. 손님은 테스트가 직접 들여보낸다.
 // 기본은 수동: 조리·서빙을 테스트가 명령으로 직접 낸다. 자동을 보는 테스트는 kitchen=true(루나 홀·루나 언니 주방 자동을 인연으로 열고 켠다).
-export function quietShift({ dev = false, kitchen = false, beforeStart = () => {} } = {}) {
+export function quietShift({ dev = false, kitchen = false, neoDayOff = false, beforeStart = () => {} } = {}) {
   const s = createGame({ dev });
   s.hostbar.open = true; s.huntUnlocked = true; // 테스트 준비: 기능 개시 후 동작
   if (kitchen) enableAutomation(s, ['hall', 'kitchen']);
+  if (neoDayOff) assert.ok(dispatch(s, { type: 'staff.dayOff', id: 'neo', on: true }).ok);
   beforeStart(s);
   const r = dispatch(s, { type: 'shift.start' });
   assert.ok(r.ok, r.reason);

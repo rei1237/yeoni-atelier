@@ -8,7 +8,7 @@ import {placeOrder,stationJobs,findServeTarget} from '../src/game/cafe.js';
 import {serialize,deserialize} from '../src/core/save.js';
 
 function twoOrders(kitchen=false){
- const s=quietShift({kitchen}),g=seat(s,{kind:'regular'}),v=s.visits[g.vid];
+ const s=quietShift({kitchen,neoDayOff:!kitchen}),g=seat(s,{kind:'regular'}),v=s.visits[g.vid];
  s.customers[g.cid].state='waiting_food';
  const a=placeOrder(s,v,'fortune_latte'),b=placeOrder(s,v,'fortune_latte');
  return {s,g,a,b};

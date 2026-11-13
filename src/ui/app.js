@@ -726,6 +726,7 @@ function handleEvents(events) {
       case 'nominationProposed': toast(`${ev.tableNo}번에 ${personName(state, ev.personId)} 추천`); break;
       case 'helpOpen': navigator.vibrate?.([70, 40, 70]); toast(`❗ ${ev.tableNo}번: ${ev.label} — 테이블을 눌러 응답`, '', 3200); break;
       case 'helpDone': showHelpFeedback(ui,ev); floater(p.x, p.y - 20, ev.gain > 0 ? `대화 +${ev.gain}` : `대화 ${ev.gain}`, '#3f74c9'); break;
+      case 'neoFortune': sayTalk(ui.talk??=newTalk(),state,'neo',ev.line,performance.now(),ev.visitId); break;
       case 'helpMissed': showHelpFeedback(ui,{...ev,quality:'missed',gain:-1}); break;
       case 'feverOn': toast(ev.tycoon ? `대부호의 앙코르! 팁 ${ev.tip}G · 데스티노바 피버` : `🔥 피버! ${ev.tables.join('·')}번 테이블 정산 팁 2배`, 'good', 3200); shake(el.panel); break;
       case 'stageOn': toast(`🎤 카페 무대 · ${ev.performers.map(id => personName(state, id)).join('·')} · 30초 동안 손님이 꽃잎 지폐를 던져요`, 'good', 3200); sound('bond'); shake(el.panel); break;
@@ -902,6 +903,17 @@ const loop = createFrameLoop({
     const occupied=draw(now);
     if(state?.mode==='prep'&&!ui.screen&&!ui.sheet&&!state.interior.draft&&!novelActive())prepTalk(ui.talk??=newTalk(),state,performance.now());
     if(state?.mode==='shift'&&!ui.screen&&!ui.sheet&&!novelActive()){const k=shiftSituation(state);if(k)situationTalk(ui.talk??=newTalk(),state,k,performance.now(),Math.random());}
+    if(occupied && ui.talk?.items.length){
+      const toast=document.querySelector('#toasts .toast');
+      if(toast){
+        const r=toast.getBoundingClientRect(),stage=el.canvas.getBoundingClientRect();
+        if(stage.width && stage.height && r.bottom>=stage.top && r.top<=stage.bottom){
+          const k=cssW/stage.width,q=cssH/stage.height;
+          // 알림은 첫 180ms 동안 8px 내려온다. 시작·끝 위치를 함께 비워 둔다.
+          occupied.push({x:(r.left-stage.left+r.width/2)*k,y:(r.top-stage.top-8)*q,w:r.width*k,h:(r.height+16)*q});
+        }
+      }
+    }
     if(el.talk)syncTalk(el.talk,ui.screen?null:state,view,ui.talk??=newTalk(),performance.now(),{width:cssW,height:cssH,occupied});
     render();
   },

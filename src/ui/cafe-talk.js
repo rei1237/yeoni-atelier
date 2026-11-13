@@ -15,7 +15,7 @@ const NAMES={yeoni:'연이',luna:'루나',luna_sis:'루나 언니',neo:'네오'}
 function push(talk,e,now){
   talk.items=talk.items.filter(i=>now<i.until&&i.who!==e.who);
   while(talk.items.length>=TALK_MAX)talk.items.shift(); // 가장 오래된 말풍선부터 비킨다
-  talk.items.push({...e,id:++talk.seq,at:now,until:now+TALK_MS});
+  talk.items.push({...e,id:++talk.seq,at:now,until:now+(e.visitId?6000:TALK_MS)});
 }
 const busy=(talk,now)=>talk.items.some(i=>now<i.until)||talk.queue.length>0;
 
@@ -65,10 +65,10 @@ export function situationTalk(talk,state,key,now,roll=0){
 }
 
 // 영업 흐름이 정한 한마디(마감 준비 등). 잡담 간격과 상관없이 바로 그 사람 머리 위에 띄운다.
-export function sayTalk(talk,state,who,line,now){
+export function sayTalk(talk,state,who,line,now,visitId){
   if(!state?.staff?.[who])return false;
   talk.queue=talk.queue.filter(q=>q.who!==who);
-  push(talk,{who,name:NAMES[who]||who,line},now);
+  push(talk,{who,name:who==='neo'&&state.people?.neo?.form==='cat'?'영냥이':NAMES[who]||who,line,visitId},now);
   return true;
 }
 
@@ -88,7 +88,7 @@ export function prepTalk(talk,state,now){
 export function stepTalk(talk,state,now){
   for(const q of talk.queue.filter(q=>now>=q.at))push(talk,q,now);
   talk.queue=talk.queue.filter(q=>now<q.at);
-  talk.items=talk.items.filter(i=>now<i.until&&anchorCell(state,i.who));
+  talk.items=talk.items.filter(i=>now<i.until&&anchorCell(state,i.who)&&(!i.visitId||state.people?.[i.who]?.visitId===i.visitId));
   return talk.items;
 }
 
@@ -165,7 +165,7 @@ export function syncTalk(layer,state,view,talk,now,bounds={}){
     const face=!i.guest&&!n.querySelector('.talk-face')&&imageFor('badges/'+i.who); // 초상화는 늦게 받아져도 붙인다
     if(face){const img=document.createElement('img');img.className='talk-face';img.src=face.src;img.alt='';n.prepend(img);}
   }
-  const shown=items.map(i=>({i,n:layer.querySelector(`[data-id="${i.id}"]`),pt:talkPoint(state,view,i.who)})).filter(o=>{o.n.hidden=!o.pt;return o.pt;});
+  const shown=items.map(i=>({i,n:layer.querySelector(`[data-id="${i.id}"]`),pt:talkPoint(state,view,i.who)})).filter(o=>{o.n.hidden=!o.pt;return o.pt;}).sort((a,b)=>Number(!!b.i.visitId)-Number(!!a.i.visitId));
   // 크기는 한 프레임에 한 번만 읽고, 바뀐 좌표만 적용한다.
   const boxes=shown.map(({n,pt})=>({x:pt.x,y:pt.y,w:n.offsetWidth||180,h:n.offsetHeight||56}));
   const spots=placeBubbles(boxes,bounds);

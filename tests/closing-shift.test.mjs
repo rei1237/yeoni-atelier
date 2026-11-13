@@ -27,7 +27,7 @@ test('영업이 끝날 때 남은 주문은 계산서와 매출에 한 번만 �
   s.customers[g.cid].state = 'waiting_food';
   const cooked = placeOrder(s, v, 'fortune_latte'), raw = placeOrder(s, v, 'fortune_latte');
   s.tray[0] = { id: 'ready-one', menuId: cooked.menuId, orderId: cooked.id, reservedFor: cooked.id }; // 테스트 준비: 다 만든 한 잔
-  s.tray[1] = { id: 'stray', menuId: 'fortune_latte' }; // 주인 없는 한 잔은 그대로 버린 음식
+  s.tray[1] = { id: 'stray', menuId: 'americano' }; // 기다리는 주문이 없는 한 잔은 그대로 버린 음식
   const salesBefore = s.shift.sales, shiftId = s.shift.id;
   tick(s, 3000);
   assert.notEqual(s.mode, 'shift');

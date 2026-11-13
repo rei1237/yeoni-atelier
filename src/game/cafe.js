@@ -469,12 +469,12 @@ export function staffStatusText(state, id) {
   if (id === 'yeoni') return j?.kind === 'deliver' ? `${j.tableNo}번 대신 서빙` : j?.kind === 'clean' ? `${j.tableNo}번 대신 정리` : s.action === 'react' ? '계산 중' : '계산대';
   if (isResting(state, id)) return state.dayOff?.[id] ? '오늘은 휴무' : '지쳐서 쉬는 중';
   if (id === 'luna_sis') return j?.kind === 'station' && j.sid ? `${STATION_NAMES[j.sid]} 앞` : '대기';
-  if (state.people[id]?.activity === 'hosting') return `${state.people[id].tableNo}번 접대 중`;
+  if (j?.kind === 'deliver') return j.stage === 'return' ? '음식 되돌리는 중' : `${j.tableNo}번 서빙`;
+  if (s.servicePose?.kind === 'serve' && s.actionUntil > state.shift.elapsedMs) return `${s.servicePose.tableNo}번 서빙`;
+  if (j?.kind === 'clean') return `${j.tableNo}번 정리`;
+  if (state.people[id]?.activity === 'hosting') return j?.stage === 'hosting' ? `${j.tableNo}번 접대 중` : `${state.people[id].tableNo}번으로 이동`;
   if (state.people[id]?.activity === 'performing') return '무대 공연 중';
   if (!j || j.kind === 'home') return '대기';
-  if (j.kind === 'deliver') return j.stage === 'return' ? '음식 되돌리는 중' : `${j.tableNo}번 서빙`;
-  if (j.kind === 'clean') return `${j.tableNo}번 정리`;
-  if (j.kind === 'host') return `${j.tableNo}번으로 이동`;
   return '';
 }
 
@@ -502,7 +502,7 @@ function assignTasks(state) {
     const target = task.type === 'deliver' ? cafeSpots(state).pickup : t.service;
     let best = null;
     for (const id of Object.keys(state.staff)) {
-      if (!staffAvailable(state, id) || (task.autoHall && !hallAutomationOn(state,id))) continue;
+      if (!staffAvailable(state, id) || !canTake(state, task, id)) continue;
       const s = state.staff[id];
       // 가까운 사람이 가되, 이번 영업에 일을 더 많이 맡은 사람은 그만큼 멀리 있는 셈 친다(한 명만 계속 일하지 않게)
       const d = Math.abs(s.x - target.x) + Math.abs(s.y - target.y) + (PEOPLE[id]?.work === 'runner' ? 0 : 0.5) + (s.jobsTaken || 0) * TEMP.STAFF_TURN_TILES;
@@ -510,18 +510,40 @@ function assignTasks(state) {
     }
     // 계산 담당 연이는 홀 일을 대신하지 않는다. 주문은 가능한 직원이 맡을 때까지 보존한다.
     if (!best) continue;
-    const s = state.staff[best.id];
-    task.assignedTo = best.id;
-    s.jobsTaken = (s.jobsTaken || 0) + 1;
-    if (task.type === 'deliver') {
-      const more = state.tasks.filter(o => o !== task && !o.assignedTo && o.type === 'deliver' && o.tableNo === task.tableNo && canTake(state, o, best.id));
-      for (const o of more) o.assignedTo = best.id;
-      s.job = { kind: 'deliver', taskId: task.id, more: more.map(o => o.id), tableNo: task.tableNo, stage: 'toPickup' };
-      setPath(state, s, cafeSpots(state).pickup);
-    } else {
-      s.job = { kind: 'clean', taskId: task.id, tableNo: task.tableNo, stage: 'toTable' };
-      setPath(state, s, t.service);
+    startHallTask(state, task, state.staff[best.id], target);
+  }
+}
+
+function startHallTask(state, task, s, target) {
+  task.assignedTo = s.id;
+  s.jobsTaken = (s.jobsTaken || 0) + 1;
+  if (task.type === 'deliver') {
+    const more = state.tasks.filter(o => o !== task && !o.assignedTo && o.type === 'deliver' && o.tableNo === task.tableNo && canTake(state, o, s.id));
+    for (const o of more) o.assignedTo = s.id;
+    s.job = { kind: 'deliver', taskId: task.id, more: more.map(o => o.id), tableNo: task.tableNo, stage: 'toPickup' };
+  } else {
+    s.job = { kind: 'clean', taskId: task.id, tableNo: task.tableNo, stage: 'toTable' };
+  }
+  setPath(state, s, target);
+}
+
+// 기본 일손은 지금 출발할 한 테이블만 맡는다. 인연 홀 자동은 여러 테이블을 미리 예약한다.
+export function helpHallAsNeo(state) {
+  if (!staffAvailable(state, 'neo')) return;
+  const first = state.tasks.length;
+  for (const item of state.tray) {
+    if (!item || item.reservedFor) continue;
+    const tableNo = findServeTarget(state, item);
+    if (tableNo == null || tableStillCooking(state, tableNo)) continue;
+    if (Object.values(state.staff).some(s => s.job?.kind === 'deliver' && s.job.tableNo === tableNo)) continue;
+    if (serve(state, item.id, tableNo).ok) {
+      startHallTask(state, state.tasks[first], state.staff.neo, cafeSpots(state).pickup);
+      return;
     }
+  }
+  const table = state.tables.find(t => t.state === 'dirty' && !t.cleanQueued);
+  if (table && requestClean(state, table.no).ok) {
+    startHallTask(state, state.tasks[first], state.staff.neo, table.service);
   }
 }
 

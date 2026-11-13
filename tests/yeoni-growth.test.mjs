@@ -45,7 +45,7 @@ test('레벨별 효과·칭호 잠금·선택·행동력은 상한과 저장을 
  s=deserialize(serialize(s)).state;assert.equal(s.yeoniGrowth.title,'master');s.yeoniGrowth.xp=1e9;assert.equal(yeoniProgress(s).level,50);assert.deepEqual(yeoniEffects(s),{revenue:.25,cookSpeed:.2,checkout:.4,patience:.2,review:.4,ap:2});
 });
 test('성장 매출은 실제 주문 서빙 원장에 한 번만 반영한다',()=>{
- function revenue(level){const s=quietShift(),g=seat(s,{kind:'regular'});s.yeoniGrowth.xp=yeoniThreshold(level);s.customers[g.cid].state='waiting_food';const o=placeOrder(s,s.visits[g.vid],'americano');run(s,'order.quick',{orderId:o.id,timing:50});tick(s,10000);const item=s.tray.find(i=>i?.orderId===o.id);assert.ok(run(s,'serve',{itemId:item.id,tableNo:g.tableNo}).ok);tick(s,14000);const result=s.ledger.sales[o.id];assert.ok(result>0);assert.equal(run(s,'serve',{itemId:item.id,tableNo:g.tableNo}).ok,false);assert.equal(s.ledger.sales[o.id],result);return result;}
+ function revenue(level){const s=quietShift({neoDayOff:true}),g=seat(s,{kind:'regular'});s.yeoniGrowth.xp=yeoniThreshold(level);s.customers[g.cid].state='waiting_food';const o=placeOrder(s,s.visits[g.vid],'americano');run(s,'order.quick',{orderId:o.id,timing:50});tick(s,10000);const item=s.tray.find(i=>i?.orderId===o.id);assert.ok(run(s,'serve',{itemId:item.id,tableNo:g.tableNo}).ok);tick(s,14000);const result=s.ledger.sales[o.id];assert.ok(result>0);assert.equal(run(s,'serve',{itemId:item.id,tableNo:g.tableNo}).ok,false);assert.equal(s.ledger.sales[o.id],result);return result;}
  assert.equal(revenue(26),Math.floor(revenue(1)*1.25));
 });
 test('새 카운터와 이전 저장의 안전한 이전은 가구·지갑을 보존한다',()=>{
