@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createGame} from '../src/game/state.js';
 import {dispatch} from '../src/game/engine.js';
 import {serialize,deserialize} from '../src/core/save.js';
-import {cafeLayout} from '../src/data/layout.js';
+import {cafeLayout,counterFoot} from '../src/data/layout.js';
 import {validateLayout} from '../src/game/space.js';
 import {sheetHtml} from '../src/ui/sheets.js';
 import {prepSpots} from '../src/render/cafe-view.js';
@@ -23,7 +23,7 @@ test('준비 중 저장은 다시 불러와도 계산대 배치와 가구를 보
   const n=deserialize(serialize(s)).state;
   assert.equal(cafeLayout(n).id,expected);assert.deepEqual(n.interior.furniture,furniture);assert.equal(n.gold,gold);
   assert.deepEqual(cafeLayout(n).spots.yeoniHome,cafeLayout(s).spots.yeoniHome);
-  const home=cafeLayout(n).spots.yeoniHome;assert.deepEqual(prepSpots(n).yeoni,{x:home.x+.5,y:home.y+.5});
+  assert.deepEqual(prepSpots(n).yeoni,counterFoot(cafeLayout(n),'yeoniHome'));
  }
 });
 

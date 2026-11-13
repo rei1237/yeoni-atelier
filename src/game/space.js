@@ -44,15 +44,20 @@ export function buildGrid(furniture, open = [], layout = cafeLayout()) {
       else block[key(c.x, c.y)] = { uid: f.uid, kind: c.kind };
     }
   }
+  // 서 있는 배우의 머리는 발보다 약 두 칸 위에 있다. 의자 앞쪽은 되도록 손님 시야로 비운다.
+  const seatAisle = new Set();
+  for (let i=0;i<n;i++) if (block[i]?.kind==='chair') {
+    for (const dy of [-1,1,2]) if(inBounds(i%GRID.cols,Math.floor(i/GRID.cols)+dy))seatAisle.add(i+dy*GRID.cols);
+  }
   return {
-    fixture, block, floor, locked, furniture, layout,
+    fixture, block, floor, locked, furniture, layout, seatAisle,
     walkable: (x, y) => inBounds(x, y) && !fixture[key(x, y)] && !block[key(x, y)] && !locked.has(key(x, y)),
     blockAt: (x, y) => (inBounds(x, y) ? block[key(x, y)] : null),
   };
 }
 
 // BFS 4방향. 반환: 시작 칸을 뺀 칸 목록([x,y]...). 목표가 막힌 칸(의자 등)이어도 goalBlocked 이면 도착 허용.
-export function findPath(grid, from, to, { goalBlocked = false } = {}) {
+export function findPath(grid, from, to, { goalBlocked = false, avoid } = {}) {
   if (from.x === to.x && from.y === to.y) return [];
   if (!inBounds(to.x, to.y)) return null;
   if (!goalBlocked && !grid.walkable(to.x, to.y)) return null;
@@ -68,7 +73,7 @@ export function findPath(grid, from, to, { goalBlocked = false } = {}) {
       const k = key(nx, ny);
       if (prev.has(k)) continue;
       const isGoal = nx === to.x && ny === to.y;
-      if (!isGoal && !grid.walkable(nx, ny)) continue;
+      if (!isGoal && (!grid.walkable(nx, ny) || avoid?.has(k))) continue;
       prev.set(k, key(x, y));
       if (isGoal) {
         const path = [];
@@ -98,7 +103,9 @@ export function tableGeometry(grid, f) {
     const sx = edge.x + dx, sy = edge.y + dy;
     if (!grid.walkable(sx, sy)) continue;
     const p = findPath(grid, (grid.layout?.spots||SPOTS).pickup, { x: sx, y: sy });
-    if (p && (!best || p.length < best.len)) best = { x: sx, y: sy, len: p.length };
+    // 같은 세로줄에서 손님의 몸을 가리는 칸보다 테이블 옆을 먼저 쓴다.
+    const rank=(grid.seatAisle.has(key(sx,sy))?2:0)+(dx===0?1:0);
+    if (p && (!best || rank<best.rank || rank===best.rank && p.length<best.len)) best={x:sx,y:sy,len:p.length,rank};
   }
   return { table: { x: table.x, y: table.y }, chair: chair?{ x: chair.x, y: chair.y }:null, chairUid:chair?chairUid:null, facing, service: best ? { x: best.x, y: best.y } : null };
 }

@@ -238,7 +238,7 @@ export function settleHosting(state, visit) {
   state.shift.hostings.push({ visitId: visit.id, tableNo: visit.tableNo, nominee: pid, profileId: visit.profileId, H: score.H, M: score.M, capped: score.capped, grade: grade.label, food: foodAvg, servedTotal: visit.servedTotal, hostFee, tip: tip.total, feverExtra: tip.feverExtra });
   Object.assign(state.people[pid], { activity: 'idle', visitId: null, tableNo: null, endAt: null });
   const s = state.staff[pid];
-  if (s) { s.action = 'react'; sendHome(state, s); }
+  if (s && !['deliver','clean'].includes(s.job?.kind)) { s.action = 'react'; sendHome(state, s); }
   const c = state.customers[visit.customerId];
   if (c && c.state !== 'leaving') { c.action = 'react'; customerLeave(state, c, '접대 종료'); }
   emit('hostingSettled', { tableNo: visit.tableNo, H: score.H, grade: grade.label, hostFee, tip: tip.total, feverExtra: tip.feverExtra, capped: score.capped });

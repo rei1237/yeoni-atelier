@@ -6,7 +6,7 @@ import {serialize,deserialize} from '../src/core/save.js';
 import {yeoniProgress,yeoniEffects,yeoniThreshold,yeoniTitles} from '../src/game/yeoni-growth.js';
 import {bondQuestion} from '../src/data/bond-dialogues.js';
 import {maxActionPoints} from '../src/game/calendar.js';
-import {cafeLayout} from '../src/data/layout.js';
+import {cafeLayout,counterFoot} from '../src/data/layout.js';
 import {validateLayout} from '../src/game/space.js';
 import {quietShift,seat} from './helpers.mjs';
 import {placeOrder,foodPatienceMs,checkoutQueue} from '../src/game/cafe.js';
@@ -57,7 +57,7 @@ test('새 카운터와 이전 저장의 안전한 이전은 가구·지갑을 �
 });
 test('연이 레벨은 계산 시간·손님 기다림·좋은 후기 인기도를 늘리고 상한에서 멈춘다',()=>{
  const at=level=>{const s=quietShift();s.yeoniGrowth.xp=yeoniThreshold(level);return s;};
- const pay=level=>{const s=at(level),g=seat(s,{kind:'regular'}),c=s.customers[g.cid],sp=cafeSpots(s).checkout;s.visits[g.vid].bill=100;c.state='checkout';c.x=sp.x+.5;c.y=sp.y+.5;c.path=[];c.checkoutTarget={...sp};assert.equal(checkoutQueue(s)[0].id,c.id);tick(s,16);return c.payAt-s.shift.elapsedMs;};
+ const pay=level=>{const s=at(level),g=seat(s,{kind:'regular'}),c=s.customers[g.cid],sp=cafeSpots(s).checkout;s.visits[g.vid].bill=100;c.state='checkout';Object.assign(c,counterFoot(cafeLayout(s),'checkout'));c.path=[];c.checkoutTarget={...sp};assert.equal(checkoutQueue(s)[0].id,c.id);tick(s,16);return c.payAt-s.shift.elapsedMs;};
  assert.ok(Math.abs(pay(21)-pay(1)*.6)<=20,'계산 시간 −40%');
  assert.equal(foodPatienceMs(at(11)),Math.round(TEMP.FOOD_PATIENCE_MS*1.1));assert.equal(foodPatienceMs(at(40)),foodPatienceMs(at(21)));
  const review=(level,food)=>{const s=at(level);s.reputation=50;s.visits.v={orderIds:[],foodScores:[food]};reviewVisit(s,s.visits.v,'식사 완료');return Math.round((s.reputation-50)*10)/10;};

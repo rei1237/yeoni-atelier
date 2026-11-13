@@ -94,7 +94,15 @@ export function migrateFurniture(state){
 for(const def of Object.values(FURNITURE))Object.assign(def,furnitureMetrics(def));
 
 // 계산대 이전은 명시 적용된 지점에만 쓴다. 값이 없는 저장은 기존 배치다.
-const LEGACY_CAFE_LAYOUT=Object.freeze({id:'legacy',spots:SPOTS,fixtures:FIXTURES,reserved:RESERVED,yeoniFacing:'right',customerFacing:'left'});
+// 기존 저장의 서로 마주 보는 두 칸 사이에 측면 계산대를 그린다. 가구 점유 칸은 그대로다.
+const LEGACY_CAFE_LAYOUT=Object.freeze({id:'legacy',counterArt:{key:'counter_right',x:10.28,y:-.26,w:1.68,h:2.24,frontY:1.13,depth:2},spots:SPOTS,fixtures:FIXTURES,reserved:RESERVED,yeoniFacing:'right',customerFacing:'left'});
+// 주방 예약 통로의 빈 자리. 준비·영업·복귀가 같은 대기 칸을 사용한다.
+export function hostHomes(ids,spots){
+ const others=ids.filter(id=>id!=='neo');
+ const free=[spots.neoHome,{x:0,y:1},{x:9,y:1}];
+ if(ids.includes('neo'))free.shift();
+ return Object.fromEntries(ids.map(id=>[id,id==='neo'?spots.neoHome:free[others.indexOf(id)]]));
+}
 const ENTRANCE_QUEUE=Object.freeze([{x:7,y:15},{x:6,y:14},{x:6,y:13}]);
 const ENTRANCE_CAFE_LAYOUT=Object.freeze({id:'entrance',counterArt:{x:6.4,y:12.2,w:3.2,h:2.4,frontY:13.1,depth:14.5},spots:{...SPOTS,yeoniHome:{x:7,y:13},checkout:ENTRANCE_QUEUE[0]},
  fixtures:FIXTURES.map(f=>f.id==='counter'?{...f,cells:[[7,14],[8,14]]}:f),
@@ -106,3 +114,8 @@ export function cafeLayout(state,preview=false){
  return id==='entrance-left'?LEFT_CAFE_LAYOUT:id==='entrance'?ENTRANCE_CAFE_LAYOUT:LEGACY_CAFE_LAYOUT;
 }
 export const cafeSpots=state=>cafeLayout(state).spots;
+// 측면 계산대 그림의 투명 여백을 감안해, 각자 자기 칸 안에서 상판 가까이 선다.
+export function counterFoot(layout,role){
+ const p=layout.spots[role],edge=layout.id==='entrance-left'?(role==='yeoniHome'?.38:-.38):0;
+ return {x:p.x+.5+edge,y:p.y+.5};
+}

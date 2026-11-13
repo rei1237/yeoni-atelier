@@ -9,7 +9,7 @@ import { customerLook } from '../data/customer-looks.js';
 // 카페 화면 그리기(Canvas 2D). 상태를 읽기만 한다. 모든 시각 상태는 실제 게임 상태에서 나온다.
 // 좌표: 상태의 x, y 는 타일 단위(칸 중심 = +0.5). view 가 타일 → 픽셀 변환을 맡는다.
 
-import { GRID, FIXTURES, FURNITURE, SPOTS, RESERVED, AREAS, areaCells, cafeLayout } from '../data/layout.js';
+import { GRID, FIXTURES, FURNITURE, SPOTS, RESERVED, AREAS, areaCells, cafeLayout, hostHomes, counterFoot } from '../data/layout.js';
 import { PDF } from '../config/balance.pdf.js';
 import { PEOPLE, STAFF_CREW } from '../data/companions.js';
 import { MENUS } from '../data/menus.js';
@@ -50,22 +50,22 @@ function cellsBox(cells) {
   return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs) + 1, h: Math.max(...ys) - Math.min(...ys) + 1 };
 }
 
-// 이름표는 모든 배우를 그린 뒤 한 번에 놓는다. 겹치면 앞(아래쪽) 이름표를 한 줄씩 아래로 민다.
-// 테이블 말풍선(avoid)에 가리면 머리 위(up)로 올린다.
-function drawNameTags(ctx, tags, size, avoid = []) {
-  const fs = Math.max(12, Math.min(14, Math.round(size * 0.2))), h = fs + 10, placed = [];
-  ctx.font = `600 ${fs}px "Yeoni UI", sans-serif`;
-  for (const g of tags.sort((a, b) => a.y - b.y)) {
-    const w = ctx.measureText(g.text).width + 16;
-    let y = g.y;
-    for (let moved = true, n = 0; moved && n < 6; n++) {
-      moved = false;
-      for (const r of placed) if (Math.abs(r.x - g.x) < (r.w + w) / 2 && y < r.y + h && y + h > r.y) { y = r.y + h; moved = true; }
-    }
-    const hit = y => avoid.some(r => Math.abs(r.x - g.x) < (r.w + w) / 2 && y < r.y + r.h && y + h > r.y);
-    if (g.up != null && hit(y) && !hit(g.up) && !placed.some(r => Math.abs(r.x - g.x) < (r.w + w) / 2 && g.up < r.y + h && g.up + h > r.y)) y = g.up;
-    placed.push({ x: g.x, y, w });
-    nameTag(ctx, g.text, g.x, y, size, g.color);
+// 이름은 발·머리·양옆 순으로 가까운 빈자리에 놓는다. 다른 인물 위까지 밀어내지 않는다.
+export function placeCafeTag(tag,w,h,avoid,bounds){
+  const {x,y,up}=tag,dx=w/2+tag.bodyW/2+3;
+  const candidates=[[x,y],[x,up],[x+dx,y-h],[x-dx,y-h],[x+dx,up+h],[x-dx,up+h]];
+  for(const [cx,cy] of candidates){
+    if(cx-w/2<0||cx+w/2>bounds.w||cy<0||cy+h>bounds.h)continue;
+    if(!avoid.some(r=>Math.abs(r.x-cx)<(r.w+w)/2+1&&cy<r.y+r.h+1&&cy+h+1>r.y))return {x:cx,y:cy,w,h};
+  }
+  return null;
+}
+function drawNameTags(ctx,tags,size,avoid,bounds) {
+  const fs=Math.max(12,Math.min(14,Math.round(size*.2))),h=fs+8;
+  for(const tag of tags){
+    ctx.font=`600 ${fs}px "Yeoni UI", sans-serif`;
+    const rect=placeCafeTag(tag,ctx.measureText(tag.text).width+16,h,avoid,bounds);
+    if(rect){nameTag(ctx,tag.text,rect.x,rect.y,size,tag.color);avoid.push(rect);}
   }
 }
 
@@ -116,7 +116,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
     // 꾸미기 '공간 확장'에서 고른 구역은 장미빛으로 넓어질 면적을 보여 준다.
     ctx.save();ctx.fillStyle=focus?'#e88aa83a':'#63536416';ctx.fillRect(p.x,p.y,aw,ah);
     ctx.strokeStyle=focus?'#c4567c':'#8e775b99';ctx.lineWidth=focus?2.5:1;ctx.setLineDash(focus?[8,5]:[3,5]);ctx.strokeRect(p.x+2,p.y+2,aw-4,ah-4);ctx.setLineDash([]);
-    const w=Math.max(56,Math.min(aw-8,112)),cx=p.x+aw/2,cy=a.id==='salon'&&layout.counterArt?p.y+T*.5:p.y+ah/2,fs=Math.max(11,Math.min(13,T*.4));
+    const w=Math.max(56,Math.min(aw-8,112)),cx=p.x+aw/2,cy=a.id==='salon'&&layout.id!=='legacy'?p.y+T*.5:p.y+ah/2,fs=Math.max(11,Math.min(13,T*.4));
     ctx.fillStyle='#fff9eff2';ctx.strokeStyle='#b8a385';roundRect(ctx,cx-w/2,cy-25,w,50,5);ctx.fill();ctx.stroke();
     ctx.font=`600 ${fs}px "Yeoni UI",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#584052';ctx.fillText(a.name,cx,cy-9,w-8);
     ctx.font='11px "Yeoni UI",sans-serif';ctx.fillStyle='#78634e';ctx.fillText('꾸미기 · 증축',cx,cy+10,w-8);ctx.restore();
@@ -191,7 +191,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
       actors.push({key:pose.key,x:c.x,y:c.y,seated:pose.seated,seatBlend:pose.seatBlend,cashierFront:layout.id==='legacy'&&c.state==='checkout'&&c.x>SPOTS.yeoniHome.x&&c.y<SPOTS.checkout.y+1.2,o:{state:pose.state,facing:pose.facing,walkDistance:c.walkDistance,animationFrame:pose.animationFrame,flipX:pose.flipX,name:null}});
     }
     for (const s of Object.values(state.staff)) {
-      if(s.id==='neo'&&onStage(state,'neo'))continue; // 무대에 오른 네오는 아래 공연 줄에 선다
+      if(onStage(state,s.id))continue; // 공연자는 아래 무대 줄에 한 번만 그린다
       const map = { walk: 'walk', serve: 'serve', clean: 'clean', host: 'host', react: 'react' };
       let st = map[s.action] || 'idle';
       if (s.action === 'cook') st = 'cook'; // 루나 언니가 굽는 중
@@ -209,13 +209,21 @@ export function drawCafe(ctx, state, v, opts = {}) {
   }
   actors.sort((a, b) => a.y - b.y);
   const tags = [];
-  for(const a of actors){const p=P(a.x,a.y),blend=a.seatBlend,actorSize=(blend==null?(a.seated?2.2:1.8):1.8+.4*blend)*ACTOR_SCALE,foot=p.y+T*(blend==null?(a.seated?-.10:.32):.32+(-.10+17/128*2.2*ACTOR_SCALE-.32)*blend);pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot,size:T*actorSize,idleMotion:!a.seated&&!editing&&!state.paused,reducedMotion:opts.reducedMotion,t})});if(a.o.name)tags.push({text:a.o.name,x:p.x,up:foot-T*1.65*ACTOR_SCALE-24,y:['serve','clean'].includes(a.o.state)?foot-T*1.65*ACTOR_SCALE-24:foot+4+(a.o.state==='host'?Math.max(20,T*.65):0),color:a.o.tagColor});}
+  const bodies=[];
+  for(const a of actors){
+    const p=P(a.x,a.y),blend=a.seatBlend,actorSize=(blend==null?(a.seated?2.2:1.8):1.8+.4*blend)*ACTOR_SCALE;
+    const foot=p.y+T*(blend==null?(a.seated?-.10:.32):.32+(-.10+17/128*2.2*ACTOR_SCALE-.32)*blend);
+    pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot,size:T*actorSize,idleMotion:!a.seated&&!editing&&!state.paused,reducedMotion:opts.reducedMotion,t})});
+    const h=T*actorSize*(a.seated?.77:.88),w=T*actorSize*.49;
+    bodies.push({x:p.x,y:foot-h,w,h});
+    if(a.o.name)tags.push({text:a.o.name,x:p.x,y:foot+4,up:foot-h-26,bodyW:w,color:a.o.tagColor});
+  }
   pieces.sort((a,b)=>a.depth-b.depth);for(const piece of pieces)piece.paint();
   for (const paint of stageRain.splice(0)) paint(); // 손님 위, 주문 말풍선 아래
   if(state.mode==='shift')drawStations(ctx,state,v);
   // 피할 자리: 화면이 실제 말풍선·확대 버튼 크기를 넘겨 주면(opts.tagAvoid) 그것을, 없으면 tableBadgesHtml 기준점과 최소 폭 44px로 어림한다
   const badges = opts.tagAvoid || (state.mode === 'shift' ? state.tables.filter(t => t.customerId || t.state === 'dirty' || t.state === 'cleaning').map(t => { const b = P(t.table.x + .5, t.table.y + .15); return { x: b.x, y: b.y - 44 - T * .35, w: 44, h: 46 }; }) : []);
-  if (!editing) drawNameTags(ctx, tags, T * 1.8, badges);
+  if (!editing) drawNameTags(ctx,tags,T*1.8,[...badges,...bodies],v);
 
   // 편집 표시: 선택 가구와 문제 가구
   if (editing) {
@@ -243,11 +251,12 @@ export function yeoniIdleFacing(state,s,layout=cafeLayout(state)){
 
 // 준비·정산 화면에서 서 있는 자리(칸 가운데). 준비 시간 잡담 말풍선(cafe-talk.js)도 이 자리를 기준점으로 쓴다
 export function prepSpots(state,preview=false){
-  const spots=cafeLayout(state,preview).spots,job=state.foodGifts?.job?.maker==='yeoni',y=job?spots.drinkFront:spots.yeoniHome,out={yeoni:{x:y.x+.5,y:y.y+.5}};
+  const L=cafeLayout(state,preview),spots=L.spots,job=state.foodGifts?.job?.maker==='yeoni',out={yeoni:job?{x:spots.drinkFront.x+.5,y:spots.drinkFront.y+.5}:counterFoot(L,'yeoniHome')};
   for(const id of STAFF_CREW){const h=id==='luna'?SPOTS.lunaHome:SPOTS.sisHome;out[id]={x:h.x+.5,y:h.y+.5};}
   const hosts=assignedHosts(state);
-  if(hosts.includes('neo')&&state.people.neo?.activity==='idle')out.neo={x:SPOTS.neoHome.x+.5,y:SPOTS.neoHome.y+.5};
-  hosts.filter(id=>id!=='neo'&&!STAFF_CREW.includes(id)).forEach((id,i)=>{out[id]={x:2.5+(i%4)*2,y:10.5+Math.floor(i/4)*2};});
+  for(const [id,h] of Object.entries(hostHomes(hosts,spots))){
+    if(id!=='neo'||state.people.neo?.activity==='idle')out[id]={x:h.x+.5,y:h.y+.5};
+  }
   return out;
 }
 

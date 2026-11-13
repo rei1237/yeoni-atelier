@@ -19,6 +19,6 @@ export function customerPose(state,c,reducedMotion=false){
   const blend=standing?1-progress:progress;
   return {key:`customer_transition@look${look}`,state:'transition',facing:standing?c.standing.facing:table.facing,seated:false,seatBlend:blend,animationFrame:standing?3-Math.min(3,Math.floor(progress*4)):Math.min(3,Math.floor(progress*4))};
  }
- if(c.state==='checkout'&&!standing&&!c.path?.length&&c.payAt!=null)return {key:`customer_transition@look${look}`,state:'pay',facing:'right',flipX:c.facing==='left',seated:false,animationFrame:reducedMotion?0:Math.max(0,Math.min(3,Math.floor((now-c.payAt+1040)/260)))};
+ if(c.state==='checkout'&&!standing&&!c.path?.length&&c.payAt!=null&&['left','right'].includes(c.facing))return {key:`customer_transition@look${look}`,state:'pay',facing:'right',flipX:c.facing==='left',seated:false,animationFrame:reducedMotion?0:Math.max(0,Math.min(3,Math.floor((now-c.payAt+1040)/260)))};
  return {key:`${seated?'customer_seated':'customer'}@look${customerLook(c)}`,seated,state:action,facing:seated?(table.facing||c.facing):c.facing};
 }

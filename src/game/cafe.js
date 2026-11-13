@@ -19,7 +19,7 @@ import { RULES } from '../config/rules.js';
 import { PDF } from '../config/balance.pdf.js';
 import { TEMP } from '../config/balance.temp.js';
 import { MENUS, MENU_ORDER, INGREDIENTS, ingredientCostOf, legacyIngredientCostOf, menuUnlocked } from '../data/menus.js';
-import { SPOTS, FURNITURE, cafeSpots, cafeLayout } from '../data/layout.js';
+import { GRID, SPOTS, FURNITURE, cafeSpots, cafeLayout, hostHomes, counterFoot } from '../data/layout.js';
 import { PEOPLE, STAFF_CREW } from '../data/companions.js';
 import { emit, nextId, usableHosts } from './state.js';
 import { buildGrid, findPath, tableGeometry } from './space.js';
@@ -67,13 +67,13 @@ export function setupWorld(state) {
   state.staff = {};
   const mk = (id, home) => ({ id, home, x: home.x + 0.5, y: home.y + 0.5, path: [], job: null, action: 'idle', facing: 'down', carry: null, actionUntil: 0 });
   state.staff.yeoni = mk('yeoni', { ...cafeSpots(state).yeoniHome });
+  Object.assign(state.staff.yeoni,counterFoot(grid.layout,'yeoniHome'));
   state.staff.yeoni.facing = cafeLayout(state).yeoniFacing; // 계산대 너머 입구를 본다
   const crewHome = { luna_sis: cafeSpots(state).sisHome, luna: cafeSpots(state).lunaHome };
   for (const id of STAFF_CREW) state.staff[id] = mk(id, { ...crewHome[id] });
-  assignedHosts(state).forEach((id, i) => {
-    const home = i === 0 ? { ...cafeSpots(state).neoHome } : nearestWalkable(grid, { x: 1 + ((i - 1) % 4) * 2, y: 2 + Math.floor((i - 1) / 4) * 4 });
-    state.staff[id] = mk(id, home);
-  });
+  for(const [id,home] of Object.entries(hostHomes(assignedHosts(state),grid.layout.spots))) state.staff[id]=mk(id,{...home});
+  state.cafeLayoutVersion=counterVersion(state);
+  state.cafeAisleVersion=1;
   if(state.shift)state.shift.staffIds=Object.keys(state.staff);
 }
 
@@ -91,10 +91,18 @@ export function openOrdersOfVisit(state, visit) {
 }
 
 // ── 이동
+function goalFoot(grid,e,to){
+  const L=grid.layout;
+  const role=e.state==='checkout'?'checkout':e.id==='yeoni'?'yeoniHome':null,p=role&&L.spots[role];
+  if(p&&to.x===p.x&&to.y===p.y)return counterFoot(L,role);
+  return {x:to.x+.5,y:to.y+.5};
+}
 function setPath(state, e, to, opts) {
-  const p = findPath(getGrid(state), { x: Math.floor(e.x), y: Math.floor(e.y) }, to, opts);
+  const grid=getGrid(state),from={x:Math.floor(e.x),y:Math.floor(e.y)};
+  const p=(state.staff?.[e.id]===e && findPath(grid,from,to,{...opts,avoid:grid.seatAisle})) || findPath(grid,from,to,opts);
   e.path = p || []; // 검증된 배치에서는 항상 길이 있다. 없으면 제자리 도착으로 처리해 진행이 멈추지 않게 한다.
-  if (p && !p.length && Math.hypot(e.x - to.x - .5, e.y - to.y - .5) > .025) e.path = [[to.x, to.y]]; // 같은 칸이어도 중앙까지 걷는다(결제 판정은 칸 중앙에서)
+  const end=goalFoot(grid,e,to);
+  if (p && !p.length && Math.hypot(e.x-end.x,e.y-end.y)>.025)e.path=[[to.x,to.y]];
   e.moving = true;
   e.trafficWait = 0; e.trafficBest = Infinity; e.trafficGhost = 0;
 }
@@ -103,12 +111,16 @@ function setPath(state, e, to, opts) {
 // 남은 거리가 TRAFFIC_YIELD_MS 동안 줄지 않으면 다음 칸에 닿을 때까지 사람을 통과해 걷는다.
 const remainOf=e=>e.path.length?Math.hypot(e.path[0][0]+.5-e.x,e.path[0][1]+.5-e.y)+e.path.length-1:0;
 function moveAlong(state,e,dt,tilesPerS) {
+ if(!e.path.length){const arrived=!!e.moving;e.moving=false;e.trafficGhost=0;return arrived;}
  if(e.trafficGhost&&e.path.length<e.trafficGhost)e.trafficGhost=0;
  if(!e.trafficGhost&&e.path.length&&(e.trafficWait||0)>=TEMP.TRAFFIC_YIELD_MS)e.trafficGhost=e.path.length;
- let dist=tilesPerS*dt/1000;const grid=getGrid(state),actors=e.trafficGhost?[]:cafeActors(state);
+ const staff=state.staff?.[e.id]===e,grid=getGrid(state);
+ // 좁은 곳에서 양보해도 직원이 착석 손님을 통과하지는 않는다.
+ const actors=e.trafficGhost?(staff?Object.values(state.customers).filter(c=>!c.enterWaiting&&!c.path?.length&&['thinking','requesting','waiting_food','eating','hosted'].includes(c.state)&&c.tableNo>0):[]):cafeActors(state);
+ let dist=tilesPerS*dt/1000;
  while(dist>1e-6&&e.path.length){
-  const [tx,ty]=e.path[0],target={x:tx+.5,y:ty+.5},d=Math.hypot(target.x-e.x,target.y-e.y);
-  if(e.path.length>1&&d<.8){e.path.shift();continue;}
+  const [tx,ty]=e.path[0],target=e.path.length===1?goalFoot(grid,e,{x:tx,y:ty}):{x:tx+.5,y:ty+.5},d=Math.hypot(target.x-e.x,target.y-e.y);
+  if(e.path.length>1&&d<(staff ? .16 : .8)){e.path.shift();continue;}
   if(d<.025){e.x=target.x;e.y=target.y;e.path.shift();continue;}
   const here={x:Math.floor(e.x),y:Math.floor(e.y)},last=e.path.length===1;
   const next=trafficStep(e,target,Math.min(dist,.08),actors,(x,y)=>{const gx=Math.floor(x),gy=Math.floor(y);return grid.walkable(gx,gy)||(gx===here.x&&gy===here.y)||(last&&gx===tx&&gy===ty);});
@@ -502,10 +514,15 @@ export function sendHome(state, s) {
 export function sendHostToTable(state, personId, tableNo) {
   const s = state.staff[personId];
   if (!s) return;
+  // 지명을 수락한 시각은 유지하고, 들고 있는 접시·정리 작업부터 마친다.
+  if(['deliver','clean'].includes(s.job?.kind))return;
   const t = tableByNo(state, tableNo);
+  if(!t?.chair)return;
   s.job = { kind: 'host', tableNo, stage: 'toTable' };
   const grid=getGrid(state);
-  const beside=[{x:t.chair.x+1,y:t.chair.y},{x:t.chair.x-1,y:t.chair.y}].find(p=>grid.walkable(p.x,p.y)&&findPath(grid,{x:Math.floor(s.x),y:Math.floor(s.y)},p));
+  const beside=[1,-1].map(dx=>({x:t.chair.x+dx,y:t.chair.y}))
+    .filter(p=>grid.walkable(p.x,p.y)&&findPath(grid,{x:Math.floor(s.x),y:Math.floor(s.y)},p))
+    .sort((a,b)=>Number(grid.seatAisle.has(a.y*GRID.cols+a.x))-Number(grid.seatAisle.has(b.y*GRID.cols+b.x)))[0];
   setPath(state, s, beside||t.service);
 }
 
@@ -547,7 +564,8 @@ export function stepStaff(state, dt) {
     if (s.actionUntil && now >= s.actionUntil) { s.actionUntil = 0; s.servicePose = null; if (s.action === 'serve' || s.action === 'react') s.action = 'idle'; }
     if (!j) {
       if (s.actionUntil > now) continue; // 내려놓기를 마치고 복귀한다.
-      if (Math.floor(s.x) !== s.home.x || Math.floor(s.y) !== s.home.y) sendHome(state, s);
+      if(state.people[s.id]?.activity==='hosting')sendHostToTable(state,s.id,state.people[s.id].tableNo);
+      else if (Math.floor(s.x) !== s.home.x || Math.floor(s.y) !== s.home.y) sendHome(state, s);
       else if (s.id !== 'yeoni') s.facing = 'down';
     } else if (j.kind === 'home') {
       if (arrived) { s.job = null; s.facing = s.id === 'yeoni' ? cafeLayout(state).yeoniFacing : 'down'; } // 제자리에 오면 등 돌리지 않고 홀을 본다
@@ -614,7 +632,7 @@ export function stepStaff(state, dt) {
         finishTask(state, s);
       }
     } else if (j.kind === 'host') {
-      if (j.stage === 'toTable' && arrived) { j.stage = 'hosting'; s.action = 'host'; const tb = tableByNo(state, j.tableNo); s.facing = tb.table.x < s.x - 0.5 ? 'left' : tb.table.x > s.x - 0.5 ? 'right' : (tb.table.y < s.y - 0.5 ? 'up' : 'down'); }
+      if (j.stage === 'toTable' && arrived) { j.stage='hosting'; s.action='host'; s.facing=facingTarget(s,tableByNo(state,j.tableNo).chair); }
     }
     if (!s.job && !s.actionUntil) s.action = 'idle';
     if (s.path.length) s.action = 'walk';
@@ -732,7 +750,8 @@ function arrangeCheckout(state){
  const slots=cafeLayout(state).queue||[cafeSpots(state).checkout,...route.filter((_,i)=>i%2===1).map(([x,y])=>({x,y}))];
  queue.forEach((c,i)=>{
   const ahead=queue[i-1];
-  if(ahead&&(!ahead.checkoutTarget||Math.hypot(ahead.x-ahead.checkoutTarget.x-.5,ahead.y-ahead.checkoutTarget.y-.5)>.1)){c.checkoutWaiting=true;c.path=[];delete c.checkoutTarget;return;}
+  const target=ahead?.checkoutTarget&&goalFoot(grid,ahead,ahead.checkoutTarget);
+  if(ahead&&(!target||Math.hypot(ahead.x-target.x,ahead.y-target.y)>.1)){c.checkoutWaiting=true;c.path=[];delete c.checkoutTarget;return;}
   if(cafeLayout(state).queue&&i>=slots.length){c.checkoutWaiting=true;c.path=[];delete c.checkoutTarget;return;}
   if(c.checkoutWaiting){c.checkoutWaiting=false;if(c.standing){c.standing.at=state.shift.elapsedMs;c.standing.until=state.shift.elapsedMs+640;}}
   if(c.standing&&state.shift.elapsedMs<c.standing.until)return;const goal=slots[Math.min(i,slots.length-1)];
@@ -797,7 +816,7 @@ export function stepCustomers(state, dt, hooks) {
         if(arrived||!c.path.length){
           c.action='idle';c.facing=cafeLayout(state).customerFacing;
           if(c.id!==payingId)break;
-          const atCounter=Math.hypot(c.x-cafeSpots(state).checkout.x-.5,c.y-cafeSpots(state).checkout.y-.5)<.08;
+          const foot=counterFoot(cafeLayout(state),'checkout'),atCounter=Math.hypot(c.x-foot.x,c.y-foot.y)<.08;
           if(!atCounter)break;
           if(c.payAt==null){c.payAt=now+Math.round(1040*(1-yeoniEffects(state).checkout));state.cafeGesture={kind:'cashier',at:now,customerId:c.id};}
           if(now>=c.payAt){checkout(state,visit);c.state='leaving';c.action='walk';setPath(state,c,cafeSpots(state).entrance);}
@@ -835,10 +854,29 @@ function patronTip(state,visit){
 }
 
 // 이전 영업 저장의 계산 동선만 새 고정 설비 위치로 연결한다.
+const counterVersion=state=>state.interior?.checkoutLayout==='entrance-left'?4:state.interior?.checkoutLayout==='entrance'?3:2;
 export function migrateCounter(state){
- const version=state.interior?.checkoutLayout==='entrance-left'?4:state.interior?.checkoutLayout==='entrance'?3:2;
+ const version=counterVersion(state);
+ if(state.mode==='shift'&&state.staff&&state.cafeAisleVersion!==1){
+  const grid=getGrid(state),ids=Object.keys(state.staff).filter(id=>!['yeoni',...STAFF_CREW].includes(id));
+  if(grid.layout.id==='entrance-left'){
+   if(state.staff.yeoni&&!state.staff.yeoni.job)Object.assign(state.staff.yeoni,counterFoot(grid.layout,'yeoniHome'));
+   for(const c of Object.values(state.customers||{}))if(c.state==='checkout'&&c.checkoutTarget&&!c.checkoutWaiting&&!c.standing)setPath(state,c,c.checkoutTarget);
+  }
+  for(const t of state.tables||[]){const f=grid.furniture.find(f=>f.uid===t.uid),g=f&&tableGeometry(grid,f);if(g?.service)t.service=g.service;}
+  for(const [id,home] of Object.entries(hostHomes(ids.slice(0,3),grid.layout.spots))){
+   const a=state.staff[id];a.home={...home};
+   if(!a.job||a.job.kind==='home')sendHome(state,a);
+  }
+  for(const a of Object.values(state.staff)){
+   const j=a.job,t=j&&tableByNo(state,j.tableNo);
+   if(t&&j.kind==='host'&&j.stage==='toTable')sendHostToTable(state,a.id,t.no);
+   else if(t&&['deliver','clean'].includes(j.kind)&&j.stage==='toTable')setPath(state,a,t.service);
+  }
+  state.cafeAisleVersion=1;
+ }
  if(state.cafeLayoutVersion===version)return;
- if(state.mode==='shift'&&state.staff?.yeoni){const s=state.staff.yeoni;s.home={...cafeSpots(state).yeoniHome};s.x=s.home.x+.5;s.y=s.home.y+.5;s.path=[];s.facing=cafeLayout(state).yeoniFacing;
+ if(state.mode==='shift'&&state.staff?.yeoni){const s=state.staff.yeoni;s.home={...cafeSpots(state).yeoniHome};Object.assign(s,counterFoot(cafeLayout(state),'yeoniHome'));s.path=[];s.facing=cafeLayout(state).yeoniFacing;
   for(const c of Object.values(state.customers||{})){if(c.state==='checkout'){delete c.checkoutTarget;c.payAt=null;setPath(state,c,nearestWalkable(getGrid(state),cafeSpots(state).checkout));}else if(state.visits[c.visitId]?.kind==='takeaway'&&c.state==='entering'){c.takeawaySpot=null;c.takeawaySpot=takeawaySpot(state);setPath(state,c,c.takeawaySpot);}}
  }
  state.cafeLayoutVersion=version;
