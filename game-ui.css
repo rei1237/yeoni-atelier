@@ -40,9 +40,8 @@ button[aria-disabled="true"]{opacity:.55;cursor:default}
 .dialog.levelup{width:min(94vw,500px);padding:18px}.dialog.levelup h2{font-size:20px}.dialog{border-image:none;border:1px solid #b89c73;border-radius:18px;background:#fffaf1;box-shadow:0 12px 45px #24192940}
 .dialog:has(.title-art){padding:0 18px 18px;width:min(94vw,440px);overflow:hidden}.title-art[style*="url"]{margin:0 -18px 14px;min-height:290px;height:43dvh;max-height:420px;border-radius:0;background-position:center 43%;background-size:cover}.dialog:has(.title-art) h1{font-size:25px;letter-spacing:-.02em;margin:8px 0}.dialog:has(.title-art) .stack{gap:7px}.dialog:has(.title-art) .small{margin:6px 0 14px}
 .takeaway-queue{display:flex;gap:5px;overflow-x:auto}.takeaway-queue:empty{display:none}.takeaway-order{flex:1;font-size:12px;background:#f3e3be;min-height:44px}.tray .pixel-icon{width:29px;height:29px}
-.help-feedback{position:fixed;z-index:35;left:50%;bottom:calc(225px + var(--safe-b));transform:translateX(-50%);width:min(94vw,420px);display:flex;align-items:center;gap:6px;padding:10px 14px 10px 4px;border:1px solid #b59a78;border-radius:16px;background:#fffaf1f7;box-shadow:0 8px 24px #24192b30;pointer-events:none}.help-feedback>img{width:96px;height:96px;object-fit:contain;flex:none}.help-feedback b{font-size:15px}.help-feedback p{margin:5px 0;font-size:13px;line-height:1.5}.help-feedback small{color:#75536b;font-size:11px}.help-feedback.good{border-color:#aa7689}.help-feedback.wrong,.help-feedback.missed{border-color:#56658b}
-@media(min-width:700px){.topbar{padding:10px 24px}.panel{padding-inline:20px}.prep{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 16px}.prep>.primary{grid-column:1}.prep-actions{grid-column:2;grid-row:1/4}.prep>.nav{grid-column:1/-1}.sheet{padding:24px;max-height:92dvh}.dress-catalog{grid-template-columns:repeat(3,minmax(0,1fr))}.farm-scene{height:280px}.help-feedback{bottom:185px}}
-@media(max-height:700px){.title-art[style*="url"]{min-height:180px;height:32dvh}.dialog:has(.title-art){max-height:96dvh;overflow:auto}.panel{max-height:43dvh;overflow:auto}.help-feedback{bottom:43dvh}.help-feedback>img{width:72px;height:72px}}
+@media(min-width:700px){.topbar{padding:10px 24px}.panel{padding-inline:20px}.prep{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 16px}.prep>.primary{grid-column:1}.prep-actions{grid-column:2;grid-row:1/4}.prep>.nav{grid-column:1/-1}.sheet{padding:24px;max-height:92dvh}.dress-catalog{grid-template-columns:repeat(3,minmax(0,1fr))}.farm-scene{height:280px}}
+@media(max-height:700px){.title-art[style*="url"]{min-height:180px;height:32dvh}.dialog:has(.title-art){max-height:96dvh;overflow:auto}.panel{max-height:43dvh;overflow:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.shake{transform:none}}
 
 /* 담당자 배너: 한 곳에서만 정의한다. 모바일은 140px 이하로 묶어 아래 조작부를 밀지 않는다. */
@@ -88,3 +87,6 @@ button[aria-disabled="true"]{opacity:.55;cursor:default}
 .exchange-preview small{grid-column:1/-1;color:#7b6a58}
 .exchange-go{min-height:48px;font-size:16px}
 .exchange-debt{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#f2eadc}
+
+.cafe-help-result{display:flex;align-items:center;gap:8px;padding:5px 9px;background:#fff8ec;border:1px solid #b59a78;border-radius:8px;color:#4f3842}
+.cafe-help-result .pixel-icon{width:38px;height:42px;object-fit:contain;flex:none}.cafe-help-result b{font-size:12px}.cafe-help-result p{margin:2px 0;font-size:12px;line-height:1.35}.cafe-help-result small{font-size:10px;color:#75536b}

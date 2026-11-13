@@ -1,5 +1,5 @@
 import { cheerOnServe } from './fans.js';
-import {trafficStep,cafeActors,guestOnChair,ACTOR_GAP} from './cafe-traffic.js';
+import {trafficStep,cafeActors,guestOnChair,entranceBusy} from './cafe-traffic.js';
 import {yeoniEffects} from './yeoni-growth.js';
 import {maybeDemand} from './counter-demand.js';
 import {cafeCapacity,assignedHosts} from './capacity.js';
@@ -100,8 +100,8 @@ function goalFoot(grid,e,to){
 }
 
 // 다른 손님의 의자 바로 옆과 앞뒤를 지나는 길은 몸통을 가린다. 빈 의자는 통로를 제한하지 않는다.
-function occupiedSeatAisle(state, walker){
-  const avoid=new Set();
+function occupiedSeatAisle(state, walker, reserved){
+  const avoid=new Set(reserved);
   for(const t of state.tables){
     const c=state.customers[t.customerId];
     if(c===walker||!guestOnChair(t,c))continue;
@@ -110,17 +110,58 @@ function occupiedSeatAisle(state, walker){
       if(inBounds(x,y))avoid.add(y*GRID.cols+x);
     }
   }
+  // 포장 손님은 의자가 없어도 대기하는 동안 같은 자리를 쓴다.
+  for(const c of Object.values(state.customers)){
+    if(c===walker||!c.takeawaySpot||c.enterWaiting||c.path?.length||!(c.state==='waiting_food'||c.checkoutWaiting))continue;
+    const x=Math.floor(c.x),y=Math.floor(c.y);
+    for(let dy=-1;dy<=1;dy++)if(inBounds(x,y+dy))avoid.add((y+dy)*GRID.cols+x);
+  }
+  if(walker.state==='entering'&&Object.values(state.customers).some(c=>c.state==='checkout')){
+    const {x,y}=cafeSpots(state).checkout;
+    for(let dy=-1;dy<=1;dy++)if(inBounds(x,y+dy))avoid.add((y+dy)*GRID.cols+x);
+  }
   return avoid;
 }
 function setPath(state, e, to, opts) {
   const grid=getGrid(state),from={x:Math.floor(e.x),y:Math.floor(e.y)};
-  const avoid=state.staff?.[e.id]===e?grid.seatAisle:occupiedSeatAisle(state,e);
-  const p=(avoid.size && findPath(grid,from,to,{...opts,avoid})) || findPath(grid,from,to,opts);
+  const staff=state.staff?.[e.id]===e;
+  const avoid=staff?grid.seatAisle:null;
+  // 접대 왕복은 손님이 앉은 의자의 옆도 비워 둔다. 좁은 배치에서는 기존 통로로 간다.
+  let p;
+  if(!staff||e.job?.kind==='host'||e.job?.kind==='home'){
+    const occupied=occupiedSeatAisle(state,e,avoid);
+    if(occupied.size)p=findPath(grid,from,to,{...opts,avoid:occupied});
+  }
+  // 퇴장 손님이 가까운 문을 두고 홀 전체를 도는 경로는 피한다.
+  if(e.state==='leaving'&&p&&p.length>Math.abs(from.x-to.x)+Math.abs(from.y-to.y)+4)p=null;
+  if(!p&&avoid)p=findPath(grid,from,to,{...opts,avoid});
+  if(!p)p=findPath(grid,from,to,opts);
   e.path = p || []; // 검증된 배치에서는 항상 길이 있다. 없으면 제자리 도착으로 처리해 진행이 멈추지 않게 한다.
   const end=goalFoot(grid,e,to);
   if (p && !p.length && Math.hypot(e.x-end.x,e.y-end.y)>.025)e.path=[[to.x,to.y]];
   e.moving = true;
   e.trafficWait = 0; e.trafficBest = Infinity; e.trafficGhost = 0;
+  delete e.nextDetourAt;
+}
+
+// 입장 중 정면으로 막히면 다음 칸을 억지로 통과하기 전에 옆 통로를 찾는다.
+function detourAtCrossing(state,e,grid,actors){
+ if(!['entering','leaving'].includes(e.state)||(e.trafficWait||0)<300||state.shift.elapsedMs<(e.nextDetourAt||0))return;
+ e.nextDetourAt=state.shift.elapsedMs+800;
+ const from={x:Math.floor(e.x),y:Math.floor(e.y)},[x,y]=e.path.at(-1);
+ const avoid=occupiedSeatAisle(state,e);
+ for(const a of actors){
+  if(a===e||Math.abs(a.x-e.x)>2||Math.abs(a.y-e.y)>3)continue;
+  // 지나가는 사람의 발과 머리에 걸친 칸을 건너뛴다. 막다른 길에서는 기존 경로를 유지한다.
+  for(let cy=Math.floor(a.y)-2;cy<=Math.floor(a.y)+2;cy++){
+   for(let cx=Math.floor(a.x)-1;cx<=Math.floor(a.x)+1;cx++){
+    if(inBounds(cx,cy)&&Math.abs(cx+.5-a.x)<1.15&&Math.abs(cy+.5-a.y)<1.85)avoid.add(cy*GRID.cols+cx);
+   }
+  }
+ }
+ const path=findPath(grid,from,{x,y},{avoid,goalBlocked:true});
+ if(!path?.length||path[0][0]===e.path[0][0]&&path[0][1]===e.path[0][1])return;
+ e.path=path;e.trafficWait=0;e.trafficBest=Infinity;e.trafficGhost=0;
 }
 
 // 길을 비켜 주다 서로 막히면(같은 칸을 향하거나 좁은 길목에서 마주 서면) 아무도 못 움직인다.
@@ -128,18 +169,24 @@ function setPath(state, e, to, opts) {
 const remainOf=e=>e.path.length?Math.hypot(e.path[0][0]+.5-e.x,e.path[0][1]+.5-e.y)+e.path.length-1:0;
 function moveAlong(state,e,dt,tilesPerS) {
  if(!e.path.length){const arrived=!!e.moving;e.moving=false;e.trafficGhost=0;return arrived;}
+ const staff=state.staff?.[e.id]===e,grid=getGrid(state),visible=cafeActors(state);
+ detourAtCrossing(state,e,grid,visible);
  if(e.trafficGhost&&e.path.length<e.trafficGhost)e.trafficGhost=0;
  if(!e.trafficGhost&&e.path.length&&(e.trafficWait||0)>=TEMP.TRAFFIC_YIELD_MS)e.trafficGhost=e.path.length;
- const staff=state.staff?.[e.id]===e,grid=getGrid(state);
  // 좁은 통로의 양쪽 보행자는 서로 비켜도, 예약된 의자에 앉은 손님은 자리를 양보할 수 없다.
- const actors=e.trafficGhost?state.tables.filter(t=>guestOnChair(t,state.customers[t.customerId])).map(t=>state.customers[t.customerId]):cafeActors(state);
+ const hostWalk=e.job?.kind==='host'||e.job?.kind==='home';
+ const actors=e.trafficGhost?visible.filter(c=>
+   (hostWalk||e.state==='leaving'||e.state==='checkout')&&c.state==='entering'||
+   e.state==='entering'&&(c.state==='leaving'||c.state==='checkout')||guestOnChair(tableByNo(state,c.tableNo),c)):visible;
  let dist=tilesPerS*dt/1000;
  while(dist>1e-6&&e.path.length){
   const [tx,ty]=e.path[0],target=e.path.length===1?goalFoot(grid,e,{x:tx,y:ty}):{x:tx+.5,y:ty+.5},d=Math.hypot(target.x-e.x,target.y-e.y);
   if(e.path.length>1&&d<(staff ? .16 : .8)){e.path.shift();continue;}
   if(d<.025){e.x=target.x;e.y=target.y;e.path.shift();continue;}
   const here={x:Math.floor(e.x),y:Math.floor(e.y)},last=e.path.length===1;
-  const next=trafficStep(e,target,Math.min(dist,.08),actors,(x,y)=>{const gx=Math.floor(x),gy=Math.floor(y);return grid.walkable(gx,gy)||(gx===here.x&&gy===here.y)||(last&&gx===tx&&gy===ty);});
+  // 양옆이 모두 막힌 경우에는 몸통 여백만 줄이고 발 충돌은 계속 검사한다.
+  const clearSight=(e.trafficWait||0)<TEMP.TRAFFIC_YIELD_MS*2;
+  const next=trafficStep(e,target,Math.min(dist,.08),actors,(x,y)=>{const gx=Math.floor(x),gy=Math.floor(y);return grid.walkable(gx,gy)||(gx===here.x&&gy===here.y)||(last&&gx===tx&&gy===ty);},clearSight);
   if(!next)break;
   const dx=next.x-e.x,dy=next.y-e.y,moved=Math.hypot(dx,dy);
   e.facing=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
@@ -721,7 +768,7 @@ function takeawaySpot(state){
 
 export function spawnCustomer(state, spec) {
   const entrance=cafeSpots(state).entrance;
-  const enterWaiting=cafeActors(state).some(a=>Math.hypot(a.x-entrance.x-.5,a.y-entrance.y-.5)<ACTOR_GAP);
+  const enterWaiting=entranceBusy(state,entrance);
   if (!state.hostbar.open && spec.kind === 'nomination') spec = { ...spec, kind: 'regular', nominee: null };
   const empty = state.tables.filter(t => t.state === 'empty');
   const takeaway=spec.kind==='takeaway';
@@ -769,19 +816,38 @@ export const foodPatienceMs=state=>TEMP.FOOD_PATIENCE_MS*(1+bondFx(state).patien
 export function checkoutQueue(state){
  return Object.values(state.customers).filter(c=>c.state==='checkout').sort((a,b)=>(a.checkoutJoinedAt??0)-(b.checkoutJoinedAt??0)||a.id.localeCompare(b.id,undefined,{numeric:true}));
 }
+// 발이 한 칸 차이여도 앞사람 뒤에 줄을 서면 얼굴을 가린다. 카운터의 실제 발 기준점을 쓴다.
+const crowdAtCounter=(a,b)=>Math.abs(a.x-b.x)<1&&Math.abs(a.y-b.y)<1.8;
+function checkoutSlots(grid){
+ if(grid.checkoutSlots)return grid.checkoutSlots;
+ const {layout}=grid,front=layout.spots.checkout;
+ const candidates=layout.queue?.slice(1)??(findPath(grid,front,layout.spots.entrance)||[]).filter((_,i)=>i%2===1).map(([x,y])=>({x,y}));
+ const slots=[front],feet=[counterFoot(layout,'checkout')];
+ for(const slot of candidates){
+  const point={x:slot.x+.5,y:slot.y+.5};
+  if(feet.some(p=>crowdAtCounter(p,point)))continue;
+  slots.push(slot);feet.push(point);
+ }
+ grid.checkoutSlots=slots;
+ return slots;
+}
 function arrangeCheckout(state){
  const queue=checkoutQueue(state);
  if(!queue.length)return;
- const grid=getGrid(state),layout=grid.layout;
- // 고정 대기열은 길찾기가 필요 없다. 옛 계산대의 대기열도 같은 배치에서 한 번만 구한다.
- const slots=layout.queue||(grid.checkoutSlots??=[layout.spots.checkout,...(findPath(grid,layout.spots.checkout,layout.spots.entrance)||[]).filter((_,i)=>i%2===1).map(([x,y])=>({x,y}))]);
+ const grid=getGrid(state),slots=checkoutSlots(grid),counter=counterFoot(grid.layout,'checkout');
+ const departing=Object.values(state.customers).some(c=>c.state==='leaving'&&state.visits[c.visitId]?.paid&&crowdAtCounter(c,counter));
+ // 같은 통로를 반대로 걸을 손님이 이미 들어왔다면, 의자에서 일어나기 전에 먼저 보낸다.
+ const arrivals=Object.values(state.customers).filter(c=>c.state==='entering'&&!c.enterWaiting);
  queue.forEach((c,i)=>{
   const ahead=queue[i-1];
   const target=ahead?.checkoutTarget&&goalFoot(grid,ahead,ahead.checkoutTarget);
-  if(ahead&&(!target||Math.hypot(ahead.x-target.x,ahead.y-target.y)>.1)){c.checkoutWaiting=true;c.path=[];delete c.checkoutTarget;return;}
-  if(cafeLayout(state).queue&&i>=slots.length){c.checkoutWaiting=true;c.path=[];delete c.checkoutTarget;return;}
+  const sharingAisle=c.standing&&arrivals.some(a=>Math.abs(a.x-c.x)<2&&Math.abs(a.y-c.y)<4||
+    a.path.some(([x,y])=>Math.abs(x+.5-c.x)<=2&&Math.abs(y+.5-c.y)<=1));
+  if(i>=slots.length||(!i&&departing)||sharingAisle||ahead&&(!target||Math.hypot(ahead.x-target.x,ahead.y-target.y)>.1)){
+   c.checkoutWaiting=true;c.path=[];delete c.checkoutTarget;return;
+  }
   if(c.checkoutWaiting){c.checkoutWaiting=false;if(c.standing){c.standing.at=state.shift.elapsedMs;c.standing.until=state.shift.elapsedMs+640;}}
-  if(c.standing&&state.shift.elapsedMs<c.standing.until)return;const goal=slots[Math.min(i,slots.length-1)];
+  if(c.standing&&state.shift.elapsedMs<c.standing.until)return;const goal=slots[i];
   if(c.checkoutTarget?.x!==goal.x||c.checkoutTarget?.y!==goal.y){c.checkoutTarget={...goal};setPath(state,c,goal);c.payAt=null;}
  });
  return queue[0]?.id;
@@ -789,7 +855,7 @@ function arrangeCheckout(state){
 export function stepCustomers(state, dt, hooks) {
   const now = state.shift.elapsedMs, payingId=arrangeCheckout(state);
   for (const c of Object.values(state.customers)) {
-    if(c.enterWaiting){const en=cafeSpots(state).entrance;if(cafeActors(state).some(a=>a!==c&&Math.hypot(a.x-en.x-.5,a.y-en.y-.5)<ACTOR_GAP))continue;c.enterWaiting=false;}
+    if(c.enterWaiting){if(entranceBusy(state,cafeSpots(state).entrance,c))continue;c.enterWaiting=false;}
     if(c.checkoutWaiting)continue;
     if(c.standing){
       if(now<c.standing.until)continue;
