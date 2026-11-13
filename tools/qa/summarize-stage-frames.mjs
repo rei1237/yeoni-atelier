@@ -66,7 +66,9 @@ for(const file of (await readdir(dir)).sort()){
   const startFrames=click?r.rows.filter(f=>f.start>=click.time && f.start<firstThrow.time):[];
   const cheerTotals=r.floaters.reduce((n,[,count])=>n+count,0);
   runs.push({version,round:+round,mode,view:r.view,ua:r.ua,from:r.from,ms:+(r.to-r.from).toFixed(1),initial:r.initial,elapsed:r.elapsed,focus:r.focus,
-    events:r.markers,floaters:r.floaters,stageSizes:r.sizes,peopleAtEnd:r.people,longTasks:r.long,longFrames:r.longFrames,watchdog:r.rows.filter(f=>f.timer).length,
+    events:r.markers,floaters:r.floaters,stageSizes:r.sizes,peopleAtEnd:r.people,longTasks:r.long,
+    longFrameCount:r.longFrames.length,longFrames:[...r.longFrames].sort((a,b)=>b.ms-a.ms).slice(0,5),
+    browserCadence:quantiles(r.intervals.map(([,ms])=>ms)),watchdog:r.rows.filter(f=>f.timer).length,
     cheerTotals,openingImages:quantiles(startFrames.map(f=>f.images)),
     finalGold:off?.gold,finalFans:off?.fans,
     edges:{first:+(r.rows[0].start-r.from).toFixed(2),tail:+(r.to-r.rows.at(-1).start).toFixed(2)},
