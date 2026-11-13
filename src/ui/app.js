@@ -792,6 +792,7 @@ function countUpSettlement(){
 
 function render(force = false) {
   const now = performance.now();
+  if (!force && now - lastUi < 200) return;
   document.body.dataset.mode=state?.mode||'title';
   document.body.dataset.editing=state?.interior?.draft?'true':'false';
   document.body.dataset.cafeFocus=['prep','shift'].includes(state?.mode)&&!state.interior.draft?'true':'false';
@@ -800,7 +801,6 @@ function render(force = false) {
   if(huntFullscreenEnds(state,ui,!!document.fullscreenElement)){ui.huntFullscreen=false;document.exitFullscreen?.()?.catch?.(()=>{});}
   document.getElementById('app').hidden=!!ui.screen;
   const world=document.getElementById('world-screen');world.hidden=!ui.screen;
-  if (!force && now - lastUi < 200) return;
   morph(world,worldScreenHtml(state,ui));
   lastUi = now;
   if (state && ui.selectedSlot != null && !state.tray[ui.selectedSlot]) ui.selectedSlot = null;
@@ -808,8 +808,11 @@ function render(force = false) {
   morph(el.topbar, topbarHtml(state, ui));
   morph(el.panel, panelHtml(state, ui));
   morph(el.bubbles, state?.mode === 'shift' || state?.mode === 'hunt' ? bubblesHtml(ui) : '');
-  morph(el.hits, hitsHtml(state, view, ui)+tableBadgesHtml(state,view)+tablePopHtml(state,view,ui));
-  ui.tagAvoid=state&&state.mode!=='hunt'?domTagAvoid():null;
+  // 방어 시트가 입력을 받는 동안 뒷면 테이블의 HTML과 배지 위치를 다시 계산할 필요가 없다.
+  if(ui.sheet?.kind!=='defense'){
+    morph(el.hits, hitsHtml(state, view, ui)+tableBadgesHtml(state,view)+tablePopHtml(state,view,ui));
+    ui.tagAvoid=state&&state.mode!=='hunt'?domTagAvoid():null;
+  }
   const hunting=state?.mode==='hunt', h=state?.hunt;
   // 보스곡은 서한비(검은 호랑이) 전용. 일반 단계 보스는 깊이별 사냥곡
   const hanbiAlive=hunting&&getHuntWorld(state)?.enemies.items.slice(0,getHuntWorld(state).enemies.count).some(e=>e.type==='boss_hanbi');
@@ -857,6 +860,7 @@ function draw(t) {
 // ── 프레임 루프(숨김/페이지 이탈 시 일시정지·저장)
 let last = null, autosaveAcc = 0;
 const loop = createFrameLoop({
+  liveFallback:()=>state?.mode==='shift'&&!state.paused&&!ui.gameRoom&&!novelActive()&&ui.sheet?.kind!=='tutorial',
   reset: () => { last = null; },
   onSuspend: () => {
     if (state && (state.mode === 'shift' || state.mode === 'hunt') && !state.paused) dispatch(state, { type: 'pause' });

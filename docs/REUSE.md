@@ -13,7 +13,7 @@
 
 | 원본 | 이 프로젝트 | 방식 |
 | --- | --- | --- |
-| `src/core/frame-loop.js` | [src/core/frame-loop.js](../src/core/frame-loop.js) | 그대로 이식(동작 변경 없음). 숨김·BFCache 정지, 복귀 시 시계 리셋 |
+| `src/core/frame-loop.js` | [src/core/frame-loop.js](../src/core/frame-loop.js) | 숨김·BFCache 정지 및 복귀 시 시계 리셋 유지. 전경 영업의 rAF 지연 시에만 타이머로 프레임 보완(2026-11-13) |
 | `src/core/pool.js` | [src/core/pool.js](../src/core/pool.js) | 그대로 이식. 사냥의 적·탄·드롭에 사용 |
 | `src/core/input.js` | [src/core/joystick.js](../src/core/joystick.js) | 변형 이식(아래 참고) |
 

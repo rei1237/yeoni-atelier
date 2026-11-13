@@ -746,8 +746,11 @@ export function checkoutQueue(state){
  return Object.values(state.customers).filter(c=>c.state==='checkout').sort((a,b)=>(a.checkoutJoinedAt??0)-(b.checkoutJoinedAt??0)||a.id.localeCompare(b.id,undefined,{numeric:true}));
 }
 function arrangeCheckout(state){
- const queue=checkoutQueue(state),grid=getGrid(state),route=findPath(grid,cafeSpots(state).checkout,cafeSpots(state).entrance)||[];
- const slots=cafeLayout(state).queue||[cafeSpots(state).checkout,...route.filter((_,i)=>i%2===1).map(([x,y])=>({x,y}))];
+ const queue=checkoutQueue(state);
+ if(!queue.length)return;
+ const grid=getGrid(state),layout=grid.layout;
+ // 고정 대기열은 길찾기가 필요 없다. 옛 계산대의 대기열도 같은 배치에서 한 번만 구한다.
+ const slots=layout.queue||(grid.checkoutSlots??=[layout.spots.checkout,...(findPath(grid,layout.spots.checkout,layout.spots.entrance)||[]).filter((_,i)=>i%2===1).map(([x,y])=>({x,y}))]);
  queue.forEach((c,i)=>{
   const ahead=queue[i-1];
   const target=ahead?.checkoutTarget&&goalFoot(grid,ahead,ahead.checkoutTarget);

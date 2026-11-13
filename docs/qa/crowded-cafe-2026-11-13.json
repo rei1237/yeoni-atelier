@@ -1,0 +1,302 @@
+{
+  "cafe after": {
+    "samples": 684,
+    "raf": {
+      "p50": 33.3,
+      "p95": 33.5,
+      "max": 33.6
+    },
+    "updates": {
+      "p50": 33.3,
+      "p95": 33.8,
+      "max": 34.9
+    },
+    "cpu": {
+      "p50": 2.4,
+      "p95": 8.3,
+      "max": 15.7
+    },
+    "images": 118,
+    "longTasks": 0,
+    "guard": 0,
+    "rounds": [
+      {
+        "n": 1,
+        "frames": 228,
+        "rafMax": 33.6,
+        "updateMax": 34.4,
+        "cpuMax": 14.4,
+        "advanced": 7524,
+        "guard": 0
+      },
+      {
+        "n": 2,
+        "frames": 228,
+        "rafMax": 33.5,
+        "updateMax": 34.9,
+        "cpuMax": 13.7,
+        "advanced": 7524,
+        "guard": 0
+      },
+      {
+        "n": 3,
+        "frames": 228,
+        "rafMax": 33.6,
+        "updateMax": 34.9,
+        "cpuMax": 15.7,
+        "advanced": 7524,
+        "guard": 0
+      }
+    ]
+  },
+  "defense after": {
+    "samples": 635,
+    "raf": {
+      "p50": 33.3,
+      "p95": 40.1,
+      "max": 799
+    },
+    "updates": {
+      "p50": 33.4,
+      "p95": 50,
+      "max": 106.7
+    },
+    "cpu": {
+      "p50": 0.8,
+      "p95": 4.9,
+      "max": 12.4
+    },
+    "images": 0,
+    "longTasks": 0,
+    "guard": 25,
+    "rounds": [
+      {
+        "n": 1,
+        "frames": 211,
+        "rafMax": 772.7,
+        "updateMax": 92.3,
+        "cpuMax": 6.1,
+        "advanced": 7584,
+        "guard": 9
+      },
+      {
+        "n": 2,
+        "frames": 211,
+        "rafMax": 770.2,
+        "updateMax": 91.8,
+        "cpuMax": 8.1,
+        "advanced": 7531,
+        "guard": 8
+      },
+      {
+        "n": 3,
+        "frames": 213,
+        "rafMax": 799,
+        "updateMax": 106.7,
+        "cpuMax": 12.4,
+        "advanced": 7550,
+        "guard": 8
+      }
+    ]
+  },
+  "stage after": {
+    "samples": 681,
+    "raf": {
+      "p50": 33.3,
+      "p95": 40.1,
+      "max": 70
+    },
+    "updates": {
+      "p50": 33.4,
+      "p95": 40.2,
+      "max": 69.7
+    },
+    "cpu": {
+      "p50": 2.7,
+      "p95": 8.6,
+      "max": 16.3
+    },
+    "images": 274,
+    "longTasks": 0,
+    "guard": 0,
+    "rounds": [
+      {
+        "n": 1,
+        "frames": 229,
+        "rafMax": 33.5,
+        "updateMax": 36.8,
+        "cpuMax": 12.5,
+        "advanced": 7557,
+        "guard": 0
+      },
+      {
+        "n": 2,
+        "frames": 226,
+        "rafMax": 50.1,
+        "updateMax": 50.5,
+        "cpuMax": 16.3,
+        "advanced": 7526,
+        "guard": 0
+      },
+      {
+        "n": 3,
+        "frames": 226,
+        "rafMax": 70,
+        "updateMax": 69.7,
+        "cpuMax": 13.9,
+        "advanced": 7514,
+        "guard": 0
+      }
+    ]
+  },
+  "cafe before": {
+    "samples": 682,
+    "raf": {
+      "p50": 33.3,
+      "p95": 33.5,
+      "max": 50
+    },
+    "updates": {
+      "p50": 33.3,
+      "p95": 33.8,
+      "max": 50.5
+    },
+    "cpu": {
+      "p50": 3.3,
+      "p95": 8.3,
+      "max": 15.4
+    },
+    "images": 597,
+    "longTasks": 0,
+    "guard": 0,
+    "rounds": [
+      {
+        "n": 1,
+        "frames": 228,
+        "rafMax": 33.6,
+        "updateMax": 35.2,
+        "cpuMax": 12.3,
+        "advanced": 7524,
+        "guard": 0
+      },
+      {
+        "n": 2,
+        "frames": 227,
+        "rafMax": 50,
+        "updateMax": 50.5,
+        "cpuMax": 11.6,
+        "advanced": 7525,
+        "guard": 0
+      },
+      {
+        "n": 3,
+        "frames": 227,
+        "rafMax": 50,
+        "updateMax": 50.5,
+        "cpuMax": 15.4,
+        "advanced": 7558,
+        "guard": 0
+      }
+    ]
+  },
+  "defense before": {
+    "samples": 528,
+    "raf": {
+      "p50": 33.3,
+      "p95": 40.1,
+      "max": 1010
+    },
+    "updates": {
+      "p50": 33.3,
+      "p95": 40.3,
+      "max": 1010.6
+    },
+    "cpu": {
+      "p50": 1,
+      "p95": 6.7,
+      "max": 10.8
+    },
+    "images": 0,
+    "longTasks": 0,
+    "guard": 0,
+    "rounds": [
+      {
+        "n": 1,
+        "frames": 200,
+        "rafMax": 776.8,
+        "updateMax": 777.4,
+        "cpuMax": 10.8,
+        "advanced": 6999,
+        "guard": 0
+      },
+      {
+        "n": 2,
+        "frames": 200,
+        "rafMax": 790,
+        "updateMax": 790.4,
+        "cpuMax": 10.1,
+        "advanced": 6967,
+        "guard": 0
+      },
+      {
+        "n": 3,
+        "frames": 128,
+        "rafMax": 1010,
+        "updateMax": 1010.6,
+        "cpuMax": 9.8,
+        "advanced": 4764,
+        "guard": 0
+      }
+    ]
+  },
+  "stage before": {
+    "samples": 684,
+    "raf": {
+      "p50": 33.3,
+      "p95": 33.5,
+      "max": 49.9
+    },
+    "updates": {
+      "p50": 33.3,
+      "p95": 33.9,
+      "max": 49.7
+    },
+    "cpu": {
+      "p50": 3.9,
+      "p95": 9.5,
+      "max": 19.3
+    },
+    "images": 753,
+    "longTasks": 0,
+    "guard": 0,
+    "rounds": [
+      {
+        "n": 1,
+        "frames": 229,
+        "rafMax": 33.7,
+        "updateMax": 35.2,
+        "cpuMax": 14.2,
+        "advanced": 7557,
+        "guard": 0
+      },
+      {
+        "n": 2,
+        "frames": 228,
+        "rafMax": 49.9,
+        "updateMax": 49.7,
+        "cpuMax": 15.5,
+        "advanced": 7757,
+        "guard": 0
+      },
+      {
+        "n": 3,
+        "frames": 227,
+        "rafMax": 49.9,
+        "updateMax": 49.4,
+        "cpuMax": 19.3,
+        "advanced": 7523,
+        "guard": 0
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import {drawCafeFloor} from './cafe-floor.js';
 import {catCafeActive} from '../game/cat-cafe-rules.js';
 import {customerPose} from './customer-pose.js';
 import {cookingPose,staffCookingPose} from './cooking-pose.js';
@@ -96,18 +97,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
   const luxurious=atmosphere(state)>=20;
   const backdrop=imageFor((REMODELS[exteriorOf(state).theme]||REMODELS.original).interior);
   if(backdrop&&v.cols===12&&v.rows===16)ctx.drawImage(backdrop,v.ox-T*1.1,v.oy-T*3,T*14.2,T*19);
-  // 바닥
-  if(!(backdrop && v.cols===12 && v.rows===16 && !state.interior.draft)) for (let y = 0; y < v.rows; y++) for (let x = 0; x < v.cols; x++) {
-    const p = P(x, y);
-    ctx.fillStyle = y === 0 ? '#e8dbc8' : '#f3e8d9';
-    ctx.fillRect(p.x,p.y,T+.5,T+.5);
-    ctx.globalAlpha = y === 0 ? .5 : .22;
-    const tiled = drawObjectImage(ctx, 'tiles', y === 0 ? 'cafe_wall' : 'cafe_floor', p.x, p.y, T, T);
-    ctx.globalAlpha = 1;
-    if (tiled) continue;
-    ctx.fillStyle = y === 0 ? '#e9dccb' : (x + y) % 2 ? '#f6ead9' : '#f1e2cd';
-    ctx.fillRect(p.x, p.y, T + 0.5, T + 0.5);
-  }
+  if(!(backdrop && v.cols===12 && v.rows===16 && !state.interior.draft))drawCafeFloor(ctx,v);
   // 증축 경계와 안내판은 가구 편집 중에만 표시한다.
   const open = state.interior.areas || [];
   for (const a of (state.interior.draft && opts.showAreas ? AREAS : [])) {
@@ -173,9 +163,9 @@ export function drawCafe(ctx, state, v, opts = {}) {
     const def=FURNITURE[f.defId];if(isFloorDef(def))continue;
     if(def.chair){const p=P(f.x,f.y);pieces.push({depth:f.y+.65,paint:()=>drawChair(ctx,p,T,f.rot,luxurious)});if((state.tables||[]).some(tb=>tb.chairUid===f.uid&&tb.customerId))pieces.push({depth:f.y+.94,paint:()=>drawChairBack(ctx,p,T,f.rot)});continue;}
     if(!def.table){const cells=furnitureCells(f);pieces.push({depth:Math.max(...cells.map(c=>c.y))+1,paint:()=>{if(!drawWhole(ctx,f,P,T))for(const c of cells)drawDecor(ctx,f.defId,def,P(c.x,c.y),T);}});continue;}
-    const footprint=furnitureCells(f);if(def.table&&footprint.filter(c=>c.kind==='table').length>1){const box=cellsBox(footprint.map(c=>[c.x,c.y])),p=P(box.x,box.y),k=(Math.max(box.w,box.h)+.9)/1.9;pieces.push({depth:box.y+box.h+.1,paint:()=>drawTable(ctx,state,{x:p.x+(box.w-k)*T/2,y:p.y+(box.h-k)*T/2},T*k,f,tablesByUid.get(f.uid),t)});continue;}
+    const footprint=furnitureCells(f);if(def.table&&footprint.filter(c=>c.kind==='table').length>1){const box=cellsBox(footprint.map(c=>[c.x,c.y])),p=P(box.x,box.y),k=(Math.max(box.w,box.h)+.9)/1.9;pieces.push({depth:box.y+box.h+.1,paint:()=>drawTable(ctx,state,{x:p.x+(box.w-k)*T/2,y:p.y+(box.h-k)*T/2},T*k,f,tablesByUid.get(f.uid),t,luxurious)});continue;}
     for(const c of footprint){const p=P(c.x,c.y);
-      if(c.kind==='table')pieces.push({depth:c.y+1.1,paint:()=>drawTable(ctx,state,p,T,f,tablesByUid.get(f.uid),t)});
+      if(c.kind==='table')pieces.push({depth:c.y+1.1,paint:()=>drawTable(ctx,state,p,T,f,tablesByUid.get(f.uid),t,luxurious)});
       else if(c.kind==='chair')pieces.push({depth:c.y+.65,paint:()=>drawObjectImage(ctx,'objects',luxurious?'chair':'basic_chair',p.x-T*.18,p.y-T*.58,T*1.36,T*1.36)});
     }
   }
@@ -267,13 +257,13 @@ function staffName(state, id) {
   return id.startsWith('dev_') ? 'DEV' : personName(state,id);
 }
 
-function drawTable(ctx, state, p, T, f, tb, t) {
+function drawTable(ctx, state, p, T, f, tb, t, luxurious) {
   const visit = tb?.customerId ? state.visits[state.customers[tb.customerId]?.visitId] : null;
   if (visit?.fevered && state.fever.activeUntil != null) {
     ctx.fillStyle = `rgba(255,200,60,${0.35 + Math.sin(t / 150) * 0.15})`;
     ctx.beginPath(); ctx.arc(p.x + T / 2, p.y + T / 2, T * 0.72, 0, Math.PI * 2); ctx.fill();
   }
-  if (!drawObjectImage(ctx, 'objects', atmosphere(state)>=20?'table':'basic_table', p.x-T*.45, p.y-T*.45, T*1.9, T*1.9)) {
+  if (!drawObjectImage(ctx, 'objects', luxurious?'table':'basic_table', p.x-T*.45, p.y-T*.45, T*1.9, T*1.9)) {
     ctx.fillStyle = '#c79a6b';
     roundRect(ctx, p.x + T * 0.08, p.y + T * 0.12, T * 0.84, T * 0.76, T * 0.18); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(p.x + T * 0.14, p.y + T * 0.16, T * 0.72, T * 0.12);
