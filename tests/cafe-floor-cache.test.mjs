@@ -10,8 +10,10 @@ test('증축 바닥은 같은 시점에서 재사용하고 이동·확대·화�
  const view={tile:20,ox:0,oy:0,w:100,h:100,cols:20,rows:40};
  drawCafeFloor(ctx,view);const count=fills.length;assert.ok(count>0&&count<100);
  drawCafeFloor(ctx,view);assert.equal(fills.length,count);
+ canvas.height+=2;view.oy-=1;
+ drawCafeFloor(ctx,view);assert.equal(fills.length,count,'주문 표시 높이가 2px 바뀌어도 바닥은 그대로 쓴다');
  view.ox=-21;drawCafeFloor(ctx,view);assert.ok(fills.length>count);
  const p=fills.length;view.tile=30;drawCafeFloor(ctx,view);assert.ok(fills.length>p);
  const q=fills.length;canvas.width=200;dpr=2;drawCafeFloor(ctx,view);assert.ok(fills.length>q);
- assert.equal(created,1);assert.equal(copies,5);
+ assert.equal(created,1);assert.equal(copies,6);
 });
