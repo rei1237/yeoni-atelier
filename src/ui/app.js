@@ -868,8 +868,9 @@ function draw(t) {
   const draft = state.interior.draft;
   let problemUids;
   if (draft) problemUids = new Set(interiorPreview(state).problems.map(p => p.uid).filter(Boolean));
-  drawCafe(ctx, state, view, { selectedUid: draft?.selected ?? null, problemUids, focusArea: draft ? ui.decorArea : null, showAreas: draft && ui.decorTab==='expand', t, reducedMotion:motionPreference.matches, tagAvoid: ui.tagAvoid });
+  const occupied=drawCafe(ctx, state, view, { selectedUid: draft?.selected ?? null, problemUids, focusArea: draft ? ui.decorArea : null, showAreas: draft && ui.decorTab==='expand', t, reducedMotion:motionPreference.matches, tagAvoid: ui.tagAvoid });
   for (const tb of state.tables) tablePx[tb.no] = cellToPx(view, tb.table.x + 0.5, tb.table.y);
+  return occupied;
 }
 
 // ── 프레임 루프(숨김/페이지 이탈 시 일시정지·저장)
@@ -898,10 +899,10 @@ const loop = createFrameLoop({
       }
     }
     stepWorldTravel(raw);
-    draw(now);
+    const occupied=draw(now);
     if(state?.mode==='prep'&&!ui.screen&&!ui.sheet&&!state.interior.draft&&!novelActive())prepTalk(ui.talk??=newTalk(),state,performance.now());
     if(state?.mode==='shift'&&!ui.screen&&!ui.sheet&&!novelActive()){const k=shiftSituation(state);if(k)situationTalk(ui.talk??=newTalk(),state,k,performance.now(),Math.random());}
-    if(el.talk)syncTalk(el.talk,ui.screen?null:state,view,ui.talk??=newTalk(),performance.now(),{width:cssW,height:cssH});
+    if(el.talk)syncTalk(el.talk,ui.screen?null:state,view,ui.talk??=newTalk(),performance.now(),{width:cssW,height:cssH,occupied});
     render();
   },
 });

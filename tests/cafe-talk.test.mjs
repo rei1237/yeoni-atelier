@@ -52,6 +52,26 @@ test('겹치는 말풍선은 서로 비켜서고 화면 밖으로 나가지 않�
  assert.equal(out[0].moved,false);assert.equal(out[1].moved,true);
 });
 
+test('세로 화면에서 접대 말풍선과 답장이 인물·직원 이름표·주문을 가리지 않는다',()=>{
+ const occupied=[
+  {x:120,y:152,w:56,h:20},{x:265,y:152,w:36,h:20}, // 조리대의 두 이름표
+  {x:209,y:203,w:33,h:53},{x:242,y:213,w:26,h:47},{x:242,y:268,w:36,h:20},
+  {x:210,y:158,w:84,h:44},{x:210,y:375,w:84,h:44},
+ ];
+ const list=[{x:209,y:199,w:220,h:40},{x:72,y:440,w:220,h:56}];
+ const bounds={width:390,height:564,occupied},spots=placeBubbles(list,bounds);
+ assert.ok(spots[0].moved);
+ const obstacles=occupied.slice();
+ for(const [i,p] of spots.entries()){
+  assert.ok(p);
+  const {w,h}=list[i],top=p.y-h-10;
+  for(const o of obstacles)assert.ok(Math.abs(p.x-o.x)>=(w+o.w)/2||top>=o.y+o.h||p.y<=o.y);
+  obstacles.push({x:p.x,y:top,w,h:h+10});
+ }
+ assert.deepEqual(spots,placeBubbles(list,bounds));
+ assert.deepEqual(placeBubbles(list,{...bounds,occupied:[{x:195,y:0,w:390,h:564}]}),[null,null]);
+});
+
 test('오래 기다리는 손님이 있으면 직원이 먼저 짚고, 같은 상황은 간격을 둔다',()=>{
  const s=quietShift(),talk=newTalk();
  assert.equal(shiftSituation(s),null);

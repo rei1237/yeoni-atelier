@@ -1,9 +1,10 @@
 import {customerLook} from '../data/customer-looks.js';
 import {MENUS} from '../data/menus.js';
+import {guestOnChair} from '../game/cafe-traffic.js';
 // 실제 좌석에 도착한 손님만 앉힌다. 이동·결제 중에는 걷기 시트를 유지한다.
 export function occupiedChair(state,c){
- const table=state.tables?.find(t=>t.no===c.tableNo&&t.customerId===c.id),chair=table?.chair;
- return chair&&!c.path?.length&&Math.abs(c.x-chair.x-.5)<.08&&Math.abs(c.y-chair.y-.5)<.08?table:null;
+ const table=state.tables?.find(t=>t.no===c.tableNo);
+ return guestOnChair(table,c)?table:null;
 }
 export function customerPose(state,c,reducedMotion=false){
  const now=state.shift?.elapsedMs||0,look=customerLook(c);

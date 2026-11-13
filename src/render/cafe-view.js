@@ -223,7 +223,8 @@ export function drawCafe(ctx, state, v, opts = {}) {
   if(state.mode==='shift')drawStations(ctx,state,v);
   // 피할 자리: 화면이 실제 말풍선·확대 버튼 크기를 넘겨 주면(opts.tagAvoid) 그것을, 없으면 tableBadgesHtml 기준점과 최소 폭 44px로 어림한다
   const badges = opts.tagAvoid || (state.mode === 'shift' ? state.tables.filter(t => t.customerId || t.state === 'dirty' || t.state === 'cleaning').map(t => { const b = P(t.table.x + .5, t.table.y + .15); return { x: b.x, y: b.y - 44 - T * .35, w: 44, h: 46 }; }) : []);
-  if (!editing) drawNameTags(ctx,tags,T*1.8,[...badges,...bodies],v);
+  const occupied=[...badges,...bodies];
+  if (!editing) drawNameTags(ctx,tags,T*1.8,occupied,v);
 
   // 편집 표시: 선택 가구와 문제 가구
   if (editing) {
@@ -238,6 +239,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
       ctx.setLineDash([]);
     }
   }
+  return occupied; // 말풍선도 이번 프레임의 인물·이름표·주문 버튼을 피한다.
 }
 
 // 할 일 없이 선 연이는 정면(홀)을 본다. 계산 손님이 계산 자리에 섰거나 계산·인사 몸짓 중이면 상태 방향(계산대 쪽)을 쓴다. 그리는 방향만 바꾸고 상태는 그대로다.

@@ -32,6 +32,15 @@ test('영업 중 저장 → 이어하기: 같은 손님·같은 남은 시간, �
   assert.equal(r.shift.elapsedMs, s.shift.elapsedMs, '일시정지 중에는 흐르지 않는다');
 });
 
+test('단골 팁이 아직 없는 옛 저장은 빈 팁 장부로 이어진다',()=>{
+  const s=createGame();
+  assert.deepEqual(s.ledger.patronTips,{});
+  delete s.ledger.patronTips;
+  const r=roundTrip(s);
+  assert.deepEqual(r.ledger.patronTips,{});
+  assert.equal(r.gold,s.gold);
+});
+
 test('[자동 시계] 영업 도중 저장·복원해도 매출·팁·재료가 중복되지 않는다 (저장 없는 진행과 결과 동일)', () => {
   const run = withSaveAt => {
     let s = createGame();

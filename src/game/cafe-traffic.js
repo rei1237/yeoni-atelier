@@ -1,6 +1,11 @@
 // 발 위치의 최소 간격. 난수·렌더링과 독립된 결정론적 보행 회피.
 export const ACTOR_GAP=.64;
-export const cafeActors=s=>[...Object.values(s.staff||{}),...Object.values(s.customers||{})].filter(a=>!a.checkoutWaiting&&!a.enterWaiting);
+export const cafeActors=s=>[...Object.values(s.staff||{}),...Object.values(s.customers||{})].filter(a=>!a.enterWaiting);
+// 예약만 한 채 걸어가는 손님과 의자에 실제로 도착한 손님을 구분한다.
+export function guestOnChair(table,c){
+ const seat=table?.chair;
+ return !!(seat&&c&&table.customerId===c.id&&!c.enterWaiting&&!c.path?.length&&Math.abs(c.x-seat.x-.5)<.08&&Math.abs(c.y-seat.y-.5)<.08);
+}
 export function trafficStep(e,target,distance,actors,walkable){
  const dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy);if(d<1e-6)return {x:target.x,y:target.y};
  const step=Math.min(distance,d),ux=dx/d,uy=dy/d;

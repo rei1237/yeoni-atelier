@@ -1,5 +1,5 @@
 import { cheerOnServe } from './fans.js';
-import {trafficStep,cafeActors,ACTOR_GAP} from './cafe-traffic.js';
+import {trafficStep,cafeActors,guestOnChair,ACTOR_GAP} from './cafe-traffic.js';
 import {yeoniEffects} from './yeoni-growth.js';
 import {maybeDemand} from './counter-demand.js';
 import {cafeCapacity,assignedHosts} from './capacity.js';
@@ -22,7 +22,7 @@ import { MENUS, MENU_ORDER, INGREDIENTS, ingredientCostOf, legacyIngredientCostO
 import { GRID, SPOTS, FURNITURE, cafeSpots, cafeLayout, hostHomes, counterFoot } from '../data/layout.js';
 import { PEOPLE, STAFF_CREW } from '../data/companions.js';
 import { emit, nextId, usableHosts } from './state.js';
-import { buildGrid, findPath, tableGeometry } from './space.js';
+import { buildGrid, findPath, tableGeometry, inBounds } from './space.js';
 import { nextRandom, randRange, pick } from '../core/rng.js';
 import { bondFx } from '../data/bonds.js';
 import { changeStress, isResting } from './stress.js';
@@ -73,7 +73,7 @@ export function setupWorld(state) {
   for (const id of STAFF_CREW) state.staff[id] = mk(id, { ...crewHome[id] });
   for(const [id,home] of Object.entries(hostHomes(assignedHosts(state),grid.layout.spots))) state.staff[id]=mk(id,{...home});
   state.cafeLayoutVersion=counterVersion(state);
-  state.cafeAisleVersion=1;
+  state.cafeAisleVersion=2;
   if(state.shift)state.shift.staffIds=Object.keys(state.staff);
 }
 
@@ -95,11 +95,27 @@ function goalFoot(grid,e,to){
   const L=grid.layout;
   const role=e.state==='checkout'?'checkout':e.id==='yeoni'?'yeoniHome':null,p=role&&L.spots[role];
   if(p&&to.x===p.x&&to.y===p.y)return counterFoot(L,role);
+  if(e.job?.kind==='host')return {x:to.x+.5+(e.job.sideStep||0),y:to.y+.5};
   return {x:to.x+.5,y:to.y+.5};
+}
+
+// 다른 손님의 의자 바로 옆과 앞뒤를 지나는 길은 몸통을 가린다. 빈 의자는 통로를 제한하지 않는다.
+function occupiedSeatAisle(state, walker){
+  const avoid=new Set();
+  for(const t of state.tables){
+    const c=state.customers[t.customerId];
+    if(c===walker||!guestOnChair(t,c))continue;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const x=t.chair.x+dx,y=t.chair.y+dy;
+      if(inBounds(x,y))avoid.add(y*GRID.cols+x);
+    }
+  }
+  return avoid;
 }
 function setPath(state, e, to, opts) {
   const grid=getGrid(state),from={x:Math.floor(e.x),y:Math.floor(e.y)};
-  const p=(state.staff?.[e.id]===e && findPath(grid,from,to,{...opts,avoid:grid.seatAisle})) || findPath(grid,from,to,opts);
+  const avoid=state.staff?.[e.id]===e?grid.seatAisle:occupiedSeatAisle(state,e);
+  const p=(avoid.size && findPath(grid,from,to,{...opts,avoid})) || findPath(grid,from,to,opts);
   e.path = p || []; // 검증된 배치에서는 항상 길이 있다. 없으면 제자리 도착으로 처리해 진행이 멈추지 않게 한다.
   const end=goalFoot(grid,e,to);
   if (p && !p.length && Math.hypot(e.x-end.x,e.y-end.y)>.025)e.path=[[to.x,to.y]];
@@ -115,8 +131,8 @@ function moveAlong(state,e,dt,tilesPerS) {
  if(e.trafficGhost&&e.path.length<e.trafficGhost)e.trafficGhost=0;
  if(!e.trafficGhost&&e.path.length&&(e.trafficWait||0)>=TEMP.TRAFFIC_YIELD_MS)e.trafficGhost=e.path.length;
  const staff=state.staff?.[e.id]===e,grid=getGrid(state);
- // 좁은 곳에서 양보해도 직원이 착석 손님을 통과하지는 않는다.
- const actors=e.trafficGhost?(staff?Object.values(state.customers).filter(c=>!c.enterWaiting&&!c.path?.length&&['thinking','requesting','waiting_food','eating','hosted'].includes(c.state)&&c.tableNo>0):[]):cafeActors(state);
+ // 좁은 통로의 양쪽 보행자는 서로 비켜도, 예약된 의자에 앉은 손님은 자리를 양보할 수 없다.
+ const actors=e.trafficGhost?state.tables.filter(t=>guestOnChair(t,state.customers[t.customerId])).map(t=>state.customers[t.customerId]):cafeActors(state);
  let dist=tilesPerS*dt/1000;
  while(dist>1e-6&&e.path.length){
   const [tx,ty]=e.path[0],target=e.path.length===1?goalFoot(grid,e,{x:tx,y:ty}):{x:tx+.5,y:ty+.5},d=Math.hypot(target.x-e.x,target.y-e.y);
@@ -518,11 +534,19 @@ export function sendHostToTable(state, personId, tableNo) {
   if(['deliver','clean'].includes(s.job?.kind))return;
   const t = tableByNo(state, tableNo);
   if(!t?.chair)return;
-  s.job = { kind: 'host', tableNo, stage: 'toTable' };
   const grid=getGrid(state);
-  const beside=[1,-1].map(dx=>({x:t.chair.x+dx,y:t.chair.y}))
-    .filter(p=>grid.walkable(p.x,p.y)&&findPath(grid,{x:Math.floor(s.x),y:Math.floor(s.y)},p))
-    .sort((a,b)=>Number(grid.seatAisle.has(a.y*GRID.cols+a.x))-Number(grid.seatAisle.has(b.y*GRID.cols+b.x)))[0];
+  const otherHosts=Object.values(state.staff).filter(a=>a!==s&&a.job?.kind==='host').map(a=>{
+    const dest=a.path?.at(-1);
+    return dest?goalFoot(grid,a,{x:dest[0],y:dest[1]}):a;
+  });
+  const beside=[1,-1].map(dx=>{
+    const x=t.chair.x+dx,y=t.chair.y;
+    const clear=grid.walkable(x+dx,y)&&!otherHosts.some(h=>Math.abs(h.x-(x+.5+dx*.24))<1.1&&Math.abs(h.y-y-.5)<1.5);
+    return {x,y,sideStep:clear?dx*.24:0};
+  })
+    .filter(p=>grid.walkable(p.x,p.y)&&!otherHosts.some(h=>Math.floor(h.x)===p.x&&Math.floor(h.y)===p.y)&&findPath(grid,{x:Math.floor(s.x),y:Math.floor(s.y)},p))
+    .sort((a,b)=>Number(grid.seatAisle.has(a.y*GRID.cols+a.x))-Number(grid.seatAisle.has(b.y*GRID.cols+b.x))||Math.abs(b.sideStep)-Math.abs(a.sideStep))[0];
+  s.job = { kind: 'host', tableNo, stage: 'toTable', sideStep:beside?.sideStep||0 };
   setPath(state, s, beside||t.service);
 }
 
@@ -670,7 +694,7 @@ export function customerLeave(state, c, reason) {
   if(visit.reviewScore>=65)guestChatter(state,visit,(state.shift.spawnCount%5)/5,'farewell');
   cancelVisitOrders(state, visit);
   const t = tableByNo(state, c.tableNo);
-  const stand=t?.chair&&t.customerId===c.id&&!c.path?.length&&Math.hypot(c.x-t.chair.x-.5,c.y-t.chair.y-.5)<.08&&reason!=='영업 종료';
+  const stand=guestOnChair(t,c)&&reason!=='영업 종료';
   if(stand)c.standing={at:state.shift.elapsedMs,until:state.shift.elapsedMs+640,facing:t.facing||c.facing};
   else if(t&&t.customerId===c.id){t.customerId=null;t.state='dirty';}
   visit.status = 'done';
@@ -865,7 +889,7 @@ export function migrateCounter(state){
   const homes={yeoni:sp.yeoniHome,luna:sp.lunaHome,luna_sis:sp.sisHome,...hostHomes(hosts.slice(0,3),sp)};
   for(const a of Object.values(state.staff))a.home??={...(homes[a.id]||{x:Math.floor(a.x),y:Math.floor(a.y)})};
  }
- if(state.mode==='shift'&&state.staff&&state.cafeAisleVersion!==1){
+ if(state.mode==='shift'&&state.staff&&!state.cafeAisleVersion){
   const grid=getGrid(state),ids=Object.keys(state.staff).filter(id=>!['yeoni',...STAFF_CREW].includes(id));
   if(grid.layout.id==='entrance-left'){
    if(state.staff.yeoni&&!state.staff.yeoni.job)Object.assign(state.staff.yeoni,counterFoot(grid.layout,'yeoniHome'));
@@ -882,6 +906,18 @@ export function migrateCounter(state){
    else if(t&&['deliver','clean'].includes(j.kind)&&j.stage==='toTable')setPath(state,a,t.service);
   }
   state.cafeAisleVersion=1;
+ }
+ if(state.mode==='shift'&&state.cafeAisleVersion===1){
+  // 영업 도중 갱신해도 발은 현재 자리에 둔 채 남은 걸음만 다시 정한다.
+  for(const a of Object.values(state.staff||{})){
+   if(a.job?.kind==='host')sendHostToTable(state,a.id,a.job.tableNo);
+  }
+  for(const c of Object.values(state.customers||{})){
+   if(!c.path?.length||c.checkoutWaiting)continue;
+   const [x,y]=c.path.at(-1);
+   setPath(state,c,{x,y},{goalBlocked:c.state==='entering'});
+  }
+  state.cafeAisleVersion=2;
  }
  if(state.cafeLayoutVersion===version)return;
  if(state.mode==='shift'&&state.staff?.yeoni){const s=state.staff.yeoni;s.home={...cafeSpots(state).yeoniHome};Object.assign(s,counterFoot(cafeLayout(state),'yeoniHome'));s.path=[];s.facing=cafeLayout(state).yeoniFacing;

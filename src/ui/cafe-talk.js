@@ -113,22 +113,45 @@ export function talkPoint(state,view,who){
   const p=cellToPx(view,a.x,a.y);return {x:p.x,y:p.y-view.tile*(a.narrowSeat?1.26:a.seated?1.75:1.45)};
 }
 
-// 겹치는 말풍선 비켜 놓기: 먼저 뜬 말풍선은 제자리, 다음 것은 위→아래→옆 순서로 빈 곳을 찾는다.
-// 입력은 꼬리 끝(하단 가운데) 좌표와 크기, 출력은 화면 안에 들어간 같은 형식의 좌표.
-const GAP=6;
-export function placeBubbles(list,{width=Infinity,height=Infinity}={}){
-  const placed=[],hit=(a,b)=>a.l<b.r+GAP&&b.l<a.r+GAP&&a.t<b.b+GAP&&b.t<a.b+GAP;
-  const fit=(x,y,w,h)=>({x:Math.max(w/2+GAP,Math.min(width-w/2-GAP,x)),y:Math.max(h+GAP,Math.min(height-GAP,y))});
+// 말풍선 하단 중앙을 기준으로 한다. 이름 띠(위 10px)와 꼬리까지 화면 안에 둔다.
+const GAP=7, SPEAKER_TAB=10;
+export function placeBubbles(list,{width=Infinity,height=Infinity,occupied=[]}={}){
+  if(!list.length)return [];
+  const obstacles=occupied.map(({x,y,w,h})=>({l:x-w/2,r:x+w/2,t:y,b:y+h}));
   return list.map(({x,y,w,h})=>{
-    const base=fit(x,y,w,h),box=p=>({l:p.x-w/2,r:p.x+w/2,t:p.y-h,b:p.y});
-    const tries=[base,...placed.flatMap(o=>[{x:base.x,y:o.t-GAP},{x:base.x,y:o.b+h+GAP},{x:o.r+GAP+w/2,y:base.y},{x:o.l-GAP-w/2,y:base.y}])].map(p=>fit(p.x,p.y,w,h));
-    const p=tries.find(p=>!placed.some(o=>hit(box(p),o)))||base;
-    placed.push(box(p));return {...p,moved:p.x!==base.x||p.y!==base.y};
+    const left=w/2+GAP,right=width-left,top=h+SPEAKER_TAB+GAP,bottom=height-GAP;
+    if(left>right||top>bottom)return null;
+    const baseX=Math.max(left,Math.min(right,x)),baseY=Math.max(top,Math.min(bottom,y));
+    // 장애물의 위·아래 모서리에서 빈 가로 구간이 바뀐다. 가장 가까운 빈 위치를 고른다.
+    const rows=new Set([baseY]);
+    for(const o of obstacles){rows.add(o.t-GAP);rows.add(o.b+top);}
+    obstacles.sort((a,b)=>a.l-b.l);
+    let best=null,distance=Infinity;
+    for(const cy of rows){
+      const dy2=(cy-baseY)**2;
+      if(cy<top||cy>bottom||dy2>=distance)continue;
+      let start=left;
+      const consider=end=>{
+        if(start>end)return;
+        const cx=Math.max(start,Math.min(end,baseX)),d=(cx-baseX)**2+dy2;
+        if(d<distance){best={x:cx,y:cy,moved:cx!==baseX||cy!==baseY};distance=d;}
+      };
+      for(const o of obstacles){
+        if(cy<=o.t-GAP||cy>=o.b+top)continue;
+        consider(Math.min(right,o.l-left));
+        start=Math.max(start,o.r+left);
+        if(start>right)break;
+      }
+      consider(right);
+      if(!distance)break;
+    }
+    if(best)obstacles.push({l:best.x-w/2,r:best.x+w/2,t:best.y-h-SPEAKER_TAB,b:best.y});
+    return best;
   });
 }
 
 // 매 프레임: 말풍선 DOM을 맞추고 위치만 옮긴다(HTML UI 200ms 갱신과 분리해 흔들리지 않게).
-export function syncTalk(layer,state,view,talk,now,{width=Infinity,height=Infinity}={}){
+export function syncTalk(layer,state,view,talk,now,bounds={}){
   const items=state?.mode==='shift'||state?.mode==='prep'?stepTalk(talk,state,now):[];
   const keep=new Set(items.map(i=>String(i.id)));
   for(const n of [...layer.children])if(!keep.has(n.dataset.id))n.remove();
@@ -145,9 +168,12 @@ export function syncTalk(layer,state,view,talk,now,{width=Infinity,height=Infini
   const shown=items.map(i=>({i,n:layer.querySelector(`[data-id="${i.id}"]`),pt:talkPoint(state,view,i.who)})).filter(o=>{o.n.hidden=!o.pt;return o.pt;});
   // 크기는 한 프레임에 한 번만 읽고, 바뀐 좌표만 적용한다.
   const boxes=shown.map(({n,pt})=>({x:pt.x,y:pt.y,w:n.offsetWidth||180,h:n.offsetHeight||56}));
-  const spots=placeBubbles(boxes,{width,height});
+  const spots=placeBubbles(boxes,bounds);
   shown.forEach(({i,n,pt},k)=>{
-    const s=spots[k],w=boxes[k].w,tail=Math.max(16,Math.min(w-16,pt.x-s.x+w/2));
+    const s=spots[k];
+    n.style.visibility=s?'':'hidden';
+    if(!s)return;
+    const w=boxes[k].w,tail=Math.max(16,Math.min(w-16,pt.x-s.x+w/2));
     const left=`${s.x}px`,top=`${s.y}px`,tailPx=`${tail}px`;
     if(n.style.left!==left)n.style.left=left;if(n.style.top!==top)n.style.top=top;if(n.style.getPropertyValue('--tail')!==tailPx)n.style.setProperty('--tail',tailPx);
     n.classList.toggle('lifted',s.moved);n.classList.toggle('fading',i.until-now<450);
