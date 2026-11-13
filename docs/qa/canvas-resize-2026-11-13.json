@@ -1,0 +1,610 @@
+[
+  {
+    "version": "before",
+    "scene": "cafe",
+    "initial": {
+      "width": 683,
+      "height": 926,
+      "opaque": 160,
+      "hash": 650406269
+    },
+    "rows": [
+      {
+        "cycle": 1,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 650406269
+        },
+        "observed": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 2696937350
+        }
+      },
+      {
+        "cycle": 1,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 2696937350
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 788821900
+        }
+      },
+      {
+        "cycle": 2,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 788821900
+        },
+        "observed": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 2076893394
+        }
+      },
+      {
+        "cycle": 2,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 2076893394
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 2028876512
+        }
+      },
+      {
+        "cycle": 3,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 2028876512
+        },
+        "observed": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 594466259
+        }
+      },
+      {
+        "cycle": 3,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 594466259
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1792209057
+        }
+      }
+    ],
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+    "dpr": 2
+  },
+  {
+    "version": "before",
+    "scene": "defense",
+    "initial": {
+      "width": 683,
+      "height": 926,
+      "opaque": 160,
+      "hash": 4117064108
+    },
+    "rows": [
+      {
+        "cycle": 1,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 4117064108
+        },
+        "observed": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        }
+      },
+      {
+        "cycle": 1,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        }
+      },
+      {
+        "cycle": 2,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "observed": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        }
+      },
+      {
+        "cycle": 2,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        }
+      },
+      {
+        "cycle": 3,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "observed": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        }
+      },
+      {
+        "cycle": 3,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 856,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 0,
+          "hash": 1163894725
+        }
+      }
+    ],
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+    "dpr": 2
+  },
+  {
+    "version": "after",
+    "scene": "cafe",
+    "initial": {
+      "width": 683,
+      "height": 926,
+      "opaque": 160,
+      "hash": 4137193498
+    },
+    "rows": [
+      {
+        "cycle": 1,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 4137193498
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 3674403714
+        },
+        "next": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 1746441073
+        }
+      },
+      {
+        "cycle": 1,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 1746441073
+        },
+        "observed": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 1746441073
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 2560671639
+        }
+      },
+      {
+        "cycle": 2,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 2560671639
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 2560671639
+        },
+        "next": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 881178134
+        }
+      },
+      {
+        "cycle": 2,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 881178134
+        },
+        "observed": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 881178134
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 2187530813
+        }
+      },
+      {
+        "cycle": 3,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 2187530813
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 2187530813
+        },
+        "next": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 363729213
+        }
+      },
+      {
+        "cycle": 3,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 363729213
+        },
+        "observed": {
+          "width": 683,
+          "height": 856,
+          "opaque": 160,
+          "hash": 363729213
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1893753835
+        }
+      }
+    ],
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+    "dpr": 2
+  },
+  {
+    "version": "after",
+    "scene": "defense",
+    "initial": {
+      "width": 683,
+      "height": 926,
+      "opaque": 160,
+      "hash": 1220862044
+    },
+    "rows": [
+      {
+        "cycle": 1,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        }
+      },
+      {
+        "cycle": 1,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        }
+      },
+      {
+        "cycle": 2,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        }
+      },
+      {
+        "cycle": 2,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        }
+      },
+      {
+        "cycle": 3,
+        "edge": "shrink",
+        "height": 489,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        }
+      },
+      {
+        "cycle": 3,
+        "edge": "restore",
+        "height": 529,
+        "before": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "observed": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        },
+        "next": {
+          "width": 683,
+          "height": 926,
+          "opaque": 160,
+          "hash": 1220862044
+        }
+      }
+    ],
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+    "dpr": 2
+  }
+]
