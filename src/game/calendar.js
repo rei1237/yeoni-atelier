@@ -12,7 +12,7 @@ import { BONDS, BOND_IDS, bondFx, perkTier } from '../data/bonds.js';
 import { advanceFarm } from './farm.js';
 import { cafeProgress } from './cafe-growth.js';
 import { grantEventOutfits } from './outfits.js';
-import { HANBI_STAGES } from '../data/hunt-stages.js';
+import { HANBI_BEATS } from '../data/hunt-stages.js';
 import { placeLock, PLACE_NAMES, bondOpen, bondMasked } from './unlocks.js';
 import { interestDue, pendingRateStory, grantHikeGrowth, pendingCreditorStory, ultimatumUnmet } from './creditor.js';
 
@@ -39,8 +39,8 @@ export const turnsLeft = state => Math.max(0, totalTurns(state) - (state.day - 1
 export const isEnded = state => !!state.calendar?.ended;
 
 export function dateLabel(state, day = state.day) {
-  if (state.calendar?.endingId === 'bad') return '가게를 내준 뒤'; // 배드 엔딩은 마지막 순 전에 끝날 수 있다
-  if (isEnded(state)) return `후일담 ${day - totalTurns(state)}일째`;
+  if (state.calendar?.endingId === 'bad') return state.calendar.freePlay ? `자유 플레이 ${Math.max(1,day-(state.calendar.freePlayDay||day)+1)}일째` : '가게를 내준 뒤'; // 배드 엔딩은 마지막 순 전에 끝날 수 있다
+  if (isEnded(state)) return `후일담 ${Math.max(1, day - totalTurns(state))}일째`;
   const c = calendarOf(day, turnsPerMonth(state));
   return `운영 ${1 + Math.floor(c.monthIdx / 12)}년차 ${c.month}월(${BRANCH[c.month]}월) ${turnsPerMonth(state) === 3 ? ['상순','중순','하순'][c.part] : PARTS[c.part]}`;
 }
@@ -135,12 +135,12 @@ export function pendingStory(state) {
   return pendingHanbiStory(state) || pendingBloomStory(state) || pendingBondStory(state) || pendingBranchStory(state);
 }
 
-// 네오가 30·40·50·70·100단계를 처음 클리어하면 귀환 뒤 검은 호랑이 사건을 순서대로 하나씩 튼다(건너뛸 수 없다)
+// 네오가 본편 15·19·23·27·30단계를 처음 클리어하면 귀환 뒤 검은 호랑이 사건을 순서대로 하나씩 튼다.
 export function pendingHanbiStory(state) {
   if (state.roster.seohanbi) return null;
-  for (const n of HANBI_STAGES) {
-    if (state.ledger.story[`hanbi:${n}`]) continue;
-    return state.ledger.rewards[`stage:neo:${n}`] ? `hanbi:${n}` : null;
+  for (const { stage, storyId } of HANBI_BEATS) {
+    if (state.ledger.story[`hanbi:${storyId}`]) continue;
+    return state.ledger.rewards[`stage:neo:${stage}`] ? `hanbi:${storyId}` : null;
   }
   return null;
 }

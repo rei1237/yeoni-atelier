@@ -17,12 +17,12 @@ export function yeoniProgress(s){
  return {xp,level,floor:yeoniThreshold(level),next:level<YEONI_GROWTH.maxLevel?yeoniThreshold(level+1):null,counts:s.yeoniGrowth?.counts||{}};
 }
 // 연이는 영업 중 계산대만 맡으므로 카페 효과도 계산·기다림·후기로 낸다.
-export function yeoniEffects(s){const n=yeoniProgress(s).level-1,G=YEONI_GROWTH,f=(per,cap)=>Math.min(G[cap],Math.round(n*G[per]*100)/100);return {revenue:f('revenuePerLevel','revenueCap'),cookSpeed:f('cookPerLevel','cookCap'),checkout:f('checkoutPerLevel','checkoutCap'),patience:f('patiencePerLevel','patienceCap'),review:f('reviewPerLevel','reviewCap'),ap:Math.min(2,Math.floor(n/10))};}
+export function yeoniEffects(s){const n=yeoniProgress(s).level-1,G=YEONI_GROWTH,f=(per,cap)=>Math.min(G[cap],Math.round(n*G[per]*100)/100);return {revenue:f('revenuePerLevel','revenueCap'),cookSpeed:f('cookPerLevel','cookCap'),checkout:f('checkoutPerLevel','checkoutCap'),patience:f('patiencePerLevel','patienceCap'),review:f('reviewPerLevel','reviewCap'),ap:n};}
 export function yeoniTitles(s){const p=yeoniProgress(s);return YEONI_TITLES.filter(t=>(t.kind==='level'?p.level:p.counts[t.kind]||0)>=t.need);}
 export function gainYeoni(s,kind){
  const amount=YEONI_GROWTH.xp[kind];if(!amount)return;
- const before=yeoniProgress(s).level;const g=s.yeoniGrowth??={xp:0,counts:{},title:'beginner'};
- g.counts??={};g.xp=(Number(g.xp)||0)+amount;const key=['talk','gift'].includes(kind)?'bond':kind;g.counts[key]=(g.counts[key]||0)+1;const level=yeoniProgress(s).level;if(level>before)emit('yeoniLevelUp',{level});
+ const before=yeoniProgress(s).level,apBefore=yeoniEffects(s).ap;const g=s.yeoniGrowth??={xp:0,counts:{},title:'beginner'};
+ g.counts??={};g.xp=(Number(g.xp)||0)+amount;const key=['talk','gift'].includes(kind)?'bond':kind;g.counts[key]=(g.counts[key]||0)+1;const level=yeoniProgress(s).level;if(level>before){const apGain=yeoniEffects(s).ap-apBefore;if(s.ap)s.ap.left=(s.ap.left||0)+apGain;emit('yeoniLevelUp',{level,apGain});}
 }
 export function equipYeoniTitle(s,id){if(!yeoniTitles(s).some(t=>t.id===id))return {ok:false,reason:'아직 얻지 못한 칭호예요'};s.yeoniGrowth??={xp:0,counts:{}};s.yeoniGrowth.title=id;return {ok:true};}
 export const canYeoniCook=(s,m)=>!!m&&(m.yeoniLevel?yeoniProgress(s).level>=m.yeoniLevel:menuUnlocked(s,m.id));

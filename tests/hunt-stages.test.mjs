@@ -6,11 +6,12 @@ import { stageDef, stageAllows, bossFor } from '../src/data/hunt-stages.js';
 import { createGame } from '../src/game/state.js';
 import { dispatch, tick } from '../src/game/engine.js';
 import { getHuntWorld, spawnEnemy, findBoss, optionsFor, mods, describeOption } from '../src/game/hunt.js';
-import { skillCost, skillRank, techLevel, evoKnown } from '../src/game/moka-armory.js';
+import { skillMoonstoneCost, skillRank, techLevel, evoKnown } from '../src/game/moka-armory.js';
 import { placeLock } from '../src/game/unlocks.js';
 import { hunterProgress, huntMoonReward } from '../src/game/hunt-growth.js';
 import { TEMP } from '../src/config/balance.temp.js';
-import { stepBoss, initBoss, BOSS_TASKS, warnMs, bossPhaseOf, isEnraged, zoneHits } from '../src/game/hunt-boss.js';
+import { stepBoss, initBoss, tasksOf, BOSS_TASKS, warnMs, bossPhaseOf, isEnraged, zoneHits } from '../src/game/hunt-boss.js';
+import { stepEnemyBehaviors } from '../src/game/enemy-behaviors.js';
 import { serialize, deserialize } from '../src/core/save.js';
 import { pendingStory, calendarOf } from '../src/game/calendar.js';
 import { hiddenGuestQuest } from '../src/game/hidden-guest.js';
@@ -26,6 +27,19 @@ function start(depth = 1, seed = 3) {
   return s;
 }
 const alive = s => { const w = getHuntWorld(s); return w.enemies.items.slice(0, w.enemies.count); };
+
+test('30단계까지 잡몹·보스 체력이 크게 성장하고 보스 패턴과 잡몹 공격도 단계마다 강화된다',()=>{
+ const low=start(1),high=start(30),lw=getHuntWorld(low),hw=getHuntWorld(high),p=lw.player;
+ const mobLow=spawnEnemy(low,lw,'shade_hand',p.x+50,p.y),bossLow=spawnEnemy(low,lw,'boss_core',p.x+200,p.y);
+ const mobHigh=spawnEnemy(high,hw,'shade_hand',hw.player.x+50,hw.player.y),bossHigh=spawnEnemy(high,hw,'boss_core',hw.player.x+200,hw.player.y);
+ assert.ok(mobHigh.maxHp>mobLow.maxHp*6);assert.ok(bossHigh.maxHp>bossLow.maxHp*20);
+ assert.ok(tasksOf(ENEMIES.boss_hand,0,5).includes('charge2'));
+ assert.ok(tasksOf(ENEMIES.boss_hand,0,15).includes('rain'));
+ assert.ok(tasksOf(ENEMIES.boss_hand,0,30).includes('barrage'));
+ stepEnemyBehaviors(low,lw,2000,16);stepEnemyBehaviors(high,hw,2000,16);
+ assert.equal(mobLow.warningR,95);assert.equal(mobHigh.warningR,130);
+ assert.ok(mobHigh.speed>mobLow.speed);
+});
 // 카드는 첫 장, 상자는 바로 열며 클리어 선택이 뜰 때까지 진행
 function untilClear(s, maxMs = 600000, input = { x: 0.4, y: 0.2 }) {
   const end = s.hunt.elapsedMs + maxMs;
@@ -37,8 +51,8 @@ function untilClear(s, maxMs = 600000, input = { x: 0.4, y: 0.2 }) {
 }
 
 test('적 종류는 경과 시간이 아니라 단계로만 열린다(모든 생성 경로 공통)', () => {
-  const gates = { 1: ['shade_hand', 'rabbit_scout'], 2: ['shade_bat'], 6: ['shade_blob'], 21: ['blue_rabbit', 'elite_hand'], 40: ['moon_bomber'], 80: ['shade_thorn'], 85: ['heukwol_fragment'] };
-  for (const n of [1, 2, 5, 20, 40, 79, 80, 100]) {
+  const gates = { 1: ['shade_hand', 'rabbit_scout'], 2: ['shade_bat'], 6: ['shade_blob'], 10: ['shade_wisp'], 15: ['blue_rabbit', 'elite_hand'], 19: ['shade_clock'], 22: ['moon_bomber'], 24: ['rabbit_brute'], 27: ['shade_thorn'], 30: ['heukwol_fragment'] };
+  for (const n of [1, 2, 5, 10, 14, 15, 19, 20, 22, 24, 27, 30, 40, 79, 80, 100]) {
     const s = start(n);
     s.hunt.elapsedMs = 3_600_000; // 한 시간이 지나도 단계 밖 적은 나오지 않는다
     const w = getHuntWorld(s);
@@ -156,36 +170,36 @@ test('보스 페이즈가 바뀌면 남은 예고·탄을 지우고 회복 시�
   assert.ok(e.taskUntil >= 100 + 2000);
 });
 
-test('검은 호랑이 사건은 네오 클리어 순서대로만 열리고, 100단계 뒤에야 이름이 드러나며 영입은 한 번', () => {
+test('검은 호랑이 사건은 네오 클리어 순서대로만 열리고, 30단계 뒤에야 이름이 드러나며 영입은 한 번', () => {
   let s = createGame();
-  s.huntUnlocked = true; s.ledger.story['ev:hunt'] = true; s.ledger.story['m' + calendarOf(s.day).monthIdx] = true; // 테스트 준비: 달 이야기는 이미 봤다
+  s.huntUnlocked = true; s.ledger.story['ev:hunt'] = true; s.ledger.story['ev:bloom']=true; s.ledger.story['m' + calendarOf(s.day).monthIdx] = true; // 테스트 준비: 달·후일담 이야기는 이미 봤다
   const seen = id => dispatch(s, { type: 'story.seen', id }).ok;
   assert.equal(pendingStory(s), null);
-  s.ledger.rewards['stage:seohanbi:30'] = true;
+  s.ledger.rewards['stage:seohanbi:15'] = true;
   assert.equal(pendingStory(s), null, '네오가 아닌 클리어로는 열리지 않는다');
-  s.ledger.rewards['stage:neo:30'] = s.ledger.rewards['stage:neo:40'] = true;
+  s.ledger.rewards['stage:neo:15'] = true;
   assert.equal(pendingStory(s), 'hanbi:30');
   assert.equal(seen('hanbi:40'), false, '순서를 건너뛸 수 없다');
-  assert.ok(seen('hanbi:30')); assert.equal(pendingStory(s), 'hanbi:40'); assert.ok(seen('hanbi:40'));
-  for (const n of [50, 70]) { s.ledger.rewards['stage:neo:' + n] = true; assert.ok(seen('hanbi:' + n)); }
+  assert.ok(seen('hanbi:30'));s.ledger.rewards['stage:neo:19']=true;assert.equal(pendingStory(s),'hanbi:40');assert.ok(seen('hanbi:40'));
+  for (const [n,stage] of [[50,23],[70,27]]) { s.ledger.rewards['stage:neo:' + stage] = true; assert.ok(seen('hanbi:' + n)); }
   assert.equal(hiddenGuestQuest(s).ready, false);
   assert.equal(recruitView(s).find(v => v.id === 'seohanbi').status, 'locked');
   assert.equal(dispatch(s, { type: 'recruit.complete', id: 'seohanbi' }).ok, false);
-  // 100단계 전 사건·단서에는 이름과 사람 모습이 없다
+  // 30단계 전 사건·단서에는 이름과 사람 모습이 없다
   const early = [30, 40, 50, 70].flatMap(n => HANBI_STORIES[n]);
   assert.ok(early.every(b => !/서한비/.test(JSON.stringify(b)) && b.s !== 'seohanbi' && !/(^|")seohanbi:/.test(JSON.stringify(b))));
   assert.ok(hiddenGuestQuest(s).steps.every(x => !/서한비/.test(x.text)));
-  s.ledger.rewards['stage:neo:100'] = true;
+  s.ledger.rewards['stage:neo:30'] = true;
   assert.ok(seen('hanbi:100'));
   assert.ok(HANBI_STORIES[100].some(b => b.s === 'seohanbi'));
   assert.ok(hiddenGuestQuest(s).ready);
-  assert.equal(recruitView(s).find(v => v.id === 'seohanbi').status, 'available', '연차와 무관하게 100단계 사건 뒤 영입');
+  assert.equal(recruitView(s).find(v => v.id === 'seohanbi').status, 'available', '연차와 무관하게 30단계 사건 뒤 영입');
   assert.ok(dispatch(s, { type: 'recruit.complete', id: 'seohanbi' }).ok);
   s = deserialize(serialize(s)).state;
   assert.equal(dispatch(s, { type: 'recruit.complete', id: 'seohanbi' }).ok, false, '영입은 한 번');
   assert.ok(s.roster.seohanbi);
   assert.equal(pendingStory(s)?.startsWith('hanbi:') ?? false, false);
-  assert.equal(bossFor(100, 'neo', true), 'boss_core', '합류 뒤 100단계는 흑월의 핵');
+  assert.equal(bossFor(30, 'neo', true), 'boss_core', '합류 뒤 30단계는 흑월의 핵');
 });
 
 test('기술 단련: 새 게임은 기본 4종만, 단련 상한까지만 오르고 상한이면 회복 대신 월정석 주머니', () => {
@@ -212,12 +226,12 @@ test('공방 연구: armory.learn은 배우기만, armory.tech는 무기·보조
   s.moonstone = 99999;
   assert.equal(dispatch(s, { type: 'armory.learn', id: 'crescent' }).reason, placeLock(s, 'gear'));
   assert.equal(dispatch(s, { type: 'armory.tech', line: 'forge' }).reason, placeLock(s, 'gear'));
-  s.hunter.maxStage = 7; s.gold = skillCost('crescent') - 1; // 테스트 준비: 6단계를 클리어해 공방이 열렸다
+  s.hunter.maxStage = 7; s.gold = 1e6; s.moonstone = skillMoonstoneCost('crescent') - 1; // 테스트 준비: 6단계를 클리어해 공방이 열렸다
   assert.equal(dispatch(s, { type: 'armory.learn', id: 'crescent' }).ok, false);
-  assert.equal(s.gold, skillCost('crescent') - 1, '실패 시 차감 없음');
-  s.gold += 1;
+  assert.equal(s.moonstone, skillMoonstoneCost('crescent') - 1, '실패 시 차감 없음');
+  s.moonstone += 1;
   const r = dispatch(s, { type: 'armory.learn', id: 'crescent' });
-  assert.ok(r.ok && r.rank === 1 && s.gold === 0 && r.cost === TEMP.HUNT_SKILLS.LEARN.crescent);
+  assert.ok(r.ok && r.rank === 1 && s.moonstone === 0 && r.cost === skillMoonstoneCost('crescent'));
   assert.ok(r.events.some(e => e.type === 'skillLearned'));
   assert.ok(TEMP.HUNT_SKILLS.LEARN.tarot < 4000, '10-28: 배우기 값을 낮췄다');
   s.moonstone = 1e6; s.gold=1e6;

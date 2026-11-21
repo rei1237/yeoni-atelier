@@ -13,7 +13,7 @@ export const HUNT_ACHIEVEMENTS = Object.freeze([
   { id: 'stage10', icon: '✦', name: '달그늘 10단계', desc: '10단계를 클리어한다', test: s => cleared(s, 10) },
   { id: 'stage30', icon: '✦', name: '달그늘 30단계', desc: '30단계를 클리어한다', test: s => cleared(s, 30) },
   { id: 'stage50', icon: '✦', name: '달그늘 50단계', desc: '50단계를 클리어한다', test: s => cleared(s, 50) },
-  { id: 'stage100', icon: '◐', name: '흑월의 끝', desc: '100단계를 클리어한다', test: s => cleared(s, 100) },
+  { id: 'stage100', icon: '◐', name: '챌린지 100단계', desc: '무한 챌린지에서 100단계를 클리어한다', test: s => cleared(s, 100) },
   { id: 'kills1000', icon: '✧', name: '천 개의 그림자', desc: '누적 1,000마리를 처치한다', test: s => (s.hunter?.kills || 0) >= 1000, goal: s => [s.hunter?.kills || 0, 1000] },
   { id: 'kills10000', icon: '✧', name: '만 개의 그림자', desc: '누적 10,000마리를 처치한다', test: s => (s.hunter?.kills || 0) >= 10000, goal: s => [s.hunter?.kills || 0, 10000] },
   { id: 'evolve', icon: '✺', name: '첫 진화', desc: '무기를 진화시켜 돌아온다', test: s => count(codex(s).evolved) >= 1 },

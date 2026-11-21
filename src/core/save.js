@@ -86,13 +86,9 @@ function migrate(data) {
     data.ledger.rewards['outfit:host_first'] = true;
     if (!data.outfits.owned.includes('host_first')) data.outfits.owned.push('host_first');
   }
-  if (data.version < 3 && data.day <= 180 && data.calendar.ended) {
-    data.calendar.previousEnding = { id:data.calendar.endingId, debt:data.calendar.endedDebt };
-    data.calendar.ended = false; data.calendar.endingId = null; data.calendar.endedDebt = null;
-    // 예전 결말의 추억은 별도 보존하되 5년 결말은 새로 볼 수 있다.
-    for (const key of Object.keys(data.ledger.story)) if (key.startsWith('ending:')) { data.ledger.story['previous:'+key]=true; delete data.ledger.story[key]; }
-  }
+  // 이미 결산한 옛 저장도 그 결말과 당시의 빚을 그대로 이어 간다.
   data.outfits.equipped = {...base.outfits.equipped,...data.outfits.equipped};
+  data.outfits.manual = {...(base.outfits.manual||{}),...(data.outfits.manual||{})};
   for(const id of Object.keys(data.roster)) { const outfit=`${id}_formal`; if(['yun','museong','solv','bambi','lune','raven'].includes(id) && !data.outfits.owned.includes(outfit)){data.outfits.owned.push(outfit);data.ledger.rewards[`outfit:${outfit}`]=true;data.outfits.equipped[id].outfit=outfit;} }
   for (const c of Object.values(data.customers || {})) {c.nominationGuest ||= data.visits?.[c.visitId]?.kind==='nomination';c.look = customerLook(c);}
   // 기존 저장에는 도입부 기록이 없다. 이어하기는 프롤로그를 생략하고 다른 이야기 기록은 보존한다.

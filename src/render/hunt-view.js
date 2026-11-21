@@ -1,7 +1,7 @@
 import {drawTrail} from './trail-view.js';
 import {drawKfp} from './kfp-view.js';
 import {KFP_PLAYER} from '../data/kfp-player.js';
-import {enemyVisualSize,drawSaju} from './hunt-visuals.js';
+import {enemyVisualSize,drawSaju,drawZoneDetails,drawImpact,drawMoonWave} from './hunt-visuals.js';
 // 영냥이 월정석 사냥 화면(뱀서식). 플레이어를 따라가는 카메라, 필드, 적, 무기 효과, 드롭, 피해 숫자, 사건 알림, 조이스틱.
 // 상태는 읽기만 한다. 화면 흔들림 같은 연출에만 Math.random 을 쓴다.
 
@@ -115,12 +115,13 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   drawTrail(ctx,hs);
   const m = mods(hs);
   // 달빛 수호부(바닥 원): 안에 있는 동안 방어가 오르고 조금씩 회복한다. 무적·탄 제거는 없다
-  for (const wp of hs.weapons) if (wp.id === 'aura') drawMoonWard(ctx, p.x, p.y, weaponStats(wp, m).radius, now, wp.evo, opts.reducedMotion);
-  for (const b of world.fx) if (b.kind === 'ward') drawWardPulse(ctx, b, now, opts.reducedMotion);
+  for (const wp of hs.weapons) if (wp.id === 'aura') drawMoonWard(ctx, p.x, p.y, wp.evo?58:48, now, wp.evo, opts.reducedMotion);
+  for (const b of world.fx) if (b.kind === 'ward') drawWardPulse(ctx, {...b,r:Math.min(b.r,b.evo?58:48)}, now, opts.reducedMotion);
+  for(const wave of world.waves||[])drawMoonWave(ctx,wave,now,opts.reducedMotion);
 
   // 보스 예고·피해 구역: 예고 중(at 전)에는 점선 테두리와 차오르는 면, 피해 중에는 진한 면
   for (const z of world.zones || []) {
-    const warn = now < z.at, k = warn ? Math.max(0.15, Math.min(1, 1 - (z.at - now) / 1400)) : 1;
+    const warn = now < z.at, k = warn ? Math.max(0.15, Math.min(1, (now - (z.warnAt ?? z.at - 1400)) / Math.max(1, z.at - (z.warnAt ?? z.at - 1400)))) : 1;
     ctx.save();
     ctx.fillStyle = warn ? 'rgba(230,70,90,0.28)' : z.puddle ? 'rgba(120,40,150,0.45)' : 'rgba(255,90,80,0.55)';
     ctx.strokeStyle = warn ? 'rgba(255,170,170,0.95)' : 'rgba(255,225,205,0.95)'; ctx.lineWidth = warn ? 2 : 3;
@@ -176,7 +177,8 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     const e = world.enemies.items[i];
     const def = ENEMIES[e.type];
     if(e.x<camX-120||e.x>camX+vw+120||e.y<camY-120||e.y>camY+vh+120)continue;
-    drawEnemyWarning(ctx,e,def,now);
+    if (!def.boss) drawEnemyWarning(ctx,e,def,now);
+    if (def.boss && e.taskPhase === 'warn') drawBossCue(ctx,e,def);
     const hit = e.hitAt > 0 && now - e.hitAt < 90;
     const visualSize=enemyVisualSize(def,scale);ctx.save();
     if(!def.boss&&def.size<48){ctx.fillStyle='rgba(13,19,35,.5)';ctx.beginPath();ctx.ellipse(e.x,e.y+def.r*.6,def.r,def.r*.45,0,0,Math.PI*2);ctx.fill();ctx.shadowColor=hit?'#fff2b5':'#b3a5ce';ctx.shadowBlur=2;}
@@ -212,10 +214,10 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     }
   }
 
-  for(const shot of world.hostile){ctx.strokeStyle='#c69bdb';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(shot.x-shot.vx*.045,shot.y-shot.vy*.045);ctx.lineTo(shot.x,shot.y);ctx.stroke();ctx.fillStyle='#ffdda9';ctx.beginPath();ctx.arc(shot.x,shot.y,shot.r,0,Math.PI*2);ctx.fill();}
+  for(const shot of world.hostile){ctx.strokeStyle='#ef7d9e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(shot.x-shot.vx*.045,shot.y-shot.vy*.045);ctx.lineTo(shot.x,shot.y);ctx.stroke();ctx.fillStyle='#8c274b';ctx.beginPath();ctx.arc(shot.x,shot.y,shot.r+3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0d5';ctx.beginPath();ctx.arc(shot.x,shot.y,shot.r*.65,0,Math.PI*2);ctx.fill();}
   const swing=p.swing;
   drawSaju(ctx,swing,now,opts.reducedMotion);
-  for(const burst of world.fx){if(burst.kind==='ward')continue;if(burst.kind==='petal'){drawPetalWave(ctx,burst,now,opts.reducedMotion);continue;}const q=(now-burst.at)/(burst.until-burst.at);ctx.save();ctx.globalAlpha=1-q;ctx.strokeStyle=burst.kind==='burst'?'#ffb37d':'#fff4b8';ctx.lineWidth=burst.kind==='burst'?3:2;ctx.beginPath();ctx.arc(burst.x,burst.y,burst.r*(.35+.65*q),0,Math.PI*2);ctx.stroke();if(!opts.reducedMotion)for(let k=0;k<6;k++){const a=k*Math.PI/3;ctx.beginPath();ctx.moveTo(burst.x+Math.cos(a)*burst.r*q*.6,burst.y+Math.sin(a)*burst.r*q*.6);ctx.lineTo(burst.x+Math.cos(a)*burst.r*q,burst.y+Math.sin(a)*burst.r*q);ctx.stroke();}ctx.restore();}
+  for(const burst of world.fx){if(burst.kind==='ward')continue;if(burst.kind==='petal'){drawPetalWave(ctx,burst,now,opts.reducedMotion);continue;}drawImpact(ctx,burst,now,opts.reducedMotion);}
   // 개다래 열매 버프: 발밑에 옅은 초록·금빛(끝나기 2초 전부터 옅어진다)
   const buff=catnipLeft(hs);if(buff>0){const g=ctx.createRadialGradient(p.x,p.y+14,6,p.x,p.y+14,58),a=Math.min(1,buff/2000)*(opts.reducedMotion?.5:.42+.12*Math.sin(now/180));g.addColorStop(0,`rgba(214,236,150,${a})`);g.addColorStop(1,'rgba(214,236,150,0)');ctx.fillStyle=g;ctx.fillRect(p.x-58,p.y-44,116,116);}
   // 영냥이
@@ -351,4 +353,9 @@ function drawPetalWave(ctx,wave,now,reduced){
  ctx.save();ctx.translate(wave.x,wave.y);ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle='#ffd1e8';ctx.lineWidth=3*(1-t)+1;
  ctx.beginPath();ctx.arc(0,0,reduced?wave.r:r,0,Math.PI*2);ctx.stroke();
  if(!reduced)for(let i=0;i<18;i++){const a=i*Math.PI*2/18+t*.6;ctx.save();ctx.translate(Math.cos(a)*r,Math.sin(a)*r);ctx.rotate(a+Math.PI/4);ctx.fillStyle=i%2?'#ff75bd':'#ffe0ef';ctx.beginPath();ctx.ellipse(0,0,5+5*(1-t),3,0,0,Math.PI*2);ctx.fill();ctx.restore();}ctx.restore();
+}
+
+const BOSS_CUES = {charge:'돌진',charge2:'연속 돌진',slam:'강타',ripple:'강타 · 파문',fault:'균열',puddle:'늪',rain:'연쇄 낙하',summon:'소환',stalk:'추격',cross:'십자 공격',crossx:'대각선 공격',fan:'부채 탄막',barrage:'원형 탄막',blink:'도약'};
+function drawBossCue(ctx,e,def){
+ const label=BOSS_CUES[e.task];if(!label)return;ctx.save();ctx.font='bold 13px system-ui, sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#251423';ctx.fillStyle='#ffe5c5';const y=e.y-def.size*.65-14;ctx.strokeText(label,e.x,y);ctx.fillText(label,e.x,y);ctx.restore();
 }

@@ -58,28 +58,16 @@ test('옆 상판을 가린 터치 영역·의자 폭은 바로 이웃한 두 좌
   assert.equal(tightSeating(furniture,true).tables.size,0);
 });
 
-test('무대가 좌석 위에 있으면 5인 대형과 말풍선을 비어 있는 같은 바닥으로 옮긴다',()=>{
-  const s=deserialize(fixture).state;
-  const t=s.tables[0],list=s.interior.furniture;
-  t.table={x:6,y:7};t.chair={x:6,y:6};
-  Object.assign(list.find(f=>f.uid===t.uid),t.table);
-  Object.assign(list.find(f=>f.uid===t.chairUid),t.chair,{rot:2});
-  delete s.staff.yeoni.home; // 구 저장의 직원은 현재 발 위치를 피한다.
-  cmd(s,'resume');cmd(s,'stage.perform');
-  const lineup=stagePositions(s),grid=buildGrid(list,s.interior.areas,cafeLayout(s));
-  assert.equal(Object.keys(lineup).length,5);assert.notDeepEqual(lineup.neo,{x:6,y:7});
-  for(const [id,p] of Object.entries(lineup)){
-    assert.ok(grid.walkable(Math.floor(p.x),Math.floor(p.y)));
-    assert.ok(!grid.layout.reserved.some(([x,y])=>x===Math.floor(p.x)&&y===Math.floor(p.y)));
-    assert.deepEqual(anchorCell(s,id),{...p,seated:false});
-    for(const t of s.tables)assert.ok(Math.abs(t.chair.x+.5-p.x)>=1.05||Math.abs(t.chair.y+.5-p.y)>=1.4);
-  }
-  const restored=deserialize(serialize(s)).state;
-  assert.deepEqual(stagePositions(restored),lineup);
-  assert.deepEqual(restored.staff.yeoni.home,cafeLayout(restored).spots.yeoniHome);
-  cmd(restored,'resume');tick(restored,30000);
-  assert.equal(stagePositions(restored),null);
-  assert.equal(anchorCell(restored,'neo').x,restored.staff.neo.x);
+test('혼잡한 실내 가구는 그대로 두고 공연자와 말풍선은 외부로 분리한다',()=>{
+ const s=deserialize(fixture).state;s.outdoor.terraceLevel=1;
+ const before=structuredClone(s.interior.furniture);
+ cmd(s,'resume');cmd(s,'stage.perform');
+ const lineup=stagePositions(s);assert.equal(Object.keys(lineup).length,5);
+ for(const [id,p]of Object.entries(lineup)){assert.ok(p.x>0&&p.x<1&&p.y>0&&p.y<1);assert.equal(anchorCell(s,id),null);}
+ assert.deepEqual(s.interior.furniture,before);
+ const restored=deserialize(serialize(s)).state;assert.deepEqual(stagePositions(restored),lineup);
+ cmd(restored,'resume');tick(restored,30000);assert.equal(stagePositions(restored),null);
+ assert.equal(anchorCell(restored,'neo').x,restored.staff.neo.x);
 });
 
 test('붙어 있는 상판·의자 사본에서 추천·선택 취소·전체 취소·적용을 거쳐 실제 좌석을 바꾼다',()=>{

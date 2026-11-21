@@ -42,7 +42,7 @@ export const PASSIVES = Object.freeze({
   hat: { name: '마법모자', icon: '🎩', desc: '공격 범위 +15%' },
   bell: { name: '별 방울', icon: '🔔', desc: '재사용 대기 −8%' },
   fish_stock: { name: '생선 비축', icon: '🐟', desc: '최대 HP +20' },
-  whisker: { name: '달빛 낙뢰', icon: '✧', desc: '주변 적에게 주기적으로 달빛 낙뢰 · 레벨이 오르면 피해와 발동 속도 증가' },
+  whisker: { name: '월광 파동', icon: '☾', desc: '영냥이 주변 넓은 범위에 달빛 고리를 퍼뜨려 피해 · 레벨이 오르면 범위와 발동 속도 증가' },
   luck: { name: '행운', icon: '🍀', desc: '치명타 확률 +5%' },
 });
 
@@ -51,17 +51,17 @@ export const PASSIVES = Object.freeze({
 const rage = (calm, angry) => [{ below: 1.01, tasks: calm }, { below: .5, tasks: angry, enrage: true }];
 
 export const ENEMIES = Object.freeze({
-  rabbit_scout:{name:'청토끼 정찰병',hp:20,speed:66,dmg:7,xp:1,r:14,size:44},
+  rabbit_scout:{name:'청토끼 정찰병',role:'dash',hp:20,speed:66,dmg:7,xp:1,r:14,size:44},
   moon_bomber:{name:'불안정한 월광',hp:38,speed:70,dmg:24,xp:2,r:15,size:44,role:'bomber'},
   shade_thorn: {role:'ranged',name:'가시 그림자',hp:65,speed:46,dmg:12,xp:3,r:18,size:46,zigzag:true},
   shade_clock: {role:'dash',name:'멈춘 시계',hp:40,speed:100,dmg:9,xp:3,r:14,size:42},
   blue_rabbit: {name:'청토끼',hp:80,speed:86,dmg:14,xp:3,r:16,size:48,behavior:'chase'},
   rabbit_brute: {role:'slam',name:'변이 청토끼',hp:160,speed:54,dmg:22,xp:4,r:21,size:60,behavior:'chase'},
   heukwol_fragment: {role:'fan',name:'흑월의 파편',hp:460,speed:80,dmg:34,xp:6,r:22,size:64,behavior:'zigzag'},
-  shade_hand: { name: '검은 손', hp: 24, speed: 60, dmg: 8, xp: 1, r: 14, size: 40 },
-  shade_bat: { name: '그림자 박쥐', hp: 16, speed: 100, dmg: 6, xp: 1, r: 11, size: 34 },
-  shade_blob: { name: '검은 덩어리', hp: 75, speed: 38, dmg: 12, xp: 4, r: 18, size: 46 },
-  shade_wisp: { name: '도깨비불', hp: 26, speed: 76, dmg: 7, xp: 2, r: 12, size: 36, zigzag: true },
+  shade_hand: { name: '검은 손', role:'slam', hp: 24, speed: 60, dmg: 8, xp: 1, r: 14, size: 40 },
+  shade_bat: { name: '그림자 박쥐', role:'dash', hp: 16, speed: 100, dmg: 6, xp: 1, r: 11, size: 34 },
+  shade_blob: { name: '검은 덩어리', role:'slam', hp: 75, speed: 38, dmg: 12, xp: 4, r: 18, size: 46 },
+  shade_wisp: { name: '도깨비불', role:'ranged', hp: 26, speed: 76, dmg: 7, xp: 2, r: 12, size: 36, zigzag: true },
   elite_hand: { name: '큰 검은 손', hp: 520, speed: 60, dmg: 15, xp: 20, r: 26, size: 72, chest: true, elite: true },
   // 보스: art = 그릴 그림 키, tasks = 예고→행동→회복을 도는 공격 순서(src/game/hunt-boss.js), phases = 체력 비율별 공격 순서
   // 일반 보스는 체력 50% 아래에서 격노(enrage) 페이즈로 바뀐다
@@ -73,7 +73,7 @@ export const ENEMIES = Object.freeze({
   boss_clock: { name: '멈춘 시계의 그림자', art: 'shade_clock', hp: 1500, speed: 64, dmg: 21, xp: 55, r: 34, size: 100, chest: true, elite: true, boss: true, phases: rage(['fault', 'stalk', 'rain'], ['fault', 'rain', 'stalk', 'charge2']) },
   boss_thorn: { name: '가시 십자', art: 'shade_thorn', hp: 1750, speed: 46, dmg: 23, xp: 60, r: 36, size: 104, chest: true, elite: true, boss: true, phases: rage(['cross', 'crossx', 'fault', 'fan'], ['cross', 'rain', 'crossx', 'ripple']) },
   boss_core: { name: '흑월의 핵', art: 'heukwol_fragment', hp: 2250, speed: 50, dmg: 28, xp: 70, r: 40, size: 116, chest: true, elite: true, boss: true, phases: rage(['barrage', 'cross', 'summon', 'fan'], ['barrage', 'rain', 'crossx', 'fan', 'ripple']) },
-  // 100단계: 네오와 서한비(정체는 영입 전까지 숨김)의 결투. 이름은 "검은 호랑이"로만 보인다
+  // 본편 30단계: 네오와 서한비(정체는 영입 전까지 숨김)의 결투. 이름은 "검은 호랑이"로만 보인다
   boss_hanbi: { name: '검은 호랑이', art: 'seohanbi_tiger', hp: 3200, speed: 62, dmg: 30, xp: 90, r: 40, size: 124, chest: true, elite: true, boss: true,
     phases: [{ below: 1.01, tasks: ['charge', 'cross', 'stalk', 'charge2'] }, { below: .66, tasks: ['fault', 'barrage', 'charge2', 'ripple'] }, { below: .33, tasks: ['slam', 'barrage', 'crossx', 'rain', 'stalk'], enrage: true }] },
 });

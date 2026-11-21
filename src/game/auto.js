@@ -11,9 +11,8 @@ import { MENUS } from '../data/menus.js';
 import { PEOPLE } from '../data/companions.js';
 import { bestHelpChoice } from '../data/help.js';
 import { acceptCheck, hostingPreview, topPref, feverCheck, hostingVisits } from './nomination.js';
-import { findServeTarget, stockCheck, staffAvailable, helpHallAsNeo } from './cafe.js';
+import { findServeTarget, stockCheck, staffAvailable } from './cafe.js';
 import { ABILITIES, HALL_ABILITIES, abilityCheck, automationOn, museongKitchenActive } from './permissions.js';
-import { stageCheck } from './fans.js';
 import { isResting } from './stress.js';
 
 // 화면 표시용(상태를 바꾸지 않는다): 잠김·꺼짐·멈춤 사유와 지금 돌아가는지
@@ -62,12 +61,10 @@ export function autoStep(state, run) {
       run({ type: 'help.respond', visitId: v.id, index: i, choice: bestHelpChoice(h.kind, v.prefs) });
     });
   }
-  // 3) 피버: 멤버가 쉬고 있으면 무대 공연을 먼저 고른다(시뮬 봇은 autoFever 로 끌 수 있다)
+  // 3) 피버는 시뮬레이션 설정에서 끌 수 있다.
   const fv = state.autoFever ?? 'stage';
-  if (full && fv === 'stage' && stageCheck(state).ok) run({ type: 'stage.perform' });
-  else if (full && fv !== 'off' && feverCheck(state).ok) run({ type: 'fever.activate' });
-  // 직원 배정은 이 판단 전에 처리한다. 수동 지시를 마친 네오는 준비된 홀 일 하나를 돕는다.
-  if (!automationOn(state, 'hall_neo')) helpHallAsNeo(state);
+  if (full && fv !== 'off' && feverCheck(state).ok) run({ type: 'fever.activate' });
+  // 출근 동료의 기본 홀 업무는 카페 틱(stepStaff)에서 번갈아 배정한다.
   const hall = full || HALL_ABILITIES.some(key => {
     if (!automationOn(state, key)) return false;
     const id = ABILITIES[key].id;

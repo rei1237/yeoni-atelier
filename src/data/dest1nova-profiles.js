@@ -1,5 +1,5 @@
 // 이름·상징은 공식 앨범 일러스트, 역할·성격·서사는 2026-10-25 사용자 요청으로 새로 작성한 설정.
-// 앨범 저장소 app/music/_data/dest1nova-profiles.js와 같은 정본 데이터를 유지한다.
+// 앨범 원본을 바탕으로 한다. 11-14 밤비 외형 구분은 사용자 요청 게임 리디자인이다.
 export const DEST1NOVA_PROFILE_VERSION = '2026-10-25';
 export const DEST1NOVA_MEMBERS = Object.freeze([
   { id: 'neo', name: '네오', stageName: 'NEO', motif: '사자', position: '리더 · 센터',
@@ -21,7 +21,7 @@ export const DEST1NOVA_MEMBERS = Object.freeze([
     personality: '상대의 말이 끝난 뒤 대답하는 다정한 관찰자. 편안한 분위기를 만들지만 자신의 취향을 말할 때는 의외로 단단하다.',
     charm: '부드러운 음색과 세심한 기억력', weakness: '모두를 배려하다 자기 순서를 뒤로 미룸',
     story: '늘 화음을 받쳐 주던 밤비가 처음으로 솔로 파트를 고른다. 동료들의 응원을 받아 자신의 목소리도 누군가에게 필요한 위로가 될 수 있음을 배운다.',
-    color: '#b6afb4', humanLook: '회갈색 머리 · 데뷔 일러스트 왼쪽 두 번째', imagePosition: '31% 26%',
+    color: '#87947a', humanLook: '따뜻한 회갈색의 둥근 머리 · 갈색 눈 · 흑백 재킷과 세이지 리본 · 판다 브로치', imagePosition: '31% 26%',
     stats: { empathy: 10, talk: 7, fun: 5, looks: 6 }, month: 11 },
   { id: 'lune', name: '루네', stageName: 'LUNE', motif: '토끼', position: '리드 보컬 · 무대 연출',
     tagline: '평범한 하루에도 반짝일 장면을 찾는다.',

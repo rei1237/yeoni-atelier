@@ -26,10 +26,20 @@ test('옛 홀 자동 저장은 루나만 계승하고 무권한 저장은 실행
 test('한쪽만 켜면 그 직원만 자동 청소하고 둘 다 켜면 서로 다른 작업을 맡는다',()=>{
  for(const keys of [[],['hall'],['hall_neo'],['hall','hall_neo']]){
   const s=quietShift({neoDayOff:!keys.includes('hall_neo')});enableAutomation(s,keys);s.tables.slice(0,3).forEach(t=>t.state='dirty');tick(s,200);
-  const ids=s.tasks.filter(t=>t.assignedTo).map(t=>t.assignedTo);assert.equal(ids.length,keys.length);assert.deepEqual(new Set(ids),new Set(keys.map(k=>k==='hall'?'luna':'neo')));
+  const ids=s.tasks.filter(t=>t.autoHall&&t.assignedTo).map(t=>t.assignedTo);assert.equal(ids.length,keys.length);assert.deepEqual(new Set(ids),new Set(keys.map(k=>k==='hall'?'luna':'neo')));
   assert.equal(new Set(s.tasks.map(t=>t.tableNo)).size,s.tasks.length);
   if(keys.length){tick(s,20000);assert.equal(s.tables.filter(t=>t.state==='dirty'||t.state==='cleaning').length,0);}
  }
+});
+test('홀 자동 권한을 해금·켜기 전에는 서빙·정리가 자동 진행되지 않는다',()=>{
+ const s=quietShift();
+ s.tables[0].state='dirty';
+ const g=seat(s,{kind:'regular'}),v=s.visits[g.vid];s.customers[g.cid].state='waiting_food';
+ const o=placeOrder(s,v,'americano');s.tray[0]={id:'before-unlock',menuId:o.menuId,orderId:o.id};
+ tick(s,1200);
+ assert.equal(s.tables[0].state,'dirty');assert.equal(s.tables[0].cleanQueued,false);
+ assert.equal(o.status,'waiting');assert.equal(s.tray[0].id,'before-unlock');
+ assert.equal(s.tasks.length,0);
 });
 test('자동 서빙은 허용된 직원만 배정하고 주문·음식 예약을 중복하지 않는다',()=>{
  for(const key of ['hall','hall_neo']){
@@ -39,7 +49,7 @@ test('자동 서빙은 허용된 직원만 배정하고 주문·음식 예약을
  }
 });
 test('접대 중 네오는 자동 홀 일을 맡지 않고 모두 끄면 미배정 자동 예약만 푼다',()=>{
- const s=quietShift();enableAutomation(s,['hall_neo']);s.people.neo.activity='hosting';s.tables[0].state='dirty';tick(s,200);assert.equal(s.tasks.length,0);assert.match(automationStatus(s,'hall_neo').reason,/접대/);
+ const s=quietShift();enableAutomation(s,['hall_neo']);s.people.neo.activity='hosting';s.tables[0].state='dirty';tick(s,200);assert.equal(s.tasks.filter(t=>t.autoHall).length,0);assert.match(automationStatus(s,'hall_neo').reason,/접대/);
  s.people.neo.activity='idle';s.tables.slice(0,3).forEach(t=>t.state='dirty');s.shift.autoAt=0;tick(s,200);const active=s.tasks.find(t=>t.assignedTo);assert.ok(active);toggle(s,'hall_neo',false);assert.equal(s.tasks.length,1);assert.equal(s.tasks[0].id,active.id);assert.equal(s.tables.filter(t=>t.cleanQueued).length,1);
  const html=automationChips(s);for(const id of ['hall','hall_neo','kitchen'])assert.match(html,new RegExp('data-ability="'+id+'"'));assert.match(html,/네오/);assert.match(html,/루나 언니/);assert.match(html,/지금 Rank 6 \/ 필요 Rank 6/);
 });

@@ -7,7 +7,7 @@ export const SPEAKERS = Object.freeze({
  neo:{name:'네오',portrait:'neo'},neo_cat:{name:'영냥이',portrait:'neo_cat'},
  luna:{name:'루나',portrait:'luna'},luna_sis:{name:'루나 언니',portrait:'luna_sis'},
  rab:{name:'청토끼',portrait:'cheongtokki'},moka:{name:'모카',portrait:'moka'},
- shadow_tiger:{name:'???',portrait:'seohanbi_tiger'}, // 100단계 전 검은 호랑이: 이름 비노출
+ shadow_tiger:{name:'???',portrait:'seohanbi_tiger'}, // 본편 30단계 전 검은 호랑이: 이름 비노출
 });
 export const PROLOGUE = Object.freeze([
   {
@@ -32,11 +32,11 @@ export const PROLOGUE = Object.freeze([
   },
   {
     "s": "yeoni_pig",
-    "t": "여기는 「연이의 아틀리에」야. 꿀꿀 운세 이야기에서 만난 우리가 카페를 꾸려 가는 외전이지."
+    "t": "맞아, 여기가 연이의 아틀리에야. 간판도 없는데 어떻게 찾았어?"
   },
   {
     "s": "yeoni_pig",
-    "t": "따뜻한 차를 내는 가게인데, 처음부터 이렇게 포근하진 않았어. 우리가 이 문을 처음 열던 날부터 들려줄게."
+    "t": "차 나올 때까지 우리 가게 얘기 좀 해 줄까? 처음엔 저 오븐 문도 안 닫혔거든."
   },
   {
     "chapter": [
@@ -145,7 +145,7 @@ export const PROLOGUE = Object.freeze([
   },
   {
     "s": "yeoni",
-    "t": "지금은 누구 탓인지 따지기보다 남은 조건부터 보자. 갚을 돈이 얼마인지 알아야 다음을 정하지.",
+    "t": "언니, 내가 같이 볼게. 갚을 돈이 얼만지 여기 적혀 있어?",
     "l": "yeoni:determined"
   },
   {
@@ -173,7 +173,7 @@ export const PROLOGUE = Object.freeze([
   },
   {
     "s": "yeoni",
-    "t": "그 꼼꼼함을 설명할 때도 좀 써 줘. 우리, 처음부터 다시 확인할 거야."
+    "t": "그렇게 꼼꼼하면서 빚 얘기는 쏙 뺐네? 첫 장부터 다시 볼 거야."
   },
   {
     "s": "rab",
@@ -219,7 +219,7 @@ export const PROLOGUE = Object.freeze([
   },
   {
     "s": "yeoni",
-    "t": "잠깐, 돈을 갚을 때마다 확인 내역도 남겨 줘. 내가 적은 장부랑 꼭 맞춰 볼 거니까.",
+    "t": "갈 때 가더라도, 돈 갚으면 영수증 꼭 줘. 내 장부랑 맞춰 볼 거야.",
     "l": "yeoni:determined"
   },
   {
@@ -291,7 +291,7 @@ export const PROLOGUE = Object.freeze([
   },
   {
     "s": "yeoni",
-    "t": "빵은 언니가, 계산은 내가. 잘하는 일을 나눠 맡으면 되지.",
+    "t": "그럼 내가 계산대 볼게. 언니 빵은 내가 제일 잘 팔 자신 있거든.",
     "l": "yeoni:smile"
   },
   {
@@ -354,7 +354,7 @@ export const PROLOGUE = Object.freeze([
   },
   {
     "s": "yeoni",
-    "t": "시식 담당은 벌써 지원 마감이네. 그래도 판매할 몫은 남겨 줘.",
+    "t": "시식은 루나한테 맡겨야겠네. 손님 드릴 것도 좀 남겨 줘.",
     "l": "yeoni:smile"
   },
   {
@@ -389,7 +389,7 @@ export const PROLOGUE = Object.freeze([
   },
   {
     "s": "moka",
-    "t": "이건 시음용. 맛없게 쓰면 다음엔 없어."
+    "t": "이건 맛보라고 주는 거야. 그렇게 빤히 보지 마."
   },
   {
     "s": "yeoni",
@@ -406,17 +406,17 @@ export const PROLOGUE = Object.freeze([
   },
   {
     "s": "yeoni",
-    "t": "좋아, 오늘 지출부터 한 줄씩 적자. 별 다섯 개짜리 가게도 첫 줄은 있어야지.",
+    "t": "장부 첫 줄엔 원두값부터 적고, 우유값은… 모카가 못 본 척해 준 걸로.",
     "l": "yeoni:determined"
   },
   {
     "s": "luna_sis",
-    "t": "……따뜻하게 데울게요. 다들 앉아 계세요.",
+    "t": "우유 좀 데울게요. 다들 앉으세요.",
     "c": "luna_sis:smile"
   },
   {
     "s": "nar",
-    "t": "따뜻한 우유가 담긴 잔이 하나씩 놓였다. 창문을 닦던 루나도 자리에 앉자, 조용했던 가게에 처음으로 대화와 웃음이 채워졌다.",
+    "t": "루나 언니가 따뜻한 우유를 한 잔씩 돌렸다. 창문을 닦던 루나도 행주를 내려놓고 두 손으로 잔을 받았다.",
     "bg": "atelier_lit",
     "bgm": "tea"
   },
@@ -449,7 +449,7 @@ export const PROLOGUE = Object.freeze([
   },
   {
     "s": "yeoni",
-    "t": "첫날 목표. 아무도 혼자 남겨 두지 않기.",
+    "t": "자, 오늘 문 잠글 땐 다 같이 나가는 거야.",
     "l": "yeoni:smile"
   },
   {

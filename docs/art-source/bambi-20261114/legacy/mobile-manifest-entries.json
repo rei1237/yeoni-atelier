@@ -1,0 +1,62 @@
+[
+  {
+    "path": "assets/illustrated/actors/bambi_stage.webp",
+    "original": 69938,
+    "mobile": 55930,
+    "size": [
+      384,
+      288
+    ],
+    "psnr": 36.19
+  },
+  {
+    "path": "assets/illustrated/talking/bambi.webp",
+    "original": 96118,
+    "mobile": 74706,
+    "size": [
+      960,
+      288
+    ],
+    "psnr": 36.93
+  },
+  {
+    "path": "assets/illustrated/wardrobe/bambi@bambi_formal.webp",
+    "original": 78276,
+    "mobile": 61052,
+    "size": [
+      768,
+      192
+    ],
+    "psnr": 37
+  },
+  {
+    "path": "assets/illustrated/wardrobe/bambi@bambi_garden.webp",
+    "original": 63402,
+    "mobile": 52378,
+    "size": [
+      768,
+      192
+    ],
+    "psnr": 37.25
+  },
+  {
+    "path": "assets/illustrated/wardrobe/bambi@bambi_moon.webp",
+    "original": 76270,
+    "mobile": 59672,
+    "size": [
+      768,
+      192
+    ],
+    "psnr": 37.52
+  },
+  {
+    "path": "assets/illustrated/wardrobe/bambi@bambi_swim.webp",
+    "original": 57882,
+    "mobile": 46444,
+    "size": [
+      768,
+      192
+    ],
+    "psnr": 36.59
+  }
+]

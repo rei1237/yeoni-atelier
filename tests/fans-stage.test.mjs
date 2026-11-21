@@ -15,10 +15,12 @@ import { quietShift, seat, tickTo } from './helpers.mjs';
 const reload = s => { const r = deserialize(serialize(s)); assert.ok(r.ok, r.reason); if (r.state.paused) dispatch(r.state, { type: 'resume' }); return r.state; };
 const join = (s, id) => { s.roster[id] = { usableFrom: 1 }; s.people[id] = { activity: 'idle', form: 'human', visitId: null, tableNo: null, endAt: null }; }; // 테스트 준비: 영입했다
 
+const readyVenue=s=>{for(const id of ['neo','solv','bambi','lune','raven'])join(s,id);s.outdoor={...s.outdoor,terraceLevel:1};};
+
 test('응원금 그림은 실제로 던진 시각에 한 번 나오고 복원·다음 공연에 누적액을 재사용하지 않는다', async () => {
   const {stageThrowAge} = await import('../src/render/cafe-view.js');
   let s = quietShift();
-  join(s,'solv');
+  readyVenue(s);
   const {vid} = seat(s,{kind:'regular'});
   addFever(s,100,'test');
   assert.ok(dispatch(s,{type:'stage.perform'}).ok);
@@ -77,11 +79,13 @@ test('무대 공연: 멤버 합류 전엔 잠기고, 게이지를 써서 30초 �
   addFever(s, 100, 'test');
   assert.equal(dispatch(s, { type: 'stage.perform' }).ok, false, '멤버가 없으면 무대를 열 수 없다');
   join(s, 'solv');
+  assert.equal(dispatch(s,{type:'stage.perform'}).ok,false,'일부 합류만으로 열지 않는다');
+  readyVenue(s);
   const { vid } = seat(s, { kind: 'regular' });
   const t0 = s.shift.elapsedMs;
   const r = dispatch(s, { type: 'stage.perform' });
   assert.ok(r.ok, r.reason);
-  assert.deepEqual(r.performers, ['neo', 'solv']);
+  assert.deepEqual(r.performers, ['neo', 'solv', 'bambi', 'lune', 'raven']);
   assert.equal(s.fever.gauge, 0, '피버 게이지를 모두 쓴다');
   assert.equal(s.people.solv.activity, 'performing');
   assert.equal(dispatch(s, { type: 'fever.activate' }).ok, false, '공연 중엔 피버를 겹쳐 쓸 수 없다');
@@ -103,7 +107,7 @@ test('무대 공연: 멤버 합류 전엔 잠기고, 게이지를 써서 30초 �
 
 test('공연 중 마감이면 멤버를 돌려보내고 팬은 한 번만 정산한다', () => {
   const s = quietShift();
-  join(s, 'lune');
+  readyVenue(s);
   tickTo(s, RULES.SHIFT_MS - TEMP.STAGE.DURATION_MS);
   addFever(s, 100, 'test');
   assert.ok(dispatch(s, { type: 'stage.perform' }).ok);
@@ -121,7 +125,7 @@ test('공연 중 마감이면 멤버를 돌려보내고 팬은 한 번만 정산
 test('정기 콘서트: 멤버 합류 뒤 한 달에 한 번, 행동력 1로 티켓 수입과 멤버 전원 팬', () => {
   const s = createGame({ seed: 5 });
   assert.equal(dispatch(s, { type: 'concert.hold' }).ok, false, '멤버 합류 전');
-  join(s, 'bambi');
+  readyVenue(s);
   const gold = s.gold, ap = s.ap.left, q = concertQuote(s);
   const r = dispatch(s, { type: 'concert.hold' });
   assert.ok(r.ok, r.reason);
@@ -137,22 +141,15 @@ test('정기 콘서트: 멤버 합류 뒤 한 달에 한 번, 행동력 1로 티
   assert.equal(back.gold, s.gold);
 });
 
-test('무대 그림: 네오가 가운데, 멤버는 공연 시트로 노래→춤→인사를 돌고 빈 계산대의 연이는 응원한다', async () => {
-  const { stageLineup } = await import('../src/render/cafe-view.js');
-  const { ASSETS } = await import('../src/render/assets.js');
-  const s = quietShift();
-  join(s, 'solv'); join(s, 'bambi');
-  addFever(s, 100, 'test');
-  assert.ok(dispatch(s, { type: 'stage.perform' }).ok);
-  const yeoni = { key: 'yeoni', x: 10.5, y: 1.5, o: { state: 'idle', facing: 'right' } };
-  const line = stageLineup(s, [yeoni], false);
-  assert.equal(line[0].key, ASSETS.actors.neo_stage ? 'neo_stage' : 'neo');
-  assert.equal(line[0].x, 6, '네오가 가운데');
-  assert.deepEqual(line.map(a => a.x).sort((a, b) => a - b), [4.5, 6, 7.5]);
-  for (const a of line) if (ASSETS.actors[a.key].states.sing) assert.equal(a.o.state, 'sing', '첫 3초는 노래');
-  tickTo(s, s.shift.elapsedMs + 3200);
-  for (const a of stageLineup(s, [], false)) if (ASSETS.actors[a.key].states.dance) assert.equal(a.o.state, 'dance');
-  if (ASSETS.actors.yeoni_cheer) assert.equal(yeoni.key, 'yeoni_cheer', '계산대가 비면 연이가 응원한다');
-  tickTo(s, s.stage.activeUntil);
-  assert.equal(s.stage.activeUntil, null);
+test('야외 무대는 네오를 가운데 두고 노래·춤·인사 셀을 사용한다', async () => {
+ const {outdoorStagePositions}=await import('../src/render/stage-positions.js');
+ const {stageMotion}=await import('../src/ui/terrace.js');
+ const {ASSETS}=await import('../src/render/assets.js');
+ const ids=['neo','solv','bambi','lune','raven'],points=outdoorStagePositions(ids);
+ assert.equal(points.neo.x,.5);
+ for(const [elapsed,state] of [[0,'sing'],[3200,'dance'],[6400,'greet']]){
+  assert.equal(stageMotion(elapsed).state,state);
+  for(const id of ids)assert.ok(ASSETS.actors[id+'_stage'].states[state]!=null);
+ }
+ assert.equal(stageMotion(600).frame,3);assert.equal(stageMotion(600,true).frame,0);
 });

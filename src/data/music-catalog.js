@@ -474,7 +474,7 @@ export const MUSIC_CATALOG = [
     "artistName": "DEST1NOVA",
     "name": "Dream",
     "url": "https://music.code-destiny.com/DestinyWar/Dream.mp3",
-    "cover": "https://music.code-destiny.com/humanmode/%EB%8D%B0%EC%8A%A4%ED%8B%B0%EB%85%B8%EB%B0%94%20%EC%9D%B8%EA%B0%84%EB%B2%84%EC%A0%84%20%EC%95%A8%EB%B2%94.webp",
+    "cover": "assets/illustrated/ui/dest1nova_human_v2.webp",
     "source": "DestinyWar/Dream.mp3"
   },
   {
@@ -483,7 +483,7 @@ export const MUSIC_CATALOG = [
     "artistName": "DEST1NOVA",
     "name": "Moonlit Strategy Map",
     "url": "https://music.code-destiny.com/DestinyWar/Moonlit%20Strategy%20Map.mp3",
-    "cover": "https://music.code-destiny.com/humanmode/%EB%8D%B0%EC%8A%A4%ED%8B%B0%EB%85%B8%EB%B0%94%20%EC%9D%B8%EA%B0%84%EB%B2%84%EC%A0%84%20%EC%95%A8%EB%B2%94.webp",
+    "cover": "assets/illustrated/ui/dest1nova_human_v2.webp",
     "source": "DestinyWar/Moonlit Strategy Map.mp3"
   },
   {
@@ -492,7 +492,7 @@ export const MUSIC_CATALOG = [
     "artistName": "DEST1NOVA",
     "name": "Moonlit War Command Chamber",
     "url": "https://music.code-destiny.com/DestinyWar/Moonlit%20War%20Command%20Chamber.mp3",
-    "cover": "https://music.code-destiny.com/humanmode/%EB%8D%B0%EC%8A%A4%ED%8B%B0%EB%85%B8%EB%B0%94%20%EC%9D%B8%EA%B0%84%EB%B2%84%EC%A0%84%20%EC%95%A8%EB%B2%94.webp",
+    "cover": "assets/illustrated/ui/dest1nova_human_v2.webp",
     "source": "DestinyWar/Moonlit War Command Chamber.mp3"
   },
   {
@@ -501,7 +501,7 @@ export const MUSIC_CATALOG = [
     "artistName": "DEST1NOVA",
     "name": "The Moonlit War Room",
     "url": "https://music.code-destiny.com/DestinyWar/The%20Moonlit%20War%20Room.mp3",
-    "cover": "https://music.code-destiny.com/humanmode/%EB%8D%B0%EC%8A%A4%ED%8B%B0%EB%85%B8%EB%B0%94%20%EC%9D%B8%EA%B0%84%EB%B2%84%EC%A0%84%20%EC%95%A8%EB%B2%94.webp",
+    "cover": "assets/illustrated/ui/dest1nova_human_v2.webp",
     "source": "DestinyWar/The Moonlit War Room.mp3"
   },
   {
@@ -510,7 +510,7 @@ export const MUSIC_CATALOG = [
     "artistName": "DEST1NOVA",
     "name": "The war",
     "url": "https://music.code-destiny.com/DestinyWar/The%20war.mp3",
-    "cover": "https://music.code-destiny.com/humanmode/%EB%8D%B0%EC%8A%A4%ED%8B%B0%EB%85%B8%EB%B0%94%20%EC%9D%B8%EA%B0%84%EB%B2%84%EC%A0%84%20%EC%95%A8%EB%B2%94.webp",
+    "cover": "assets/illustrated/ui/dest1nova_human_v2.webp",
     "source": "DestinyWar/The war.mp3"
   },
   {
@@ -519,7 +519,7 @@ export const MUSIC_CATALOG = [
     "artistName": "DEST1NOVA",
     "name": "White Lion",
     "url": "https://music.code-destiny.com/DestinyWar/White%20Lion.mp3",
-    "cover": "https://music.code-destiny.com/humanmode/%EB%8D%B0%EC%8A%A4%ED%8B%B0%EB%85%B8%EB%B0%94%20%EC%9D%B8%EA%B0%84%EB%B2%84%EC%A0%84%20%EC%95%A8%EB%B2%94.webp",
+    "cover": "assets/illustrated/ui/dest1nova_human_v2.webp",
     "source": "DestinyWar/White Lion.mp3"
   },
   {

@@ -1,5 +1,6 @@
 // 게임 오리지널. 의상 대사는 능력치·스트레스 회복 효과가 없다.
 export const OUTFIT_LINES = Object.freeze({
+  honey_velvet: '옷깃에 꿀벌이 앉았네. 연이한테 보여 주면 꿀단지부터 찾아보겠어.',
   vest_night: '익숙한 조끼야. 소매부터 정리하면 준비 끝.',
   host_first: '첫 손님을 맞을 때 입었던 옷이네. 오늘도 잘 부탁해.',
   crescent_tailcoat: '초승달 장식은 이쪽이야. 너무 눈부시진 않지?',

@@ -112,7 +112,7 @@ export function recruitView(state) {
     const r = state.recruitment[c.id] || { status: 'locked' };
     const cond = c.condition;
     const monthIdx = calendarOf(state.day, state.calendar?.turnsPerMonth || 3).monthIdx;
-    // 첫 초대 달에 등장, 놓친 경우 3개월 뒤 다시 만난다. 영입 후에는 계속 함께한다.
+    // 첫 초대 달에 등장, 놓친 경우 설정된 간격 뒤 다시 만난다. 영입 후에는 계속 함께한다.
     const met = c.id === 'yun' ? yunQuestView(state).ready : c.id === 'museong' ? !!state.museongEncounter : (!cond.hostOpen || state.hostbar?.open) && (!cond.debtFree || state.debt <= 0) && state.gold >= (cond.wealth || 0) && (state.affinity?.neo || 0) >= (cond.neoAffinity || 0) && (c.id !== 'seohanbi' || hiddenGuestQuest(state).ready) && state.stats.shiftsCompleted >= cond.shiftsCompleted && state.stats.repayCount >= cond.repaidAtLeast && (c.id === 'seohanbi' || inviteOpen(cond, monthIdx));
     const status = r.status === 'recruited' ? 'recruited' : met ? 'available' : 'locked';
     return { id: c.id, name: c.name, devOnly: !!c.devOnly, status, condition: cond, meetEvent: c.meetEvent, reward: c.reward, usableFrom: state.roster[c.id]?.usableFrom ?? null };
@@ -155,7 +155,7 @@ export function equip(state, who, slot, itemId) {
   if (!OUTFIT_SLOTS.includes(slot)) return { ok: false, reason: '없는 칸입니다' };
   if(who!=='neo' && !state.roster[who])return {ok:false,reason:'먼저 동료를 영입해 주세요'};
   const eq = state.outfits.equipped[who];
-  if (itemId == null) { eq[slot] = null; return { ok: true }; }
+  if (itemId == null) { eq[slot] = null; state.outfits.manual??={};state.outfits.manual[who]=true; return { ok: true }; }
   const item = OUTFITS[itemId];
   if (!item || !state.outfits.owned.includes(itemId)) return { ok: false, reason: '가지고 있지 않은 의상입니다' };
   if (item.who && item.who !== who) return { ok: false, reason: '이 인물의 의상이 아니에요' };
@@ -163,6 +163,7 @@ export function equip(state, who, slot, itemId) {
   const other = slot === 'acc1' ? 'acc2' : slot === 'acc2' ? 'acc1' : null;
   if (other && eq[other] === itemId) eq[other] = null;
   eq[slot] = itemId;
+  state.outfits.manual??={};state.outfits.manual[who]=true;
   return { ok: true };
 }
 

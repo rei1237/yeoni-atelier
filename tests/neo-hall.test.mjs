@@ -17,9 +17,13 @@ function orderFixture(state) {
   return placeOrder(state, state.visits[guest.vid], 'americano');
 }
 
-test('기본 네오는 조리 지시를 기다리고 한 테이블을 직접 운반한다. 운반 중 저장 후에도 매출은 한 번이다', () => {
-  let s = quietShift();
-  assert.equal(abilityCheck(s, 'hall_neo').ok, false);
+function neoHallShift(options = {}) {
+  const s=quietShift(options);enableAutomation(s,['hall_neo']);return s;
+}
+
+test('네오 홀 자동은 조리 지시를 기다리고 한 테이블을 직접 운반한다. 운반 중 저장 후에도 매출은 한 번이다', () => {
+  let s = neoHallShift();
+  assert.equal(abilityCheck(s, 'hall_neo').ok, true);
   const o = orderFixture(s);
   tick(s, 1000);
   assert.equal(s.stations.drink.current, null);
@@ -27,7 +31,7 @@ test('기본 네오는 조리 지시를 기다리고 한 테이블을 직접 운
   advanceUntil(s, () => s.staff.neo.carry?.orderId === o.id);
   const itemId = s.staff.neo.carry.id;
   assert.equal(s.tasks.find(t => t.orderId === o.id).assignedTo, 'neo');
-  assert.ok(!s.tasks.some(t => t.autoHall));
+  assert.ok(s.tasks.some(t => t.autoHall));
   s = deserialize(serialize(s)).state;
   assert.ok(dispatch(s, { type: 'resume' }).ok);
   assert.equal(s.staff.neo.carry.id, itemId);
@@ -40,13 +44,13 @@ test('기본 네오는 조리 지시를 기다리고 한 테이블을 직접 운
 });
 
 test('완성 음식·빈 테이블이 함께 있으면 네오는 먼저 서빙하고 지명을 수락하면 접대를 마친 뒤 정리한다', () => {
-  const s = quietShift();
+  const s = neoHallShift();
   const o = orderFixture(s), guest = seat(s, { nominee: 'neo' });
   const dirty = s.tables.find(t => t.state === 'empty');
   dirty.state = 'dirty';
   s.tray[0] = { id: 'ready', orderId: o.id, menuId: o.menuId };
   advanceUntil(s, () => s.staff.neo.carry?.id === 'ready');
-  assert.equal(dirty.cleanQueued, false);
+  assert.equal(dirty.cleanQueued, true);
   assert.ok(dispatch(s, { type: 'nomination.accept', tableNo: guest.tableNo }).ok);
   assert.equal(staffStatusText(s, 'neo'), `${o.tableNo}번 서빙`);
   advanceUntil(s, () => s.staff.neo.job?.kind === 'host');
@@ -56,7 +60,7 @@ test('완성 음식·빈 테이블이 함께 있으면 네오는 먼저 서빙�
   const endAt = s.visits[guest.vid].endAt;
   tick(s, endAt - s.shift.elapsedMs - 100);
   assert.equal(s.staff.neo.job.stage, 'hosting');
-  assert.equal(dirty.cleanQueued, false);
+  assert.equal(dirty.cleanQueued, true);
   advanceUntil(s, () => dirty.state === 'empty', 35000);
   assert.equal(s.people.neo.activity, 'idle');
   assert.equal(s.shift.hostings.filter(v => v.visitId === guest.vid).length, 1);
@@ -64,9 +68,9 @@ test('완성 음식·빈 테이블이 함께 있으면 네오는 먼저 서빙�
 
 test('출근하지 않았거나 휴식·사냥·공연 중인 네오는 기본 일손을 예약하지 않는다', () => {
   const shifts = [
-    quietShift({ beforeStart: s => { s.staffing = { selected: [] }; } }),
-    quietShift({ neoDayOff: true }),
-    quietShift(), quietShift(), quietShift()
+    neoHallShift({ beforeStart: s => { s.staffing = { selected: [] }; } }),
+    neoHallShift({ neoDayOff: true }),
+    neoHallShift(), neoHallShift(), neoHallShift()
   ];
   const [, , resting, hunting, performing] = shifts;
   resting.resting.neo = true;
@@ -75,7 +79,8 @@ test('출근하지 않았거나 휴식·사냥·공연 중인 네오는 기본 �
   for (const s of shifts) {
     s.tables[0].state = 'dirty';
     tick(s, 1200);
-    assert.equal(s.tasks.length, 0);
+    assert.equal(s.tasks.some(t=>t.autoHall&&t.assignedTo==='neo'), false);
+    assert.notEqual(s.staff.neo?.job?.kind,'clean');assert.notEqual(s.staff.neo?.job?.kind,'deliver');
     assert.equal(s.tables[0].cleanQueued, false);
   }
 });
@@ -93,19 +98,16 @@ test('플레이어가 먼저 접수한 일은 기본 일손에 밀리지 않는�
   assert.equal(s.staff.neo.job.kind, 'clean');
   assert.equal(s.staff.neo.job.tableNo, dirty.no);
   assert.equal(s.orders[o.id].status, 'waiting');
-  advanceUntil(s, () => s.staff.neo.carry?.id === 'ready');
-  assert.equal(dirty.state, 'empty');
+  assert.equal(s.tray[0].id,'ready');
+  assert.equal(s.tasks.some(t=>t.autoHall),false);
 });
 
-test('네오가 일을 맡은 뒤 새 정리 대상은 홀 자동을 켰을 때만 미리 예약한다', () => {
-  for (const unlocked of [false, true]) {
-    const s = quietShift();
-    if (unlocked) enableAutomation(s, ['hall_neo']);
-    s.tables[0].state = 'dirty';
-    advanceUntil(s, () => s.staff.neo.job?.kind === 'clean');
-    s.tables[1].state = 'dirty';
-    tick(s, 650);
-    assert.equal(s.tables[1].cleanQueued, unlocked);
-    assert.equal(s.tasks.filter(t => t.assignedTo === 'neo').length, 1);
-  }
+test('네오는 홀 자동을 켠 경우에만 홀 업무를 시작하고 새 정리 대상을 예약한다', () => {
+  const locked = quietShift();locked.tables[0].state='dirty';tick(locked,1000);
+  assert.notEqual(locked.staff.neo.job?.kind,'clean');assert.notEqual(locked.staff.neo.job?.kind,'deliver');assert.equal(locked.tables[0].cleanQueued,false);
+  const s=neoHallShift();s.tables[0].state='dirty';
+  advanceUntil(s, () => s.staff.neo.job?.kind === 'clean');
+  s.tables[1].state = 'dirty';tick(s,650);
+  assert.equal(s.tables[1].cleanQueued,true);
+  assert.equal(s.tasks.filter(t => t.assignedTo === 'neo').length,1);
 });

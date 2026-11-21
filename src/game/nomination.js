@@ -124,6 +124,7 @@ export function decline(state, tableNo) {
   const visit = visitAt(state, tableNo);
   if (!visit || visit.kind !== 'nomination' || c.state !== 'requesting') return { ok: false, reason: `${tableNo}번 테이블에 대기 중인 지명 요청이 없습니다` };
   convertToRegular(state, c, visit, '지명 거절 → 일반 식사');
+  state.shift.nominationRetryBoost = true;
   return { ok: true };
 }
 

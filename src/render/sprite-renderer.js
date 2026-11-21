@@ -6,6 +6,20 @@ import {cookingSockets,yeoniCookSheet} from './cooking-pose.js';
 import { ASSETS, imageFor, hdImageFor, fullImageFor, mobileAssetTier, resolveState, actorDef } from './assets.js';
 import { actorSocket } from '../data/actor-sockets.js';
 
+export function bambiCarryKey(key,o){
+ if(key.split('@')[0]!=='bambi')return null;
+ const outfit=o.outfitId||key.split('@')[1]||'bambi_formal';
+ const style=['formal','moon','garden','swim'].find(x=>outfit==='bambi_'+x)||'formal';
+ return 'bambi_carry_'+style;
+}
+
+// 서빙 종료 틱까지 발은 고정하고, 음식은 실제 테이블의 접시 위치로 옮긴다.
+export function bambiPlacePose(o){
+ if(o.servicePose?.kind!=='serve'||o.carry)return null;
+ const p=Math.max(0,Math.min(1,o.servicePose.progress||0)),reach=o.reducedMotion?0:Math.sin(Math.PI*p);
+ return {angle:({left:-1,right:1}[o.facing]||0)*.07*reach,scaleY:1-.025*reach,transfer:o.reducedMotion?0:Math.max(0,Math.min(1,(p-.15)/.6))};
+}
+
 // 카페의 대기 동작. 발 기준점은 이동하지 않고 호흡·작은 몸 기울임만 표현한다.
 export function cafeIdlePose(key, o) {
   if (!o.idleMotion || o.reducedMotion || !['idle','host','cook','serve','clean'].includes(o.state || 'idle')) return null;
@@ -19,13 +33,15 @@ export function drawActor(ctx, key, o) {
   // 이동 중 다음 자세를 미리 읽어 착석 순간 도형 대체를 피한다.
   if(key.startsWith('customer@look')){const look=key.split('@')[1];imageFor('customer_transition@'+look);imageFor('customer_seated@'+look);}
   if(['luna','neo'].includes(key))for(const motion of ['tray_walk','place_plate','wipe'])imageFor(key+'_'+motion);
+  const bambiWork=bambiCarryKey(key,o),bambiTray=bambiWork&&imageFor(bambiWork);
+  if(bambiTray&&(o.carry||o.servicePose?.kind==='serve')&&!o.cleaning){key=bambiWork;o={...o,outfitId:null,idleMotion:false,...(!o.carry?{animationFrame:1,state:'serve'}:{})};}
   // 발 교대는 벽시계가 아니라 실제 이동량을 따른다. 멈추거나 배속해도 미끄러지지 않는다.
   if(o.state==='walk'&&Number.isFinite(o.walkDistance))o={...o,animationFrame:o.reducedMotion?0:Math.floor(o.walkDistance*4)%4};
   if(key==='yeoni'&&o.cooking){const sheet=yeoniCookSheet(o.cooking.stationId);if(imageFor('actors/'+sheet))key=sheet;else if(imageFor('actors/yeoni_cook'))key='yeoni_cook';}
   if(key.startsWith('yeoni_cook')){o={...o,state:o.cooking.phase,animationFrame:o.cooking.frame,facing:'left',idleMotion:false,outfitId:null};}
   if(o.closing&&!o.cooking&&imageFor(o.closing.key)){key=o.closing.key;o={...o,state:o.closing.state,animationFrame:o.closing.frame,facing:'left',idleMotion:false,outfitId:null};}
   const work=staffMotion(key,o);
-  if(work&&imageFor(work.key)){key=work.key;o={...o,animationFrame:work.frame,idleMotion:false,outfitId:null};}
+  if(work&&imageFor(work.key)){key=work.key;o={...o,size:o.size*(work.scale||1),animationFrame:work.frame,idleMotion:false,outfitId:null};}
   if(key==='yeoni'&&o.facing==='left'&&(o.state||'idle')!=='walk'&&imageFor('yeoni_idle_left')){key='yeoni_idle_left';o={...o,state:o.gesture?.kind||'idle',animationFrame:o.reducedMotion?0:o.gesture?Math.min(3,Math.floor(o.gesture.age/260)):0,idleMotion:false,outfitId:null};}
   if(key==='luna_sis'&&o.cooking&&o.facing==='up'&&imageFor('actors/luna_sis_cook')){key='luna_sis_cook';const frame=o.cooking.frame;o={...o,cooking:{...o.cooking,frame},state:o.cooking.phase,animationFrame:frame,idleMotion:false,outfitId:null};}
   if(key==='yeoni'&&o.facing==='right'&&!o.carry&&!o.cleaning&&(['idle','react'].includes(o.state||'idle')||o.gesture)&&imageFor('actors/yeoni_idle_right')){key='yeoni_idle_right';o={...o,state:o.gesture?.kind||'idle',animationFrame:o.reducedMotion?0:o.gesture?Math.min(3,Math.floor(o.gesture.age/260)):undefined,idleMotion:false,outfitId:null};}
@@ -71,8 +87,11 @@ function drawFromSheet(ctx, def, img, st, o, k = 1) {
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   if(o.flipX){ctx.save();ctx.translate(o.x,0);ctx.scale(-1,1);ctx.translate(-o.x,0);}
   if (o.flash) ctx.filter = 'brightness(3)';
+  const place=o.actorKey?.startsWith('bambi_carry_')?bambiPlacePose(o):null;
+  if(place){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(place.angle);ctx.scale(1,place.scaleY);ctx.translate(-o.x,-o.y);}
   ctx.drawImage(img, frame * def.frame.w * k, row * def.frame.h * k, def.frame.w * k, def.frame.h * k,
     Math.round(o.x - def.anchor.x * scale), Math.round(o.y - def.anchor.y * scale), def.frame.w * scale, def.frame.h * scale);
+  if(place)ctx.restore();
   ctx.filter = 'none';
   if(o.flipX)ctx.restore();
   ctx.imageSmoothingEnabled = prev;
@@ -80,7 +99,13 @@ function drawFromSheet(ctx, def, img, st, o, k = 1) {
   // 쟁반은 걸음마다, 접시는 내려놓는 동작마다 움직인다. 내려놓는 동안에는 막 전한 메뉴를 접시 위에 둔다
   const frames=def.traySockets&&def.trayFrames?.[o.facing],tray=frames?frames[frame]:def.traySockets?.[o.facing];
   const placing=o.servicePose?.kind==='serve'&&!o.carry&&(o.servicePose.progress||0)<.75?o.servicePose.menuId:null;
-  if(tray&&(o.carry?.menuId||placing)&&!o.cleaning){if(o.carry)(o.carryMore||[]).slice(0,2).forEach((m,i)=>drawFood(ctx,m,o.x+(tray[0]-def.anchor.x+(i?-9:9))*scale,o.y+(tray[1]-def.anchor.y-3)*scale,15*scale));drawFood(ctx,o.carry?.menuId||placing,o.x+(tray[0]-def.anchor.x)*scale,o.y+(tray[1]-def.anchor.y)*scale,(placing?16:18)*scale);} // 같은 테이블 접시는 한 쟁반에 함께
+  if(tray&&(o.carry?.menuId||placing)&&!o.cleaning){
+    if(o.carry)(o.carryMore||[]).slice(0,2).forEach((m,i)=>drawFood(ctx,m,o.x+(tray[0]-def.anchor.x+(i?-9:9))*scale,o.y+(tray[1]-def.anchor.y-3)*scale,15*scale));
+    let dx=(tray[0]-def.anchor.x)*scale,dy=(tray[1]-def.anchor.y)*scale,x=o.x+dx,y=o.y+dy,size=(placing?16:18)*scale;
+    if(place){dy*=place.scaleY;x=o.x+dx*Math.cos(place.angle)-dy*Math.sin(place.angle);y=o.y+dx*Math.sin(place.angle)+dy*Math.cos(place.angle);const target=o.servicePose.target;if(target){const u=place.transfer*place.transfer*(3-2*place.transfer);x+=(target.x-x)*u;y+=(target.y-y)*u;size+=(target.size-size)*u;}}
+    if(place&&placing&&o.placeFood)o.placeFood(placing,x,y,size);
+    else drawFood(ctx,o.carry?.menuId||placing,x,y,size);
+  } // 같은 테이블 접시는 한 쟁반에 함께
   if (sock && (sock.layer !== 'back' || o.cleaning)) drawWorkProps(ctx, o, sock, scale, frame);
   if (o.name) nameTag(ctx, o.name, o.x, o.y + 4 + (o.nameOffsetY || 0), o.size, o.tagColor);
 }

@@ -1,10 +1,11 @@
+import {DEFENSE_ITEMS} from './cafe-defense.js';
 import {FURNITURE} from '../data/layout.js';
 import {activeBranch} from './branches.js';
 export const GROUNDS=Object.freeze({cols:12,baseRows:8,entrance:{x:5,y:3}});
-export const GARDEN_ITEMS=Object.freeze(['plant','bamboo','garden_bench','moon_lamp','lotus_pot','flower_cart']);
+export const GARDEN_ITEMS=Object.freeze(['plant','bamboo','garden_bench','moon_lamp','lotus_pot','flower_cart',...Object.keys(DEFENSE_ITEMS)]);
 export const FLOOR_THEMES=Object.freeze({grass:{name:'달빛 풀밭',asset:'tiles/hunt_garden',cost:0},stone:{name:'마을 돌길',asset:'tiles/town_street',cost:800},wood:{name:'나무 데크',asset:'tiles/cafe_floor',cost:1200}});
 export const REMODELS=Object.freeze({original:{exterior:'buildings/cafe_original',name:'첫 카페',cost:0,interior:'backgrounds/cafe_room',decor:null},blossom:{exterior:'buildings/cafe_blossom',name:'꽃이 피는 입구',cost:2400,interior:'backgrounds/cafe_room',decor:'objects/flower_cart'},salon:{exterior:'buildings/cafe_salon',name:'연꽃 살롱',cost:6000,interior:'backgrounds/atelier_lit',decor:'objects/lotus_pot'}});
-export const gardenItem=id=>id==='flower_cart'?{id,name:'꽃 수레',width:2,height:1,price:1200}:FURNITURE[id];
+export const gardenItem=id=>DEFENSE_ITEMS[id]|| (id==='flower_cart'?{id,name:'꽃 수레',width:2,height:1,price:1200}:FURNITURE[id]);
 export const gardenPrice=id=>gardenItem(id)?.price||500;
 export const newGrounds=()=>({level:0,items:[],floor:'grass',floors:['grass'],draft:null});
 export const groundsOf=state=>state.outdoor||newGrounds();

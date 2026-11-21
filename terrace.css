@@ -1,0 +1,8 @@
+.terrace-room{max-width:760px;margin:auto}.terrace-room h2{display:flex;align-items:center;justify-content:space-between;gap:12px}.terrace-canvas{display:block;width:100%;height:auto;border-radius:16px;border:2px solid #b29978;background:#27394a}.terrace-location{font-size:13px;color:#77546a}.terrace-status{line-height:1.6;font-weight:700}.terrace-actions{display:flex;gap:12px;flex-wrap:wrap}.terrace-actions button{min-height:48px;flex:1}.terrace-expand{margin:20px 0;padding:16px;border:1px solid #bca685;border-radius:12px;background:#fff8eb}.terrace-expand p{line-height:1.6}.terrace-room .small{line-height:1.7;word-break:keep-all}.terrace-room .close{white-space:nowrap;font-size:13px}
+.terrace-song-label{display:block;font-size:13px;margin:12px 0 6px;color:#493927}
+#terrace-song{width:100%;min-height:44px;margin-bottom:12px;border:1px solid #ac9068;border-radius:8px;background:#fffaf2;color:#463248;font:inherit;padding:8px}
+.terrace-songbook{margin:12px 0;border:1px solid #d9c8b1;border-radius:8px;background:#fffaf2;padding:12px;color:#463248}
+.terrace-comment{min-height:3.4em;line-height:1.7;font-size:14px;margin:0 0 8px;word-break:keep-all;overflow-wrap:anywhere}
+.terrace-songbook summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px;font-weight:700}
+.terrace-verse{white-space:pre-wrap;line-height:1.8;font-size:15px;overflow-wrap:anywhere;min-height:3.6em}
+.terrace-lyric-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.terrace-lyric-nav button{min-height:44px;font-size:12px}

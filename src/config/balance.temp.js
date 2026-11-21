@@ -3,7 +3,9 @@
 
 import { DECOR_CATALOG,LARGE_CATALOG } from '../data/decor-catalog.js';
 export const TEMP = Object.freeze({
-  HOST_FEE_BASE: 1500, // 60초 전담의 고수익 지명료. 음식·팁과 별도, 임시 밸런스(10-28 3봇 튜닝 5000→1500, TUNING.md)
+  // 외부 공연장 공사 임시값. 같은 차수의 실내 구역(6천/1.8만/4만/8.5만/16만)보다 비싸다.
+  TERRACE: Object.freeze({COSTS:Object.freeze([12000,36000,80000,180000,340000]),SEATS_PER_LEVEL:12}),
+  HOST_FEE_BASE: 1500, // 최종 접대료는 사냥 환산액·부유도·인기도를 함께 반영한다.
   HOST_FEE_WEALTH: Object.freeze({frugal:1,ordinary:1.5,generous:3,tycoon:6}),
   INITIAL_DEBT: 100_000_000, // 사용자 결정 2026-10-26: 1억 골드, 외전 속 현실 약 10억 원 규모
   CAFE_PRICE_GROWTH: 1.45, // 레벨별 메뉴 가격 배율(임시). 2년 운영에서도 올리지 않는다(빚은 공연·피버·인기로 갚는다)
@@ -20,7 +22,7 @@ export const TEMP = Object.freeze({
   SPAWN_FIRST_MS: 4000,
   SPAWN_INTERVAL_MS: Object.freeze([16000, 30000]),
   CLOSING_MS: 30000,          // TEMP 사용자 요청 2026-10-28: 끝나기 30초 전부터 입장 마감, 직원은 설거지·청소로 마무리
-  NOMINATE_CHANCE: 0.20,       // TEMP: 일반 손님이 중심인 호스트 카페
+  NOMINATE_CHANCE: 0.32,       // TEMP: 일반 손님이 중심인 호스트 카페
   NOMINATE_OVERLAP_FACTOR: 0.2, // TEMP: 지명 요청·접대가 겹칠 확률을 낮춘다
   ORDER_THINK_MS: 3000,       // 착석 후 주문까지
   EAT_MS: 26000,              // 일반 손님 식사 시간
@@ -74,16 +76,16 @@ export const TEMP = Object.freeze({
     PLAYER_SPEED: 165,        // px/s (필드 좌표)
     PLAYER_HP: 100,
     HURT_IFRAME_MS: 600,
-    DEPTH_HP0: 1.15,          // 1단계 적 체력 배율(단계마다 hunt-growth.js depthScale 로 오른다)
-    DEPTH_DMG0: 1.2,          // 1단계 받는 피해 배율
-    DEPTH_DMG_STEP: 0.025,     // 단계당 받는 피해 증가
+    DEPTH_HP0: 1.3,          // 1단계 적 체력 배율(단계마다 hunt-growth.js depthScale 로 오른다)
+    DEPTH_DMG0: 1.35,          // 1단계 받는 피해 배율
+    DEPTH_DMG_STEP: 0.035,    // 단계당 받는 피해 증가
     SUB_STEP_MS: 34,          // 탄이 적을 뚫고 지나가지 않도록 탐색 안에서 더 잘게 나눈다
     // 단계별 준비 시간·밀도·동시 상한은 src/data/hunt-stages.js. 생성은 밀도 목표보다 모자랄 때만 한다
     SPAWN_RATE_MIN: 1.35,    // 초당 생성 수 = min(MAX, MIN + PER_MISSING × 모자란 수)
     SPAWN_RATE_MAX: 3.3,
     SPAWN_RATE_PER_MISSING: 0.45,
     STAGES_PER_RUN: 3,        // 한 번 출발에 클리어할 수 있는 단계 수(다음 출발에 이어 간다)
-    BOSS_DENSITY: 0.35,       // 보스가 있는 동안 잡몹 밀도 배율
+    BOSS_DENSITY: 0.45,       // 보스가 있는 동안 잡몹 밀도 배율
     MAX_ENEMIES: 140,         // 안전 상한(단계 상한이 먼저 걸린다)
     MONTH_HP: 0.08,           // 달이 지날 때마다 적 HP +8% (3월 0, 다음 해 2월 +88%)
     MONTH_DMG: 0.04,          // 달마다 접촉 피해 +4%
@@ -140,7 +142,7 @@ export const TEMP = Object.freeze({
     TOTAL_TURNS: 96,
     LEGACY_TOTAL_TURNS: 180,
     LEGACY_CUTOFF_DAY: 18,    // 이 순까지 진행한 옛 저장만 2년 규칙으로 옮긴다
-    RECRUIT_RETRY_MONTHS: 3,  // 놓친 영입 초대는 이 개월 수마다 다시 온다(2년 안에 전원 합류)
+    RECRUIT_RETRY_MONTHS: 1,  // 놓친 영입 초대는 다음 달 다시 온다
     INTEREST_RATE: 0.02,      // 하순 마감 때 남은 빚 × 2% (올림). 옛 180순 저장은 끝까지 이 값
     // 10-28 청토끼 이자율 인상(위기): 솔브·밤비·루네·레이븐이 합류하는 달 상순에 올린다(game/creditor.js)
     RATE_HIKES: Object.freeze([
@@ -186,15 +188,17 @@ export const TEMP = Object.freeze({
 
   // ── 멤버 인기·무대 공연·정기 콘서트(10-28 경제 개편, 모두 임시). 공식은 game/fans.js
   FANS: Object.freeze({
-    TIERS: Object.freeze([40, 140, 360, 800]),  // 인기 단계 1~4의 팬 수
+    TIERS: Object.freeze([40, 140, 360, 800]),  // 고정 구간 뒤에는 팬 수가 두 배가 될 때마다 새 단계
     NAMES: Object.freeze(['새내기', '동네 화제', '단골 지명', '카페 스타', '달빛 아이돌']),
     HOST_GREAT: 6, HOST_GOOD: 3,                 // 접대 정산 만족도 80+ / 60+ 팬
-    TIP_PER_TIER: 0.15,                          // 단계당 팁·지명료 배율 +15%
+    TIP_PER_TIER: 0.65,                          // 단계마다 팁·지명료 ×1.65, 다음 단계 문턱도 기하급수
+    TIER_GROWTH: 2,
     NOMINATE_WEIGHT_PER_TIER: 0.5,               // 지명 대상 가중치(단계당)
-    NOMINATE_CHANCE_PER_TIER: 0.01, NOMINATE_CHANCE_MAX: 0.30, // 지명 확률(접대 동료 단계 합당)
+    NOMINATE_CHANCE_PER_TIER: 0.025, NOMINATE_CHANCE_MAX: 0.72, // 지명 확률(접대 동료 단계 합당)
   }),
   STAGE: Object.freeze({
-    DURATION_MS: 30 * 1000,                      // 영업 600초 안의 공연 구간
+    AP: 1,                                       // 카페 영업과 분리한 무대 공연 행동력
+    DURATION_MS: 30 * 1000,                      // 기존 저장 호환용 공연 길이
     THROW_EVERY_MS: 3000, THROW_BASE: 140,       // 10-28 60→140 · 자리 손님이 3초마다 던지는 꽃잎 지폐·금화(× 가격 성장 × 공연 세기 × 부유도)
     PER_MEMBER: 0.25, PER_TIER: 0.15, PER_OUTFIT: 0.1, DECOR_PER: 100, DECOR_CAP: 0.5, RECORD_PLAYER: 0.1,
     ARRIVAL_MULT: 1.8, FIRST_GUEST_MS: 1500,     // 공연 중 손님 입장 배율
@@ -223,7 +227,7 @@ export const TEMP = Object.freeze({
   HUNT_SKILLS: Object.freeze({
     START: Object.freeze(['bolt', 'orbit', 'paw', 'fish_stock']), // 처음부터 1단계
     // 10-28 사용자 요청: 기술마다 사던 상한 해방을 공용 상한 한 줄로 합치고 월정석을 낮춘다(TEMP)
-    LEARN: Object.freeze({ hat: 700, whisker: 700, crescent: 1200, bell: 1200, aura: 1800, luck: 1800, tarot: 3000 }), // 기술서 골드 가격(TEMP)
+    LEARN: Object.freeze({ hat: 700, whisker: 700, crescent: 1200, bell: 1200, aura: 1800, luck: 1800, tarot: 3000 }), // 기존 기술서 골드 기준가(TEMP), 해금 시 기본 환율로 월정석 환산
     CAP_BASE: Object.freeze({ weapon: 3, passive: 2 }), // 공용 상한 0단계(기본) 사냥 중 최대 Lv. 예전 기본(무기 Lv2·보조 Lv1)보다 한 단계 위
     CAP_COST: Object.freeze([900, 2200]),              // 옛 공용 상한 1·2단계 값(이전 저장 계산용). 10-29부터 TECH가 대신한다
     // 10-29 사용자 요청: 공방 연구를 여러 갈래로 나눠 쉽게 다 얻지 못하게 한다. cost·stage는 단계마다, stage = 사냥터 도달 단계(hunter.maxStage). 모두 TEMP

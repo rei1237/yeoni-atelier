@@ -1,7 +1,8 @@
 // 게임 내 전용 월정석. 실제 Code Destiny 결제·잔액과 연결하지 않는다. 수치는 TEMP.
+import {nextRandom} from '../core/rng.js';
 import {recordYunTrade} from './yun-quest.js';
 import { emit } from './state.js';
-import { perkTier } from '../data/bonds.js';
+import { bondTier, perkTier } from '../data/bonds.js';
 import { workShop } from './bonds.js';
 import { placeLock } from './unlocks.js';
 import { TEMP } from '../config/balance.temp.js';
@@ -42,6 +43,8 @@ export const capLevels = state => ({ weapon: Math.min(WEAPON_MAX_LV, SK.CAP_BASE
 export const skillCap = (id, rank, levels) => rank <= 0 || !skillKind(id) ? 0 : levels[skillKind(id)];
 export const skillRank = (state, id) => armory(state).skills?.[id] || 0;
 export const skillCost = id => SK.LEARN[id] ?? Infinity;
+// Existing skillbook prices are gold equivalents; use the finance center's base rate for moonstone unlocks.
+export const skillMoonstoneCost = id => Math.max(1, Math.ceil(skillCost(id) / TEMP.MOONSTONE_GOLD));
 // 다음 연구 단계의 값과 조건. 진화 비전은 몇 개째인지에 따라 값·도달 단계가 오른다
 export function techNext(state, line, id) {
   const lv = techLevel(state, line), t = SK.TECH[line];
@@ -82,10 +85,16 @@ export function legacySkillRanks(data) {
 }
 export function upgradeLevel(state, who, id) { const u=armory(state).upgrades?.[who]||{}; return id==='stride'?(u.stride||0)+(u.magnet||0):(u[id]||0); }
 export function upgradeCost(state, who, id) { const d=UPGRADES[id], n=upgradeLevel(state,who,id); return d ? Math.ceil(d.base+d.step*n+Math.pow(n,1.18)) : Infinity; }
-export function enhancementBonus(state,who) { return { dmg:upgradeLevel(state,who,'power')*.045, hp:upgradeLevel(state,who,'vitality')*7, magnet:0, speed:Math.min(.6,upgradeLevel(state,who,'stride')*.015) }; } // 기존 수집기 단계는 발걸음으로 전환
+export function enhancementBonus(state,who) { const honey=armory(state).honeyStats?.[who]||{}; return { dmg:upgradeLevel(state,who,'power')*.045+(honey.power||0)*.03, hp:upgradeLevel(state,who,'vitality')*7+(honey.vitality||0)*5, magnet:0, speed:Math.min(.6,upgradeLevel(state,who,'stride')*.015)+(honey.stride||0)*.005 }; } // 기존 수집기 단계는 발걸음으로 전환
 // 강화는 윤달의 무기 공방, 소모품은 모카 식재료점 소관이다(저장 키 armory는 호환을 위해 유지).
 function check(state,where) { return state.mode==='prep' && !state.interior.draft ? {ok:true} : {ok:false,reason:`영업 준비 중에 ${where}을 이용해 주세요`}; }
 function ensure(state) { state.armory ||= {upgrades:{},supplies:{}}; state.armory.upgrades ||= {}; state.armory.supplies ||= {}; state.armory.skills ||= startSkills(); state.armory.tech ||= {forge:0,charm:0,evo:{}}; state.armory.tech.evo ||= {}; return state.armory; }
+// 게임 안에서만 쓰는 임시 가격과 균등 확률. 실제 결제와는 연결되지 않는다.
+export const HONEY_COST = 80;
+export const HONEY_STATS = Object.freeze({power:{name:'공격력',detail:'피해 배율 +3%p'},vitality:{name:'체력',detail:'최대 체력 +5'},stride:{name:'이동 속도',detail:'이동 속도 +0.5%p'}});
+function honeyCheck(state){const c=check(state,'윤달의 무기 공방');if(!c.ok)return c;const lock=placeLock(state,'gear');return lock?{ok:false,reason:lock}:{ok:true};}
+export function buyHoney(state){const c=honeyCheck(state);if(!c.ok)return c;if(state.moonstone<HONEY_COST)return {ok:false,reason:'월정석이 부족해요'};const a=ensure(state);if(!Number.isSafeInteger((a.honey||0)+1))return {ok:false,reason:'더 보관할 수 없어요'};state.moonstone-=HONEY_COST;a.honey=(a.honey||0)+1;recordYunTrade(state,0,HONEY_COST);return {ok:true};}
+export function useHoney(state,who){const c=honeyCheck(state);if(!c.ok)return c;if(!HUNTERS.includes(who)||!state.roster[who])return {ok:false,reason:'함께하는 사냥꾼을 골라 주세요'};const a=ensure(state);if(!(a.honey>0))return {ok:false,reason:'꿀방울을 먼저 구매해 주세요'};const stats=(a.honeyStats??={})[who]??={};const ids=Object.keys(HONEY_STATS).filter(id=>Number.isSafeInteger((stats[id]||0)+1));if(!ids.length)return {ok:false,reason:'더 성장할 수 없어요'};const id=ids[Math.floor(nextRandom(state.rng)*ids.length)];a.honey--;stats[id]=(stats[id]||0)+1;emit('armoryUpgrade',{who,id,level:stats[id],cost:0});return {ok:true,id,name:HONEY_STATS[id].name,detail:HONEY_STATS[id].detail};}
 // 이야기 보상: 물품 n개(보유 한도까지), 윤달의 첫 강화 무료 1회. 지급 여부는 호출하는 쪽이 원장으로 한 번만 정한다.
 export function giftSupply(state,id,n=1){const a=ensure(state),lim=SUPPLIES[id]?.limit||Infinity;a.supplies[id]=Math.min(lim,(a.supplies[id]||0)+n);return a.supplies[id];}
 export function giftFreeEnhance(state){const a=ensure(state);a.freeEnhance=(a.freeEnhance||0)+1;}
@@ -106,10 +115,10 @@ export function learnSkill(state,id) {
   if(!skillKind(id))return {ok:false,reason:'없는 기술입니다'};
   const a=ensure(state);
   if(skillRank(state,id)>0)return {ok:false,reason:'이미 배운 기술이에요 · 상한은 공방 연구로 올려요'};
-  const cost=skillCost(id); if(state.gold<cost)return {ok:false,reason:`골드 ${cost.toLocaleString()}G가 필요해요`};
-  state.gold-=cost; a.skills[id]=1;
+  const cost=skillMoonstoneCost(id); if(state.moonstone<cost)return {ok:false,reason:`월정석 ${cost}개가 필요해요`};
+  state.moonstone-=cost; a.skills[id]=1;
   const cap=skillCap(id,1,capLevels(state));
-  recordYunTrade(state,cost,0); emit('skillLearned',{id,name:(WEAPONS[id]||PASSIVES[id]).name,rank:1,cost,cap}); return {ok:true,cost,rank:1};
+  recordYunTrade(state,0,cost); emit('skillLearned',{id,name:(WEAPONS[id]||PASSIVES[id]).name,rank:1,cost,cap}); return {ok:true,cost,rank:1};
 }
 export function researchTech(state,line,id) {
   const chk=check(state,'윤달의 무기 공방'); if(!chk.ok)return chk;
@@ -126,7 +135,7 @@ export function researchTech(state,line,id) {
 export function buySupply(state,id) {
   const item=SUPPLIES[id],chk=check(state,item?.shop==='gear'?'윤달의 무기 공방':'모카 식재료점');if(!chk.ok)return chk;
   if(item?.shop==='gear'){const lock=placeLock(state,'gear');if(lock)return {ok:false,reason:lock};}
-  if(!item || perkTier(state,'moka')<item.tier)return {ok:false,reason:'모카와 인연을 쌓으면 새 물품이 열려요'};
+  if(!item || bondTier(state.affinity?.moka||0)<item.tier)return {ok:false,reason:'모카와 인연을 쌓으면 새 물품이 열려요'};
   if(item?.limit && (armory(state).supplies?.[id]||0)>=item.limit)return {ok:false,reason:id==='tonic'?'회복 수프는 3개까지만 챙길 수 있어요':`${item.name} 최대 보유 ${item.limit}개 · 사용한 뒤 다시 구매할 수 있어요`};
   const price=supplyPrice(item);
   if((state[price.currency]||0)<price.amount)return {ok:false,reason:price.currency==='gold'?`골드 ${price.amount.toLocaleString()}G가 필요해요`:`월정석 ${price.amount}개가 필요해요`};

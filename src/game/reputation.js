@@ -26,7 +26,7 @@ export function guestChatter(state,visit,roll,context='arrival'){
  const latest=Object.entries(state.recruitment).filter(([,r])=>r.status==='recruited'&&state.day-r.at<=6&&state.day>=r.at).sort((a,b)=>b[1].at-a[1].at)[0];
  let lines;
  if(context==='arrival'){
-  if(latest&&roll<.25)lines=[`${personName(state,latest[0])} 님이 합류했다면서요? 소문 듣고 왔어요!`,`${personName(state,latest[0])} 님과 이 카페라니, 오늘이 기다려졌어요.`,`${personName(state,latest[0])} 님의 새로운 시작을 응원하러 왔어요.`];
+  if(latest&&roll<.25){kind='fan';lines=[`${personName(state,latest[0])}님이 여기서 일하신다면서요? 소문 듣고 왔어요!`,`${personName(state,latest[0])}님 보러 왔어요. 여기 맞죠?`,`${personName(state,latest[0])}님 팬이에요. 카페에 한번 와 보고 싶었어요.`];}
   else kind=visit.kind==='takeaway'?'takeaway':visit.motive==='atmosphere'?'atmosphere':roll<.45&&CAFE_LINES[visit.wealthId]?visit.wealthId:popularity(state)>=70?'high':popularity(state)<20?'low':'arrival';
  }
  state.dialogueRecent??=[];

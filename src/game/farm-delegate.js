@@ -29,9 +29,9 @@ export function delegateFarm(state) {
   for (let i = 0; i < plots.length && !done.stopped; i++) {
     const p = plots[i];
     if (!p || p.growth < CROPS[p.cropId].turns || !step()) continue;
-    if (!harvest(state, i, p.id).ok) continue;
+    if (!harvest(state, i, p.id, '영냥이').ok) continue;
     spendFarmEnergy(state); done.harvested++;
-    if (plantCheck(state, p.cropId, i).ok && plant(state, p.cropId, i, '네오').ok) { spendFarmEnergy(state); done.planted++; }
+    if (plantCheck(state, p.cropId, i).ok && plant(state, p.cropId, i, '영냥이').ok) { spendFarmEnergy(state); done.planted++; }
     else if (state.gold < CROPS[p.cropId].seedCost) done.stopped ??= '씨앗값이 모자라 다시 심지 못했어요';
   }
   const rain = farmWeather(state.farm, state.day, state.calendar?.turnsPerMonth || 3) === 'rain';
@@ -42,7 +42,7 @@ export function delegateFarm(state) {
       if (kind === 'water' && (rain || p.wateredDay === state.day)) continue;
       if (kind === 'tend' && p.caredDay === state.day) continue;
       if (!step()) break;
-      if (care(state, i, kind, '네오').ok) { spendFarmEnergy(state); done.cared++; }
+      if (care(state, i, kind, '영냥이').ok) { spendFarmEnergy(state); done.cared++; }
     }
   }
   if (!done.harvested && !done.planted && !done.cared) return { ok: false, reason: done.stopped || '지금은 맡길 밭일이 없어요' };

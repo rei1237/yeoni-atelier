@@ -81,7 +81,7 @@
 | actors/seohanbi | assets/illustrated/actors/seohanbi.webp | 512×512 | 완료 |
 | actors/museong | assets/illustrated/actors/museong@museong_formal.webp | 512×512 | 완료 |
 | actors/solv | assets/illustrated/actors/solv@solv_formal.webp | 512×512 | 완료 |
-| actors/bambi | assets/illustrated/actors/bambi@bambi_formal.webp | 512×512 | 완료 |
+| actors/bambi | assets/illustrated/actors/bambi_formal_v2.webp | 512×512 | 완료 |
 | actors/lune | assets/illustrated/actors/lune@lune_formal.webp | 512×512 | 완료 |
 | actors/raven | assets/illustrated/actors/raven@raven_formal.webp | 512×512 | 완료 |
 | actors/neo@crescent_tailcoat | assets/illustrated/actors/neo@crescent_tailcoat.webp | 512×512 | 완료 |
@@ -181,7 +181,7 @@
 | portraits/seohanbi | assets/illustrated/portraits/seohanbi.webp | 384×576 | 완료 |
 | portraits/museong | assets/illustrated/portraits/museong.webp | 384×576 | 완료 |
 | portraits/solv | assets/illustrated/portraits/solv.webp | 384×576 | 완료 |
-| portraits/bambi | assets/illustrated/portraits/bambi.webp | 384×576 | 완료 |
+| portraits/bambi | assets/illustrated/portraits/bambi_v2.webp | 384×576 | 완료 |
 | portraits/lune | assets/illustrated/portraits/lune.webp | 384×576 | 완료 |
 | portraits/raven | assets/illustrated/portraits/raven.webp | 384×576 | 완료 |
 | portraits/neo@crescent_tailcoat | assets/illustrated/portraits/neo@crescent_tailcoat.webp | 384×576 | 완료 |
@@ -242,9 +242,9 @@
 | actors/solv@solv_formal | assets/illustrated/actors/solv@solv_formal.webp | 512×512 | 완료 |
 | actors/solv@solv_moon | assets/illustrated/actors/solv@solv_moon.webp | 512×512 | 완료 |
 | actors/solv@solv_garden | assets/illustrated/actors/solv@solv_garden.webp | 512×512 | 완료 |
-| actors/bambi@bambi_formal | assets/illustrated/actors/bambi@bambi_formal.webp | 512×512 | 완료 |
-| actors/bambi@bambi_moon | assets/illustrated/actors/bambi@bambi_moon.webp | 512×512 | 완료 |
-| actors/bambi@bambi_garden | assets/illustrated/actors/bambi@bambi_garden.webp | 512×512 | 완료 |
+| actors/bambi@bambi_formal | assets/illustrated/actors/bambi_formal_v2.webp | 512×512 | 완료 |
+| actors/bambi@bambi_moon | assets/illustrated/actors/bambi_moon_v2.webp | 512×512 | 완료 |
+| actors/bambi@bambi_garden | assets/illustrated/actors/bambi_garden_v2.webp | 512×512 | 완료 |
 | actors/lune@lune_formal | assets/illustrated/actors/lune@lune_formal.webp | 512×512 | 완료 |
 | actors/lune@lune_moon | assets/illustrated/actors/lune@lune_moon.webp | 512×512 | 완료 |
 | actors/lune@lune_garden | assets/illustrated/actors/lune@lune_garden.webp | 512×512 | 완료 |
@@ -258,7 +258,7 @@
 | actors/museong@museong_moon | assets/illustrated/actors/museong@museong_moon.webp | 512×512 | 완료 |
 | actors/museong@museong_garden | assets/illustrated/actors/museong@museong_garden.webp | 512×512 | 완료 |
 | actors/solv@solv_swim | assets/illustrated/actors/solv@solv_swim.webp | 512×512 | 완료 |
-| actors/bambi@bambi_swim | assets/illustrated/actors/bambi@bambi_swim.webp | 512×512 | 완료 |
+| actors/bambi@bambi_swim | assets/illustrated/actors/bambi_swim_v2.webp | 512×512 | 완료 |
 | actors/lune@lune_swim | assets/illustrated/actors/lune@lune_swim.webp | 512×512 | 완료 |
 | actors/raven@raven_swim | assets/illustrated/actors/raven@raven_swim.webp | 512×512 | 완료 |
 | actors/neo@neo_swim | assets/illustrated/actors/neo@neo_swim.webp | 512×512 | 완료 |
@@ -280,10 +280,10 @@
 | portraits/solv@solv_moon | assets/illustrated/portraits/solv@solv_moon.webp | 384×576 | 완료 |
 | portraits/solv@solv_garden | assets/illustrated/portraits/solv@solv_garden.webp | 384×576 | 완료 |
 | portraits/solv@solv_swim | assets/illustrated/portraits/solv@solv_swim.webp | 384×576 | 완료 |
-| portraits/bambi@bambi_formal | assets/illustrated/portraits/bambi@bambi_formal.webp | 384×576 | 완료 |
-| portraits/bambi@bambi_moon | assets/illustrated/portraits/bambi@bambi_moon.webp | 384×576 | 완료 |
-| portraits/bambi@bambi_garden | assets/illustrated/portraits/bambi@bambi_garden.webp | 384×576 | 완료 |
-| portraits/bambi@bambi_swim | assets/illustrated/portraits/bambi@bambi_swim.webp | 384×576 | 완료 |
+| portraits/bambi@bambi_formal | assets/illustrated/portraits/bambi_v2.webp | 384×576 | 완료 |
+| portraits/bambi@bambi_moon | assets/illustrated/portraits/bambi_moon_v2.webp | 384×576 | 완료 |
+| portraits/bambi@bambi_garden | assets/illustrated/portraits/bambi_garden_v2.webp | 384×576 | 완료 |
+| portraits/bambi@bambi_swim | assets/illustrated/portraits/bambi_swim_v2.webp | 384×576 | 완료 |
 | portraits/lune@lune_formal | assets/illustrated/portraits/lune@lune_formal.webp | 384×576 | 완료 |
 | portraits/lune@lune_moon | assets/illustrated/portraits/lune@lune_moon.webp | 384×576 | 완료 |
 | portraits/lune@lune_garden | assets/illustrated/portraits/lune@lune_garden.webp | 384×576 | 완료 |
@@ -392,9 +392,9 @@
 | wardrobe/solv@solv_formal | assets/illustrated/wardrobe/solv@solv_formal.webp | 1024×256 | 완료 |
 | wardrobe/solv@solv_moon | assets/illustrated/wardrobe/solv@solv_moon.webp | 1024×256 | 완료 |
 | wardrobe/solv@solv_garden | assets/illustrated/wardrobe/solv@solv_garden.webp | 1024×256 | 완료 |
-| wardrobe/bambi@bambi_formal | assets/illustrated/wardrobe/bambi@bambi_formal.webp | 1024×256 | 완료 |
-| wardrobe/bambi@bambi_moon | assets/illustrated/wardrobe/bambi@bambi_moon.webp | 1024×256 | 완료 |
-| wardrobe/bambi@bambi_garden | assets/illustrated/wardrobe/bambi@bambi_garden.webp | 1024×256 | 완료 |
+| wardrobe/bambi@bambi_formal | assets/illustrated/wardrobe/bambi_formal_v2.webp | 1024×256 | 완료 |
+| wardrobe/bambi@bambi_moon | assets/illustrated/wardrobe/bambi_moon_v2.webp | 1024×256 | 완료 |
+| wardrobe/bambi@bambi_garden | assets/illustrated/wardrobe/bambi_garden_v2.webp | 1024×256 | 완료 |
 | wardrobe/lune@lune_formal | assets/illustrated/wardrobe/lune@lune_formal.webp | 1024×256 | 완료 |
 | wardrobe/lune@lune_moon | assets/illustrated/wardrobe/lune@lune_moon.webp | 1024×256 | 완료 |
 | wardrobe/lune@lune_garden | assets/illustrated/wardrobe/lune@lune_garden.webp | 1024×256 | 완료 |
@@ -417,7 +417,7 @@
 | wardrobe/neo@moonstone_robe | assets/illustrated/wardrobe/neo@moonstone_robe.webp | 1024×256 | 완료 |
 | wardrobe/neo@winter_coat | assets/illustrated/wardrobe/neo@winter_coat.webp | 1024×256 | 완료 |
 | wardrobe/solv@solv_swim | assets/illustrated/wardrobe/solv@solv_swim.webp | 1024×256 | 완료 |
-| wardrobe/bambi@bambi_swim | assets/illustrated/wardrobe/bambi@bambi_swim.webp | 1024×256 | 완료 |
+| wardrobe/bambi@bambi_swim | assets/illustrated/wardrobe/bambi_swim_v2.webp | 1024×256 | 완료 |
 | wardrobe/lune@lune_swim | assets/illustrated/wardrobe/lune@lune_swim.webp | 1024×256 | 완료 |
 | wardrobe/raven@raven_swim | assets/illustrated/wardrobe/raven@raven_swim.webp | 1024×256 | 완료 |
 | wardrobe/neo@neo_swim | assets/illustrated/wardrobe/neo@neo_swim.webp | 1024×256 | 완료 |
@@ -464,7 +464,7 @@
 루나·루나 언니 talking 2·3프레임(입 벌림)은 입 주변에 덧댄 자국이 있어 쓰지 않는다(`"mouth": false`, 기본 칸으로 말함). 다시 그리기 전까지 유지.
 | talking/moka | assets/illustrated/talking/moka.webp | 1280×384 | 완료 |
 | talking/solv | assets/illustrated/talking/solv.webp | 1280×384 | 완료 |
-| talking/bambi | assets/illustrated/talking/bambi.webp | 1280×384 | 완료 |
+| talking/bambi | assets/illustrated/talking/bambi_v2.webp | 1280×384 | 완료 |
 | talking/lune | assets/illustrated/talking/lune.webp | 1280×384 | 완료 |
 | talking/raven | assets/illustrated/talking/raven.webp | 1280×384 | 완료 |
 | talking/yun | assets/illustrated/talking/yun.webp | 1280×384 | 완료 |
@@ -472,7 +472,7 @@
 | talking/museong | assets/illustrated/talking/museong.webp | 1280×384 | 완료 |
 | talking/neo_stage | assets/illustrated/talking/neo_stage.webp | 1280×384 | 완료 |
 | talking/cheongtokki | assets/illustrated/talking/cheongtokki.webp | 1280×384 | 완료 |
-| badges/bambi | assets/illustrated/badges/bambi.webp | 192×192 | 완료 |
+| badges/bambi | assets/illustrated/badges/bambi_v2.webp | 192×192 | 완료 |
 | badges/cheongtokki | assets/illustrated/badges/cheongtokki.webp | 192×192 | 완료 |
 | badges/luna | assets/illustrated/badges/luna.webp | 192×192 | 완료 |
 | badges/luna_sis | assets/illustrated/badges/luna_sis.webp | 192×192 | 완료 |
@@ -697,7 +697,7 @@ KFP player 원본은128px격자로 자르지 않는다. check-sprites.py가 실�
 | actors/luna_close | 루나 마감 비질·찻잔 닦기 | 512×384 | 완료 |
 | actors/neo_stage | 네오 카페 무대 공연(노래·춤·인사) | 512×384 | 완료 |
 | actors/solv_stage | 솔브 카페 무대 공연(노래·춤·인사) | 512×384 | 완료 |
-| actors/bambi_stage | 밤비 카페 무대 공연(노래·춤·인사) | 512×384 | 완료 |
+| actors/bambi_stage | assets/illustrated/actors/bambi_stage_v2.webp | 512×384 | 완료 |
 | effects/stage_fx | 무대 꽃잎 지폐·금화·벚꽃잎 | 512×384 | 완료 |
 | actors/lune_stage | 루네 카페 무대 공연(노래·춤·인사) | 512×384 | 완료 |
 | actors/raven_stage | 레이븐 카페 무대 공연(노래·춤·인사) | 512×384 | 완료 |
@@ -809,6 +809,33 @@ KFP player 원본은128px격자로 자르지 않는다. check-sprites.py가 실�
 
 검증은 `python tools/check-mobile-assets.py`를 사용한다. 작은 이미지나 기준을 통과하지 못한 이미지를 무리하게 재인코딩하지 않으며, 외부 음악 표지 등 이 저장소 밖의 이미지는 변환 대상이 아니다.
 
+### 네오의 꿀벌 벨벳 재킷 (2026-11-13)
+
+| 키 | 그림 | 크기 | 상태 | 용도 |
+|---|---|---|---|---|
+| actors/neo@honey_velvet | 네오 · 꿀벌 벨벳 재킷 | 512×512 | 완료 | 앞·좌·우·뒤 4방향, 4프레임 걷기, 발 64·122 |
+| wardrobe/neo@honey_velvet | 네오 · 꿀벌 벨벳 재킷 | 1024×256 | 완료 | 원본에서 방향별 전신을 256px로 추출 |
+| portraits/neo@honey_velvet | 네오 · 꿀벌 벨벳 재킷 | 384×576 | 완료 | 드레스룸 전신 초상 |
+
 ### 2026-10-31 꽃돼지 농장 스프라이트 재제작
 
 사용자 요청으로 actors/yeoni_pig와 actors/yeoni_farm을 둥근 아기 비율로 다시 그렸다. 분홍 연꽃·보라색 목 리본은 유지하고 대기/네 방향 걷기 및 심기·물주기·돌보기·수확 동작을 교체했다. 기본 512×512(셀128), HD 1024×1024(셀256), 확대 2048×2048(셀512) WebP를 같은 두 원화에서 내보내며 발 기준64,122와 동작 매핑은 그대로 유지한다. 내장 image_gen 원본 PNG와 교체 전 파일은 D:/Development/Assets/yeoni-farm-pig-20261031에 보존한다. 균등 사각 절단 대신 실제 알파 실루엣을 분리하고 두 시트에 공통 배율을 적용했다. 가격·성장·수확량·행동력·저장 로직은 수정하지 않았다.
+
+## 야외 공연장 (2026-11-14)
+새 래스터 에셋 없이 기존 `actors/{neo,solv,bambi,lune,raven}_stage`(sing/dance/greet)와 `buildings/cafe_original`을 재사용한다. 야외 데크·조명·객석은 Canvas 도형이며 실내 가구가 공연자를 가리지 않도록 독립 화면에 그린다. 테라스 첫 안내는 기존 `backgrounds/host_opening`을 사용한다.
+
+
+## 2026-11-14 농장 정면·영냥이 일손
+| 키 | 경로 | 크기 | 상태 |
+|---|---|---|---|
+| actors/yeoni_farm_v2 | assets/illustrated/actors/yeoni_farm_v2.webp | 512×512 | 완료 |
+| actors/yeoni_farm_front | assets/illustrated/actors/yeoni_farm_front.webp | 512×256 | 완료 |
+| actors/neo_cat_farm | assets/illustrated/actors/neo_cat_farm.webp | 512×512 | 완료 |
+| ui/farm_delegate | assets/illustrated/ui/farm_delegate.webp | 480×320 | 완료 |
+| ui/dest1nova_human | assets/illustrated/ui/dest1nova_human_v2.webp | 960×960 | 완료 |
+| actors/bambi_carry_formal | 밤비 기본복 양손 서빙 | 512×512 | 완료 |
+| actors/bambi_carry_moon | 밤비 연미복 양손 서빙 | 512×512 | 완료 |
+| actors/bambi_carry_garden | 밤비 정원복 양손 서빙 | 512×512 | 완료 |
+| actors/bambi_carry_swim | 밤비 수영복 양손 서빙 | 512×512 | 완료 |
+
+내장 image_gen으로 생성. 농장에서 기존 yeoni_pig 방향 시트 사용을 제거하고 정면 대기·이동 8프레임과 작업 16프레임으로 교체했다. 영냥이 작업은 심기/물주기/돌봄/수확 각 4프레임이다. 전체 생성 PNG는 docs/art-source/farm-20261114에 보존하고 런타임은 WebP만 읽는다. 알파 실루엣 범위를 측정하여 공통 비율로 축소하고 발 기준64,122에 패킹했다. 다른 화면이 쓰는 yeoni_pig 원본은 삭제하지 않았다.

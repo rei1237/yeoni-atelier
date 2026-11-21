@@ -1,3 +1,5 @@
+import {defenseSheet} from './cafe-defense.js';
+import {terraceSheet} from './terrace.js';
 import {NOTEBOOK} from './notebook.js';
 import {pixelIcon,pxBtn} from './pixel-icons.js';
 import { creditsScreen } from './credits.js';
@@ -80,11 +82,20 @@ const head = title => `<h2>${title}${btn({ action: 'sheet.close', cls: 'close gh
 const serviceBanner = (key, name, title, line) => `<section class="service-banner" style="${assetStyle(`services/${key}`)}"><div><h3>${esc(title)}</h3><p>${esc(line)}</p></div></section>`;
 const bar = (pct, cls = '') => `<span class="bar" aria-hidden="true"><i class="${cls}" style="width:${Math.max(0, Math.min(100, pct))}%"></i></span>`;
 
-export function sheetHtml(state,ui){const html=sheetBody(state,ui);if(state?.mode!=='prep'||ui.sheet?.kind!=='farm')return html;const helpers=Object.keys(HELPERS).filter(id=>state.roster[id]&&perkTier(state,id)>=HELPERS[id].tier);return `<div class="delegate-strip"><span>농장 돌봄을 동료에게 부탁할 수 있어요</span>${helpers.map(id=>btn({action:'world.delegate',args:{id},disabled:!!state.ap.delegated?.[id],cls:ui.delegate===id?'on':'',label:`${BONDS[id].name} ${state.ap.delegated?.[id]?'대행 완료':'대행 선택'}`})).join('')}</div>${html}`;}
+export function sheetHtml(state,ui){
+ const html=sheetBody(state,ui);
+ if(state?.mode!=='prep'||ui.sheet?.kind!=='farm')return html;
+ const helpers=Object.keys(HELPERS).filter(id=>state.roster[id]&&perkTier(state,id)>=HELPERS[id].tier);
+ if(!helpers.length)return html;
+ const helperPanel=`<section class="farm-helper-pick"><h3>이번 밭일, 한 번만 도와줘</h3><p>일손을 고른 뒤 밭의 작업 버튼을 눌러 주세요.</p>${helpers.map(id=>btn({action:'world.delegate',args:{id},disabled:!!state.ap.delegated?.[id],pressed:ui.delegate===id,cls:'farm-helper-button',label:`${assetIcon(id==='neo'?'ui/farm_delegate':'portraits/'+id)}<span><b>${id==='neo'?'영냥이':BONDS[id].name} ${state.ap.delegated?.[id]?'대행 완료':ui.delegate===id?'선택 중':'도움받기'}</b><small>${id==='yun'?'수확':'물주기 또는 돌보기'} 한 번${id==='neo'?' · 이번 순 사냥 불가':''}</small></span>`})).join('')}</section>`;
+ return html.replace(`</div>${neoFarmRow(state)}`,`</div>${helperPanel}${neoFarmRow(state)}`);
+}
 function sheetBody(state, ui) {
   const s = ui.sheet;
   if (!state || !s) return '';
   switch (s.kind) {
+    case 'defense': return defenseSheet(state);
+    case 'terrace': return terraceSheet(state,ui);
     case 'gameroom':return gameRoomSheet();
     case 'fortune':return state.ledger.story['ev:fortune']?fortuneSheet(ui):`${head('달빛 운세 수첩')}${lockedRoom('두 번째 영업을 마치면 연이가 수첩을 꺼내요')}`;
     case 'worldcast':return worldCastSheet(state);
@@ -336,7 +347,7 @@ function bondCard(state, id) {
   return `<div class="bond-card"><div class="bc-top"><span class="bond-face">${masked ? MYSTERY_FACE : assetIcon('badges/'+(SPEAKERS[b.speaker]?.portrait||b.speaker||id))}</span><div class="bond-name"><b>${esc(title)}</b><small class="arcana">${masked ? '?' : num} · ${masked ? '???' : esc(arc)}</small></div><span class="bond-rank${ready ? ' ready' : ''}" aria-label="인연 Rank ${r} / ${MAX_RANK}"><small>RANK</small><b>${r >= MAX_RANK ? 'MAX' : r}</b></span></div>
     ${arcanaSymbol(id,{masked})}<div class="rank-pips" aria-hidden="true">${pips}</div>${bar(r >= MAX_RANK || ready ? 100 : ((v - lo) / (hi - lo)) * 100, 'bond')}<span class="small bond-status${ready ? ' ready' : ''}">${status}</span>${DEST1NOVA_IDS.includes(id) && !masked ? `<span class="small bond-fans">인기 「${esc(fanTierName(state, id))}」 · 팬 ${fansOf(state, id).toLocaleString('ko-KR')}명${nextTierAt(state, id) ? ` / ${nextTierAt(state, id).toLocaleString('ko-KR')}명` : ''} · 단계마다 지명과 팁이 늘어요</span>` : ''}
     <ul class="bond-perks" aria-label="인연 능력">${b.rankFx?`<li class="${r&&(!b.requiresRecruit||state.roster[id])?'open':'next'}"><b>매 랭크</b><span>${esc(b.rankFx.label)} · ${b.requiresRecruit&&!state.roster[id]?'합류 후 적용':`현재 Rank ${r}`}</span><small>${b.requiresRecruit&&!state.roster[id]?'합류 후':r?'적용':'다음'}</small></li>`:''}${perks}</ul>
-    <p class="small bond-gift-status">${gifted?'이번 순 선물을 전했어요. 다음 순에 다시 전할 수 있어요.':'좋아하는 물건은 구매 후 바로 선물해요.'}</p><div class="row">${btn({action:'gift.open',args:{id},cls:'primary',disabled:gifted||!townCheck(state).ok,label:'보유 음식 선물 · '+(state.foodGifts?.items.length||0)+'개'})}${giftBtn(b.gift)}${giftBtn(COMMON_GIFT)}${talkBtn}</div><details class="bond-story-library"><summary>인연 이야기 · 4장</summary>${b.perks.map((perk,index)=>btn({action:'bond.read',args:{id,tier:index+1},disabled:state.mode!=='prep'||!state.ledger.story['bond:'+id+':'+(index+1)],label:'Rank '+P[index]+' · '+(state.ledger.story['bond:'+id+':'+(index+1)]?'이야기 다시 읽기':'인연을 쌓으면 열려요')})).join('')}</details></div>`;
+    <p class="small bond-gift-status">${gifted?'이번 순 선물을 전했어요. 다음 순에 다시 전할 수 있어요.':'좋아하는 물건은 구매 후 바로 선물해요.'}</p><div class="row">${btn({action:'gift.open',args:{id},cls:'primary',disabled:gifted||!townCheck(state).ok,label:'보유 음식 선물 · '+(state.foodGifts?.items.length||0)+'개'})}${giftBtn(b.gift)}${giftBtn(COMMON_GIFT)}${talkBtn}</div><details class="bond-story-library"><summary>인연 이야기 · 4장</summary>${b.perks.map((perk,index)=>btn({action:'bond.read',args:{id,tier:index+1},disabled:masked||state.mode!=='prep'||!state.ledger.story['bond:'+id+':'+(index+1)],label:'Rank '+P[index]+' · '+(!masked&&state.ledger.story['bond:'+id+':'+(index+1)]?'이야기 다시 읽기':'인연을 쌓으면 열려요')})).join('')}</details></div>`;
 }
 
 // 랭크 업 카드: 대화가 끝난 직후 한 장. 능력이 해방되면 크게, 다음 해방까지의 목표를 함께 보여 준다.
@@ -532,7 +543,7 @@ function companionSheet(state,ui) {
       sub = '만남 조건 충족';
       right = btn({ action: 'recruit.event', args: { id: r.id }, cls: 'primary', disabled: state.mode !== 'prep', title: state.mode === 'prep' ? '만남 이벤트 보기' : '영업 준비 중에만 진행할 수 있습니다', label: '만남 이벤트 보기' });
     } else {
-      sub = r.id==='yun'?'윤달의 공방 거래 → 영냥이의 보스 토벌 부탁':r.id==='museong'?'영냥이 성장 Lv.8 이상, 사냥에서 90초 생존하면 만남':r.condition.debtFree ? `빚 완납 + 보유금 ${won(r.condition.wealth)} · 담당 접대 수입 +35%` : r.condition.month ? `운영 ${r.condition.year || 1}년차 ${r.condition.month}월부터 만남 · 놓치면 3개월 뒤 다시 찾아와요${r.condition.neoAffinity ? ` · 네오 인연 ${r.condition.neoAffinity} 필요` : ''}` : `조건: 정규 영업 ${Math.min(state.stats.shiftsCompleted, r.condition.shiftsCompleted)}/${r.condition.shiftsCompleted}회 · 상환 ${Math.min(state.stats.repayCount, r.condition.repaidAtLeast)}/${r.condition.repaidAtLeast}회`;
+      sub = r.id==='yun'?'윤달의 공방 거래 → 영냥이의 보스 토벌 부탁':r.id==='museong'?'영냥이 성장 Lv.8 이상, 사냥에서 90초 생존하면 만남':r.condition.debtFree ? `빚 완납 + 보유금 ${won(r.condition.wealth)} · 담당 접대 수입 +35%` : r.condition.month ? `운영 ${r.condition.year || 1}년차 ${r.condition.month}월부터 만남 · 놓치면 ${TEMP.CALENDAR.RECRUIT_RETRY_MONTHS}개월 뒤 다시 찾아와요${r.condition.neoAffinity ? ` · 네오 인연 ${r.condition.neoAffinity} 필요` : ''}` : `조건: 정규 영업 ${Math.min(state.stats.shiftsCompleted, r.condition.shiftsCompleted)}/${r.condition.shiftsCompleted}회 · 상환 ${Math.min(state.stats.repayCount, r.condition.repaidAtLeast)}/${r.condition.repaidAtLeast}회`;
       right = '<span class="small muted">🔒 잠김</span>';
     }
     const stats = def?.stats ? STAT_KEYS.map(k => `${STAT_LABELS[k]} ${def.stats[k]}`).join(' · ') : '';
@@ -559,7 +570,7 @@ export function overlayHtml(state, ui) {
   if (!state) return titleDialog(ui);
   if (state.mode === 'hunt' && state.hunt && state.hunt.status !== 'running') return huntResult(state);
   if (state.mode === 'settlement' && state.lastSettlement) return settlementScreen(state);
-  if (state.paused && (state.mode === 'shift' || state.mode === 'hunt')) return pausedDialog(state);
+  if (state.paused && ui.sheet?.kind!=='tutorial' && (state.mode === 'shift' || state.mode === 'hunt')) return pausedDialog(state);
   if (state.mode === 'hunt' && state.hunt?.status === 'running' && state.hunt.picks?.length) return levelUpDialog(state);
   if (state.mode === 'hunt' && state.hunt?.status === 'running' && state.hunt.chests?.length) return chestDialog(state);
   if (state.mode === 'hunt' && state.hunt?.status === 'running' && state.hunt.stageChoice) return stageClearDialog(state);
@@ -576,7 +587,7 @@ function confirmDialog(cf) {
 }
 
 function titleDialog(ui) {
- return `<section class="title-screen" role="dialog" aria-modal="true" aria-labelledby="game-title" style="${assetStyle('backgrounds/title')}"><div class="title-wordmark"><div class="title-emblem" aria-hidden="true">${pixelIcon("cup")}</div><h1 id="game-title"><span>연이의</span><strong>아틀리에</strong></h1><p>차 한 잔에서 시작되는 우리의 이야기</p></div><div class="title-art" role="img" aria-label="꽃이 가득한 카페에 모인 연이와 친구들" style="${assetStyle('backgrounds/title')}"></div><div class="title-cast" role="img" aria-label="인간형 연이와 네오, 루나 자매와 모카"><div class="title-friends">${['luna_sis','moka','luna'].map(id=>`<span class="title-friend ${id}">${assetIcon('portraits/'+id)}</span>`).join('')}</div><span class="title-lead neo">${assetIcon('portraits/neo')}</span><span class="title-lead yeoni">${assetIcon('portraits/yeoni')}</span><span class="title-flower left">${assetIcon('ui/botanical_left')}</span><span class="title-flower right">${assetIcon('ui/botanical_right')}</span></div><div class="title-menu px-menu">${ui.hasSave?pxBtn('game.continue','px-main','cup','이야기 이어하기','arrow'):pxBtn('game.new','px-main','cup','나의 카페 열기','arrow')}${ui.hasSave?pxBtn('game.new','px-sub','spark','새로운 이야기'):''}${pxBtn('game.prologue',ui.hasSave?'px-sub':'px-sub px-wide','book','처음 만나는 이야기')}${pxBtn('lore.open','px-sub px-wide px-lore','crew','등장인물 · 재성의 섬 이야기','arrow')}${titleGameRoom()}${pxBtn('game.install','px-sub px-sage','home','홈 화면에 추가')}${pxBtn('game.exit','px-sub','moon','종료하기')}<details class="title-options px-options"><summary>${pixelIcon('note')}<span>음악 · 저장 설정</span></summary><div class="px-options-row">${audioQuickButton()}${btn({action:'game.reset',disabled:!ui.hasSave,label:'저장 초기화'})}</div></details>${!ui.storageOk?'<p role="status">브라우저 저장이 제한되어 새로고침하면 진행이 사라져요.</p>':''}${ui.hostDemo?'<small>호스트 체험 · 5월 개업 완료 · 본편/개발 저장과 별도</small>':ui.dev?'<small>개발 모드 · 일반 저장과 분리</small>':''}</div></section>`;
+ return `<section class="title-screen" role="dialog" aria-modal="true" aria-labelledby="game-title" style="${assetStyle('backgrounds/title')}"><div class="title-wordmark"><div class="title-emblem" aria-hidden="true">${pixelIcon("cup")}</div><h1 id="game-title"><span>연이의</span><strong>아틀리에</strong></h1><p>${ui.localRoom?'게임방 · '+ui.localRoom.name+' · 별도 체험 저장':'차 한 잔에서 시작되는 우리의 이야기'}</p></div><div class="title-art" role="img" aria-label="꽃이 가득한 카페에 모인 연이와 친구들" style="${assetStyle('backgrounds/title')}"></div><div class="title-cast" role="img" aria-label="인간형 연이와 네오, 루나 자매와 모카"><div class="title-friends">${['luna_sis','moka','luna'].map(id=>`<span class="title-friend ${id}">${assetIcon('portraits/'+id)}</span>`).join('')}</div><span class="title-lead neo">${assetIcon('portraits/neo')}</span><span class="title-lead yeoni">${assetIcon('portraits/yeoni')}</span><span class="title-flower left">${assetIcon('ui/botanical_left')}</span><span class="title-flower right">${assetIcon('ui/botanical_right')}</span></div><div class="title-menu px-menu">${ui.hasSave?pxBtn('game.continue','px-main','cup',ui.localRoom?'체험 이어하기':'이야기 이어하기','arrow'):pxBtn('game.new','px-main','cup',ui.localRoom?'체험 시작하기':'나의 카페 열기','arrow')}${ui.hasSave?pxBtn('game.new','px-sub','spark','새로운 이야기'):''}${pxBtn('game.prologue',ui.hasSave?'px-sub':'px-sub px-wide','book','처음 만나는 이야기')}${pxBtn('lore.open','px-sub px-wide px-lore','crew','등장인물 · 재성의 섬 이야기','arrow')}${titleGameRoom()}${pxBtn('game.install','px-sub px-sage','home','홈 화면에 추가')}${pxBtn('game.exit','px-sub','moon','종료하기')}<details class="title-options px-options"><summary>${pixelIcon('note')}<span>음악 · 저장 설정</span></summary><div class="px-options-row">${audioQuickButton()}${btn({action:'game.reset',disabled:!ui.hasSave,label:'저장 초기화'})}</div></details>${!ui.storageOk?'<p role="status">브라우저 저장이 제한되어 새로고침하면 진행이 사라져요.</p>':''}${ui.hostDemo?'<small>호스트 체험 · 5월 개업 완료 · 본편/개발 저장과 별도</small>':ui.dev?'<small>개발 모드 · 일반 저장과 분리</small>':''}</div></section>`;
 }
 
 function pausedDialog(state) {
@@ -605,8 +616,8 @@ function endingDialog(state, id) {
   const endingHint=id==='bad'&&state.calendar?.turnsPerMonth===4?'분기 상환 기한까지 약속을 채우지 못해 가게를 내줬습니다. 다음에는 분기 목표와 남은 빚을 살피며 차근차근 갚아 보세요.':ENDING_HINT[id] || '';
   return `<div class="dialog ending" role="dialog" aria-modal="true" aria-labelledby="ending-title"><h2 id="ending-title">${esc(e.title)}</h2><img class="ending-art" src="${esc(responsiveAssetPath(id==='bad'?'assets/illustrated/backgrounds/ending_bad_cast.webp':ASSETS.backgrounds['ending_'+id].path))}" alt="${esc(e.title)}의 마지막 풍경" width="960" height="640"><p class="small muted">꿀꿀 운세 외전 · 게임 오리지널 결말</p>
     <div class="kv"><span>마지막 결산 남은 빚</span><b>${won(state.calendar.endedDebt ?? state.debt)}</b><span>갚은 총액</span><b>${won(state.repaidTotal)}</b><span>동료 친밀도</span><b>${esc(bonds)}</b></div>
-    <p class="small">${esc(endingHint)}</p>
-    <div class="stack">${id === 'bad' ? '' : btn({ action: 'ending.close', cls: 'primary', label: '☕ 후일담 영업 계속하기' })}${btn({ action: 'credits.open', cls: id === 'bad' ? 'primary' : '', label: '🎬 크레딧 보기' })}${btn({ action: 'story.replay', label: '📖 결말 다시 보기' })}${btn({ action: 'game.new', label: '🌱 새 게임' })}</div></div>`;
+    <p class="small">${esc(endingHint)}</p><p>함께한 영업 ${state.stats.shiftsCompleted||0}회 · 사냥 보스 ${state.stats.huntBosses||0}마리 · 농장 수확 ${state.farm?.harvests||0}회</p>
+    <div class="stack">${btn({ action: 'ending.close', cls: 'primary', label: id === 'bad' ? '자유 플레이 시작하기' : '☕ 후일담 영업 계속하기' })}${btn({ action: 'credits.open', label: '🎬 크레딧 보기' })}${btn({ action: 'story.replay', label: '📖 결말 다시 보기' })}${btn({ action: 'game.title', label: '저장하고 메인으로' })}</div></div>`;
 }
 
 // 사냥 대화상자 제목 위 장식(초승달·꽃잎·금 가는 선). 이미지 에셋 없이 인라인 SVG
@@ -648,10 +659,10 @@ function stageClearDialog(state) {
   return `<div class="dialog stage-clear night" role="dialog" aria-modal="true">${NIGHT_ORN}<h2>${c.stage}단계 클리어</h2>
     <p>${c.first ? `첫 클리어 보너스 · 월정석 +${c.bonus}개를 가방에 담았어요.` : '이미 클리어한 단계예요. 첫 클리어 보너스는 한 번만 받아요.'}</p>
     ${story ? '<p class="ok">달그늘 깊은 곳에서 무언가가 지켜보고 있었어요. 귀환하면 이야기가 이어져요.</p>' : ''}
-    <div class="kv"><span>가방 월정석</span><b>${h.bag.moonstone || 0}</b><span>처치</span><b>${h.kills}</b><span>남은 체력</span><b>${Math.ceil(h.hp)} / ${h.maxHp}</b><span>열린 단계</span><b>${state.hunter.maxStage} / 100</b></div>
-    <p class="small muted">이어 가면 체력과 이번 사냥의 기술이 그대로 이어져요. 쓰러져도 모은 월정석은 가져와요.</p>
+    <div class="kv"><span>가방 월정석</span><b>${h.bag.moonstone || 0}</b><span>처치</span><b>${h.kills}</b><span>남은 체력</span><b>${Math.ceil(h.hp)} / ${h.maxHp}</b><span>열린 단계</span><b>${state.hunter.maxStage}단계</b></div>
+    <p class="small muted">이어 가면 체력과 이번 사냥의 기술이 그대로 이어져요. 쓰러져도 모은 월정석은 가져와요. 30단계 이후에는 무한 챌린지가 이어집니다.</p>
     ${c.tired ? `<p class="ok">${tiredLine(h.hunterId)}</p><p class="small muted">다음 출발에서 ${c.stage + 1}단계부터 이어 갈 수 있어요.</p>` : ''}
-    <div class="stack">${c.next ? btn({ action: 'hunt.next', cls: 'primary', label: `다음 단계로 · ${c.stage + 1}단계` }) : c.tired ? '' : '<p class="ok">달그늘 100단계를 모두 정복했어요!</p>'}${btn({ action: 'hunt.retreat', cls: c.next ? '' : 'primary', label: c.tired ? '귀환' : '귀환해서 정산하기' })}</div></div>`;
+    <div class="stack">${c.next ? btn({ action: 'hunt.next', cls: 'primary', label: `다음 단계로 · ${c.stage + 1}단계` }) : c.tired ? '' : c.stage===30 ? '<p class="ok">본편을 마쳤어요. 다음은 끝없이 이어지는 챌린지입니다.</p>' : ''}${btn({ action: 'hunt.retreat', cls: c.next ? '' : 'primary', label: c.tired ? '귀환' : '귀환해서 정산하기' })}</div></div>`;
 }
 
 function huntResult(state) {

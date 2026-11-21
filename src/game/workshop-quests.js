@@ -1,6 +1,7 @@
 import {WORKSHOP_QUESTS} from '../data/workshop-quests.js';
 import {placeLock} from './unlocks.js';
 import {grant} from './economy.js';
+import {emit} from './state.js';
 // 단계 n을 클리어하면 maxStage가 n+1이 된다
 const cleared=(state,stage)=>(state.hunter?.maxStage||1)>stage;
 export function workshopQuestView(state){
@@ -17,5 +18,5 @@ export function workshopQuestAction(state,id,action){
   (state.quests.workshop||={})[id]={acceptedDay:state.day,claimed:false};return {ok:true};
  }
  if(action!=='claim'||!q.claimable)return {ok:false,reason:q.claimed?'이미 마친 부탁이에요':`${q.stage}단계 보스를 쓰러뜨린 뒤 이야기해 주세요`};
- state.quests.workshop[id].claimed=true;grant(state,'workshop:'+id,{gold:q.gold});return {ok:true};
+ state.quests.workshop[id].claimed=true;grant(state,'workshop:'+id,q.reward);if(q.reward?.learn)emit('learned',{menuId:q.reward.learn});return {ok:true};
 }

@@ -10,6 +10,7 @@ import {areaAvailable} from '../game/branches.js';
 import {placeLock} from '../game/unlocks.js';
 import {groundsOf,groundSize,groundExpansion,GARDEN_ITEMS,FLOOR_THEMES,gardenItem,gardenPrice,validateGround} from '../game/grounds.js';
 import {groundsMap,remodelList} from './grounds.js';
+import {towerPreview} from './cafe-defense.js';
 import {assetIcon} from './asset-html.js';
 import {btn,esc} from './dom.js';
 
@@ -127,24 +128,24 @@ function indoorExpand(state,ui){
 function outdoorSelection(state,ui){
  const g=groundsOf(state),it=g.draft?.items.find(x=>x.id===ui.groundItem);if(!it)return '';
  const d=gardenItem(it.id),v=validateGround(state,g.draft.items),status=it.x==null?{cls:'idle',text:'격자를 누르거나 추천 자리를 눌러요'}:v.ok?{cls:'ok',text:'✓ 대문 길이 열려 있어요'}:{cls:'bad',text:'✕ '+v.reason};
- return `<section class="decor-selection" aria-live="polite"><div class="decor-picked">${assetIcon('objects/'+it.id)}<div><b>${esc(d.name)}</b><small>${d.width||1}×${d.height||1}칸${it.x==null?' · 보관 중':` · ${it.x+1}열 ${it.y+1}행`}</small></div><span class="decor-status ${status.cls}">${esc(status.text)}</span></div>
- <div class="decor-tools">${btn({action:'decor.suggest',label:'추천 자리'})}${btn({action:'grounds.rotate',disabled:it.x==null,label:'방향 뒤집기'})}${btn({action:'grounds.store',disabled:it.x==null,title:it.x==null?'이미 보관함에 있어요':'',label:'보관'})}${btn({action:'decor.deselect',cls:'primary',label:'✓ 선택 끝'})}</div></section>`;
+ return `<section class="decor-selection" aria-live="polite"><div class="decor-picked">${assetIcon('objects/'+(d.art||it.id))}<div><b>${esc(d.name)}</b><small>${d.width||1}×${d.height||1}칸${it.x==null?' · 보관 중':` · ${it.x+1}열 ${it.y+1}행`}</small></div><span class="decor-status ${status.cls}">${esc(status.text)}</span></div>
+ ${d.power?towerPreview(state,it.id,g.draft.items):''}<div class="decor-tools">${btn({action:'decor.suggest',label:'추천 자리'})}${btn({action:'grounds.rotate',disabled:it.x==null,label:'방향 뒤집기'})}${btn({action:'grounds.store',disabled:it.x==null,title:it.x==null?'이미 보관함에 있어요':'',label:'보관'})}${btn({action:'decor.deselect',cls:'primary',label:'✓ 선택 끝'})}</div></section>`;
 }
 
 function outdoorOwned(state,ui){
  const g=groundsOf(state),items=g.draft?.items||g.items,floor=g.draft?.floor||g.floor;
- const cards=items.map(i=>`<button type="button" data-action="grounds.select" data-id="${esc(i.id)}" aria-pressed="${ui.groundItem===i.id}" class="decor-card ${ui.groundItem===i.id?'selected':''} ${i.x==null?'stored':''}">${assetIcon('objects/'+i.id)}<b>${esc(gardenItem(i.id).name)}</b><small>${i.x==null?'보관함':'배치됨'}</small></button>`).join('');
+ const cards=items.map(i=>`<button type="button" data-action="grounds.select" data-id="${esc(i.id)}" aria-pressed="${ui.groundItem===i.id}" class="decor-card ${ui.groundItem===i.id?'selected':''} ${i.x==null?'stored':''}">${assetIcon('objects/'+(gardenItem(i.id).art||i.id))}<b>${esc(gardenItem(i.id).name)}</b><small>${i.x==null?'보관함':'배치됨'}</small></button>`).join('');
  return `<div class="decor-grid">${cards||`<div class="decor-empty"><p>정원 가구가 아직 없어요.</p>${btn({action:'decor.tab',args:{id:'shop'},label:'정원 가구 보기'})}</div>`}</div><h3 class="decor-sub">바닥</h3><nav class="decor-chips">${g.floors.map(id=>btn({action:'grounds.floor',args:{id},cls:floor===id?'on':'',pressed:floor===id,label:esc(FLOOR_THEMES[id].name)})).join('')}</nav>`;
 }
 
 function outdoorShop(state,ui){
  const g=groundsOf(state),items=GARDEN_ITEMS.filter(id=>!g.items.some(x=>x.id===id)),floors=Object.entries(FLOOR_THEMES).filter(([id])=>!g.floors.includes(id));
  const row=(icon,name,info,action,args,price)=>`<div class="decor-buy">${icon}<div><b>${esc(name)}</b><small>${info}</small></div>${btn({action,args,disabled:state.gold<price,title:state.gold<price?`골드가 부족해요 (${gold(price)} 필요)`:'',label:gold(price)})}</div>`;
- return `<p class="decor-hint">산 정원 가구는 바로 보관함에 들어오고 추천 자리에 미리 놓여요.</p><div class="decor-shop">${items.map(id=>{const d=gardenItem(id);return row(assetIcon('objects/'+id),d.name,`${d.width||1}×${d.height||1}칸 · 정원`,'decor.gardenBuy',{id},gardenPrice(id));}).join('')||'<p class="decor-empty">정원 가구를 모두 갖췄어요.</p>'}${floors.map(([id,d])=>row(assetIcon(d.asset),d.name,'정원 바닥','grounds.floorBuy',{id},d.cost)).join('')}</div><h3 class="decor-sub">외관 리모델링</h3>${remodelList(state,ui)}`;
+ return `<p class="decor-hint">정원 가구는 추천 자리에 미리 놓여요. 방어 기물을 고르면 지킬 수 있는 칸이 빗금으로 표시돼요.</p><div class="decor-shop">${items.map(id=>{const d=gardenItem(id);return row(assetIcon('objects/'+(d.art||id)),d.name,`${d.width||1}×${d.height||1}칸 · ${d.power?`공격 ${d.power} · 사거리 ${d.range}칸`:'정원'}`,'decor.gardenBuy',{id},gardenPrice(id));}).join('')||'<p class="decor-empty">정원 가구를 모두 갖췄어요.</p>'}${floors.map(([id,d])=>row(assetIcon(d.asset),d.name,'정원 바닥','grounds.floorBuy',{id},d.cost)).join('')}</div><h3 class="decor-sub">외관 리모델링</h3>${remodelList(state,ui)}`;
 }
 
 function outdoorExpand(state,ui){
  const ex=groundExpansion(state),{cols,rows}=groundSize(state);
- if(!ex)return `<p class="decor-hint">지금 부지는 ${cols}×${rows}칸이에요. 이 지점의 최대 부지예요.</p>`;
- return `<p class="decor-hint">지금 부지는 ${cols}×${rows}칸이에요. 넓히면 아래로 두 줄이 늘어나요.</p><div class="decor-area ${ui.groundExpand?'on':''}">${btn({action:'grounds.expandPreview',cls:'decor-area-pick',pressed:!!ui.groundExpand,label:`<b>🌿 부지 넓히기</b><small>${cols}×${ex.rows}칸으로 · 한 번만 지불</small>`})}${ui.groundExpand?btn({action:'grounds.expand',args:{level:ex.level},cls:'primary',disabled:state.gold<ex.cost,title:state.gold<ex.cost?`골드가 부족해요 (${gold(ex.cost)} 필요)`:'',label:`확장 · ${gold(ex.cost)}`}):`<span class="decor-badge">${gold(ex.cost)}</span>`}</div>`;
+ if(!ex)return `${btn({action:'terrace.open',label:'공연 테라스 건설·확장'})}<p class="decor-hint">지금 부지는 ${cols}×${rows}칸이에요. 이 지점의 최대 부지예요.</p>`;
+ return `${btn({action:'terrace.open',label:'공연 테라스 건설·확장'})}<p class="decor-hint">지금 부지는 ${cols}×${rows}칸이에요. 넓히면 아래로 두 줄이 늘어나요.</p><div class="decor-area ${ui.groundExpand?'on':''}">${btn({action:'grounds.expandPreview',cls:'decor-area-pick',pressed:!!ui.groundExpand,label:`<b>🌿 부지 넓히기</b><small>${cols}×${ex.rows}칸으로 · 한 번만 지불</small>`})}${ui.groundExpand?btn({action:'grounds.expand',args:{level:ex.level},cls:'primary',disabled:state.gold<ex.cost,title:state.gold<ex.cost?`골드가 부족해요 (${gold(ex.cost)} 필요)`:'',label:`확장 · ${gold(ex.cost)}`}):`<span class="decor-badge">${gold(ex.cost)}</span>`}</div>`;
 }

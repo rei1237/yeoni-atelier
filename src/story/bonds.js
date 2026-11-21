@@ -14,8 +14,8 @@ export const BOND_STORIES = Object.freeze(extendBondScenes({
       { s: 'neo_cat', t: '…세는 건 좋다. 대신 내 뒤에서 세라.', c: 'neo_cat:serious' },
       { s: 'nar', t: '연이는 장부를 어떻게 할까?', skipText: '건너뛰기', choices: [
         { id: 'hold', text: '장부를 꼭 안고 뒤에 선다.', beats: [
-          { s: 'yeoni', t: '뒤에서 세는 거, 회계 담당의 정석이지. 오늘 운세도 꼼꼼함이 행운이래.', l: 'yeoni:smile' },
-          { s: 'neo_cat', t: '정석이라. 좋은 말이군.', c: 'neo_cat:smug' },
+          { s: 'yeoni', t: '알았어, 여기서 셀게. 너도 너무 멀리 가지 마.', l: 'yeoni:smile' },
+          { s: 'neo_cat', t: '알았다. 네 눈에 보이는 데까지만 간다.', c: 'neo_cat:smug' },
         ] },
         { id: 'lamp', text: '장부 대신 등불을 들어 길을 비춘다.', beats: [
           { s: 'yeoni', t: '세는 건 나중에! 지금은 네 발밑부터 밝혀 줄게.', l: 'yeoni:determined' },
@@ -127,8 +127,8 @@ export const BOND_STORIES = Object.freeze(extendBondScenes({
           { s: 'luna', t: '빨간 줄은 싫어! 약속할게!', c: 'luna:smile' },
         ] },
         { id: 'half', text: '바쁠 때만 맡긴다.', beats: [
-          { s: 'yeoni', t: '평소엔 같이 하고, 바쁠 때 루나가 켜는 걸로 하자. 스위치처럼.', l: 'yeoni:smile' },
-          { s: 'luna', t: '스위치 루나! 딸깍 하면 출동!', c: 'luna:surprised' },
+          { s: 'yeoni', t: '바쁠 때 부탁할게. 그때는 다 된 접시부터 차례로 가져다줘.', l: 'yeoni:smile' },
+          { s: 'luna', t: '응! 연이 언니가 부르면 바로 갈게!', c: 'luna:surprised' },
         ] },
       ] },
       { s: 'nar', t: '루나는 쟁반을 두 손으로 꼭 쥐고 홀 한가운데서 깡충 뛰었다.' },
@@ -165,7 +165,7 @@ export const BOND_STORIES = Object.freeze(extendBondScenes({
         ] },
         { id: 'apron', text: '루나 앞치마에 검산 배지를 달아 준다.', beats: [
           { s: 'luna', t: '배지다! 언니, 이거 봐, 반짝여!', c: 'luna:surprised' },
-          { s: 'luna_sis', t: '…괜찮아요. 저 지금 진짜로 괜찮아요.', r: 'luna_sis:smile' },
+          { s: 'luna_sis', t: '잘 어울린다, 루나야. 이제 네 이름으로 맡은 일이 생겼네.', r: 'luna_sis:smile' },
         ] },
       ] },
       { s: 'sys', t: '[ 루나 Rank 10 · 월 이자 추가 −30% · 음식 기다림 추가 +10% ]' },
@@ -180,7 +180,7 @@ export const BOND_STORIES = Object.freeze(extendBondScenes({
       { s: 'nar', t: '연이는 오븐 온도 그래프를 그려 루나 언니 앞에 내밀었다. 오후 세 시마다 온도가 떨어지고 있었다.' },
       { s: 'luna_sis', t: '…제가 졸 때마다 불이 약해졌네요.', c: 'luna_sis:serious' },
       { s: 'nar', t: '연이는 그래프를 보며…', skipText: '건너뛰기', choices: [
-        { id: 'nap', text: '세 시엔 오븐 맡기고 낮잠 자라고 한다.', beats: [
+        { id: 'nap', text: '세 시엔 주문을 잠깐 쉬고 눈을 붙이자고 한다.', beats: [
           { s: 'yeoni', t: '세 시에는 주문을 잠깐 쉬자. 언니도 이십 분만 눈 붙여.', l: 'yeoni:determined' },
           { s: 'luna_sis', t: '이십 분이면… 괜찮을 것 같아요. 아니, 좋을 것 같아요.', c: 'luna_sis:smile' },
         ] },

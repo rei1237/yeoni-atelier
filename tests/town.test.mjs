@@ -203,6 +203,8 @@ test('열리기 전 장소: 엔진이 거절하고, 6단계 클리어 뒤 윤달
   // 기존 저장: 농사 경험이 있으면 열린 상태 유지
   const old = createGame(); old.farm.xp = 3;
   assert.equal(placeLock(old, 'farm'), '');
+  const resumed = createGame(); resumed.ledger.story.m2 = true; // 기존 저장에 후속 달 이야기는 있으나 m1 원장이 빠진 경우
+  assert.equal(placeLock(resumed, 'farm'), '');
 });
 
 test('윤달 공방 장비 탭에 장비 목록이 있고 구매·장착이 탭 안에서 된다', async () => {

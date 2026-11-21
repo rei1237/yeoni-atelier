@@ -2,6 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MUSIC_CATALOG} from '../src/data/music-catalog.js';
 let serial=0;
+
+test('공연 선곡·일시정지는 카페 설정을 덮어쓰지 않고 종료하면 복원한다',async()=>{
+ const {audio:a,player:p}=await fixture({track:'destinycafe-06'});a.unlockAudio();a.setAudioScene('cafe');
+ a.setStagePlayback('dest1nova-20');assert.equal(a.audioStatus().current,'dest1nova-20');assert.equal(a.audioStatus().cafeTrack,'destinycafe-06');
+ p.currentTime=8;a.setStagePlayback('dest1nova-20',true);assert.equal(p.paused,true);assert.equal(p.currentTime,8);
+ a.setStagePlayback('dest1nova-20',false);assert.equal(p.paused,false);a.audioAction('music');assert.equal(p.paused,true);
+ a.setStagePlayback(null);assert.equal(a.audioStatus().music,false);a.audioAction('music');assert.equal(a.audioStatus().current,'destinycafe-06');
+});
 async function fixture(saved={}) {
  const events=new Map(),store=new Map([['yeoni-atelier.audio.v1',JSON.stringify(saved)]]),players=[];
  globalThis.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};

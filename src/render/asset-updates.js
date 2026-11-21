@@ -10166,8 +10166,53 @@ ASSET_UPDATES.backgrounds.ending_bad={"kind":"background","label":"불 꺼진 �
 // 루나 언니 인연 메뉴: 새 일러스트 아이콘
 for(const key of ['luna_crescent_latte','luna_berry_mille','luna_pumpkin_quiche']) ASSET_UPDATES.icons[key]={kind:'icon',label:key,path:`assets/illustrated/icons/${key}.webp`,dimensions:[128,128],px:128};
 
+// 새 의상의 프레임·방향 규격은 첫인사 의상과 같다. 초상은 독립 원화다.
+for (const group of ['actors', 'portraits', 'wardrobe']) {
+  const template = ASSET_UPDATES[group]['neo@host_first'];
+  const {sourceBounds, ...format} = template;
+  ASSET_UPDATES[group]['neo@honey_velvet'] = {
+    ...format, label:'꿀벌 벨벳 재킷', path:`assets/illustrated/${group}/neo@honey_velvet.webp`,
+  };
+}
 // 10-30 안내별 장면 그림(필요할 때만 로드).
 for(const key of ['world','quests','music']) ASSET_UPDATES.guides[key]={kind:'object',label:key,path:`assets/illustrated/guides/${key}-v2.webp`,dimensions:[720,464],opaque:true};
 
 // 10-30 각 안내의 장면을 필요한 순간에만 읽는다.
 for(const key of ["restock","delivery","personal","batch","signatures","firstday","branches","growth","staffing","opening","recipe","exchange","kfp","finance","trail","cook","shop","expand","serve","shelter","host","catcafe","hunt","huntmusic","farm","worldcast","armory","decorate","outfits","bonds","fortune"]) ASSET_UPDATES.guides[`tutorial_${key}`]={kind:'object',label:key,path:`assets/illustrated/guides/tutorial-${key}.webp`,dimensions:[480,310],opaque:true};
+
+// 11-14 농장 전용 선명한 정면 시트. 원본은 docs/art-source/farm-20261114 보존.
+for(const [key,label] of [['yeoni_farm_v2','연이 농장 작업'],['neo_cat_farm','영냥이 농장 작업']]){
+ ASSET_UPDATES.actors[key]={kind:'actor',label,path:`assets/illustrated/actors/${key}.webp`,dimensions:[512,512],frame:{w:128,h:128},anchor:{x:64,y:122},columns:4,directionRows:0,directions:['down'],stateRows:{idle:0,plant:0,water:1,tend:2,harvest:3},states:Object.fromEntries(['idle','plant','water','tend','harvest'].map(s=>[s,{frames:4,fps:3,directional:false}]))};
+}
+ASSET_UPDATES.actors.yeoni_farm_front={...ASSET_UPDATES.actors.yeoni_farm_v2,label:'연이 농장 정면 대기·이동',path:'assets/illustrated/actors/yeoni_farm_front.webp',dimensions:[512,256],stateRows:{idle:0,walk:1},states:{idle:{frames:4,fps:2,directional:false},walk:{frames:4,fps:6,directional:false}}};
+ASSET_UPDATES.ui.farm_delegate={kind:'ui',label:'연이의 부탁과 영냥이의 밭일',path:'assets/illustrated/ui/farm_delegate.webp',dimensions:[480,320]};
+
+// 11-14 밤비 기본 모습과 무대: 은빛 네오와 구분되는 회갈색·세이지 팔레트.
+for(const key of ['bambi','bambi@bambi_formal']){
+ const def=ASSET_UPDATES.actors['bambi@bambi_formal'];
+ ASSET_UPDATES.actors[key]={...def,path:'assets/illustrated/actors/bambi_formal_v2.webp',states:Object.fromEntries(Object.entries(def.states).map(([s,v])=>[s,{...v,frameOffset:0}]))};
+}
+ASSET_UPDATES.actors.bambi_stage={...ASSET_UPDATES.actors.bambi_stage,path:'assets/illustrated/actors/bambi_stage_v2.webp'};
+for(const key of ['bambi','bambi@bambi_formal'])ASSET_UPDATES.portraits[key]={...ASSET_UPDATES.portraits[key],path:'assets/illustrated/portraits/bambi_v2.webp'};
+ASSET_UPDATES.wardrobe['bambi@bambi_formal']={...ASSET_UPDATES.wardrobe['bambi@bambi_formal'],path:'assets/illustrated/wardrobe/bambi_formal_v2.webp'};
+for(const style of ['moon','garden','swim']){
+ const key=`bambi@bambi_${style}`;
+ ASSET_UPDATES.actors[key]={...ASSET_UPDATES.actors[key],path:`assets/illustrated/actors/bambi_${style}_v2.webp`};
+ ASSET_UPDATES.portraits[key]={...ASSET_UPDATES.portraits[key],path:`assets/illustrated/portraits/bambi_${style}_v2.webp`};
+ ASSET_UPDATES.wardrobe[key]={...ASSET_UPDATES.wardrobe[key],path:`assets/illustrated/wardrobe/bambi_${style}_v2.webp`};
+}
+ASSET_UPDATES.talking.bambi={...ASSET_UPDATES.talking.bambi,path:'assets/illustrated/talking/bambi_v2.webp'};
+ASSET_UPDATES.badges.bambi={...ASSET_UPDATES.badges.bambi,path:'assets/illustrated/badges/bambi_v2.webp'};
+ASSET_UPDATES.ui.dest1nova_human={kind:'ui',label:'데스티노바 인간형 단체 표지',path:'assets/illustrated/ui/dest1nova_human_v2.webp',dimensions:[960,960],opaque:true};
+// 11-15 연꽃 딸기 단계 원본에서 첫 프레임(y=0..127)만 잘라 투명 정사각형 PNG로 사용한다.
+for(const i of [0,1,2]) ASSET_UPDATES.crops[`berry-${i}`].path=`assets/illustrated/crops/berry-${i}-crop.png`;
+for(const style of ['formal','moon','garden','swim']){
+ const key='bambi_carry_'+style;
+ const base=ASSET_UPDATES.actors['bambi@bambi_formal'];
+ ASSET_UPDATES.actors[key]={...base,path:`assets/illustrated/actors/${key}.webp`,label:'밤비 양손 쟁반 · '+style,states:{...base.states,serve:{...base.states.serve,frames:1,frameOffset:1}},embeddedWorkProp:true,traySockets:{down:[64,79],left:[48,79],right:[80,79]}};
+}
+for(const style of ['moon','garden','swim']){
+ const key=`bambi@bambi_${style}`;
+ for(const group of ['actors','portraits','wardrobe'])ASSET_UPDATES[group][key]={...ASSET_UPDATES[group][key],path:`assets/illustrated/${group}/bambi_${style}_v2.webp`};
+ ASSET_UPDATES.actors[key].states={...ASSET_UPDATES.actors['bambi@bambi_formal'].states};
+}

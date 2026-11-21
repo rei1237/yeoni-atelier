@@ -2,6 +2,9 @@ import {installApp} from './install-app.js';
 import {worldMeetingAccess} from '../game/world-meetings.js';
 import {recruitView} from '../game/economy.js';
 import {createHostDemo,HOST_DEMO_SAVE_KEY} from '../game/host-demo.js';
+import {createLocalRoom,localRoomId,localRoomKey,LOCAL_GAMES} from '../game/local-room.js';
+import {drawTerrace,loadTerraceArt} from './terrace.js';
+import {terraceOffer} from '../game/terrace.js';
 import {kfpFusionPreview,KFP_WEAPONS} from '../game/kfp-loadout.js';
 import {MENUS} from '../data/menus.js';
 import {BONDS as GIFT_BONDS} from '../data/bonds.js';
@@ -28,7 +31,7 @@ import {TEMP as GAME_TEMP} from '../config/balance.temp.js';
 // 상태 변경은 모두 dispatch(명령)·tick(활성 시간)으로만 하고, 이 파일은 골드·지명 시간·영입 상태를 직접 바꾸지 않는다.
 
 import {showHelpFeedback} from './help-feedback.js';
-import { unlockAudio,setAudioScene,audioAction,sound,audioStatus,startShiftMusic } from './audio.js';
+import { unlockAudio,setAudioScene,setStagePlayback,audioAction,sound,audioStatus,startShiftMusic } from './audio.js';
 import {tableCookingOrders} from '../game/table-cooking.js';
 import { GUIDES,guideForContext } from './tutorials.js';
 import { FORTUNE_BIRTH_KEY } from './fortune-sheet.js';
@@ -65,6 +68,7 @@ import { outfitLine } from '../data/outfit-lines.js';
 import { stressStage } from '../game/stress.js';
 import { automationOn, ABILITIES } from '../game/permissions.js';
 import { drawFarm } from './farm.js';
+import {queueFarmMotion} from './farm-motion.js';
 import { drawNumbers } from './number-motion.js';
 import { installDialogFocus } from './dialog-focus.js';
 import { applyAssetTheme } from './asset-html.js';
@@ -88,9 +92,10 @@ import { GAG_SHIFT_START, GAG_KITCHEN, GAG_MOKA_BUY, GAG_MOKA_DELIVERY, GAG_LUNA
 
 // ── 부팅
 const DEV = new URLSearchParams(location.search).get('dev') === '1';
+const LOCAL_ROOM=DEV&&localRoomId(location.hostname,location.search);
 const HOST_DEMO=DEV&&new URLSearchParams(location.search).get('demo')==='host';
 const SEAT_PREVIEW=DEV&&new URLSearchParams(location.search).get('qa')==='seats';
-const SAVE_KEY = SEAT_PREVIEW?'yeoni-atelier.qa-seats.v1':HOST_DEMO?HOST_DEMO_SAVE_KEY:DEV ? SAVE_KEYS.dev : SAVE_KEYS.normal;
+const SAVE_KEY = LOCAL_ROOM?localRoomKey(LOCAL_ROOM):SEAT_PREVIEW?'yeoni-atelier.qa-seats.v1':HOST_DEMO?HOST_DEMO_SAVE_KEY:DEV ? SAVE_KEYS.dev : SAVE_KEYS.normal;
 let storage = browserStorage();
 const storageOk = !!storage;
 if (!storage) storage = memoryStorage();
@@ -101,6 +106,7 @@ const SPEED_KEY='yeoni-atelier.play-speed.v1';
 const savedSpeed=()=>{try{const v=Number(storage.getItem(SPEED_KEY));return [1,2,3].includes(v)?v:1;}catch{return 1;}};
 function setPlaySpeed(v){ui.playSpeed=[1,2,3].includes(v)?v:1;try{storage.setItem(SPEED_KEY,String(ui.playSpeed));}catch{}}
 const ui = { huntMap:true, playSpeed:savedSpeed(), camera:{zoom:1,x:0,y:0}, dev: DEV, hostDemo:HOST_DEMO, speed: 1, sheet: null, confirm: null, selectedSlot: null, recruitEvent: null, combo: [], discovery: null, ending: null, storageOk, hasSave: hasSave(storage, SAVE_KEY) };
+ui.localRoom=LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM);
 ui.canFullscreen=!!document.fullscreenEnabled&&typeof document.documentElement.requestFullscreen==='function';
 document.addEventListener('fullscreenchange',()=>{ui.fullscreen=!!document.fullscreenElement;if(!ui.fullscreen)ui.huntFullscreen=false;render(true);});
 if (DEV) document.documentElement.classList.add('dev');
@@ -211,21 +217,33 @@ function run(cmd, { keepQuiet = false } = {}) {
     save();
   }
   render(true);
+  if(r.ok&&ui.sheet?.kind==='farm'&&r.events?.some(e=>e.type==='farmAction'))requestAnimationFrame(()=>document.querySelector('.farm-playfield')?.scrollIntoView({block:'center',behavior:'instant'}));
   return r;
 }
 
 function startNew() {
   if(state || novelActive())return;
-  state = HOST_DEMO?createHostDemo():createGame({ dev: DEV, seed: (Date.now() % 2147483647) | 0 });
+  state = LOCAL_ROOM?createLocalRoom(LOCAL_ROOM):HOST_DEMO?createHostDemo():createGame({ dev: DEV, seed: (Date.now() % 2147483647) | 0 });
   ui.worldAt='atelier';
   recordWallClock(state, Date.now());
   ui.sheet = null; ui.selectedSlot = null; ui.recruitEvent = null; ui.ending = null; ui.credits = false;
   save();
+  if(LOCAL_ROOM){openLocalRoom();return;}
   if(HOST_DEMO){ui.guideId='host';ui.guideStep=0;ui.guideReturn={kind:null};ui.sheet={kind:'tutorial'};return;}
   // 새 게임은 프롤로그부터. 영업 준비 화면이라 그동안 시간은 흐르지 않는다.
   const started=state;
   const finishPrologue=()=>{if(state!==started)return;run({type:'story.seen',id:'prologue'},{keepQuiet:true});toast('새 게임 · 토끼 자매와 첫 영업을 준비해요','good',3200);};
   playNovel(PROLOGUE, { onEnd:finishPrologue, onCancel:finishPrologue });
+}
+
+function openLocalRoom(){
+ if(!LOCAL_ROOM)return;
+ const game=LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM);
+ toast(game.name+' · '+game.hint,'',8000);
+ if(LOCAL_ROOM==='stage'){ui.sheet={kind:'terrace'};loadTerraceArt();}
+ if(state.mode==='prep'&&['farm','hunt'].includes(LOCAL_ROOM)){
+  ui.sheet={kind:LOCAL_ROOM};if(LOCAL_ROOM==='hunt')ui.huntMenu='title';
+ }
 }
 
 function goTitle() {
@@ -251,8 +269,11 @@ function storyBeats(id) {
 // 영업 준비 화면에서 아직 안 본 이야기가 있으면 한 번 튼다. 본 기록은 엔진 명령(story.seen)으로만 남긴다.
 function maybeStory() {
   if (!state || ui.storyHold || novelActive() || ui.confirm || ui.discovery || ui.recruitEvent || ui.ending || state.interior.draft || ui.sheet?.kind === 'rankup') return; // 랭크 업 카드를 닫으면 해방 이야기로 잇는다
-  // 배드 엔딩 저장: 결말을 본 뒤에는 영업 화면 대신 결말 창(새 게임·다시 보기·크레딧)만 남긴다
-  if (state.calendar?.endingId === 'bad' && state.ledger.story['ending:bad']) { ui.sheet = null; ui.ending = 'bad'; render(true); return; }
+  // 옛 결말 저장에는 자유 플레이 선택이 없다. 준비 화면에서 한 번 선택할 수 있게 한다.
+  const endingId = state.calendar?.endingId;
+  if (state.mode === 'prep' && state.calendar?.ended && !state.calendar.freePlay && state.ledger.story[`ending:${endingId}`]) {
+    ui.sheet = null; ui.ending = endingId; render(true); return;
+  }
   const id = pendingStory(state);
   if (!id) return;
   if (id === 'ev:forge' && (ui.sheet || ui.worldTrip)) return; // 금융 센터 볼일을 마치고 창을 닫으면 공방 이야기로 잇는다
@@ -325,7 +346,7 @@ const ACTIONS = {
   'dress.who': d => { ui.dressWho = d.who; ui.dressPreview = null; ui.dressLine = null; },
   'dress.slot': d => { ui.dressSlot = d.slot; ui.dressPreview = null; ui.dressLine = null; },
   'dress.direction': d => { ui.dressDirection = d.dir; },
-  'dress.pose': () => { ui.dressPose = ui.dressPose === 'host' ? 'idle' : 'host'; },
+  'dress.pose': () => { ui.dressPose = ui.dressPose === 'walk' ? 'idle' : 'walk'; },
   'dress.preview': d => { ui.dressPreview = d.id; ui.dressLine = outfitLine(ui.dressWho || 'neo', d.id, stressStage(state), 'preview'); },
   'outfit.unlock': d => { if (run({ type: 'outfit.unlock', id: d.id }).ok) ui.dressLine = outfitLine(ui.dressWho || 'neo', d.id, stressStage(state), 'unlock'); },
   'hunt.hunter': d => {if(hunterUnlocked(state,d.id))ui.hunterId=d.id;},
@@ -335,6 +356,8 @@ const ACTIONS = {
   'hunt.map':()=>{ui.huntMap=!ui.huntMap;},
   'hunt.stage': d => {ui.huntStage=n(d.depth);},
   'hunt.menu': d => {ui.huntMenu=d.menu;},
+  'armory.honey.buy': () => run({type:'armory.honey.buy'}),
+  'armory.honey.use': d => { const result=run({type:'armory.honey.use',who:d.who}); if(result.ok)toast(`${result.name} 상승 · ${result.detail}`); },
   'armory.enhance': d => run({type:'armory.enhance',who:d.who,id:d.id}),
   'armory.learn': d => run({type:'armory.learn',id:d.id}),
   'armory.tech': d => run({type:'armory.tech',line:d.line,id:d.id}),
@@ -354,6 +377,7 @@ const ACTIONS = {
   'farm.select': d => { ui.farmCrop = d.id; },
   'farm.plot': d => { ui.farmPlot = n(d.index); },
   'world.delegate': d => {ui.delegate=ui.delegate===d.id?null:d.id;},
+  'farm.order': () => {const r=run({type:'farm.order'});if(r.ok)toast(`농장 납품 완료 · ${r.gold.toLocaleString()}G`,'good');},
   'farm.plant': d => run({ type: 'farm.plant', cropId: d.id, index: n(d.index) }),
   'farm.water': d => run({ type: 'farm.water', index: n(d.index) }),
   'farm.tend': d => run({ type: 'farm.tend', index: n(d.index) }),
@@ -363,7 +387,7 @@ const ACTIONS = {
   'farm.expand': () => run({ type: 'farm.expand' }),
   'farm.greenhouse': () => run({ type: 'farm.greenhouse' }),
   // 화면 전용
-  'sheet.open': d => { if(d.sheet==='worldcast'&&!worldMeetingAccess(state).unlocked){toast(worldMeetingAccess(state).hint);return;} if(d.sheet==='interior'||d.sheet==='grounds'){ACTIONS['decor.open']({space:d.sheet==='grounds'?'outdoor':''});return;}if(d.sheet==='town'&&state?.mode==='shift'){toast(ISLAND_SHIFT_LOCK);return;}if(d.sheet==='town'&&!d.tab){navigateScreen('world');return;}if(d.sheet==='quests'){ui.questReturn=ui.screen==='world'?'world':null;ui.questDetail=false;navigateScreen('quests');return;}ui.tablePop=null;ui.sheet = { kind: d.sheet, tab: d.tab, no:n(d.no) }; if (d.sheet === 'hunt') ui.huntMenu = d.menu || 'title'; if (d.sheet === 'fortune') loadFortuneBirth(); if (d.sheet === 'town' && d.tab) maybeVisit(d.tab); },
+  'sheet.open': d => { if(d.sheet==='terrace')loadTerraceArt();if(d.sheet==='worldcast'&&!worldMeetingAccess(state).unlocked){toast(worldMeetingAccess(state).hint);return;} if(d.sheet==='interior'||d.sheet==='grounds'){ACTIONS['decor.open']({space:d.sheet==='grounds'?'outdoor':''});return;}if(d.sheet==='town'&&state?.mode==='shift'){toast(ISLAND_SHIFT_LOCK);return;}if(d.sheet==='town'&&!d.tab){navigateScreen('world');return;}if(d.sheet==='quests'){ui.questReturn=ui.screen==='world'?'world':null;ui.questDetail=false;navigateScreen('quests');return;}ui.tablePop=null;ui.sheet = { kind: d.sheet, tab: d.tab, no:n(d.no) }; if (d.sheet === 'hunt') ui.huntMenu = d.menu || 'title'; if (d.sheet === 'fortune') loadFortuneBirth(); if (d.sheet === 'town' && d.tab) maybeVisit(d.tab); },
   'town.tab': d => { if (ui.sheet) ui.sheet.tab = d.tab; maybeVisit(d.tab); },
   'sheet.close': () => { if(ui.sheet?.kind==='tutorial')finishGuide();else ui.sheet = ui.sheet?.kind==='rankup'?ui.sheet.back:null; },
   'overlay.settlement': () => {},
@@ -404,6 +428,8 @@ const ACTIONS = {
 
   'game.room':()=>{if(state)save();ui.gameRoom=true;},
   'game.room.close':()=>{ui.gameRoom=false;},
+  'terrace.open':()=>{ui.sheet={kind:'terrace'};ui.terraceConcert=null;ui.terraceResult=null;loadTerraceArt();},
+  'terrace.expand':d=>{const offer=terraceOffer(state);if(!offer||offer.level!==n(d.level))return;ui.confirm={title:offer.level===1?'야외 공연 테라스를 지을까요?':'테라스를 넓힐까요?',text:`${offer.cost.toLocaleString()}G · ${offer.level}단계 · 관람 ${offer.seats}석`,yesLabel:'공사 확정',onYes:()=>run({type:'terrace.expand',level:offer.level,confirmed:true})};},
   'lore.open':()=>{ui.loreBook='cast';},
   'lore.tab':d=>{ui.loreBook=d.tab==='story'?'story':'cast';},
   'lore.close':()=>{ui.loreBook=null;},
@@ -423,6 +449,7 @@ const ACTIONS = {
     if(HOST_DEMO&&state.meta?.hostDemo)dispatch(state,{type:'hostDemo.prepare'});
     ui.worldAt=WORLD_PLACES.some(x=>x.id===state.worldLocation)?state.worldLocation:'atelier';
     ui.sheet = null; ui.selectedSlot = null;
+    openLocalRoom();
     save(); // 프롤로그 생략 마이그레이션을 다음 새로고침에도 유지한다.
     if (state.paused) toast('저장한 지점에서 일시정지 상태로 이어집니다', 'good');
   },
@@ -441,7 +468,7 @@ const ACTIONS = {
   'story.replay': () => { ui.ending = null; replayStory(); },
   'credits.open': () => { ui.credits = true; },
   'credits.close': () => { ui.credits = false; },
-  'ending.close': () => { ui.ending = null; toast('☕ 후일담 영업 · 이제 이자도 만기도 없어요. 마음껏 가게를 키워 보세요', 'good', 3600); },
+  'ending.close': () => { if(!run({type:'postgame.open'}).ok)return; ui.ending = null; toast('자유 플레이를 시작해요. 결말 기록은 그대로 남아요.', 'good', 3600); },
 
   'dev.speed': d => { if (DEV) { ui.speed = n(d.speed); toast(`DEV 배속 ×${ui.speed} (저장 안 됨)`); } },
   'dev.skip': () => { if (DEV && state) { handleEvents(tick(state, 60000, { input: { x: 0, y: 0 } })); save(); } },
@@ -489,6 +516,7 @@ const ACTIONS = {
   'craft.heat':()=>{const c=ui.craft;if(!c||c.step!==1)return;const timing=craftHeat(c),quality=craftQuality(timing,c.menuId);const r=run(c.purpose==='gift'?{type:'gift.cook',menuId:c.menuId,timing,requestId:c.requestId}:c.tableNo?{type:'order.table',no:c.tableNo,timing}:c.orderId?{type:'order.quick',orderId:c.orderId,timing}:{type:'cook',menuId:c.menuId,timing});if(r.ok){sound('cook');c.step=2;c.jobId=r.jobId;c.jobIds=r.jobIds;c.quality=quality;c.timing=timing;c.perfect=quality==='완벽';toast(c.purpose==='gift'?'선물 조리를 시작했어요. 완성되면 선물 보관함에 담아요.':'조리를 시작했어요. 완성되면 픽업 선반에서 만나요.','good');}},
 
   'grounds.tab':d=>{ui.groundTab=n(d.id);ui.remodelPreview=null;},
+  'defense.repel':d=>run({type:'defense.repel',lane:n(d.lane)}),
   'grounds.begin':()=>run({type:'grounds.begin'}),
   'grounds.cancel':()=>run({type:'grounds.cancel'}),
   'grounds.apply':()=>run({type:'grounds.apply'}),
@@ -567,6 +595,8 @@ const ACTIONS = {
 };
 for (const t of ['shift.start', 'settlement.close', 'pause', 'resume', 'fever.activate', 'interior.begin', 'interior.cancel', 'interior.apply',
   'hunt.retreat', 'hunt.finish', 'hunt.next', 'hunt.chest', 'expand.table', 'stage.perform', 'concert.hold']) ACTIONS[t] = () => run({ type: t });
+ACTIONS['stage.perform']=()=>{if(ui.sheet?.kind!=='terrace'){ACTIONS['terrace.open']();return;}const r=run({type:'stage.perform',songId:ui.terraceSong||'dest1nova-20'});if(r.ok){ui.terraceConcert={...r,songId:r.songId,performance:true,at:performance.now()};ui.terraceResult=null;loadTerraceArt();}};
+ACTIONS['concert.hold']=()=>{if(ui.sheet?.kind!=='terrace'){ACTIONS['terrace.open']();return;}const r=run({type:'concert.hold'});if(r.ok){ui.terraceConcert={...r,songId:ui.terraceSong||'dest1nova-20',at:performance.now()};loadTerraceArt();}};
 ACTIONS['shift.start']=()=>{if(!state.tutorials?.opening){ui.guideReturn={kind:null};ui.guideId='opening';ui.guideStep=0;ui.guideAction='shift.start';ui.sheet={kind:'tutorial'};return;}if(run({type:'shift.start'}).ok){ui.cafeDrawer=null;ui.tablePop=null;ui.sheet=null;}};
 // 카페 꾸미기 진입점은 하나다. 월드맵(sheet.open town)을 거치지 않는다.
 ACTIONS['decor.open']=(d={})=>{const was=!!state?.interior.draft;if(!run({type:'interior.begin'}).ok)return;if(!was){history.pushState({yeoniScreen:null,yeoniEditor:true},'',location.pathname+location.search);ui.editTab=!state.tutorials?.decorate&&state.interior.draft.furniture.some(f=>f.x==null)?'stored':'all';ui.editCategory='all';ui.editSearch='';ui.groundItem=null;ui.groundExpand=false;ui.decorArea=null;ui.decorSpace='indoor';ui.decorTab='owned';}ui.sheet=null;ui.screen=null;ui.cafeDrawer=null;ui.tablePop=null;if(d.tab)ui.decorTab=d.tab;if(d.space==='outdoor')ACTIONS['decor.space']({id:'outdoor'});};
@@ -584,7 +614,7 @@ ACTIONS['bond.talk'] = d => {
   const back=ui.sheet,name=bondName(state,d.id),masked=bondMasked(state,d.id),face=masked?'seohanbi_tiger:shadow':null,who=masked?'shadow_tiger':d.id;ui.sheet=null;render(true);
   let up=null;const reopen=()=>{const to=back||{kind:'companions'};ui.sheet=up?{kind:'rankup',up,back:to}:to;render(true);};
   playNovel([{chapter:[name+' · '+q.phase,q.title],bg:'atelier_dark',l:'yeoni:normal',c:face||d.id+':normal',r:null},{s:'nar',t:q.intro},
-    {s:d.id,t:q.question,choices:q.answers.map(x=>({id:x.id,text:x.text})),guide:!state.tutorials?.bondtalk}],{
+    {s:who,t:q.question,choices:q.answers.map(x=>({id:x.id,text:x.text})),guide:!state.tutorials?.bondtalk}],{
     onGuideSeen:()=>run({type:'tutorial.seen',id:'bondtalk'},{keepQuiet:true}),
     onChoose:choiceId=>{const r=run({type:'bond.talk',id:d.id,choiceId,token:q.token},{keepQuiet:true});if(!r.ok)return r;
       up=r.rankUp;const beats=[{bg:'atelier_lit',l:'yeoni:smile',c:face||d.id+':smile',s:who,t:r.line},{s:'sys',t:'인연 +'+r.gain+' · 오늘의 대화가 마음에 남았습니다.'}];
@@ -604,7 +634,7 @@ ACTIONS['delivery.order']=()=>{ui.deliveryRequest??='delivery-'+crypto.randomUUI
 ACTIONS['yeoni.kitchen']=()=>{ui.giftRecipient=null;ui.foodFilter='all';ui.sheet={kind:'foodgift'};};
 ACTIONS['yeoni.title']=d=>run({type:'yeoni.title',id:d.id});
 ACTIONS['yeoni.register']=d=>{if(run({type:'yeoni.menu.register',menuId:d.menu}).ok)toast('카페 메뉴에 등록했어요. 다음 손님부터 주문할 수 있어요.','good');};
-ACTIONS['bond.read']=d=>{const key='bond:'+d.id+':'+d.tier;if(state.mode!=='prep'||!state.ledger.story[key])return;const story=storyBeats(key);if(!story)return;const back=ui.sheet;ui.sheet=null;playNovel(story,{onEnd:()=>{ui.sheet=back;render(true);},onCancel:()=>{ui.sheet=back;render(true);}});};
+ACTIONS['bond.read']=d=>{const key='bond:'+d.id+':'+d.tier;if(state.mode!=='prep'||bondMasked(state,d.id)||!state.ledger.story[key])return;const story=storyBeats(key);if(!story)return;const back=ui.sheet;ui.sheet=null;playNovel(story,{onEnd:()=>{ui.sheet=back;render(true);},onCancel:()=>{ui.sheet=back;render(true);}});};
 ACTIONS['world.companion']=d=>{if(state.roster[d.id]&&BONDS[d.id]){ui.companionId=d.id;ui.sheet={kind:'companions'};}};
 ACTIONS['companion.select']=d=>{if(BONDS[d.id])ui.companionId=d.id;};
 ACTIONS['rankup.close']=()=>{ui.sheet=ui.sheet?.kind==='rankup'?ui.sheet.back:null;};
@@ -633,6 +663,7 @@ document.addEventListener('click', e => {
   if (!fn) { console.warn('unknown action', action); return; }
   if (!state && !action.startsWith('game.') && !action.startsWith('confirm.') && !action.startsWith('audio.') && !action.startsWith('lore.')) return;
   unlockAudio(); sound('tap');
+  // 명령 중 다시 그린 버튼은 다른 상품이 될 수 있어 클릭한 값을 먼저 복사한다.
   const data={...b.dataset};
   if(action==='table.tap'&&b.classList.contains('hit')&&e.detail>0){
     const p=canvasPoint(e);
@@ -698,7 +729,8 @@ function handleEvents(events) {
     if(ev.type==='huntEvent'&&ev.warn)sound('boss');
     const p = ev.tableNo != null ? tableAt(ev.tableNo) : null;
     switch (ev.type) {
-      case 'yeoniLevelUp':toast('연이 Lv.'+ev.level+' · 성장 효과와 새 레시피를 주방에서 확인하세요.','good');break;
+      case 'defenseStart': toast('대문에 청토끼의 용역이 왔어요. 카페 아래에서 방어전을 열어 주세요.', '', 4200); break;
+      case 'yeoniLevelUp':toast('연이 Lv.'+ev.level+' · 행동력 최대치 +'+(ev.apGain||0)+' · 성장 효과를 확인하세요.','good');break;
       case 'giftFoodReady':toast('선물 보관함에 완성된 음식을 담았어요.','good');break;
       case 'huntCritical': ui.critLine=(ui.critLine||0)+1;showCafeLine(CAFE_LINES.critical[ui.critLine%CAFE_LINES.critical.length],'영냥이','neo_cat');sound('level');break;
       case 'huntStageClear': if(ev.tired)showCafeLine(tiredLine(ev.hunterId),ev.hunterId==='seohanbi'?'서한비':'영냥이',ev.hunterId==='seohanbi'?'seohanbi':'neo_cat');break;
@@ -712,11 +744,11 @@ function handleEvents(events) {
       case 'cafeLevelUp': sound('bond'); toast(`카페 Lv.${ev.level}! ${ev.apGain>0?`다음 순부터 마을 행동력 +${ev.apGain}`:'더 많은 손님과 새로운 취향이 찾아와요'}`,'good');break;
       case 'counterDemand': sound('bond'); break;
       case 'patronTip': {sound('coin');const c=state.customers?.[ev.customerId],pool=ELDER_LOOKS.includes(c?.look)&&ev.wealthId==='tycoon'?PATRON_TIP_LINES.elder:PATRON_TIP_LINES[ev.wealthId]||PATRON_TIP_LINES.generous;
-        if(c&&state.mode==='shift')guestTalk(ui.talk??=newTalk(),state,{customerId:c.id,line:selectLine(pool,Math.random()),topic:'patronTip'},performance.now(),Math.random());
+        if(c&&state.mode==='shift')guestTalk(ui.talk??=newTalk(),state,{customerId:c.id,tableNo:c.tableNo,kind:state.visits[c.visitId]?.kind,line:selectLine(pool,Math.random()),topic:'patronTip'},performance.now(),Math.random());
         floater(cssW/2,cssH*.72,`${ev.wealthId==='tycoon'?'대부호':'통큰'} 손님 팁 +${ev.tip}G`,'#c9962e');break;}
       case 'counterDemandDone': {const k=DEMAND_KINDS[ev.kind];sound('coin');toast(`${k.icon} ${k.done}${ev.tip?` · 팁 +${ev.tip}G`:''}`,'good',2400);break;}
       case 'takeawayDone': toast('포장 완료 · 손님이 계산대에서 받아 갔어요','good');break;
-      case 'farmAction': ui.farmFeedback=ev.text;ui.farmMotion={kind:ev.kind,index:ev.index,cropId:ev.cropId,at:performance.now()};ui.farmAnimUntil=performance.now()+1800;toast(ev.text,'good');break;
+      case 'farmAction': ui.farmFeedback=ev.text;queueFarmMotion(ui,ev,performance.now());if(ui.sheet?.kind!=='farm')toast(ev.text,'good');break;
       case 'shiftStart': ui.talk=newTalk(); sound('open'); startShiftMusic(); toast(`☀ ${dateLabel(state, ev.day)} 영업 시작 · 10:00`, 'good'); gagOnce('start', pickLine(GAG_SHIFT_START), 0); break;
       case 'closingStart': sound('close'); toast('🌙 마감 30초 전 · 새 손님은 받지 않아요. 남은 주문은 끝나도 매출로 잡혀요', '', 3600); sayTalk(ui.talk??=newTalk(),state,'luna_sis','설거지랑 청소, 시작할게요. 괜찮아요, 남은 주문도 끝까지 챙길게요.',performance.now()); break;
       case 'served': floater(p?.x??cssW/2, (p?.y??cssH*.75) - 10, '주문 완료', '#b07a12'); if (state.stats.served % 4 === 0) gagOnce('kitchen', pickLine(GAG_KITCHEN), 45000); break;
@@ -729,20 +761,21 @@ function handleEvents(events) {
       case 'neoFortune': sayTalk(ui.talk??=newTalk(),state,'neo',ev.line,performance.now(),ev.visitId); break;
       case 'helpMissed': showHelpFeedback(ui,{...ev,quality:'missed',gain:-1}); break;
       case 'feverOn': toast(ev.tycoon ? `대부호의 앙코르! 팁 ${ev.tip}G · 데스티노바 피버` : `🔥 피버! ${ev.tables.join('·')}번 테이블 정산 팁 2배`, 'good', 3200); shake(el.panel); break;
-      case 'stageOn': toast(`🎤 카페 무대 · ${ev.performers.map(id => personName(state, id)).join('·')} · 30초 동안 손님이 꽃잎 지폐를 던져요`, 'good', 3200); sound('bond'); shake(el.panel); break;
+      case 'stageOn': ui.terraceResult=null;ui.sheet={kind:'terrace'};loadTerraceArt();sound('bond');break;
+      case 'stageHeld': sound('level');break;
       case 'stageThrow':
         if (p && p.x >= -64 && p.x <= cssW+64 && p.y >= 0 && p.y <= cssH+80)
           stageTips.push({x:p.x, y:p.y-24, gold:ev.gold});
         break;
-      case 'stageOff': toast(`무대 끝 · 던져 준 ${ev.gold.toLocaleString('ko-KR')}G는 계산대에서 받아요`, 'good', 3000); break;
-      case 'concertHeld': sound('level'); toast(`🎶 정기 콘서트 ${ev.seats}석 매진 · 티켓 +${ev.gold.toLocaleString('ko-KR')}G`, 'good', 3600); break;
+      case 'stageOff': ui.terraceResult={gold:ev.gold,fans:ev.fansPerPerformer};break;
+      case 'concertHeld': sound('level');break;
       case 'fansGain': if (ev.tierUp) toast(`✦ ${personName(state, ev.id)} 인기 단계 「${ev.tierUp}」 · 지명과 팁이 늘어요`, 'good', 3200); break;
       case 'hostingSettled':
         toast(`${ev.tableNo}번 접대 정산 · 만족도 ${ev.H.toFixed(1)} ${ev.grade}${ev.capped ? ' (핵심 조건 상한)' : ''} · 지명료 ${ev.hostFee||0}G + 팁 ${ev.tip}G`, ev.H >= 60 ? 'good' : '', 3600);
         if (ev.tip > 0) floater(p.x, p.y - 30, `팁 +${ev.tip}G`, '#c0392b');
         break;
       case 'trayFull': toast('트레이가 가득 찼어요 — 서빙해서 칸을 비워 주세요', 'bad'); break;
-      case 'cooked': {const p=cellToPx(view,8,1.4);floater(p.x,p.y,'✧','#b07a12');}toast('한 접시 완성! 금빛 "전달하기"를 눌러 손님께 전해요.','good');break;
+      case 'cooked': {const p=cellToPx(view,8,1.4);floater(p.x,p.y,'✧','#b07a12');}if(ui.sheet?.kind!=='terrace')toast('한 접시 완성! 금빛 "전달하기"를 눌러 손님께 전해요.','good');break;
       case 'cleaned': if(p)floater(p.x,p.y-12,'✧ 깨끗해요','#58734e');break;
       case 'cookCancelled': toast(`조리 취소: ${ev.reason}`, 'bad'); break;
       case 'leave': if (ev.reason === '음식을 오래 기다려 떠남' || ev.reason === '주문할 수 있는 메뉴가 없음') {toast(`😣 ${ev.tableNo}번 손님: ${ev.reason}`, 'bad');if(ev.reason==='음식을 오래 기다려 떠남')situationTalk(ui.talk??=newTalk(),state,'angryLeave',performance.now(),Math.random());} break;
@@ -775,7 +808,7 @@ function handleEvents(events) {
       case 'staffResting': toast(`😮‍💨 ${ev.name}이(가) 한계예요 · 이번 영업은 쉬고, 하던 일은 다른 사람에게 넘겨요`, 'bad', 3600); break;
       case 'handOver': toast(`${personName(state, ev.id)}이(가) 하던 ${ev.kind === 'deliver' ? '서빙' : '정리'}을 다른 사람에게 넘겼어요`, '', 2400); break;
       case 'shelterRest': toast(`🐰 루나의 쉼터 · ${ev.name} 스트레스 −${Math.round(ev.recovered)}`, 'good'); break;
-      case 'farmDelegated': toast(`🐾 네오가 밭일을 마쳤어요 · 수확 ${ev.harvested} · 다시 심기 ${ev.planted} · 돌봄 ${ev.cared}${ev.stopped ? ' · ' + ev.stopped : ''}`, 'good', 3600); break;
+      case 'farmDelegated': ui.farmFeedback=`영냥이가 밭일을 마쳤어요 · 수확 ${ev.harvested} · 다시 심기 ${ev.planted} · 물·돌봄 ${ev.cared}${ev.stopped?' · '+ev.stopped:''}`;if(ui.sheet?.kind!=='farm')toast(ui.farmFeedback,'good',3600);break;
       case 'farmDelegateSkipped': toast(`농장 맡기기는 이번엔 쉬어요 · ${ev.reason}`, '', 3000); break;
       case 'bondReady': if (!novelActive()) toast(`✦ ${withWa(bondName(state,ev.id))}의 인연이 깊어질 것 같다 · ${ev.wait ? '다음 달 ' : ''}대화하면 Rank ${ev.rank}`, 'good', 4000); break;
       case 'gameEnded': toast(ev.endingId === 'bad' ? '📜 청토끼 통첩 기한이 지났어요 · 결말이 열립니다' : '📜 마지막 결산 완료 · 결말이 열립니다', ev.endingId === 'bad' ? 'bad' : 'good', 3200); break;
@@ -819,7 +852,7 @@ function render(force = false) {
   if (state && ui.selectedSlot != null && !state.tray[ui.selectedSlot]) ui.selectedSlot = null;
   if (ui.sheet?.kind === 'table' && state?.mode !== 'shift') ui.sheet = null;
   morph(el.topbar, topbarHtml(state, ui));
-  morph(el.panel, panelHtml(state, ui));
+  morph(el.panel, (LOCAL_ROOM?`<p class="local-room-note">게임방 · ${LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM).name} · 체험 전용 저장</p>`:'')+panelHtml(state, ui));
   morph(el.bubbles, state?.mode === 'shift' || state?.mode === 'hunt' ? bubblesHtml(ui) : '');
   // 방어 시트가 입력을 받는 동안 뒷면 테이블의 HTML과 배지 위치를 다시 계산할 필요가 없다.
   if(ui.sheet?.kind!=='defense'){
@@ -829,6 +862,9 @@ function render(force = false) {
   const hunting=state?.mode==='hunt', h=state?.hunt;
   // 보스곡은 서한비(검은 호랑이) 전용. 일반 단계 보스는 깊이별 사냥곡
   const hanbiAlive=hunting&&getHuntWorld(state)?.enemies.items.slice(0,getHuntWorld(state).enemies.count).some(e=>e.type==='boss_hanbi');
+  const stagePlaying=state?.stage?.activeUntil!=null&&state.mode==='shift';
+  const concertPlaying=ui.terraceConcert&&performance.now()-ui.terraceConcert.at<9000&&ui.sheet?.kind==='terrace';
+  setStagePlayback(stagePlaying?(state.stage.songId||'dest1nova-20'):concertPlaying?ui.terraceConcert.songId:null,!!state?.paused);
   setAudioScene(novelActive()?'story':hunting?(h.status!=='running'?'huntResult':hanbiAlive?'huntBoss':h.depth>=55?'huntDeep':'hunt'):state?.fever?.activeUntil!=null?'fever':ui.sheet?.kind==='hunt'?'huntPrep':ui.sheet?.kind==='outfits'?'outfits':ui.screen==='world'?'world':!state?'title':ui.sheet?.kind||'cafe');
   const guide=guideForContext(state,ui);
   // 잠긴 농장·공방에서는 안내를 띄우지 않는다
@@ -849,6 +885,9 @@ function render(force = false) {
 let lastHuntMapDraw = 0;
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 function draw(t) {
+  if(state&&ui.sheet?.kind==='terrace'){drawTerrace(state,ui,t,motionPreference.matches);return;}
+  // 방어 지도는 HTML 시트로 그린다. 흐리게 가린 카페 캔버스는 마지막 장면을 유지한다.
+  if(ui.sheet?.kind==='defense')return;
   drawNumbers(t);
   if(ui.craft?.step===1){const marker=document.querySelector('.heat-track i');if(marker)marker.style.left=craftHeat(ui.craft,t)+'%';}
   if (state && ui.sheet?.kind === 'farm') drawFarm(state, t, ui);
@@ -982,3 +1021,6 @@ document.addEventListener('keydown',e=>{
  const n=/^[1-5]$/.test(e.key)?Number(e.key)-1:-1;if(n<0)return;
  e.preventDefault();run({type:'hunt.supply',id:SUPPLY_ORDER[n]});render(true);
 });
+
+document.addEventListener('change',e=>{if(e.target.id==='terrace-song'&&!state?.stage?.activeUntil){ui.terraceSong=e.target.value;ui.terraceLyricPage=0;render(true);}});
+ACTIONS['terrace.lyric']=d=>{ui.terraceLyricPage=Math.max(0,(ui.terraceLyricPage||0)+Number(d.step||0));};

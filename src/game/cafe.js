@@ -167,17 +167,15 @@ function detourAtCrossing(state,e,grid,actors){
 // 길을 비켜 주다 서로 막히면(같은 칸을 향하거나 좁은 길목에서 마주 서면) 아무도 못 움직인다.
 // 남은 거리가 TRAFFIC_YIELD_MS 동안 줄지 않으면 다음 칸에 닿을 때까지 사람을 통과해 걷는다.
 const remainOf=e=>e.path.length?Math.hypot(e.path[0][0]+.5-e.x,e.path[0][1]+.5-e.y)+e.path.length-1:0;
-function moveAlong(state,e,dt,tilesPerS) {
+function moveAlong(state,e,dt,tilesPerS,frame=null) {
  if(!e.path.length){const arrived=!!e.moving;e.moving=false;e.trafficGhost=0;return arrived;}
- const staff=state.staff?.[e.id]===e,grid=getGrid(state),visible=cafeActors(state);
+ const staff=state.staff?.[e.id]===e,grid=frame?.grid||getGrid(state),visible=frame?.actors||cafeActors(state);
  detourAtCrossing(state,e,grid,visible);
  if(e.trafficGhost&&e.path.length<e.trafficGhost)e.trafficGhost=0;
  if(!e.trafficGhost&&e.path.length&&(e.trafficWait||0)>=TEMP.TRAFFIC_YIELD_MS)e.trafficGhost=e.path.length;
  // 좁은 통로의 양쪽 보행자는 서로 비켜도, 예약된 의자에 앉은 손님은 자리를 양보할 수 없다.
  const hostWalk=e.job?.kind==='host'||e.job?.kind==='home';
- const actors=e.trafficGhost?visible.filter(c=>
-   (hostWalk||e.state==='leaving'||e.state==='checkout')&&c.state==='entering'||
-   e.state==='entering'&&(c.state==='leaving'||c.state==='checkout')||guestOnChair(tableByNo(state,c.tableNo),c)):visible;
+ const actors=e.trafficGhost?visible.filter(c=>guestOnChair(tableByNo(state,c.tableNo),c)):visible;
  let dist=tilesPerS*dt/1000;
  while(dist>1e-6&&e.path.length){
   const [tx,ty]=e.path[0],target=e.path.length===1?goalFoot(grid,e,{x:tx,y:ty}):{x:tx+.5,y:ty+.5},d=Math.hypot(target.x-e.x,target.y-e.y);
@@ -416,7 +414,7 @@ function recordServe(state, order, item, opts = {}) {
     if (visit.kind === 'regular' && !openOrdersOfVisit(state,visit).length) { c.state = 'eating'; c.eatEndAt = now + TEMP.EAT_MS; }
   }
   // 연이의 계산 동작은 실제 카운터 결제 때 실행한다.
-  if(!openOrdersOfVisit(state,visit).length)guestChatter(state,visit,(state.shift.servedCount%7)/7,food>=70?'served':'late');
+  if(!openOrdersOfVisit(state,visit).length)guestChatter(state,visit,(state.shift.servedCount%7)/7,food>=70?'served':'servedLate');
   emit('served', { tableNo: order.tableNo||null, menuId: order.menuId, price: revenue, quality:qualityOf(quality).label, foodScore:food, qualityDelta:rating.qualityDelta });
   // 마을 행동력은 순을 넘길 때 카페 Lv로 다시 채운다(calendar.maxActionPoints). 영업 중에는 쓸 곳이 없으니 여기서 더하지 않고 알리기만 한다.
   if(cafeProgress(state).level>levelBefore){const next=cafeProgress(state).level;emit('cafeLevelUp',{level:next,apGain:Math.floor((next-1)/3)-Math.floor((levelBefore-1)/3)});};
@@ -527,23 +525,51 @@ function startHallTask(state, task, s, target) {
   setPath(state, s, target);
 }
 
-// 기본 일손은 지금 출발할 한 테이블만 맡는다. 인연 홀 자동은 여러 테이블을 미리 예약한다.
-export function helpHallAsNeo(state) {
-  if (!staffAvailable(state, 'neo')) return;
-  const first = state.tasks.length;
-  for (const item of state.tray) {
-    if (!item || item.reservedFor) continue;
-    const tableNo = findServeTarget(state, item);
-    if (tableNo == null || tableStillCooking(state, tableNo)) continue;
-    if (Object.values(state.staff).some(s => s.job?.kind === 'deliver' && s.job.tableNo === tableNo)) continue;
-    if (serve(state, item.id, tableNo).ok) {
-      startHallTask(state, state.tasks[first], state.staff.neo, cafeSpots(state).pickup);
-      return;
+// 전체 자동 시뮬레이션에서만 쓰는 기본 일손 배정. 일반 영업은 인연 홀 자동 권한을 따른다.
+export function helpHallAsCrew(state) {
+  // 홀 자동 권한을 열고 켜기 전에는 직원이 서빙·정리를 자동 배정받지 않는다.
+  if (!HALL_ABILITIES.some(key => hallAutomationOn(state, ABILITIES[key].id))) return;
+  const ids = Object.keys(state.staff);
+  while (true) {
+    const turn = ((state.shift?.hallTurnIndex || 0) % Math.max(1, ids.length) + ids.length) % Math.max(1, ids.length);
+    const candidates = ids.map((id, index) => ({id,index,staff:state.staff[id]}))
+      .filter(({id}) => staffAvailable(state, id) && !hallAutomationOn(state, id))
+      .sort((a,b) => (a.staff.jobsTaken||0)-(b.staff.jobsTaken||0) || (a.index-turn+ids.length)%ids.length-(b.index-turn+ids.length)%ids.length);
+    const candidate = candidates[0];
+    if (!candidate) return;
+    const {id,index} = candidate;
+    let deliver = null;
+    for (const item of state.tray) {
+      if (!item || item.reservedFor) continue;
+      const tableNo = findServeTarget(state, item);
+      if (tableNo == null || tableStillCooking(state, tableNo)) continue;
+      if (Object.values(state.staff).some(s => s.job?.kind === 'deliver' && s.job.tableNo === tableNo)) continue;
+      deliver = {item, tableNo};
+      break;
     }
-  }
-  const table = state.tables.find(t => t.state === 'dirty' && !t.cleanQueued);
-  if (table && requestClean(state, table.no).ok) {
-    startHallTask(state, state.tasks[first], state.staff.neo, table.service);
+    const dirty = state.tables.find(t => t.state === 'dirty' && !t.cleanQueued);
+    const lastKind = state.shift?.hallLastKind;
+    const kind = deliver && dirty ? (lastKind === 'deliver' ? 'clean' : 'deliver') : deliver ? 'deliver' : dirty ? 'clean' : null;
+    if (!kind) return;
+    let started = false;
+    if (kind === 'deliver') {
+      const first = state.tasks.length;
+      if (serve(state, deliver.item.id, deliver.tableNo).ok) {
+        startHallTask(state, state.tasks[first], state.staff[id], cafeSpots(state).pickup);
+        started = true;
+      }
+    } else {
+      const first = state.tasks.length;
+      if (requestClean(state, dirty.no).ok) {
+        startHallTask(state, state.tasks[first], state.staff[id], dirty.service);
+        started = true;
+      }
+    }
+    if (!started) return;
+    if (state.shift) {
+      state.shift.hallTurnIndex = (index + 1) % Math.max(1, ids.length);
+      state.shift.hallLastKind = kind;
+    }
   }
 }
 
@@ -649,10 +675,13 @@ function stepBaker(state, s, dt) {
 export function stepStaff(state, dt) {
   const now = state.shift.elapsedMs;
   assignTasks(state);
+  // 기본 홀 자동 배정은 시뮬레이션 전용. 일반 영업은 인연 권한을 연 자동만 자동Step에서 예약한다.
+  if (state.auto) helpHallAsCrew(state);
+  const frame={grid:getGrid(state),actors:cafeActors(state)};
   for (const s of Object.values(state.staff)) {
     if (PEOPLE[s.id]?.work === 'baker' || (s.id === 'museong' && museongKitchenActive(state))) { stepBaker(state, s, dt); continue; }
     if (isResting(state, s.id) && (s.job?.kind === 'deliver' || s.job?.kind === 'clean')) handOver(state, s);
-    const arrived = moveAlong(state, s, dt, TEMP.WALK_TILES_PER_S);
+    const arrived = moveAlong(state, s, dt, TEMP.WALK_TILES_PER_S,frame);
     const j = s.job;
     if (s.actionUntil && now >= s.actionUntil) { s.actionUntil = 0; s.servicePose = null; if (s.action === 'serve' || s.action === 'react') s.action = 'idle'; }
     if (!j) {
@@ -876,6 +905,7 @@ function arrangeCheckout(state){
 }
 export function stepCustomers(state, dt, hooks) {
   const now = state.shift.elapsedMs, payingId=arrangeCheckout(state);
+  const frame={grid:getGrid(state),actors:cafeActors(state)};
   for (const c of Object.values(state.customers)) {
     if(c.enterWaiting){if(entranceBusy(state,cafeSpots(state).entrance,c))continue;c.enterWaiting=false;}
     if(c.checkoutWaiting)continue;
@@ -884,7 +914,7 @@ export function stepCustomers(state, dt, hooks) {
       const table=tableByNo(state,c.tableNo);if(table?.customerId===c.id){table.customerId=null;table.state='dirty';}
       c.standing=null;if(!c.path?.length)setPath(state,c,c.state==='checkout'?cafeSpots(state).checkout:cafeSpots(state).entrance);
     }
-    const arrived = moveAlong(state, c, dt, TEMP.CUSTOMER_TILES_PER_S);
+    const arrived = moveAlong(state, c, dt, TEMP.CUSTOMER_TILES_PER_S,frame);
     const visit = state.visits[c.visitId];
     if (c.actionUntil && now >= c.actionUntil) { c.actionUntil = 0; if (c.action === 'eat' || c.action === 'react') c.action = 'idle'; }
     switch (c.state) {

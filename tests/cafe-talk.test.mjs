@@ -1,9 +1,10 @@
 // 카페 대화: 손님 한마디는 그 손님 머리 위에, 이어서 연이·직원이 받아 준다. 말풍선은 최대 두 개.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {quietShift} from './helpers.mjs';
+import {dispatch,tick} from '../src/game/engine.js';
+import {quietShift,seat} from './helpers.mjs';
 import {withEvents} from '../src/game/state.js';
-import {spawnCustomer} from '../src/game/cafe.js';
+import {spawnCustomer,placeOrder} from '../src/game/cafe.js';
 import {CAFE_REPLIES,STAFF_SITUATIONS} from '../src/data/cafe-dialogue.js';
 import {newTalk,guestTalk,staffTalk,stepTalk,talkPoint,sayTalk,placeBubbles,situationTalk,shiftSituation,REPLY_DELAY,STAFF_GAP,SITU_GAP,TALK_MAX,TALK_MS} from '../src/ui/cafe-talk.js';
 const NAMES_OK=['yeoni','luna','luna_sis','neo'];
@@ -18,12 +19,47 @@ test('들어온 손님의 한마디에 연이가 이어서 답하고, 말풍선�
  assert.deepEqual(stepTalk(talk,s,10).map(i=>i.who),['c:'+c.id]);
  assert.ok(talkPoint(s,view,'c:'+c.id).y<c.y*view.tile,'머리 위에 뜬다');
  assert.equal(staffTalk(talk,s,'luna',100),false,'손님 대화 중엔 직원 잡담을 끼우지 않는다');
- const items=stepTalk(talk,s,REPLY_DELAY+10);
+ const replyAt=talk.queue[0].at;
+ assert.ok(replyAt>=REPLY_DELAY);
+ const items=stepTalk(talk,s,replyAt+10);
  assert.deepEqual(items.map(i=>i.who),['c:'+c.id,'yeoni']);
  assert.ok(items.length<=TALK_MAX);
- assert.equal(stepTalk(talk,s,REPLY_DELAY+TALK_MS+20).length,0);
+ assert.equal(stepTalk(talk,s,Math.max(...items.map(i=>i.until))+1).length,0);
 });
 
+test('손님의 구체적인 말에 맞춰 답하고, 주문자가 떠난 뒤에는 예약된 답을 하지 않는다',()=>{
+ const s=quietShift(),c=spawnCustomer(s,{kind:'regular'});
+ const ev={customerId:c.id,tableNo:c.tableNo,context:'arrival',topic:'atmosphere',line:'어머, 저 꽃 색깔 예쁘다.'};
+ for(const roll of [0,.99]){
+  const talk=newTalk();assert.ok(guestTalk(talk,s,ev,0,roll));
+  assert.match(talk.queue[0].line,/색/);
+  assert.ok(talk.queue[0].at>=2400);
+ }
+ const talk=newTalk();guestTalk(talk,s,ev,0);
+ delete s.customers[c.id];
+ assert.deepEqual(stepTalk(talk,s,talk.queue[0].at),[]);
+});
+test('늦게 낸 접시에는 수령 후 반응이 붙고 실제로 서빙한 직원이 대답한다',()=>{
+ const s=quietShift(),g=seat(s,{kind:'regular'}),c=s.customers[g.cid];
+ c.state='waiting_food';
+ const order=placeOrder(s,s.visits[g.vid],'americano');
+ tick(s,76000);
+ assert.ok(dispatch(s,{type:'order.quick',orderId:order.id}).ok);
+ const events=tick(s,18000);
+ const event=events.find(e=>e.type==='guestChatter'&&e.context==='servedLate');
+ assert.ok(event);
+ assert.equal(s.orders[order.id].status,'served');
+ const talk=newTalk();
+ c.state='eating';
+ s.staff.neo.servicePose={tableNo:g.tableNo};s.staff.neo.action='serve';
+ staffTalk(talk,s,'luna_sis',0);
+ assert.equal(guestTalk(talk,s,event,100),false,'조리 완료 멘트를 덮지 않는다');
+ assert.equal(talk.pendingServe.ev.server,'neo');
+ s.staff.neo.servicePose=null;
+ stepTalk(talk,s,talk.items[0].until+1);
+ assert.equal(talk.items[0].line,event.line);
+ assert.equal(talk.queue[0].who,'neo');assert.match(talk.queue[0].line,/기다리게/);
+});
 test('직원 한마디는 간격을 두고, 대답 문장은 말할 수 있는 사람만 두 문장 이하로',()=>{
  const s=quietShift(),talk=newTalk();
  assert.ok(staffTalk(talk,s,'luna',0));

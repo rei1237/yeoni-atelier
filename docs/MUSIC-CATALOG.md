@@ -130,3 +130,7 @@
 - 역마살 열차창 · `DEST1NOVA/역마살 열차창.mp3`
 - 재성아 나 돈 좀 줘 · `DEST1NOVA/재성아 나 돈 좀 줘.mp3`
 - 탐랑성 Danger · `DEST1NOVA/탐랑성 Danger.mp3`
+
+
+## 2026-11-14 인간형 단체 표지 예외
+사용자 요청에 따라 인간형 앨범 표지의 밤비만 새 갈색 머리 디자인으로 수정했다. 해당 6곡은 게임 내부 `assets/illustrated/ui/dest1nova_human_v2.webp`를 사용한다. 원본과 생성본은 `docs/art-source/bambi-group-20261114/`에 보존한다. 동물형 표지와 음원 URL, 트랙 ID, 스트리밍·결제 정책은 유지하며 외부 사이트에는 쓰지 않았다. 이전의 표지 전체 원격 사용 설명에서 이 6곡만 예외다.

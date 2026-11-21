@@ -23,7 +23,7 @@ export const WORLD_PLACES = [
   {id:'luna',name:'루나의 쉼터',x:80,y:79,who:'luna',desc:'지친 동료가 잠시 쉬어 가는 곳'},
   {id:'finance',name:'청토끼 금융 센터',x:82,y:49,who:'cheongtokki',desc:'월정석 환전과 장부 정리'},
   {id:'gear',name:'윤달의 무기 공방',x:22,y:25,who:'yun',desc:'다음 원정을 위한 강화와 회복'},
-  {id:'hunt',name:'영냥이의 사냥터',x:80,y:21,who:'neo_cat',desc:'영냥이와 떠나는 월정석 원정'},
+  {id:'hunt',name:'달빛 사냥터',x:80,y:21,who:'neo_cat',desc:'영냥이와 떠나는 월정석 원정'},
   {id:'farm',name:'농장',x:18,y:83,who:'yeoni',desc:'씨앗을 심고 계절을 가꾸는 시간'},
 ];
 export const QUEST_HOSTS = {

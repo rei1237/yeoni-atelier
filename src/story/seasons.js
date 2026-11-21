@@ -10,14 +10,14 @@ export const SEASON_STORIES = Object.freeze([
     ch('1년차 3월 · 계절 소품', '봄맞이 대청소', 'atelier_lit', 'yeoni:normal', 'luna:smile', 'luna_sis:normal'),
     { s: 'nar', t: '창틀의 겨울 먼지를 털던 루나가 선반 뒤에서 낡은 사진 한 장을 꺼냈다.' },
     { s: 'luna', t: '연이 언니, 이거 봐! 재성의 섬 빵집 앞에서 언니랑 찍은 거야!', c: 'luna:surprised' },
-    { s: 'luna_sis', t: '그날도 밀가루투성이였네요. 괜찮아요, 그때도 웃고 있었으니까요.', r: 'luna_sis:smile' },
+    { s: 'luna_sis', t: '어머, 제 코에 밀가루 묻은 것 좀 봐요. 루나 너 그때 이것 때문에 웃었구나?', r: 'luna_sis:smile' },
     { s: 'yeoni', t: '이 사진은 계산대 옆에 붙이자. 장부 보다가 지치면 한 번씩 보게.', l: 'yeoni:smile' },
     { s: 'yeoni', t: '(대청소 진척도 별 둘. 추억 발굴은 별 다섯.)' },
   ],
   // 1 · 1년차 4월
   [
     ch('1년차 4월 · 계절 소품', '벚꽃 도시락', 'river_night', 'yeoni:smile', 'luna_sis:smile', 'neo:normal'),
-    { s: 'nar', t: '마감 뒤, 루나 언니가 남은 반죽으로 작은 도시락을 쌌다. 강가 벚나무 아래에는 꽃잎이 소복했다.' },
+    { s: 'nar', t: '마감을 마친 루나 언니가 빵을 천으로 싸서 바구니에 담았다. 강가 벚나무 아래에는 꽃잎이 소복했다.' },
     { s: 'luna_sis', t: '오늘은 팔다 남은 게 아니라, 처음부터 우리 몫으로 구웠어요.' },
     { s: 'neo', t: '바구니는 내가 들게. 연이는 자리만 골라.', r: 'neo:smile' },
     { s: 'yun', t: '꽃잎이 찻잔에 떨어졌네. 점술가 말로는, 이번 봄 손님 복이 좋다는 뜻이야.', r: 'yun:smile', need: 'yun' },
@@ -30,8 +30,8 @@ export const SEASON_STORIES = Object.freeze([
     { s: 'nar', t: '단골손님이 두고 간 카네이션 다발에서, 루나가 가장 붉은 한 송이를 몰래 뽑았다.' },
     { s: 'luna', t: '언니! 이거… 맨날 새벽에 굽느라 고생했으니까.', c: 'luna:cry' },
     { s: 'luna_sis', t: '…괜찮아요. 아니, 괜찮은 게 아니라 너무 좋아서 그래요.', r: 'luna_sis:smile' },
-    { s: 'yeoni', t: '그 꽃은 판매용 재고에서 빼 둘게. 값은 이미 다 치렀으니까.', l: 'yeoni:smile' },
-    { s: 'yeoni', t: '(오늘 재고 장부, 한 송이 오차. 이번 오차는 별 다섯.)' },
+    { s: 'yeoni', t: '언니, 그 꽃 앞치마에 꽂아 봐. 루나가 골라서 그런지 잘 어울려.', l: 'yeoni:smile' },
+    { s: 'yeoni', t: '(언니가 꽃 달고 빵 굽는 건 처음 보네.)' },
   ],
   // 3 · 1년차 6월
   [
@@ -40,9 +40,9 @@ export const SEASON_STORIES = Object.freeze([
     { s: 'yeoni', t: '분실물 장부에 일곱 개 다 적었어. 우리 건… 한 개뿐이네.', l: 'yeoni:sulky' },
     { s: 'neo', t: '그럼 같이 쓰자. 장부는 젖으면 안 되니까 가운데 들고.', r: 'neo:smile' },
     { s: 'nar', t: '집 앞에 닿았을 때, 연이 쪽 어깨는 말라 있었고 네오의 한쪽 소매는 흠뻑 젖어 있었다.' },
-    { s: 'yeoni', t: '네오, 우산이 계속 내 쪽으로 기울었잖아. 계산 다 했어.', l: 'yeoni:determined' },
-    { s: 'neo', t: '들켰네. 그래도 장부가 무사하면 된 거야.', r: 'neo:flustered' },
-    { s: 'yeoni', t: '(우산 공유 별 다섯. 젖은 소매는 내일 내가 다려 준다.)', l: 'yeoni:smile' },
+    { s: 'yeoni', t: '네오야, 소매 좀 봐. 아까부터 우산 나한테 다 씌워 줬지?', l: 'yeoni:determined' },
+    { s: 'neo', t: '들켰네. 네 쪽은 안 젖었어?', r: 'neo:flustered' },
+    { s: 'yeoni', t: '(멀쩡한 내 소매를 또 보네. 수건부터 가져와야겠다.)', l: 'yeoni:smile' },
   ],
   // 4 · 1년차 7월
   [
@@ -201,7 +201,7 @@ export const SEASON_STORIES = Object.freeze([
     { s: 'moka', t: '잼은 졸이는 시간이 반이야. 젓는 거 멈추면 별 하나 깎는다.', c: 'moka:smug' },
     { s: 'luna', t: '모카, 팔 아파! 그래도 냄새는 별 다섯이야!', r: 'luna:cry' },
     { s: 'yeoni', t: '병 스물네 개, 겨울 디저트 재고 확보. 라벨은 내가 계산대에서 붙일게.', l: 'yeoni:determined' },
-    { s: 'yeoni', t: '(재고 장부가 달콤해졌다. 저장고 평점 별 다섯.)', l: 'yeoni:smile' },
+    { s: 'yeoni', t: '(잼 병에 날짜 쓰다가 손가락까지 끈적해졌다.)', l: 'yeoni:smile' },
   ],
   // 21 · 2년차 12월
   [
@@ -220,16 +220,16 @@ export const SEASON_STORIES = Object.freeze([
     { s: 'luna', t: '네오 오빠가 해 뜨기 전부터 삽 들고 나갔어! 나 창문으로 다 봤어.', c: 'luna:smile' },
     { s: 'neo', t: '손님 길보다 연이 출근길이 먼저였어. 미끄러우면 장부 떨어뜨리잖아.', r: 'neo:flustered' },
     { s: 'yeoni', t: '그 길, 딱 내 걸음 폭이네. 계산까지 해 놨어?', l: 'yeoni:smile' },
-    { s: 'yeoni', t: '(제설 평점 별 다섯. 손님 길은 지금부터 같이 치우자.)', l: 'yeoni:determined' },
+    { s: 'yeoni', t: '(내가 다니는 데만 눈이 없었구나. 빗자루 하나 더 남았나?)', l: 'yeoni:determined' },
   ],
   // 23 · 2년차 2월
   [
     ch('2년차 2월 · 계절 소품', '가격표 없는 초콜릿', 'atelier_lit', 'yeoni:normal', null, 'neo:smile'),
     { s: 'nar', t: '두 번째 2월, 연이가 꺼낸 상자에는 이번엔 계산서도 반올림 기호도 없었다.' },
     { s: 'neo', t: '올해는 정산서 아니야?', r: 'neo:smile' },
-    { s: 'yeoni', t: '아니야, 가격표도 안 붙였어. 이건 계산 바깥이니까.', l: 'yeoni:smile' },
-    { s: 'neo', t: '그럼 나도 계산 없이 받을게. 고마워, 연이.', r: 'neo:smile' },
-    { s: 'yeoni', t: '(두 해 동안 매긴 별 중에서, 값을 안 매긴 게 제일 반짝인다.)', l: 'yeoni:normal' },
+    { s: 'yeoni', t: '올해는 그냥 초콜릿이야. 네 거니까 네가 먼저 열어 봐.', l: 'yeoni:smile' },
+    { s: 'neo', t: '나 주려고 만든 거야? 고마워, 연이.', r: 'neo:smile' },
+    { s: 'yeoni', t: '(한 입 먹을 때까지 안 쳐다보려고 했는데. 그게 잘 안 되네.)', l: 'yeoni:normal' },
   ],
 ]);
 

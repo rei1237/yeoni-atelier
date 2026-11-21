@@ -2,20 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame} from '../src/game/state.js';
 import {dispatch} from '../src/game/engine.js';
-import {SUPPLIES,supplyPrice} from '../src/game/moka-armory.js';
+import {SUPPLIES,supplyPrice,skillMoonstoneCost} from '../src/game/moka-armory.js';
 import {supplyShop} from '../src/ui/armory.js';
 import {serialize,deserialize} from '../src/core/save.js';
 import {TEMP} from '../src/config/balance.temp.js';
 
 test('모카 사냥 보급품 가격은 기존 환산가의 약 3분의 1이다',()=>{
  const prices={tonic:6000,magnet:10000,shield:15000,nova:21700};
- const s=createGame();s.bondRank.moka=10;s.gold=100000;s.moonstone=1000;
+ const s=createGame();s.bondRank.moka=10;s.affinity.moka=600;s.gold=100000;s.moonstone=1000;
  for(const [id,amount] of Object.entries(prices)){
   assert.deepEqual(supplyPrice(SUPPLIES[id]),{currency:'gold',amount});
   assert.match(supplyShop(s),new RegExp(amount.toLocaleString()+'G'));
   const gold=s.gold;assert.ok(dispatch(s,{type:'armory.buy',id}).ok);assert.equal(s.gold,gold-amount);assert.equal(s.moonstone,1000);
  }
  assert.deepEqual(supplyPrice(SUPPLIES.bomb),{currency:'gold',amount:1200});
+});
+
+test('모카 물품은 인연 점수 문턱에서 해금되고 화면과 구매 조건이 일치한다',()=>{
+ const s=createGame();s.gold=100000;
+ s.affinity.moka=89;assert.equal(dispatch(s,{type:'armory.buy',id:'magnet'}).ok,false);
+ assert.match(supplyShop(s),/모카 인연 1에서 열림/);
+ s.affinity.moka=90;assert.match(supplyShop(s),/달빛 수집 향[\s\S]*?10,000G/);
+ assert.ok(dispatch(s,{type:'armory.buy',id:'magnet'}).ok);
+ s.affinity.moka=379;assert.equal(dispatch(s,{type:'armory.buy',id:'nova'}).ok,false);
+ s.affinity.moka=380;assert.ok(dispatch(s,{type:'armory.buy',id:'nova'}).ok);
 });
 
 test('모카 보급품과 윤달 도구는 골드만 차감한다',()=>{
@@ -32,13 +42,13 @@ test('무성의 일부 가구만 월정석 구매를 허용하며 기존 골드 
  assert.ok(dispatch(s,{type:'expand.decor',defId:'moon_lamp'}).ok);assert.equal(s.gold,10000-TEMP.DECOR_PRICES.moon_lamp);
 });
 
-test('윤달 공방은 강화와 상한·진화 비전에 월정석을 쓰고 상품은 골드를 쓴다',async()=>{
- const {armorySheet}=await import('../src/ui/armory.js');const {GEAR}=await import('../src/data/gear.js');const {upgradeCost,skillCost,techNext}=await import('../src/game/moka-armory.js');
+test('윤달 공방은 강화·기술 해금·상한 연구에 월정석을 쓰고 상품은 골드를 쓴다',async()=>{
+ const {armorySheet}=await import('../src/ui/armory.js');const {GEAR}=await import('../src/data/gear.js');const {upgradeCost,techNext}=await import('../src/game/moka-armory.js');
  const s=createGame();s.hunter.maxStage=20;s.moonstone=10000;s.gold=100000;
  assert.ok(Object.values(GEAR).every(g=>g.cost.gold&&!g.cost.moonstone));
  assert.equal(upgradeCost(s,'neo','power'),45);assert.equal(upgradeCost(s,'neo','vitality'),35);assert.equal(upgradeCost(s,'neo','stride'),40);
  assert.equal(techNext(s,'forge').currency,'moonstone');assert.equal(techNext(s,'charm').currency,'moonstone');
- let moon=s.moonstone,gold=s.gold;assert.ok(dispatch(s,{type:'armory.learn',id:'crescent'}).ok);assert.equal(s.gold,gold-skillCost('crescent'));assert.equal(s.moonstone,moon);
+ let moon=s.moonstone,gold=s.gold;assert.ok(dispatch(s,{type:'armory.learn',id:'crescent'}).ok);assert.equal(s.moonstone,moon-skillMoonstoneCost('crescent'));assert.equal(s.gold,gold);
  gold=s.gold;assert.ok(dispatch(s,{type:'gear.buy',id:'crescent_wand'}).ok);assert.equal(s.gold,gold-GEAR.crescent_wand.cost.gold);assert.equal(s.moonstone,moon);
  assert.ok(dispatch(s,{type:'armory.tech',line:'forge'}).ok);assert.ok(dispatch(s,{type:'armory.tech',line:'forge'}).ok);moon=s.moonstone;gold=s.gold;
  assert.ok(dispatch(s,{type:'armory.tech',line:'evo',id:'crescent'}).ok);assert.equal(s.gold,gold);assert.equal(s.moonstone,moon-TEMP.HUNT_SKILLS.TECH.evo.cost[0]);

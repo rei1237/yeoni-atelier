@@ -1,5 +1,5 @@
 import {gainYeoni} from './yeoni-growth.js';
-import { CROPS, FARM, farmLevel, farmSeason, farmWeather, maxFarmEnergy } from '../data/farm.js';
+import { CROPS, FARM, farmLevel, farmSeason, farmWeather, maxFarmEnergy, orderCrop } from '../data/farm.js';
 export function farmEnergyCheck(state,cost=1){return state.farm.energy>=cost?{ok:true}:{ok:false,reason:`농장 행동력이 부족해요 (${state.farm.energy}/${maxFarmEnergy(state.farm)}) · 영업을 마치면 다시 채워져요`};}
 export function spendFarmEnergy(state,cost=1){state.farm.energy-=cost;}
 import { emit, nextId } from './state.js';
@@ -27,7 +27,7 @@ export function plant(state, cropId, index, by = '연이') {
   const chk = plantCheck(state, cropId, index); if (!chk.ok) return chk;
   state.gold -= CROPS[cropId].seedCost;
   state.farm.plots[index] = { id: nextId(state, 'crop'), cropId, growth: 0, careTurns: 0, wateredDay: null, caredDay: null };
-  emit('farmAction', { kind:'plant',index,cropId,text: `${by}가 ${CROPS[cropId].name} 씨앗을 심었어요` });
+  emit('farmAction', { kind:'plant',index,cropId,actor:by==='영냥이'?'neo_cat':'yeoni',text: `${by}가 ${CROPS[cropId].name} 씨앗을 심었어요` });
   return { ok: true };
 }
 export function care(state, index, kind, by = '연이') {
@@ -38,7 +38,7 @@ export function care(state, index, kind, by = '연이') {
   const key = kind === 'water' ? 'wateredDay' : 'caredDay';
   if (p[key] === state.day || (kind === 'water' && farmWeather(state.farm, state.day, state.calendar?.turnsPerMonth || 3) === 'rain')) return fail('이번 순에는 이미 물이나 손길이 충분해요');
   p[key] = state.day;
-  emit('farmAction', { kind,index,cropId:p.cropId,text: kind === 'water' ? `${by}가 물을 주었어요` : `${by}가 잡초를 뽑고 흙을 덮었어요` });
+  emit('farmAction', { kind,index,cropId:p.cropId,actor:by==='영냥이'?'neo_cat':'yeoni',text: kind === 'water' ? `${by}가 물을 주었어요` : `${by}가 잡초를 뽑고 흙을 덮었어요` });
   return { ok: true };
 }
 export function careAll(state) {
@@ -71,7 +71,7 @@ export function advanceFarm(state) {
   f.lastAdvancedDay = state.day;
   f.energy = maxFarmEnergy(f);
 }
-export function harvest(state, index, cropInstanceId) {
+export function harvest(state, index, cropInstanceId, by='연이') {
   const chk = farmCheck(state); if (!chk.ok) return chk;
   const f = state.farm, p = Number.isInteger(index) ? f.plots[index] : null;
   if (!p || p.id !== cropInstanceId) return fail('이미 수확했거나 다른 작물이에요');
@@ -85,8 +85,9 @@ export function harvest(state, index, cropInstanceId) {
   state.stock[crop.ingredient] = (state.stock[crop.ingredient] || 0) + qty;
   if (crop.recipe) state.learned[crop.recipe] = true;
   if (crop.ingredient === 'night_dew') state.stats.nightDewObtained += qty;
+  f.order = { day: state.day, cropId: orderCrop(state) };
   f.xp += crop.xp; f.harvests++; f.plots[index] = null;
-  emit('farmAction', { kind:'harvest',index,cropId:p.cropId,text: `${crop.name} 수확 · 요리 재료 ${qty}개${farmLevel(f) > level ? ` · 농장 레벨 ${farmLevel(f)}!` : ''}` });
+  emit('farmAction', { kind:'harvest',index,cropId:p.cropId,actor:by==='영냥이'?'neo_cat':'yeoni',text: `${crop.name} 수확 · 요리 재료 ${qty}개${farmLevel(f) > level ? ` · 농장 레벨 ${farmLevel(f)}!` : ''}` });
   return { ok: true, ingredient: crop.ingredient, qty, xp: crop.xp };
 }
 // 다 자란 밭을 한 번에 수확한다. 밭마다 harvest를 그대로 불러 원장·보상은 단건과 같고, 행동력도 밭마다 1
@@ -107,6 +108,9 @@ export function expansion(state, greenhouse = false) {
   if (level < needLevel) return fail(`농장 레벨 ${needLevel}에 열려요`);
   if (state.gold < price) return fail(`${price}G가 필요해요`);
   state.gold -= price;
-  if (greenhouse) f.greenhouse = true; else f.plots.push(...Array(FARM.plotStep).fill(null));
+  if (greenhouse) {
+    f.order = { day: state.day, cropId: orderCrop(state) };
+    f.greenhouse = true;
+  } else f.plots.push(...Array(FARM.plotStep).fill(null));
   return { ok: true };
 }

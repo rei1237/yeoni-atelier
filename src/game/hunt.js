@@ -9,7 +9,7 @@ import {huntVisitReason,recordHuntVisit} from './hunt-visits.js';
 import {nearbyProps,hitFieldProp} from './hunt-field.js';
 import {withinMeleeArc,facingAngle} from './melee.js';
 import {stepEnemyBehaviors,addBattleFx} from './enemy-behaviors.js';
-// 영냥이 월정석 사냥(100단계). 단계마다 준비 시간 동안 잡몹을 상대하고, 준비 시간이 끝나면 나오는 보스를 쓰러뜨리면 클리어다.
+// 영냥이 월정석 사냥. 1~30단계는 본편, 이후에는 무한 챌린지다.
 // 클리어하면 "다음 단계/귀환"을 고르고, 사망·후퇴할 때까지 이어 간다. 정규 영업과 분리된 모드이며 네오와 같은 인물 잠금(people.neo)을 쓴다.
 // 장비(data/gear.js) 효과는 출발할 때 hs.gear 로 고정해 사냥 중 바뀌지 않는다.
 // 저장되는 것: 진행 시간·단계 시간·HP·가방·장비 효과·레벨·경험치·무기·보조 능력·대기 중인 레벨업 카드·상자 결과·보스 HP·지난 사건.
@@ -87,7 +87,7 @@ export function startHunt(state, depth = 1, hunterId = 'neo') {
   gear.dmg += fx.huntDmg;
   gear.bossMoon = fx.bossMoon;
   if (hunterId === 'neo') { const hike = neoHikeBonus(state); gear.hp += hike.huntHp; gear.dmg += hike.huntDmg; } // 이자율 인상을 버틴 만큼
-  // TEMP: 정규 100단계 뒤 보상 동료. 원본 산탄과 꽃잎포를 쓰고 카페의 영입·능력은 바꾸지 않는다.
+  // TEMP: 본편 30단계 뒤 보상 동료. 원본 산탄과 꽃잎포를 쓰고 카페의 영입·능력은 바꾸지 않는다.
   if(hunterId === 'yeoni_pig'){gear.hp+=400;gear.dmg+=3;gear.speed+=.15;gear.magnet+=.5;}
   if(hunterId === 'seohanbi') { gear.hp += 120; gear.dmg += .8; gear.speed += .12; gear.magnet += .3; }
   const enhancement = enhancementBonus(state,hunterId); gear.hp += enhancement.hp; gear.dmg += enhancement.dmg; gear.magnet += enhancement.magnet; gear.speed += enhancement.speed;
@@ -141,7 +141,7 @@ function makeWorld() {
     strikes: new Pool(() => ({ x: 0, y: 0, at: 0, r: 0, dmg: 0, boomUntil: 0 })),
     drops: new Pool(() => ({ kind: 'gem', id: '', v: 0, x: 0, y: 0, speed: 0, magnet: false })),
     texts: new Pool(() => ({ x: 0, y: 0, v: 0, crit: false, life: 0 })),
-    hostile: [], fx: [], props: [], zones: [],
+    hostile: [], fx: [], props: [], zones: [], waves: [],
     cool: {},      // 무기별 다음 발사 시각
     orbitAngle: 0,
     auraAt: 0,
@@ -295,7 +295,7 @@ function gainXp(state, v) {
 // ── 생성
 export const findBoss = w => { for (let i = 0; i < w.enemies.count; i++) if (ENEMIES[w.enemies.items[i].type].boss) return i; return -1; };
 // 모든 생성 경로(일반·무리·포위·박쥐·정예·보스 소환)가 여기를 지난다: 단계가 허용한 종류만, 잡몹은 단계 상한까지.
-// HP 는 단계·달 배율만 곱한다(경과 시간으로 커지지 않는다)
+// HP 는 단계·달 배율에 보스 전용 추가 배율을 곱한다(경과 시간으로 커지지 않는다).
 export function spawnEnemy(state, w, type, x, y) {
   const hs = state.hunt, def = ENEMIES[type];
   if (!def) return null;
@@ -308,7 +308,7 @@ export function spawnEnemy(state, w, type, x, y) {
   Object.assign(e, {
     kfpBleed:0,kfpBleedUntil:0,kfpBleedAt:0,kfpSlow:0,kfpSlowUntil:0,kfpStunUntil:0,kfpStunImmune:0,
     rolePhase:'approach',roleUntil:0,nextAttack:hs.elapsedMs+1500,aimX:0,aimY:1,motionX:0,motionY:0,warningR:0,facing:'down',faceX:null,
-    uid: ++w.uidSeq, type, hp: Math.round(def.hp * hs.scale.hp), speed: def.speed * (def.boss ? 1 : randRange(state.rng, 0.85, 1.15)),
+    uid: ++w.uidSeq, type, hp: Math.round(def.hp * hs.scale.hp * (def.boss ? hs.scale.boss : 1)), speed: def.speed * (def.boss ? 1 : randRange(state.rng, 0.85, 1.15) * (1 + Math.min(5,Math.floor((hs.depth-1)/5))*.035)), patternTier:Math.min(5,Math.floor((hs.depth-1)/5)),
     kx: 0, ky: 0, hitAt: 0, orbitAt: 0, cresAt: 0, vx: 0, vy: 0, life: 0, phase: nextRandom(state.rng) * 6.28,
     x, y,
   });
@@ -374,7 +374,7 @@ function events(state, w, t) {
     if (st >= ev.at && once(`${n}:${ev.kind}`)) { w.banner = { label: ev.label, warn: false, until: t + 1600 }; runEvent(state, w, ev); emit('huntEvent', { kind: ev.kind, label: ev.label, warn: false }); }
   }
   // 네오가 아직 모르는 검은 호랑이가 멀리서 지켜본다(연출만, 전장과 함께 사라진다)
-  if (hs.hunterId === 'neo' && !state.roster.seohanbi && HANBI_STAGES.includes(n) && n < 100 && st >= prep * .5 && once(`${n}:cameo`)) {
+  if (hs.hunterId === 'neo' && !state.roster.seohanbi && HANBI_STAGES.includes(n) && st >= prep * .5 && once(`${n}:cameo`)) {
     const a = -Math.PI / 2 + (nextRandom(state.rng) - .5) * Math.PI * .6; // 화면 위쪽 반원(세로 화면에서도 보이게)
     w.cameo = { x: w.player.x + Math.cos(a) * 210, y: w.player.y + Math.sin(a) * 210, until: t + 4000 };
     w.banner = { label: '??? · 검은 그림자가 이쪽을 보고 있다', warn: false, until: t + 3000 };
@@ -403,7 +403,8 @@ function dropFrom(state, w, e) {
   addDrop(w, 'gem', '', def.xp, e.x, e.y);
   if (def.chest) {
     const base = def.boss ? Math.round(H.MOON_DROP.boss * (1 + (state.hunt?.gear?.bossMoon || 0))) : H.MOON_DROP.elite;
-    addDrop(w, 'moon', 'moonstone', huntMoonReward(base, state.hunt.scale), e.x - 14, e.y);
+    const careerLevel = hunterProgress(state.hunter.xp + (state.hunt.careerXP || 0)).level;
+    addDrop(w, 'moon', 'moonstone', huntMoonReward(base, state.hunt.scale, careerLevel), e.x - 14, e.y);
     // 별 상자는 보스는 항상, 정예는 드물게. 회복 생선은 필드 보물 상자에서만 나온다
     if (def.boss || nextRandom(state.rng) < H.ELITE_CHEST) addDrop(w, 'chest', 'chest', 0, e.x + 14, e.y);
     if (!def.boss) emit('huntEliteDown', {});
@@ -636,9 +637,10 @@ function subStep(state, dt, input) {
     fireWeapons(state, w, t, m, sec);
     const level=hs.passives.whisker||0;
     if(level && t >= (w.cool.moonStrike||0)){
-      const target=nearest(w,p.x,p.y,350);
-      if(target>=0){const e=w.enemies.items[target],strike=w.strikes.spawn();Object.assign(strike,{x:e.x,y:e.y,at:t+350,r:52,dmg:(24+level*14)*m.dmg,boomUntil:0});w.cool.moonStrike=t+Math.max(3600,6600-level*1000);emit('huntAttack',{weapon:'tarot'});}
+      const radius=(132+level*12)*m.area,target=nearest(w,p.x,p.y,radius+32);
+      if(target>=0){w.waves.push({x:p.x,y:p.y,start:t,at:t+360,until:t+920,r:radius,dmg:(20+level*11)*m.dmg,hit:false});w.cool.moonStrike=t+Math.max(3000,5600-level*650);emit('huntAttack',{weapon:'moonwave'});}
     }
+    for(let i=w.waves.length-1;i>=0;i--){const wave=w.waves[i];if(!wave.hit&&t>=wave.at){wave.hit=true;for(let j=w.enemies.count-1;j>=0;j--){const e=w.enemies.items[j];if(Math.hypot(e.x-wave.x,e.y-wave.y)<=wave.r+ENEMIES[e.type].r)hurt(state,w,j,wave.dmg,m,e.x-wave.x,e.y-wave.y);}}if(t>=wave.until)w.waves.splice(i,1);}
   }
   for(let i=w.enemies.count-1;i>=0;i--){const e=w.enemies.items[i];if(!ENEMIES[e.type].elite&&Math.hypot(e.x-p.x,e.y-p.y)>1300)w.enemies.release(i);}
   w.props=nearbyProps(hs,p);
@@ -689,14 +691,14 @@ function clearStage(state, w, def) {
   hs.bossDown = true; hs.bossKills += 1; hs.cleared += 1; hs.boss = null;
   if (first) {
     state.ledger.rewards[key] = true;
-    bonus = huntMoonReward(firstClearMoon(n), hs.scale);
+    bonus = huntMoonReward(firstClearMoon(n), hs.scale, hunterProgress(state.hunter.xp + (hs.careerXP||0)).level);
     hs.bag.moonstone = (hs.bag.moonstone || 0) + bonus;
   }
   if (placeLock(state, 'gear')) hs.gearWasLocked = true;
-  state.hunter.maxStage = Math.min(100, Math.max(state.hunter.maxStage || 1, n + 1));
+  state.hunter.maxStage = Math.max(state.hunter.maxStage || 1, n + 1);
   // 한 번 출발에 STAGES_PER_RUN 단계까지. 그 뒤로는 귀환만 남는다
-  const tired = n < 100 && hs.cleared >= H.STAGES_PER_RUN;
-  hs.stageChoice = { stage: n, first, bonus, next: n < 100 && !tired, tired };
+  const tired = hs.cleared >= H.STAGES_PER_RUN;
+  hs.stageChoice = { stage: n, first, bonus, next: !tired, tired };
   w.sweep = true;
   w.banner = { label: `${def.name} 처치 · ${n}단계 클리어!`, warn: false, until: hs.elapsedMs + 2400 };
   emit('huntEvent', { kind: 'bossDown', label: `${n}단계 클리어!`, warn: false });
@@ -723,7 +725,7 @@ export function nextStage(state) {
   const hs = state.hunt;
   if (state.mode !== 'hunt' || !hs || hs.status !== 'running' || !hs.stageChoice) return { ok: false, reason: '보스를 쓰러뜨려야 다음 단계로 갈 수 있어요' };
   if (hs.cleared >= H.STAGES_PER_RUN) return { ok: false, reason: '오늘은 여기까지 · 다음 출발에 이어 가요' };
-  if (hs.depth >= 100 || hs.depth >= maxHuntDepth(state)) return { ok: false, reason: '더 깊은 단계가 없어요 · 귀환해 정산해 주세요' };
+  if (hs.depth >= maxHuntDepth(state)) return { ok: false, reason: '더 깊은 단계가 없어요 · 귀환해 정산해 주세요' };
   if (hs.picks.length || hs.chests.length) return { ok: false, reason: '레벨업 카드와 상자를 먼저 정리해 주세요' };
   hs.depth += 1; hs.trail=null; hs.stageMs = 0; hs.boss = null; hs.bossSpawned = false; hs.bossDown = false; hs.fired = []; hs.stageChoice = null;
   hs.scale = depthScale(hs.depth, monthScale(state.day, state.calendar?.turnsPerMonth || 3), calendarOf(state.day, state.calendar?.turnsPerMonth || 3).monthIdx);

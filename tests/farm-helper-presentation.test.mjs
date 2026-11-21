@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGame} from '../src/game/state.js';
+import {dispatch} from '../src/game/engine.js';
+import {CROPS} from '../src/data/farm.js';
+import {unlockAutomation} from './helpers.mjs';
+import {queueFarmMotion,currentFarmMotion,farmMotionStep} from '../src/ui/farm-motion.js';
+import {serialize,deserialize} from '../src/core/save.js';
+import {neoFarmRow} from '../src/ui/farm.js';
+test('영냥이 자동 농장 작업은 실제 성공 이벤트 순서로 재생하며 복원 후 중복 지급하지 않는다',()=>{
+ const s=createGame();s.huntUnlocked=true;s.gold=1000;unlockAutomation(s,['farm']);
+ s.farm.plots[0]={id:'ripe-test',cropId:'wheat',growth:CROPS.wheat.turns,careTurns:0};
+ const r=dispatch(s,{type:'farm.delegate'});assert.ok(r.ok);
+ const events=r.events.filter(e=>e.type==='farmAction');assert.ok(events.length>=3);
+ assert.deepEqual(events.slice(0,2).map(e=>e.kind),['harvest','plant']);
+ assert.ok(events.every(e=>e.actor==='neo_cat'));
+ const ui={};for(const e of events)queueFarmMotion(ui,e,100);
+ events.forEach((e,i)=>{const m=currentFarmMotion(ui,100+i*1800);assert.equal(m.kind,e.kind);farmMotionStep(ui,m,100+i*1800,{x:0,y:0},0,true);});
+ assert.equal(currentFarmMotion(ui,100+events.length*1800),null);
+ const back=deserialize(serialize(s)).state;assert.equal(dispatch(back,{type:'farm.delegate'}).ok,false);
+ assert.match(neoFarmRow(back),/이번 순 맡기기 완료/);
+});
+
+test('멀리 있는 밭으로 이동하는 동안 작업을 소비하지 않고 도착 뒤 모든 프레임 시간을 확보한다',()=>{
+ const ui={farmPosition:{x:10,y:200}};queueFarmMotion(ui,{index:3,kind:'water',actor:'neo_cat'},0);
+ const m=currentFarmMotion(ui,10000);assert.ok(m);let arrived;
+ for(let now=10000;now<30000;now+=100){const step=farmMotionStep(ui,m,now,{x:240,y:500},120);if(!step.walking){arrived=now;break;}assert.equal(m.startedAt,undefined);}
+ assert.ok(arrived>10000);assert.equal(currentFarmMotion(ui,arrived+1799),m);assert.equal(currentFarmMotion(ui,arrived+1800),null);
+ assert.deepEqual(ui.farmPosition,{x:240,y:500});
+});
+test('단일 농장 대행도 영냥이 모션이며 비용과 사냥 제한은 보존한다',()=>{
+ const s=createGame();s.huntUnlocked=true;unlockAutomation(s,['farm']);
+ s.farm.plots[0]={id:'growing-test',cropId:'wheat',growth:0,careTurns:0};
+ const energy=s.farm.energy,r=dispatch(s,{type:'farm.tend',index:0,helperId:'neo'});
+ assert.ok(r.ok);assert.equal(r.events.find(e=>e.type==='farmAction').actor,'neo_cat');
+ assert.equal(s.farm.energy,energy);assert.equal(s.ap.neoTask,'farm');
+ assert.equal(dispatch(s,{type:'farm.tend',index:0,helperId:'neo'}).ok,false);
+ assert.match(neoFarmRow(createGame()),/aria-disabled="true"/);
+});

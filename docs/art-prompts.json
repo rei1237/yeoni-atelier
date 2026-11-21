@@ -1,5 +1,24 @@
 [
   {
+    "id": "actors/neo@honey_velvet",
+    "tool": "image_gen built-in",
+    "sourceFile": "exec-807b9027-ee40-4abf-b725-9610102518ca.png",
+    "prompt": "Reference neo@crescent_tailcoat. Keep silver-lilac hair, soft illustrated chibi character and proportions. New short burgundy velvet jacket with ivory shawl lapels, golden honeybee brooch, ivory shirt, charcoal trousers. Transparent 4×4 walking cycle, rows front, left, right, back. Four walk poses per row, isolated figures, no contact shadows or props.",
+    "normalization": "Isolate each connected silhouette, scale all 16 uniformly, anchor at 64,122 in 128px cells."
+  },
+  {
+    "id": "wardrobe/neo@honey_velvet",
+    "aliasOf": "actors/neo@honey_velvet",
+    "normalization": "First full-resolution pose in each direction to 256px cells."
+  },
+  {
+    "id": "portraits/neo@honey_velvet",
+    "tool": "image_gen built-in",
+    "sourceFile": "exec-06d6cdb2-08ed-4cf1-bb6d-73f465dfa8ea.png",
+    "prompt": "Full body transparent official-style silver-lilac haired adult male Neo from neo@crescent_tailcoat, short burgundy velvet maître d’ jacket, ivory lapels and shirt, honeybee brooch, charcoal trousers, dark shoes. Single centered figure in delicate Korean fantasy watercolor.",
+    "normalization": "384×576 WebP, original aspect ratio."
+  },
+  {
     "id": "backgrounds/atelier_dark",
     "tool": "image_gen built-in",
     "sourceFile": "exec-4cd2f344-24e3-4954-a07c-f662f31555d6.png",
@@ -628,23 +647,32 @@
   {
     "id": "actors/bambi@bambi_formal",
     "source": "exec-8031aee6-6d55-4be6-80ce-781fd2a1a1d9.png",
-    "prompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: canonical reference costume, preserve its distinct collar and jewelry. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json",
-    "generationLog": "art-generation-log.json"
+    "generationLog": "art-generation-log.json",
+    "previousPrompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: canonical reference costume, preserve its distinct collar and jewelry. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "actors/bambi@bambi_moon",
     "source": "exec-15037d95-946d-4128-ad97-9388266466b4.png",
-    "prompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: midnight navy fitted host tuxedo silver crescent brooch. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json",
-    "generationLog": "art-generation-log.json"
+    "generationLog": "art-generation-log.json",
+    "previousPrompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: midnight navy fitted host tuxedo silver crescent brooch. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "actors/bambi@bambi_garden",
     "source": "exec-c3aa2c1a-be56-48aa-ad94-d2123b0ee761.png",
-    "prompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: ivory tea host vest gold embroidery over white shirt. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json",
-    "generationLog": "art-generation-log.json"
+    "generationLog": "art-generation-log.json",
+    "previousPrompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: ivory tea host vest gold embroidery over white shirt. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "actors/lune@lune_formal",
@@ -803,9 +831,12 @@
   {
     "id": "actors/bambi@bambi_swim",
     "source": "exec-ee7a29d3-5e5c-4bcd-8fc5-8c447fbb87d0.png",
-    "prompt": "Game walking sprite sheet, ONE adult male DEST1NOVA member ONLY: UPPER LEFT man, silky ash GRAY hair with fringe, gentle narrow eyes, tailored dark uniform gold epaulettes. Preserve exact hair/face from reference. Cute 3-head-tall light-novel chibi. Summer pool event outfit: tasteful knee-length navy board shorts with gold side stripe, light open resort shirt, flat sandals, modest nonsexual holiday style. EXACT 4 by 4 equal cell grid. ROWS front/down, left profile, right profile, fully back/up. Four alternating-leg walk phases in each row. All 16 whole bodies safely inside each cell with generous 16% transparent padding, consistent size and aligned feet, no floating, no text. Transparent background. No other characters, no reference poster.",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json",
-    "generationLog": "art-generation-log.json"
+    "generationLog": "art-generation-log.json",
+    "previousPrompt": "Game walking sprite sheet, ONE adult male DEST1NOVA member ONLY: UPPER LEFT man, silky ash GRAY hair with fringe, gentle narrow eyes, tailored dark uniform gold epaulettes. Preserve exact hair/face from reference. Cute 3-head-tall light-novel chibi. Summer pool event outfit: tasteful knee-length navy board shorts with gold side stripe, light open resort shirt, flat sandals, modest nonsexual holiday style. EXACT 4 by 4 equal cell grid. ROWS front/down, left profile, right profile, fully back/up. Four alternating-leg walk phases in each row. All 16 whole bodies safely inside each cell with generous 16% transparent padding, consistent size and aligned feet, no floating, no text. Transparent background. No other characters, no reference poster.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "actors/lune@lune_swim",
@@ -834,7 +865,10 @@
   },
   {
     "id": "actors/bambi",
-    "aliasOf": "actors/bambi@bambi_formal"
+    "aliasOf": "actors/bambi@bambi_formal",
+    "tool": "image_gen built-in",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "actors/lune",
@@ -883,9 +917,12 @@
   {
     "id": "portraits/bambi",
     "source": "exec-2997c8c9-1352-4b36-b9bb-6091cd9cbf51.png",
-    "prompt": "Use attached final ORIGINAL Code Destiny DEST1NOVA MOONLIT STAGE illustration as exact identity/costume/style reference. Draw ONLY the UPPER LEFT man, silky ash GRAY hair with fringe, gentle narrow eyes, tailored dark uniform gold epaulettes. This is bambi. Retain face hair silhouette eye color costume jewelry. One standing adult male thigh-up visual novel figure with natural hands, composed slightly three-quarter pose, centered and beautiful delicate light-novel brushwork matching reference. No chibi. Entire head and hands visible with 8% clear margins. Transparent background. NO other people, words, logo, panel, backdrop, microphone covering face.",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "processing": "alpha cutoff 16, bounding threshold 32, uniform scale, 6 px transparent margin, feet at y=122 for actors",
-    "generationLog": "art-generation-log.json"
+    "generationLog": "art-generation-log.json",
+    "previousPrompt": "Use attached final ORIGINAL Code Destiny DEST1NOVA MOONLIT STAGE illustration as exact identity/costume/style reference. Draw ONLY the UPPER LEFT man, silky ash GRAY hair with fringe, gentle narrow eyes, tailored dark uniform gold epaulettes. This is bambi. Retain face hair silhouette eye color costume jewelry. One standing adult male thigh-up visual novel figure with natural hands, composed slightly three-quarter pose, centered and beautiful delicate light-novel brushwork matching reference. No chibi. Entire head and hands visible with 8% clear margins. Transparent background. NO other people, words, logo, panel, backdrop, microphone covering face.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "portraits/lune",
@@ -1755,20 +1792,29 @@
   {
     "id": "wardrobe/bambi@bambi_formal",
     "source": "exec-8031aee6-6d55-4be6-80ce-781fd2a1a1d9.png",
-    "prompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: canonical reference costume, preserve its distinct collar and jewelry. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
-    "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json"
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
+    "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json",
+    "previousPrompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: canonical reference costume, preserve its distinct collar and jewelry. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "wardrobe/bambi@bambi_moon",
     "source": "exec-15037d95-946d-4128-ad97-9388266466b4.png",
-    "prompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: midnight navy fitted host tuxedo silver crescent brooch. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
-    "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json"
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
+    "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json",
+    "previousPrompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: midnight navy fitted host tuxedo silver crescent brooch. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "wardrobe/bambi@bambi_garden",
     "source": "exec-c3aa2c1a-be56-48aa-ad94-d2123b0ee761.png",
-    "prompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: ivory tea host vest gold embroidery over white shirt. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
-    "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json"
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
+    "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json",
+    "previousPrompt": "One CHIBI game sprite WALK atlas, identity is ONLY upper LEFT ash-gray-haired man, bambi. Use attached reference for face and hair identity. Outfit for EVERY frame: ivory tea host vest gold embroidery over white shirt. EXACT 4 COLUMNS and 4 ROWS, sixteen equal cells, square overall canvas. Row1 face DOWN/front in four walking phases. Row2 LEFT profile walking left in four phases. Row3 RIGHT profile walking right in four phases. Row4 UP full BACK view walking away in four phases. Keep all 16 figures fully inside their cells, ears/hair/toes/capes never touch cell edges. Leave generous 16% transparent padding INSIDE EVERY CELL and outside grid. All feet aligned SAME baseline; all bodies same scale. Clear alternating legs for four-frame walk, fine light novel chibi hand-painted illustration NOT pixel art. Three heads tall, no text, no grid, no reference poster, only this ONE person. True transparent background.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "wardrobe/lune@lune_formal",
@@ -1905,8 +1951,11 @@
   {
     "id": "wardrobe/bambi@bambi_swim",
     "source": "exec-ee7a29d3-5e5c-4bcd-8fc5-8c447fbb87d0.png",
-    "prompt": "Game walking sprite sheet, ONE adult male DEST1NOVA member ONLY: UPPER LEFT man, silky ash GRAY hair with fringe, gentle narrow eyes, tailored dark uniform gold epaulettes. Preserve exact hair/face from reference. Cute 3-head-tall light-novel chibi. Summer pool event outfit: tasteful knee-length navy board shorts with gold side stripe, light open resort shirt, flat sandals, modest nonsexual holiday style. EXACT 4 by 4 equal cell grid. ROWS front/down, left profile, right profile, fully back/up. Four alternating-leg walk phases in each row. All 16 whole bodies safely inside each cell with generous 16% transparent padding, consistent size and aligned feet, no floating, no text. Transparent background. No other characters, no reference poster.",
-    "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json"
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
+    "processing": "2026-10-26: whole-source alpha connected-component separation (no equal-grid crop), antialias fringe only, uniform sheet scale, fixed transparent cells; source bounds in sprite-crops.json",
+    "previousPrompt": "Game walking sprite sheet, ONE adult male DEST1NOVA member ONLY: UPPER LEFT man, silky ash GRAY hair with fringe, gentle narrow eyes, tailored dark uniform gold epaulettes. Preserve exact hair/face from reference. Cute 3-head-tall light-novel chibi. Summer pool event outfit: tasteful knee-length navy board shorts with gold side stripe, light open resort shirt, flat sandals, modest nonsexual holiday style. EXACT 4 by 4 equal cell grid. ROWS front/down, left profile, right profile, fully back/up. Four alternating-leg walk phases in each row. All 16 whole bodies safely inside each cell with generous 16% transparent padding, consistent size and aligned feet, no floating, no text. Transparent background. No other characters, no reference poster.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "wardrobe/lune@lune_swim",
@@ -2432,55 +2481,59 @@
   },
   {
     "id": "portraits/bambi@bambi_formal",
-    "tool": "imagegen",
-    "sourceFile": "exec-cc31294c-21f4-439c-b43e-d88a1cb7da5f.png",
-    "prompt": "Production wardrobe extraction repair. Keep the same adult male character, face, hair, EXACT FOUR costumes in the SAME left-to-right order of reference. Redraw FOUR separate FULL BODY light-novel characters, head to shoes, arms close to own body. Each figure has own column and occupies only 60% of column width. MANDATORY fully transparent vertical gaps at least 100px between figures. No touching, overlapping, no shadows linking figures, no background, no lettering. Four figures evenly separated in ONE horizontal row, landscape. Maintain exact costume colors and intricate details. Transparent alpha cutouts; outer 40px margin. This is for slicing into four individual costume portraits, never a group picture.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "processing": "Individual non-overlapping alpha silhouette crop; fixed transparent canvas.",
     "sourceBounds": [
       69,
       10,
       514,
       782
-    ]
+    ],
+    "previousPrompt": "Production wardrobe extraction repair. Keep the same adult male character, face, hair, EXACT FOUR costumes in the SAME left-to-right order of reference. Redraw FOUR separate FULL BODY light-novel characters, head to shoes, arms close to own body. Each figure has own column and occupies only 60% of column width. MANDATORY fully transparent vertical gaps at least 100px between figures. No touching, overlapping, no shadows linking figures, no background, no lettering. Four figures evenly separated in ONE horizontal row, landscape. Maintain exact costume colors and intricate details. Transparent alpha cutouts; outer 40px margin. This is for slicing into four individual costume portraits, never a group picture."
   },
   {
     "id": "portraits/bambi@bambi_moon",
-    "tool": "imagegen",
-    "sourceFile": "exec-cc31294c-21f4-439c-b43e-d88a1cb7da5f.png",
-    "prompt": "Production wardrobe extraction repair. Keep the same adult male character, face, hair, EXACT FOUR costumes in the SAME left-to-right order of reference. Redraw FOUR separate FULL BODY light-novel characters, head to shoes, arms close to own body. Each figure has own column and occupies only 60% of column width. MANDATORY fully transparent vertical gaps at least 100px between figures. No touching, overlapping, no shadows linking figures, no background, no lettering. Four figures evenly separated in ONE horizontal row, landscape. Maintain exact costume colors and intricate details. Transparent alpha cutouts; outer 40px margin. This is for slicing into four individual costume portraits, never a group picture.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "processing": "Individual non-overlapping alpha silhouette crop; fixed transparent canvas.",
     "sourceBounds": [
       598,
       11,
       971,
       782
-    ]
+    ],
+    "previousPrompt": "Production wardrobe extraction repair. Keep the same adult male character, face, hair, EXACT FOUR costumes in the SAME left-to-right order of reference. Redraw FOUR separate FULL BODY light-novel characters, head to shoes, arms close to own body. Each figure has own column and occupies only 60% of column width. MANDATORY fully transparent vertical gaps at least 100px between figures. No touching, overlapping, no shadows linking figures, no background, no lettering. Four figures evenly separated in ONE horizontal row, landscape. Maintain exact costume colors and intricate details. Transparent alpha cutouts; outer 40px margin. This is for slicing into four individual costume portraits, never a group picture."
   },
   {
     "id": "portraits/bambi@bambi_garden",
-    "tool": "imagegen",
-    "sourceFile": "exec-cc31294c-21f4-439c-b43e-d88a1cb7da5f.png",
-    "prompt": "Production wardrobe extraction repair. Keep the same adult male character, face, hair, EXACT FOUR costumes in the SAME left-to-right order of reference. Redraw FOUR separate FULL BODY light-novel characters, head to shoes, arms close to own body. Each figure has own column and occupies only 60% of column width. MANDATORY fully transparent vertical gaps at least 100px between figures. No touching, overlapping, no shadows linking figures, no background, no lettering. Four figures evenly separated in ONE horizontal row, landscape. Maintain exact costume colors and intricate details. Transparent alpha cutouts; outer 40px margin. This is for slicing into four individual costume portraits, never a group picture.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "processing": "Individual non-overlapping alpha silhouette crop; fixed transparent canvas.",
     "sourceBounds": [
       1145,
       10,
       1413,
       779
-    ]
+    ],
+    "previousPrompt": "Production wardrobe extraction repair. Keep the same adult male character, face, hair, EXACT FOUR costumes in the SAME left-to-right order of reference. Redraw FOUR separate FULL BODY light-novel characters, head to shoes, arms close to own body. Each figure has own column and occupies only 60% of column width. MANDATORY fully transparent vertical gaps at least 100px between figures. No touching, overlapping, no shadows linking figures, no background, no lettering. Four figures evenly separated in ONE horizontal row, landscape. Maintain exact costume colors and intricate details. Transparent alpha cutouts; outer 40px margin. This is for slicing into four individual costume portraits, never a group picture."
   },
   {
     "id": "portraits/bambi@bambi_swim",
-    "tool": "imagegen",
-    "sourceFile": "exec-cc31294c-21f4-439c-b43e-d88a1cb7da5f.png",
-    "prompt": "Production wardrobe extraction repair. Keep the same adult male character, face, hair, EXACT FOUR costumes in the SAME left-to-right order of reference. Redraw FOUR separate FULL BODY light-novel characters, head to shoes, arms close to own body. Each figure has own column and occupies only 60% of column width. MANDATORY fully transparent vertical gaps at least 100px between figures. No touching, overlapping, no shadows linking figures, no background, no lettering. Four figures evenly separated in ONE horizontal row, landscape. Maintain exact costume colors and intricate details. Transparent alpha cutouts; outer 40px margin. This is for slicing into four individual costume portraits, never a group picture.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "processing": "Individual non-overlapping alpha silhouette crop; fixed transparent canvas.",
     "sourceBounds": [
       1606,
       9,
       1873,
       785
-    ]
+    ],
+    "previousPrompt": "Production wardrobe extraction repair. Keep the same adult male character, face, hair, EXACT FOUR costumes in the SAME left-to-right order of reference. Redraw FOUR separate FULL BODY light-novel characters, head to shoes, arms close to own body. Each figure has own column and occupies only 60% of column width. MANDATORY fully transparent vertical gaps at least 100px between figures. No touching, overlapping, no shadows linking figures, no background, no lettering. Four figures evenly separated in ONE horizontal row, landscape. Maintain exact costume colors and intricate details. Transparent alpha cutouts; outer 40px margin. This is for slicing into four individual costume portraits, never a group picture."
   },
   {
     "id": "portraits/lune@lune_formal",
@@ -2926,9 +2979,9 @@
   },
   {
     "id": "talking/bambi",
-    "tool": "imagegen",
-    "sourceFile": "exec-c52e62cc-443c-4128-ade0-1de11637f4e0.png",
-    "prompt": "Visual novel TALKING PORTRAIT atlas, square 2048x2048, exactly FOUR columns x FOUR rows. Transparent background with NO scenery or glow. Each row corresponding to each reference adult man: 1 SOLV short swept black hair black feather stage jacket, 2 BAMBI ash silver short hair military gold epaulettes black suit, 3 LUNE long wavy pink-blond hair white gold stage jacket, 4 RAVEN messy black wavy hair feather black stage coat. Faithful premium Korean light novel faces. CHEST-UP ONLY, not full-body. Four same-sized identical fixed pose copies per row. Col1 lips closed eyes open;col2 lips closed eyes closed blink;col3 eyes open mouth slightly parted speech;col4 eyes open mouth open speech. All hair costume shoulders identical, same registration, ONLY eyelids/lips change. Complete hair and shoulders contained within cells, 24px clear transparent margins around each bust, uniform 4x4 layout, no text, no border or extra figure, no clipped heads.",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "processing": "Fixed grid; neutral base held still, generated eyelid/lip regions registered and composited; transparent gutter; WebP export.",
     "normalization": "Measured character boundaries; 320x384 transparent cells, four columns; fixed neutral silhouette and body, registered eye/mouth frames; lossless WebP. Not voice phoneme lip sync.",
     "sourceCells": [
@@ -2957,7 +3010,8 @@
         629
       ]
     ],
-    "sha256": "c566c69db5378de52202512851c1df4b59d861c0ac01786798deec9a271d4506"
+    "sha256": "c566c69db5378de52202512851c1df4b59d861c0ac01786798deec9a271d4506",
+    "previousPrompt": "Visual novel TALKING PORTRAIT atlas, square 2048x2048, exactly FOUR columns x FOUR rows. Transparent background with NO scenery or glow. Each row corresponding to each reference adult man: 1 SOLV short swept black hair black feather stage jacket, 2 BAMBI ash silver short hair military gold epaulettes black suit, 3 LUNE long wavy pink-blond hair white gold stage jacket, 4 RAVEN messy black wavy hair feather black stage coat. Faithful premium Korean light novel faces. CHEST-UP ONLY, not full-body. Four same-sized identical fixed pose copies per row. Col1 lips closed eyes open;col2 lips closed eyes closed blink;col3 eyes open mouth slightly parted speech;col4 eyes open mouth open speech. All hair costume shoulders identical, same registration, ONLY eyelids/lips change. Complete hair and shoulders contained within cells, 24px clear transparent margins around each bust, uniform 4x4 layout, no text, no border or extra figure, no clipped heads."
   },
   {
     "id": "talking/lune",
@@ -3220,10 +3274,12 @@
   },
   {
     "id": "badges/bambi",
-    "tool": "handoff-2026-10-26",
-    "prompt": "대화 시트 talking/bambi 프레임0(입 닫힘)에서 얼굴 중심으로 자른 192² 작은 대사용 얼굴 배지. 새 생성 아님.",
+    "tool": "image_gen built-in",
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
     "source": "outputs/claude-handoff/assets/badges/bambi.png",
-    "sourceSha256": "913949f0b7d94283a147281a9a2868f4c01b0af453b9da7a6f65ce50af1deac4"
+    "sourceSha256": "913949f0b7d94283a147281a9a2868f4c01b0af453b9da7a6f65ce50af1deac4",
+    "previousPrompt": "대화 시트 talking/bambi 프레임0(입 닫힘)에서 얼굴 중심으로 자른 192² 작은 대사용 얼굴 배지. 새 생성 아님.",
+    "sourceFile": "docs/art-source/bambi-20261114"
   },
   {
     "id": "badges/cheongtokki",
@@ -4133,13 +4189,14 @@
   },
   {
     "id": "actors/bambi_stage",
-    "tool": "image_gen built-in (codex exec)",
-    "sourceFile": "D:/yeoni-qa/art/stage-v1/bambi.png",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-20261114",
     "references": [
       "actors/bambi"
     ],
-    "prompt": "Production GAME SPRITE SHEET in the same soft hand-painted chibi fantasy cafe idol style as the attached sheet. The character is Bambi, a human young man with soft lavender-silver hair, dark gold-trimmed jacket and sheer grey cape, exactly as attached. Main vocalist, calm and warm. TRANSPARENT background. Exactly FOUR columns by THREE rows = 12 full-body chibi sprites, identical character scale in every cell, soles aligned on one baseline per row, generous empty transparent spacing between figures so no two figures touch, no cell lines, no text, no floor, no shadows, no musical notes, no sparkles, no light beams, no detached objects. Every frame is ONE connected silhouette (the microphone always touches the hand). All poses three-quarter front view facing the viewer, the same face, hair and outfit as the attached reference sheet in every frame. ROW 1 SING: holding one small silver handheld microphone close to the mouth with one hand, the other hand relaxed near the chest, a gentle four-frame sway loop. ROW 2 DANCE: a compact idol dance step loop with elbows close to the body: small step left, shoulder pop, small step right, return to center; arms never stretched wide, never raised above the head, head never tilted back. ROW 3 GREET: four-frame loop: small wave of one hand at shoulder height, hand over the heart, polite shallow bow, upright warm smile; the microphone stays held in one hand.",
-    "normalization": "알파 연결 실루엣 12개, 128셀 발 기준점64,122, 공통 스케일, WebP q90"
+    "prompt": "BAMBI redesign: warm ash chestnut rounded hair, amber eyes, gentle panda-motif vocalist distinct from silver-haired Neo. Black ivory sage base costume; preserve moon/garden/swim variants. Transparent separated full bodies; 4x4 front/left/right/back walk, 4x3 sing/dance/bow stage. Adult matching portraits. No silver hair, no animal ears. Exact prompts and sources: docs/art-source/bambi-20261114/README.md",
+    "normalization": "알파 연결 실루엣 12개, 128셀 발 기준점64,122, 공통 스케일, WebP q90",
+    "previousPrompt": "Production GAME SPRITE SHEET in the same soft hand-painted chibi fantasy cafe idol style as the attached sheet. The character is Bambi, a human young man with soft lavender-silver hair, dark gold-trimmed jacket and sheer grey cape, exactly as attached. Main vocalist, calm and warm. TRANSPARENT background. Exactly FOUR columns by THREE rows = 12 full-body chibi sprites, identical character scale in every cell, soles aligned on one baseline per row, generous empty transparent spacing between figures so no two figures touch, no cell lines, no text, no floor, no shadows, no musical notes, no sparkles, no light beams, no detached objects. Every frame is ONE connected silhouette (the microphone always touches the hand). All poses three-quarter front view facing the viewer, the same face, hair and outfit as the attached reference sheet in every frame. ROW 1 SING: holding one small silver handheld microphone close to the mouth with one hand, the other hand relaxed near the chest, a gentle four-frame sway loop. ROW 2 DANCE: a compact idol dance step loop with elbows close to the body: small step left, shoulder pop, small step right, return to center; arms never stretched wide, never raised above the head, head never tilted back. ROW 3 GREET: four-frame loop: small wave of one hand at shoulder height, hand over the heart, polite shallow bow, upright warm smile; the microphone stays held in one hand."
   },
   {
     "id": "effects/stage_fx",
@@ -4524,5 +4581,68 @@
     "sourceFile": "exec-d5880090-9b53-4f8f-a4f0-00e90aa790e8.png",
     "prompt": "Use case: illustration-story. Asset: one tutorial image for a cozy fantasy café management game. Scene: a tarot card deck, star chart and a cup of tea on a moonlit reading table, no text. Hand-painted gentle storybook illustration, refined warm cream, muted rose, sage and moonlight palette, softly detailed, readable composition, no text, no logos, no user interface, no watermark. Landscape framing with main subject centered. Avoid adding characters unless specified.",
     "normalization": "480×310 WebP quality 72, Lanczos center crop"
+  },
+  {
+    "id": "actors/yeoni_farm_v2",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/farm-20261114/yeoni_farm_v2.png",
+    "prompt": "Pink round pig Yeoni, pink lotus and lavender bow. Strict frontal 4x4 transparent sheet. Four sequential poses for planting, watering, tending, harvest. Crisp edges, clear tools, no blur or glow. Separate complete silhouettes, consistent baseline.",
+    "normalization": "Alpha silhouette bounds, shared scale, 128px cell feet64,122; button480x320; WebP95/92"
+  },
+  {
+    "id": "actors/neo_cat_farm",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/farm-20261114/neo_cat_farm.png",
+    "prompt": "White fluffy cat mage Yeongnyang with navy moon hat, cloak and purple jewel, bored half-lidded eyes. Front facing transparent 4x4 sheet. Four sequential practical seed planting, brass watering can, trowel tending and carrot basket harvest poses. Clear silhouettes, no text/grid/blur/glow.",
+    "normalization": "Alpha silhouette bounds, shared scale, 128px cell feet64,122; button480x320; WebP95/92"
+  },
+  {
+    "id": "actors/yeoni_farm_front",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/farm-20261114/yeoni_farm_front.png",
+    "prompt": "Pink lotus pig Yeoni with lavender bow. Strict FRONT VIEW 4x2 transparent sheet. Row1 four idle seed-pouch poses; row2 four alternating foot walk poses. Crisp illustrated edges, no side/back view, no text/grid/blur/glow.",
+    "normalization": "Alpha silhouette bounds, shared scale, 128px cell feet64,122; button480x320; WebP95/92"
+  },
+  {
+    "id": "ui/farm_delegate",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/farm-20261114/farm_delegate.png",
+    "prompt": "Transparent landscape 3:2 illustration. Yeoni pink lotus pig cheerfully points to sprout. White cat mage Yeongnyang holds brass watering can with resigned mildly annoyed expression. Full bodies, identity references, clean sharp detail readable at160px, no text or border.",
+    "normalization": "Alpha silhouette bounds, shared scale, 128px cell feet64,122; button480x320; WebP95/92"
+  },
+  {
+    "id": "ui/dest1nova_human",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-group-20261114/human-group-v2.png",
+    "prompt": "Precise character edit of original human group cover. Only upper-left standing BAMBI: warm ash chestnut rounded hair, brown eyes, ivory rounded collar black velvet jacket, sage ribbon and panda brooch. Preserve seated silver-haired center NEO, other three members, exact five-person count, composition, background and lettering. Reference bambi_v2 portrait.",
+    "normalization": "960x960 opaque WebP84. Original cover and generated PNG preserved."
+  },
+  {
+    "id": "actors/bambi_carry_formal",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-group-20261114/bambi_carry_formal.png",
+    "prompt": "BAMBI warm chestnut hair. Preserve formal costume. 4x4 front/left/right/back carrying walk. Both hands steadily hold empty brass tray at waist; alternate legs, stable arm/tray location. Back tray hidden in front of torso. Transparent separated silhouettes, no food/text/glow.",
+    "normalization": "Alpha connected components;128px cells anchor64,122;256px HD;WebP85"
+  },
+  {
+    "id": "actors/bambi_carry_moon",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-group-20261114/bambi_carry_moon.png",
+    "prompt": "BAMBI warm chestnut hair. Preserve moon costume. 4x4 front/left/right/back carrying walk. Both hands steadily hold empty brass tray at waist; alternate legs, stable arm/tray location. Back tray hidden in front of torso. Transparent separated silhouettes, no food/text/glow.",
+    "normalization": "Alpha connected components;128px cells anchor64,122;256px HD;WebP85"
+  },
+  {
+    "id": "actors/bambi_carry_garden",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-group-20261114/bambi_carry_garden.png",
+    "prompt": "BAMBI warm chestnut hair. Preserve garden costume. 4x4 front/left/right/back carrying walk. Both hands steadily hold empty brass tray at waist; alternate legs, stable arm/tray location. Back tray hidden in front of torso. Transparent separated silhouettes, no food/text/glow.",
+    "normalization": "Alpha connected components;128px cells anchor64,122;256px HD;WebP85"
+  },
+  {
+    "id": "actors/bambi_carry_swim",
+    "tool": "image_gen built-in",
+    "sourceFile": "docs/art-source/bambi-group-20261114/bambi_carry_swim.png",
+    "prompt": "BAMBI warm chestnut hair. Preserve swim costume. 4x4 front/left/right/back carrying walk. Both hands steadily hold empty brass tray at waist; alternate legs, stable arm/tray location. Back tray hidden in front of torso. Transparent separated silhouettes, no food/text/glow.",
+    "normalization": "Alpha connected components;128px cells anchor64,122;256px HD;WebP85"
   }
 ]

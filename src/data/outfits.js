@@ -8,6 +8,11 @@ export const MALE_HOSTS = Object.freeze(['neo','yun','museong','solv','bambi','l
 export const CAST_OUTFITS = Object.fromEntries(MALE_HOSTS.filter(id=>id!=='neo').flatMap(who=>['formal','moon','garden',...(['yun','museong'].includes(who)?[]:['swim'])].map((style,i)=>{const id=`${who}_${style}`;return [id,{id,slot:'outfit',who,name:['무대의 첫인사','달빛 연미복','평상복 · 정원의 오후','수영복 · 달빛 리조트'][i],color:['#c9b48a','#293450','#e8d7ba','#467891'][i],temp:true,unlock:i?{type:'gold',cost:TEMP.MOONSTONE_GOLD*(180+i*80)}:{type:'event',key:`recruit:${who}`},hint:'동료 영입 시'}];})));
 export const OUTFITS = Object.freeze({
   ...CAST_OUTFITS,
+  honey_velvet: {
+    id:'honey_velvet', slot:'outfit', who:'neo', name:'꿀벌 벨벳 재킷', color:'#702f42', temp:true,
+    description:'포도빛 벨벳에 아이보리 깃을 댄 짧은 재킷. 금빛 꿀벌 브로치가 옷깃에 앉아 있어요.',
+    unlock:{type:'gold', cost:TEMP.MOONSTONE_GOLD * 128},
+  },
   neo_swim:{id:'neo_swim',slot:'outfit',who:'neo',name:'수영복 · 달빛 리조트',color:'#467891',unlock:{type:'gold',cost:TEMP.MOONSTONE_GOLD*420}},
   crescent_tailcoat: { id: 'crescent_tailcoat', slot: 'outfit', who: 'neo', name: '초승달 연미복', color: '#35446d', temp: true, unlock: { type: 'gold', cost: TEMP.MOONSTONE_GOLD * 112 } },
   wood_suit: { id: 'wood_suit', slot: 'outfit', who: 'neo', name: '청목 정장', color: '#527362', temp: true, unlock: { type: 'gold', cost: TEMP.MOONSTONE_GOLD * 144 } },

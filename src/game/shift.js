@@ -1,3 +1,4 @@
+import {stepDefense} from './cafe-defense.js';
 import {runningJobs,queuedJobs,stationJobs,stationItems,activeSlotNames,heldKey} from './station-slots.js';
 import {chargeLoanInterest} from './finance.js';
 import {accruePayroll} from './payroll.js';
@@ -80,8 +81,8 @@ export function nextSpec(state) {
     spec.nominee=hosts.includes('neo')?'neo':pickNominee(state,hosts);
     return spec;
   }
-  const chance=nominateChance(state,hosts)*(overlap?TEMP.NOMINATE_OVERLAP_FACTOR:1);
-  if (canNominate && nextRandom(state.rng) < chance) return { kind: 'nomination', nominee: pickNominee(state, hosts) };
+  const baseChance=nominateChance(state,hosts),retryChance=sh.nominationRetryBoost?Math.max(baseChance,.64):baseChance,chance=Math.min(.82,retryChance)*(overlap?TEMP.NOMINATE_OVERLAP_FACTOR:1);
+  if (canNominate && nextRandom(state.rng) < chance) { sh.nominationRetryBoost=false;return { kind: 'nomination', nominee: pickNominee(state, hosts) }; }
   return { kind: 'regular' };
 }
 
@@ -110,6 +111,7 @@ export function stepShift(state, dt, autoStep) {
   settleDue(state);
   if (state.fever.activeUntil != null && sh.elapsedMs >= state.fever.activeUntil) { state.fever.activeUntil = null; emit('feverOff'); }
   stepStage(state); // 무대 공연: 손님 응원 금화·종료
+  stepDefense(state);
   stepHosting(state);
   stepStations(state, step);
   stepStaff(state, step);
@@ -136,7 +138,7 @@ export function closeShift(state) {
   const settlement = {
     shiftId: sh.id, day: sh.day,
     stressStart: sh.stressStart, stressEnd: stressOf(state, 'neo'),
-    sales: sh.sales, hostFees: sh.hostFees||0, ingredientCost: sh.ingredientCost, baseTips: sh.baseTips, feverTips: sh.feverTips, stageTips: sh.stageTips||0, stages: sh.stages||0,
+    sales: sh.sales, hostFees: sh.hostFees||0, ingredientCost: sh.ingredientCost, baseTips: sh.baseTips, feverTips: sh.feverTips, stageTips: sh.stageTips||0, stages: sh.stages||0, stageFans: sh.stageFans||0,
     result: sh.sales + (sh.hostFees||0) + sh.baseTips + sh.feverTips + (sh.stageTips||0) - sh.ingredientCost,
     gold: state.gold, debt: state.debt,
     servedCount: sh.servedCount, lostOrders: sh.lostOrders, wasted,

@@ -11,11 +11,19 @@ export const CROPS = Object.freeze({
   dew: { name: '밤이슬 꽃', ingredient: 'night_dew', level: 5, seasons: ['winter'], turns: 3, yield: 4, seedCost: 90, xp: 50, recipe: 'night_dew_latte' },
 });
 export const SEASONS = Object.freeze({ spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' });
-export const WEATHER = Object.freeze({ sun: { name: '맑음', icon: '☀', hint: '물을 주면 한 단계 자라요.' }, rain: { name: '비', icon: '☂', hint: '빗물이 밭을 적셔 줘요. 잡초를 돌봐 주세요.' }, dry: { name: '건조', icon: '♨', hint: '물과 돌보기가 모두 필요해요.' }, frost: { name: '서리', icon: '❄', hint: '물을 주고 보온하면 자라요. 온실은 서리를 막아 줘요.' } });
+export const WEATHER = Object.freeze({ sun: { name: '맑음', icon: '☀', hint: '맑은 날이에요. 물을 주면 다음 영업 마감 때 더 자라요.' }, rain: { name: '비', icon: '☂', hint: '빗물이 밭을 적셔 줘요. 잡초를 돌봐 주세요.' }, dry: { name: '건조', icon: '♨', hint: '흙이 말랐어요. 물을 주고 흙을 덮으면 더 빨리 자라요.' }, frost: { name: '서리', icon: '❄', hint: '서리가 내려 성장이 더뎌요. 밭을 돌보거나 온실을 이용해 보세요.' } });
 export const farmLevel = farm => 1 + Math.floor(Math.sqrt(Math.max(0, farm.xp) / FARM.xpStep));
 export const maxFarmEnergy = farm => FARM.baseEnergy + (farmLevel(farm) - 1) * FARM.energyPerLevel;
 export const farmNextXp = farm => farmLevel(farm) ** 2 * FARM.xpStep;
 export const farmSeason = (day, turns = 4) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][((2 + Math.floor((day - 1) / turns)) % 12)];
+// 납품 작물은 한 순 동안 고정한다. 수확으로 레벨이 올라가도 같은 주문을 마친다.
+export function orderCrop(state) {
+  const { farm, day } = state;
+  if (farm.order?.day === day && CROPS[farm.order.cropId]) return farm.order.cropId;
+  const season = farmSeason(day, state.calendar?.turnsPerMonth || 3);
+  const choices = Object.keys(CROPS).filter(id => CROPS[id].level <= farmLevel(farm) && (farm.greenhouse || CROPS[id].seasons.includes(season)));
+  return choices[(day - 1) % choices.length];
+}
 export function newFarm(seed = 20261025) {
   return { energy: FARM.baseEnergy, xp: 0, seed: seed >>> 0, greenhouse: false, lastAdvancedDay: 1, harvests: 0, plots: Array.from({ length: FARM.startPlots }, () => null) };
 }

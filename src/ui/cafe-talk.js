@@ -1,41 +1,65 @@
 // 카페 대화 말풍선: 말하는 사람 머리 위에 짧게 띄우고, 손님 한마디에는 연이·직원이 이어서 받아 준다.
 // 화면 연출일 뿐이라 게임 상태는 바꾸지 않는다(ui.talk에만 기록).
-import {CAFE_LINES,CAFE_REPLIES,PREP_SCENES,STAFF_SITUATIONS,selectLine} from '../data/cafe-dialogue.js';
+import {CAFE_LINES,CAFE_REPLIES,CAT_HALL_LINES,counterReply,PREP_SCENES,STAFF_SITUATIONS,selectLine} from '../data/cafe-dialogue.js';
+import {personName} from '../game/state.js';
 import {waitingSatisfaction} from '../game/reputation.js';
 import {cellToPx,prepSpots} from '../render/cafe-view.js';
 import {imageFor} from '../render/assets.js';
-import {stagePositions} from '../render/stage-positions.js';
 import {occupiedChair} from '../render/customer-pose.js';
 import {tightSeating} from '../render/seat-spacing.js';
 
-export const TALK_MS=3600,TALK_MAX=2,REPLY_DELAY=1400,STAFF_GAP=9000,SITU_GAP=25000,PREP_FIRST=2500,PREP_GAP=11000,PREP_LINE=2300;
+export const TALK_MS=3600,TALK_MAX=2,REPLY_DELAY=2400,STAFF_GAP=9000,SITU_GAP=25000,PREP_FIRST=2500,PREP_GAP=11000,PREP_LINE=2300;
 export const newTalk=()=>({items:[],queue:[],seq:0,lastStaff:-1e9,turn:0,prepTurn:0,prepAt:null});
 const NAMES={yeoni:'연이',luna:'루나',luna_sis:'루나 언니',neo:'네오'};
 
+// 한글 글자 수에 따라 읽을 시간을 늘린다. 배속과 무관한 화면 시간이다.
+export const bubbleReadMs=line=>Math.max(TALK_MS,Math.min(10000,1800+line.length*115));
 function push(talk,e,now){
   talk.items=talk.items.filter(i=>now<i.until&&i.who!==e.who);
   while(talk.items.length>=TALK_MAX)talk.items.shift(); // 가장 오래된 말풍선부터 비킨다
-  talk.items.push({...e,id:++talk.seq,at:now,until:now+(e.visitId?6000:TALK_MS)});
+  talk.items.push({...e,id:++talk.seq,at:now,until:now+Math.max(e.visitId?6000:0,bubbleReadMs(e.line))});
 }
 const busy=(talk,now)=>talk.items.some(i=>now<i.until)||talk.queue.length>0;
 
-// 손님 한마디 + 1.4초 뒤 받아 주는 말. 이미 대화가 오가는 중이면 이번 말은 건너뛴다.
+function servingStaff(state,tableNo){
+  return Object.values(state.staff||{}).find(s=>s.servicePose?.tableNo===tableNo&&s.action==='serve')?.id;
+}
+
+// 앞말을 읽을 틈을 준 뒤 같은 손님에게 답한다.
 export function guestTalk(talk,state,ev,now,roll=0){
   const c=state?.customers?.[ev.customerId];
-  if(!c||busy(talk,now))return false;
+  if(!c||c.enterWaiting)return false;
+  const delivered=ev.context==='served'||ev.context==='servedLate';
+  if(busy(talk,now)){
+    // 조리 완료 멘트가 끝나기 직전에 서빙해도 손님의 수령 인사가 사라지지 않게 한다.
+    if(delivered&&!talk.pendingServe){
+      const server=servingStaff(state,ev.tableNo);
+      talk.pendingServe={ev:{...ev,server},roll,expires:now+8000};
+    }
+    return false;
+  }
   push(talk,{who:'c:'+c.id,name:ev.kind==='takeaway'?'포장 손님':ev.tableNo?`${ev.tableNo}번 손님`:'손님',line:ev.line,guest:true},now);
-  const pool=CAFE_REPLIES[ev.topic]||CAFE_REPLIES[ev.context]||CAFE_REPLIES.arrival;
-  const server=ev.context==='served'&&Object.values(state.staff||{}).find(s=>s.servicePose?.tableNo===ev.tableNo&&s.action==='serve')?.id;
-  const who=[server,...Object.keys(pool)].find(id=>id&&pool[id]&&state.staff?.[id]);
-  if(who)talk.queue.push({at:now+REPLY_DELAY,who,name:NAMES[who]||who,line:selectLine(pool[who],roll)});
+  const exact=counterReply.get(ev.line);
+  const pool=exact?{yeoni:[exact]}:CAFE_REPLIES[ev.topic]||CAFE_REPLIES[ev.context];
+  if(!pool)return true;
+  const server=delivered&&(ev.server||servingStaff(state,ev.tableNo));
+  const who=server || Object.keys(pool).find(id=>state.staff?.[id]);
+  if(who){
+    const cat=who==='neo'&&state.people?.neo?.form==='cat';
+    const line=(cat && CAT_HALL_LINES.replies[ev.context]) || (pool[who]?selectLine(pool[who],roll):selectLine(pool.yeoni,roll));
+    const delay=Math.max(REPLY_DELAY,bubbleReadMs(ev.line)-850);
+    talk.queue.push({at:now+delay,who,name:personName(state,who),line,customerId:c.id});
+  }
   return true;
 }
 
 // 손님 대화가 없을 때만 직원끼리 한마디(조리 완료·서빙·계산·피버). 너무 자주 말하지 않게 간격을 둔다.
 export function staffTalk(talk,state,who,now){
   if(!state?.staff?.[who]||!CAFE_LINES[who]||busy(talk,now)||now-talk.lastStaff<STAFF_GAP)return false;
-  const pool=CAFE_LINES[who];talk.turn+=1;talk.lastStaff=now;
-  push(talk,{who,name:NAMES[who]||who,line:pool[talk.turn%pool.length]},now);
+  const cat=who==='neo'&&state.people?.neo?.form==='cat';
+  const pool=cat?CAT_HALL_LINES.staff:CAFE_LINES[who];
+  talk.turn+=1;talk.lastStaff=now;
+  push(talk,{who,name:personName(state,who),line:pool[talk.turn%pool.length]},now);
   return true;
 }
 
@@ -57,10 +81,11 @@ export function situationTalk(talk,state,key,now,roll=0){
   talk.situ??={};
   if(now-(talk.situ[key]??-1e9)<SITU_GAP)return false;
   const lines=STAFF_SITUATIONS[key].filter(([who])=>state.staff?.[who]);
+  const cat=state.people?.neo?.form==='cat';
   if(!lines.length)return false;
   const [who,line]=lines[Math.min(lines.length-1,Math.floor(Math.max(0,roll)*lines.length))];
   talk.situ[key]=now;talk.lastStaff=now;
-  push(talk,{who,name:NAMES[who]||who,line},now);
+  push(talk,{who,name:personName(state,who),line:cat&&who==='neo'?CAT_HALL_LINES.situations[key]:line},now);
   return true;
 }
 
@@ -86,9 +111,19 @@ export function prepTalk(talk,state,now){
 
 // 예약된 대답을 꺼내고 끝난 말풍선을 치운다. 말할 사람이 자리를 떠났으면 그 말풍선도 없앤다.
 export function stepTalk(talk,state,now){
-  for(const q of talk.queue.filter(q=>now>=q.at))push(talk,q,now);
+  for(const q of talk.queue.filter(q=>now>=q.at)){
+    if(!q.customerId || state.customers?.[q.customerId])push(talk,q,now);
+  }
   talk.queue=talk.queue.filter(q=>now<q.at);
   talk.items=talk.items.filter(i=>now<i.until&&anchorCell(state,i.who)&&(!i.visitId||state.people?.[i.who]?.visitId===i.visitId));
+  const pending=talk.pendingServe;
+  if(pending&&!busy(talk,now)){
+    talk.pendingServe=null;
+    const guest=state.customers?.[pending.ev.customerId];
+    if(now<pending.expires && guest && ['eating','hosted','waiting_food'].includes(guest.state)){
+      guestTalk(talk,state,pending.ev,now,pending.roll);
+    }
+  }
   return talk.items;
 }
 
@@ -103,7 +138,7 @@ export function anchorCell(state,who){
     const narrowSeat=seated&&tightSeating(state.interior.furniture).chairs.has(chair.chairUid);
     return {x:c.x,y:c.y,seated,narrowSeat};
   }
-  const stagePoint=stagePositions(state)?.[who];if(stagePoint)return {...stagePoint,seated:false};
+  if(state.stage?.activeUntil!=null&&state.people?.[who]?.activity==='performing')return null; // 야외 공연자의 말풍선을 실내에 띄우지 않는다.
   const s=state.staff?.[who];return s?{x:s.x,y:s.y,seated:false}:null;
 }
 
@@ -162,7 +197,7 @@ export function syncTalk(layer,state,view,talk,now,bounds={}){
       const b=document.createElement('b'),p=document.createElement('p');b.textContent=i.name;p.textContent=i.line;n.append(b,p);
       n.setAttribute('role','status');layer.append(n);
     }
-    const face=!i.guest&&!n.querySelector('.talk-face')&&imageFor('badges/'+i.who); // 초상화는 늦게 받아져도 붙인다
+    const face=!i.guest&&!n.querySelector('.talk-face')&&imageFor('badges/'+(i.name==='영냥이'?'neo_cat':i.who)); // 초상화는 늦게 받아져도 붙인다
     if(face){const img=document.createElement('img');img.className='talk-face';img.src=face.src;img.alt='';n.prepend(img);}
   }
   const shown=items.map(i=>({i,n:layer.querySelector(`[data-id="${i.id}"]`),pt:talkPoint(state,view,i.who)})).filter(o=>{o.n.hidden=!o.pt;return o.pt;}).sort((a,b)=>Number(!!b.i.visitId)-Number(!!a.i.visitId));

@@ -10,10 +10,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let active=null;
 export const novelActive=()=>!!active;
 export const novelPlaying=novelActive;
+export const focusedPortrait=(slots,speaker)=>speaker?(Object.values(slots).find(slot=>slot?.split(':')[0].split('@')[0]===speaker)||speaker+':normal'):null;
 export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel}={}){
  if(active)active.close(false);
  const beats=input.slice(),root=document.getElementById('novel');
- root.hidden=false;document.documentElement.classList.add("novel-open");
+ root.hidden=false;root.classList.add('focus-speaker');document.documentElement.classList.add("novel-open");
  root.innerHTML='<div class="nv-bg"><div class="nv-bg-layer a"></div><div class="nv-bg-layer b"></div></div><div class="nv-portraits">'+['l','c','r'].map(k=>'<canvas class="nv-pt '+k+'" width="384" height="460" aria-hidden="true"></canvas>').join('')+'</div><div class="nv-chapter" hidden><b></b></div><div class="nv-box" role="button" tabindex="0" aria-label="다음 대사"><div class="nv-name"></div><p class="nv-text" aria-live="polite"></p><span class="nv-next">다음 ▾</span></div><section class="nv-choice-panel" hidden aria-label="대화 선택지"></section><nav class="nv-tools"><button data-nv="back" aria-label="이전 대사">이전</button><button data-nv="auto">자동</button><button data-nv="log">기록</button><button data-nv="end" class="nv-end">건너뛰기</button></nav><div class="nv-log" hidden><div class="nv-log-list"></div><button data-nv="log">닫기</button></div>';
  const q=s=>root.querySelector(s),box=q('.nv-box'),text=q('.nv-text'),name=q('.nv-name'),next=q('.nv-next'),panel=q('.nv-choice-panel');
  const pts=Object.fromEntries(['l','c','r'].map(k=>[k,q('.nv-pt.'+k)])),layers=[q('.a'),q('.b')],slots={l:null,c:null,r:null};
@@ -27,33 +28,46 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel}={}){
  }
  function paint(now){
   if(closed)return;
-  const visible=Object.values(slots).filter(Boolean).length;root.dataset.castCount=visible;
+  root.dataset.castCount=speaker?1:0;root.dataset.speaker=speaker||'';
+  const focus=focusedPortrait(slots,speaker);
   for(const k of ['l','c','r']){
-   const cv=pts[k],slot=slots[k];cv.classList.toggle('show',!!slot);if(!slot)continue;
-   const [key,expression='normal']=slot.split(':');const speaking=key.split('@')[0]===speaker;cv.dataset.character=key;root.dataset.speaker=speaker||'';
-   cv.classList.toggle('dim',!!speaker&&!speaking);cv.classList.toggle('shadow',expression==='shadow');cv.classList.toggle('speaking',!!speaker&&speaking);
-   if(speaking)box.dataset.speakerSlot=k;
+   const cv=pts[k],slot=k==='c'?focus:null,speaking=!!slot;
+   const shown=speaking&&panel.hidden&&!beats[idx]?.chapter;
+   cv.classList.toggle('show',shown);cv.classList.toggle('speaking',shown);cv.classList.remove('dim');
+   if(!shown)continue;
+   const [key,expression='normal']=slot.split(':');cv.dataset.character=key;
+   cv.classList.toggle('shadow',expression==='shadow');box.dataset.speakerSlot='c';
    paintTalkingPortrait(cv,{key,expression,now,talking:typing&&speaking,reduced:reduced(),pauseUntil});
   }
+  const choiceSpeaker=speaker||Object.values(slots).find(Boolean)?.split(':')[0].split('@')[0];
+  if(choiceSpeaker){const slot=focusedPortrait(slots,choiceSpeaker)||choiceSpeaker+':normal',[key,expression='normal']=slot.split(':');for(const choiceFace of root.querySelectorAll('.nv-choice-face'))paintTalkingPortrait(choiceFace,{key,expression,now,reduced:reduced()});}
   if(bgName&&!layers[front].style.backgroundImage){const im=imageFor('backgrounds/'+bgName);if(im)layers[front].style.backgroundImage='url("'+im.src+'")';}
   // Dialog height follows actual Korean copy, so portraits never sit behind its first line.
   root.style.setProperty('--nv-box-height',box.offsetHeight+'px');
   raf=requestAnimationFrame(paint);
  }
+ const autoReadMs=()=>Math.min(14000,Math.max(3000,1500+full.length*115));
  function choices(){
   const b=beats[idx];if(!b.choices||choiceLocked)return;
   mode=false;q('[data-nv="auto"]').classList.remove('on');panel.hidden=false;root.classList.add('choosing');next.classList.remove('on');
+  const prompt='<p class="nv-prompt">'+(name.textContent?'<b>'+esc(name.textContent)+'</b> ':'')+esc(full)+'</p>';
   q('[data-nv="end"]').textContent=b.skipText||'나중에 이야기하기';
   if(b.guide&&!guideDone){
    const art=ASSETS.guides?.bonds?.path;
-   panel.innerHTML='<div class="nv-choice-guide">'+(art?'<img src="'+art+'" alt="마음을 헤아리는 답을 고르는 인연 대화">':'')+'<h3>어떤 마음으로 답할까요?</h3><p>상대의 성격과 지금의 고민을 떠올려 보세요. 답에 따라 인연이 다르게 오르고, 대화를 마치면 행동력 1을 써요.</p><button class="primary" data-nv="guide">마음을 담아 답하기</button></div>';
-  }else panel.innerHTML='<p class="nv-choice-label">연이의 대답</p><div class="nv-choices">'+b.choices.map(a=>'<button data-nv="choice" data-choice="'+esc(a.id)+'">'+esc(a.text)+'</button>').join('')+'</div><p class="nv-choice-error" role="status"></p>';
+   panel.innerHTML=prompt+'<div class="nv-choice-guide">'+(art?'<img src="'+art+'" alt="마음을 헤아리는 답을 고르는 인연 대화">':'')+'<h3>어떤 마음으로 답할까요?</h3><p>상대의 성격과 지금의 고민을 떠올려 보세요. 답에 따라 인연이 다르게 오르고, 대화를 마치면 행동력 1을 써요.</p><button class="primary" data-nv="guide">마음을 담아 답하기</button></div>';
+  }else {
+   const choiceSpeaker=speaker||Object.values(slots).find(Boolean)?.split(':')[0].split('@')[0];
+   const portrait=choiceSpeaker?'<canvas class="nv-choice-face" width="120" height="144" aria-hidden="true"></canvas>':'';
+   const who=speaker?'<b class="nv-choice-speaker">'+esc(name.textContent)+'</b>':'';
+   const choicePrompt='<p class="nv-prompt">'+esc(full)+'</p>';
+   panel.innerHTML='<div class="nv-choice-context"><div class="nv-choice-copy">'+who+choicePrompt+'</div></div><p class="nv-choice-label">어떤 마음으로 답할까요?</p><div class="nv-choices">'+b.choices.map((a,i)=>'<button data-nv="choice" data-choice="'+esc(a.id)+'">'+portrait+'<span class="nv-choice-index" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span><span class="nv-choice-text">'+esc(a.text)+'</span></button>').join('')+'</div><p class="nv-choice-error" role="status"></p>';
+  }
  }
  function finish(){
   clearTimeout(timer);typing=false;text.textContent=full;shown=full.length;
   if(!log.some(e=>e.i===idx))log.push({i:idx,who:SPEAKERS[beats[idx].s]?.name||'',t:full});
   if(beats[idx].choices){choices();return;}next.classList.add('on');
-  if(mode)wait=setTimeout(advance,Math.min(5500,1400+full.length*55));
+  if(mode)wait=setTimeout(advance,autoReadMs());
  }
  function show(i,instant=false){
   stop();transformCancel?.();transformCancel=null;idx=i;
@@ -93,12 +107,16 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel}={}){
  function click(e){
   e.stopPropagation();const b=e.target.closest('[data-nv]');if(!b)return tap();const act=b.dataset.nv;
   if(act==='choice'){
-   if(choiceLocked)return;choiceLocked=true;const result=onChoose?.(b.dataset.choice,beats[idx]);
+   if(choiceLocked)return;
+   const beat=beats[idx], selected=beat.choices.find(choice=>choice.id===b.dataset.choice);
+   if(!selected)return;
+   choiceLocked=true;
+   const result=onChoose?onChoose(selected.id,beat):{ok:true,beats:selected.beats};
    if(!result?.ok){choiceLocked=false;const el=q('.nv-choice-error');if(el)el.textContent=result?.reason||'답을 다시 골라 주세요.';return;}
    sound('bond');beats.splice(idx+1,0,...(result.beats||[]));backFloor=idx+1;advance();
   }else if(act==='guide'){guideDone=true;onGuideSeen?.();choices();}
-  else if(act==='auto'){if(beats[idx]?.choices)return;mode=!mode;b.classList.toggle('on',mode);clearTimeout(wait);if(mode&&!typing)wait=setTimeout(advance,1500);}
-  else if(act==='log'){const el=q('.nv-log');el.hidden=!el.hidden;if(!el.hidden){mode=false;stop();if(typing)finish();q('.nv-log-list').innerHTML=log.map(x=>'<p>'+(x.who?'<b>'+esc(x.who)+'</b>':'')+esc(x.t)+'</p>').join('');q('.nv-log-list').scrollTop=1e6;}}
+  else if(act==='auto'){if(beats[idx]?.choices||beats[idx]?.chapter)return;mode=!mode;b.classList.toggle('on',mode);clearTimeout(wait);if(mode&&!typing)wait=setTimeout(advance,autoReadMs());}
+  else if(act==='log'){const el=q('.nv-log');if(beats[idx]?.chapter)return;el.hidden=!el.hidden;if(!el.hidden){mode=false;q('[data-nv="auto"]').classList.remove('on');stop();if(typing)finish();q('.nv-log-list').innerHTML=log.map(x=>'<p>'+(x.who?'<b>'+esc(x.who)+'</b>':'')+esc(x.t)+'</p>').join('');q('.nv-log-list').scrollTop=1e6;}}
   else if(act==='back'){let j=idx-1;while(j>backFloor&&beats[j].chapter)j--;if(j>=backFloor)show(j,true);}
   else if(act==='end'){
    if(beats[idx]?.choices)return close(false);
@@ -108,6 +126,6 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel}={}){
  function key(e){if(e.target.closest?.('button'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();tap();}else if(e.key==='Escape'&&!q('.nv-log').hidden)q('.nv-log').hidden=true;}
  root.addEventListener('click',click);window.addEventListener('keydown',key,true);active={close};raf=requestAnimationFrame(paint);
  // Load only the cast/backdrops for this story, never the whole portrait catalogue.
- const keys=new Set();for(const b of beats){if(b.bg)keys.add('backgrounds/'+b.bg);for(const k of ['l','c','r'])if(b[k])keys.add('talking/'+talkingKey(b[k]));}
+ const keys=new Set();function preload(list){for(const b of list){if(b.bg)keys.add('backgrounds/'+b.bg);for(const k of ['l','c','r'])if(b[k])keys.add('talking/'+talkingKey(b[k]));const face=SPEAKERS[b.s]?.portrait;if(face)keys.add('talking/'+talkingKey(face+':normal'));for(const choice of b.choices||[])preload(choice.beats||[]);}}preload(beats);
  loadAssetImages(undefined,{keys:[...keys]});box.focus({preventScroll:true});advance();
 }

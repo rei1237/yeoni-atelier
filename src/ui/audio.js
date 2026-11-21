@@ -7,7 +7,8 @@ const GROUPS={all:'전체',dest1nova:'DEST1NOVA',yeoni:'연이',lunabloom:'Luna 
 export const CAFE_PLAYLIST=Object.freeze(['destinycafe-06','destinycafe-05','destinycafe-03','destinycafe-02','destinycafe-04','meditation-04','meditation-01','meditation-09']);
 let cafeIndex=0;
 const huntScene=()=>scene.startsWith('hunt');
-const activeTrack=()=>scene==='outfits'?'auto':scene==='title'?(settings.titleTrack||'auto'):scene==='world'?(settings.worldTrack||'auto'):huntScene()?(settings.huntTrack||'auto'):settings.track;
+let stageTrack=null,stagePaused=false;
+const activeTrack=()=>stageTrack|| (scene==='outfits'?'auto':scene==='title'?(settings.titleTrack||'auto'):scene==='world'?(settings.worldTrack||'auto'):huntScene()?(settings.huntTrack||'auto'):settings.track);
 const selectTrack=id=>{if(scene==='title')settings.titleTrack=id;else if(scene==='world')settings.worldTrack=id;else if(huntScene())settings.huntTrack=id;else settings.track=id;};
 const cafeScene=()=>trackForScene(scene)==='cafe';
 let category='all',query='',bag=[],history=[],forward=[],shuffleReady=false,lastFailed='',playGeneration=0;
@@ -23,7 +24,7 @@ export function trackForScene(scene){return ({title:'destinycafe-02',world:'medi
 function selected(){return activeTrack()==='auto'?(cafeScene()?CAFE_PLAYLIST[cafeIndex]:scene==='story'&&storyTrack?storyTrack:trackForScene(scene)):activeTrack();}
 export function setStoryAudio(track){const next=TRACKS[track]?track:null;if(storyTrack!==next){storyTrack=next;sync();}}
 function sync(){
- if(!settings.music||!unlocked||document.hidden){player.pause();pending=false;playGeneration++;return;}
+ if(!settings.music||!unlocked||document.hidden||(stageTrack&&stagePaused)){player.pause();pending=false;playGeneration++;return;}
  const id=TRACKS[selected()]?selected():'cafe';
  if(current!==id){player.pause();player.src=TRACKS[id].url;current=id;error='';pending=false;lastFailed='';playGeneration++;}
  player.loop=activeTrack()==='auto'?!cafeScene():settings.repeat==='one';
@@ -53,6 +54,12 @@ export function unlockAudio(){
  if(context.state==='suspended')context.resume().catch(()=>{});}catch{}sync();
 }
 export function setAudioScene(next){if(next!==scene){scene=next;sync();}}
+// 무대 선곡은 카페 선곡 설정을 덮어쓰지 않는다. 음소거·일시정지 역시 보존한다.
+export function setStagePlayback(id,paused=false){
+ const next=TRACKS[id]?.artist==='dest1nova'?id:null;
+ if(stageTrack===next&&stagePaused===paused)return;
+ stageTrack=next;stagePaused=paused;sync();
+}
 // 첫 입력으로 재생 제한을 해제한다. 저장된 음악 끔 설정은 sync가 그대로 지킨다.
 globalThis.document?.addEventListener('pointerdown',unlockAudio,{once:true});
 globalThis.document?.addEventListener('keydown',unlockAudio,{once:true});
@@ -79,7 +86,7 @@ export function audioAction(key,value){
  error='';lastFailed='';persist();sync();if(settings.shuffle&&!shuffleReady)resetShuffle();
 }
 // 소리별 간격을 분리해 공격음이 피격·획득·성장 소리를 막지 않는다.
-export const SOUND_GAPS=Object.freeze({tap:65,good:150,bad:150,coin:110,open:1500,close:1500,hit:65,hurt:240,bolt:180,crescent:350,tarot:400,aura:600,gem:100,moon:160,death:180,level:600,boss:1200,cook:120,farm:120,bond:250});
+export const SOUND_GAPS=Object.freeze({tap:65,good:150,bad:150,coin:110,open:1500,close:1500,hit:65,hurt:240,bolt:180,crescent:350,tarot:400,moonwave:700,aura:600,gem:100,moon:160,death:180,level:600,boss:1200,cook:120,farm:120,bond:250});
 function tone(f0,f1,dur,vol=.14,delay=0,type='sine'){
  if(voices.size>=28)return;const o=context.createOscillator(),g=context.createGain(),t=context.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);voices.add(o);o.onended=()=>{o.disconnect();g.disconnect();voices.delete(o);};o.start(t);o.stop(t+dur+.025);
 }
@@ -97,6 +104,7 @@ export function sound(kind='tap'){
  case 'bolt':tone(950,330,.10,.08,0,'triangle');burst(.05,.04,3000);break;
  case 'crescent':burst(.20,.09,2200);tone(400,900,.15,.07);break;
  case 'tarot':burst(.28,.16,800);tone(90,38,.24,.14,0,'triangle');break;
+ case 'moonwave':burst(.34,.11,1600);tone(540,120,.42,.07,0,'sine');bell(1174.7,.52,.035,.06);break;
  case 'aura':tone(190,310,.24,.04);break;
  case 'hit':tone(250,100,.055,.10,0,'triangle');break;
  case 'hurt':tone(170,85,.18,.10,0,'triangle');burst(.12,.065,700);break;

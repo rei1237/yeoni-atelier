@@ -1,4 +1,4 @@
-// 보스 공격 순서: 등장 2.2초 → (예고 ≥1.0초 → 행동 → 회복 ≥1.3초) 반복. 수치는 모두 임시(TEMP)다.
+// 보스 공격 순서: 등장 2.2초 → (예고 ≥1.0초 → 행동 → 회복 ≥1.05초) 반복. 수치는 모두 임시(TEMP)다.
 // 체력 50% 아래 「격노」 페이즈(phases[].enrage): 예고 ×0.85(하한 1.0초)·회복 ×0.75·이동 ×1.15.
 // 예고는 w.zones 에 남는다: at 전에는 그림만(피해 없음), at~until 동안 피해. dmg 0 은 예고 전용 선이다.
 // 안전지대: 강타 고리 밖, 균열선 사이, 교차선 사이 사분면, 탄막·부채 빈틈, 파문 안쪽(첫 고리가 터진 뒤), 연쇄 낙하 사이. 페이즈가 바뀌면 남은 공격을 지운다.
@@ -8,8 +8,11 @@ import { damageHunter, addBattleFx } from './enemy-behaviors.js';
 import { nextRandom, randRange } from '../core/rng.js';
 import { emit } from './state.js';
 
-export const BOSS_TIMING = Object.freeze({ openingMs: 2200, warnMinMs: 1000, recoverMinMs: 1300, phaseRecoverMs: 2200, enrageWarn: .85, enrageRecover: .75, enrageSpeed: 1.15 });
+export const BOSS_TIMING = Object.freeze({ openingMs: 2200, warnMinMs: 1000, recoverMinMs: 1050, phaseRecoverMs: 2200, enrageWarn: .85, enrageRecover: .75, enrageSpeed: 1.15 });
 const LINE_LEN = 900;
+const CHALLENGE_MOVES = Object.freeze(['charge2','ripple','rain','fault','fan','crossx','barrage','puddle','summon','blink']);
+// 본편 보스는 다섯 단계마다 공통 패턴을 하나 더 익힌다.
+const STORY_MOVES = Object.freeze([[5,'charge2'],[10,'ripple'],[15,'rain'],[20,'fan'],[25,'crossx'],[30,'barrage']]);
 // warn = 예고, act = 행동, recover = 회복(ms), mult = 기본 피해 배율
 export const BOSS_TASKS = Object.freeze({
   charge: { warn: 1300, act: 950, recover: 1700, mult: 1.3, speed: 300, dist: 280 },
@@ -35,14 +38,31 @@ export const bossPhaseOf = (def, ratio) => {
   def.phases.forEach((p, i) => { if (ratio < p.below) n = i; });
   return n;
 };
-const tasksOf = (def, phase) => def.phases ? def.phases[phase].tasks : def.tasks;
+export const tasksOf = (def, phase, depth = 1) => {
+  const base = def.phases ? def.phases[phase].tasks : def.tasks;
+  if(depth<=30)return [...new Set([...base,...STORY_MOVES.filter(([at])=>depth>=at).map(([,move])=>move)])];
+  const k=depth-30,unlocked=Math.min(CHALLENGE_MOVES.length,1+Math.floor((k-1)/2));
+  return [...new Set([...base,...STORY_MOVES.map(([,move])=>move),...CHALLENGE_MOVES.slice(0,unlocked)])];
+};
 export const isEnraged = (def, phase) => !!def.phases?.[phase || 0]?.enrage;
 // 예고·회복 시간(격노 배율과 하한 적용)
-export function warnMs(def, phase, task, second = false) {
+export function warnMs(def, phase, task, second = false, depth = 1) {
   const T = BOSS_TASKS[task], base = second ? T.warn2 : T.warn;
-  return Math.max(BOSS_TIMING.warnMinMs, Math.round(base * (isEnraged(def, phase) ? BOSS_TIMING.enrageWarn : 1)));
+  const challengeEase=Math.max(.72,1-Math.max(0,depth-30)*.006), storyTempo=depth<=30?1-Math.floor((depth-1)/5)*.035:1;
+  return Math.max(BOSS_TIMING.warnMinMs, Math.round(base * challengeEase * storyTempo * (isEnraged(def, phase) ? BOSS_TIMING.enrageWarn : 1)));
 }
-const recoverMs = (def, phase, task) => Math.max(BOSS_TIMING.recoverMinMs, Math.round(BOSS_TASKS[task].recover * (isEnraged(def, phase) ? BOSS_TIMING.enrageRecover : 1)));
+const recoverMs = (def, phase, task, depth = 1) => Math.max(BOSS_TIMING.recoverMinMs, Math.round(BOSS_TASKS[task].recover * (depth<=30?1-Math.floor((depth-1)/5)*.035:Math.max(.78,1-Math.max(0,depth-30)*.004)) * (isEnraged(def, phase) ? BOSS_TIMING.enrageRecover : 1)));
+
+function taskStats(task, depth) {
+  const T=BOSS_TASKS[task],k=depth<=30?Math.floor((depth-1)/5):depth-30,out={...T};
+  if(k){
+    if(T.n!=null)out.n=Math.min(task==='rain'?10:task==='puddle'?6:10,T.n+Math.floor(k/5));
+    if(T.slots!=null)out.slots=Math.min(task==='fan'?13:48,T.slots+Math.floor(k/4));
+    if(T.gaps!=null)out.gaps=Math.min(task==='fan'?3:5,T.gaps+Math.floor(k/12));
+    if(T.speed!=null)out.speed=Math.min(270,T.speed*(1+Math.min(.35,k*.006)));
+  }
+  return out;
+}
 
 export function initBoss(e, t, phase = 0) {
   Object.assign(e, { task: null, taskPhase: 'open', taskUntil: t + BOSS_TIMING.openingMs, taskIdx: 0, phaseNo: phase, aimX: 0, aimY: 1, stalkUntil: 0 });
@@ -69,8 +89,9 @@ const line = (x, y, ax, ay, off, width, at, until, dmg) => {
 };
 
 // 예고 시작: 조준을 고정하고 피해 구역을 미리 깐다
-function beginWarn(state, w, e, def, t) {
-  const p = w.player, T = BOSS_TASKS[e.task], at = t + warnMs(def, e.phaseNo, e.task, !!e.leg2);
+function beginWarn(state, w, e, def, t, depth = 1) {
+  const p = w.player, T = taskStats(e.task,depth), at = t + warnMs(def, e.phaseNo, e.task, !!e.leg2,depth);
+  const zoneStart = (w.zones || []).length;
   const d = Math.hypot(p.x - e.x, p.y - e.y) || 1;
   e.aimX = (p.x - e.x) / d; e.aimY = (p.y - e.y) / d;
   e.taskPhase = 'warn'; e.taskUntil = at;
@@ -99,6 +120,8 @@ function beginWarn(state, w, e, def, t) {
   else if (e.task === 'cross') for (const [ax, ay] of [[1, 0], [0, 1]]) addZone(w, line(e.x, e.y, ax, ay, 0, T.w, at, at + 300, dmg));
   else if (e.task === 'crossx') for (const [ax, ay] of [[Math.SQRT1_2, Math.SQRT1_2], [Math.SQRT1_2, -Math.SQRT1_2]]) addZone(w, line(e.x, e.y, ax, ay, 0, T.w, at, at + 300, dmg));
   else addZone(w, { kind: 'circle', x: e.x, y: e.y, r: def.r + 36, at, until: at, dmg: 0, follow: e.uid }); // 소환·추격·탄막: 몸 주위 예고 고리
+  // 판정은 그대로 두고 예고 시작과 공격 종류를 화면에 전달한다.
+  for (const z of (w.zones || []).slice(zoneStart)) { z.warnAt = t; z.task = e.task; }
   emit('huntEnemyAttack', { kind: 'bossWarn', task: e.task });
 }
 
@@ -108,8 +131,8 @@ export function fanAngles(e, T) {
   return out;
 }
 
-function act(state, w, e, def, t, spawnMinion) {
-  const T = BOSS_TASKS[e.task];
+function act(state, w, e, def, t, spawnMinion, depth = 1) {
+  const T = taskStats(e.task,depth);
   e.taskPhase = 'act'; e.taskUntil = t + T.act;
   if (e.task === 'summon') {
     for (let k = 0; k < T.n; k++) { const a = k / T.n * Math.PI * 2; spawnMinion(state, w, e.x + Math.cos(a) * 90, e.y + Math.sin(a) * 90); }
@@ -132,7 +155,7 @@ function act(state, w, e, def, t, spawnMinion) {
 // 보스 한 마리 진행. 반환: 페이즈가 바뀌었으면 새 페이즈 번호
 export function stepBoss(state, w, e, t, dt, spawnMinion) {
   if(t<(e.kfpStunUntil||0)){e.taskUntil=(e.taskUntil||t)+dt;return null;}
-  const def = ENEMIES[e.type], p = w.player, sec = dt / 1000;
+  const def = ENEMIES[e.type], p = w.player, sec = dt / 1000, depth=state.hunt?.depth||1;
   const phase = bossPhaseOf(def, e.hp / e.maxHp);
   let changed = null;
   if (phase > (e.phaseNo || 0)) {
@@ -142,20 +165,20 @@ export function stepBoss(state, w, e, t, dt, spawnMinion) {
   // 멀리 달아나 있으면 회복을 끊고 순간 도약
   const far = Math.hypot(p.x - e.x, p.y - e.y) > BOSS_TASKS.blink.range;
   e.farMs = far ? (e.farMs || 0) + dt : 0;
-  if (e.farMs >= BOSS_TASKS.blink.farMs && e.taskPhase === 'recover') { e.farMs = 0; e.task = 'blink'; beginWarn(state, w, e, def, t); }
+  if (e.farMs >= BOSS_TASKS.blink.farMs && e.taskPhase === 'recover') { e.farMs = 0; e.task = 'blink'; beginWarn(state, w, e, def, t,depth); }
   else if (t >= e.taskUntil) {
     if (e.taskPhase === 'open' || e.taskPhase === 'recover') {
-      const list = tasksOf(def, e.phaseNo || 0);
+      const list = tasksOf(def, e.phaseNo || 0,depth);
       e.task = list[e.taskIdx % list.length]; e.taskIdx += 1;
-      beginWarn(state, w, e, def, t);
-    } else if (e.taskPhase === 'warn') act(state, w, e, def, t, spawnMinion);
-    else if (e.taskPhase === 'act' && e.task === 'charge2' && !e.leg2) { e.leg2 = true; beginWarn(state, w, e, def, t); } // 두 번째 돌진
-    else if (e.taskPhase === 'act') { e.leg2 = false; e.taskPhase = 'recover'; e.taskUntil = t + recoverMs(def, e.phaseNo, e.task); }
+      beginWarn(state, w, e, def, t,depth);
+    } else if (e.taskPhase === 'warn') act(state, w, e, def, t, spawnMinion,depth);
+    else if (e.taskPhase === 'act' && e.task === 'charge2' && !e.leg2) { e.leg2 = true; beginWarn(state, w, e, def, t,depth); } // 두 번째 돌진
+    else if (e.taskPhase === 'act') { e.leg2 = false; e.taskPhase = 'recover'; e.taskUntil = t + recoverMs(def, e.phaseNo, e.task,depth); }
   }
   const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
   let vx = 0, vy = 0;
   const speed = def.speed * (isEnraged(def, e.phaseNo) ? BOSS_TIMING.enrageSpeed : 1), charging = e.taskPhase === 'act' && (e.task === 'charge' || e.task === 'charge2');
-  if (charging) { const T = BOSS_TASKS[e.task]; vx = e.aimX * T.speed; vy = e.aimY * T.speed; }
+  if (charging) { const T = taskStats(e.task,depth); vx = e.aimX * T.speed; vy = e.aimY * T.speed; }
   else if (e.taskPhase === 'act' && e.task === 'stalk') { vx = dx / d * speed * BOSS_TASKS.stalk.speedMul; vy = dy / d * speed * BOSS_TASKS.stalk.speedMul; }
   else if (e.taskPhase !== 'warn' && e.taskPhase !== 'act' && d > def.r + 40) { vx = dx / d * speed; vy = dy / d * speed; }
   e.x += vx * sec; e.y += vy * sec;

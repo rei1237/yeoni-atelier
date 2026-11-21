@@ -1,3 +1,6 @@
+import {deliverFarmOrder} from './farm-order.js';
+import {expandTerrace} from './terrace.js';
+import {repel} from './cafe-defense.js';
 import {prepareHostDemo} from './host-demo-roster.js';
 import {orderDelivery} from './delivery.js';
 import {cookTable} from './table-cooking.js';
@@ -39,10 +42,10 @@ import { startStage, holdConcert } from './fans.js';
 
 // 일시정지 중에도 받는 명령
 const ALLOWED_WHILE_PAUSED = new Set(['resume', 'pause', 'auto.toggle', 'automation.toggle', 'tutorial.seen']);
-// 배드 엔딩(가게를 내줌) 뒤에는 후일담 자유 영업이 없다: 결산 닫기·결말 기록만 받는다
-const AFTER_BAD_END = new Set(['story.seen', 'settlement.close', 'tutorial.seen', 'pause', 'resume']);
+// 실패 결말을 확인하고 자유 플레이를 선택하기까지 결산·기록만 받는다.
+const AFTER_BAD_END = new Set(['story.seen', 'settlement.close', 'tutorial.seen', 'pause', 'resume', 'postgame.open']);
 // 영업 중에만 의미가 있는 명령
-const SHIFT_ONLY = new Set(['order.table','order.quick', 'cook', 'cook.cancelNext', 'cook.cancel', 'serve', 'clean', 'nomination.accept', 'nomination.decline', 'nomination.propose', 'help.respond', 'counter.respond', 'fever.activate', 'stage.perform']);
+const SHIFT_ONLY = new Set(['order.table','order.quick', 'cook', 'cook.cancelNext', 'cook.cancel', 'serve', 'clean', 'nomination.accept', 'nomination.decline', 'nomination.propose', 'help.respond', 'counter.respond', 'fever.activate']);
 
 const FARM_ACTIONS = new Set(['farm.harvest','farm.plant','farm.water','farm.tend']);
 export const HELPERS = Object.freeze({neo:{tier:1,actions:['farm.water','farm.tend']},moka:{tier:2,actions:['farm.water','farm.tend']},yun:{tier:3,actions:['farm.harvest']}});
@@ -63,10 +66,14 @@ function execute(state, cmd) {
   if(state.interior.draft?.checkoutPreview&&!t?.startsWith('interior.')&&t!=='tutorial.seen')return {ok:false,reason:'계산대 미리보기를 적용하거나 취소한 뒤 이용해 주세요'};
   if(state.foodGifts?.job&&['shift.start','hunt.start','branch.switch','interior.begin','farm.plant','farm.water','farm.tend','farm.harvest','farm.careAll','farm.harvestAll','bond.talk'].includes(t))return {ok:false,reason:'진행 중인 여분 조리를 마치거나 취소해 주세요'};
   if (state.paused && !ALLOWED_WHILE_PAUSED.has(t) && !(t==='hunt.finish' && state.mode==='hunt' && state.hunt && state.hunt.status!=='running')) return { ok: false, reason: '일시정지 중입니다 — 계속하기를 눌러 주세요' };
-  if (state.calendar?.endingId === 'bad' && !AFTER_BAD_END.has(t)) return { ok: false, reason: '가게를 내준 뒤에는 영업할 수 없어요 · 새 게임이나 결말 다시 보기를 골라 주세요' };
+  if (state.calendar?.endingId === 'bad' && !state.calendar?.freePlay && !AFTER_BAD_END.has(t)) return { ok: false, reason: '결말을 확인하고 자유 플레이를 시작해 주세요' };
   if (SHIFT_ONLY.has(t) && state.mode !== 'shift') return { ok: false, reason: '정규 영업 중에만 할 수 있습니다' };
   if(t?.startsWith('grounds.'))return groundCommand(state,cmd);
   switch (t) {
+    case 'defense.repel': return repel(state,Number(cmd.lane));
+    case 'postgame.open':
+      if(!state.calendar?.ended||!state.ledger.story?.[`ending:${state.calendar.endingId}`])return {ok:false,reason:'결말을 본 뒤 자유 플레이를 열 수 있어요'};
+      state.calendar.freePlay=true;state.calendar.freePlayDay??=state.day;state.hostbar.open=true;return {ok:true};
     case 'remodel.buy':return buyRemodel(state,cmd.id);
     case 'remodel.apply':return applyRemodel(state,cmd.id);
     case 'yeoni.menu.register':return registerYeoniMenu(state,cmd.menuId);
@@ -108,15 +115,17 @@ function execute(state, cmd) {
     case 'help.respond': return nom.respondHelp(state, cmd.visitId, cmd.index, cmd.choice);
     case 'counter.respond': return respondDemand(state, cmd.visitId);
     case 'fever.activate': return nom.activateFever(state);
-    case 'stage.perform': return startStage(state);
+    case 'stage.perform': return startStage(state,cmd.songId);
+    case 'terrace.expand': return expandTerrace(state,cmd);
     case 'concert.hold': return holdConcert(state);
 
     case 'shop.deliver':return orderDelivery(state,cmd.items,cmd.requestId);
     case 'order.table':return cookTable(state,Number(cmd.no),cmd.timing);
     case 'shop.buy': return eco.buy(state, cmd.ingredientId, cmd.qty);
+    case 'farm.order': return deliverFarmOrder(state);
     case 'farm.plant': return farm.plant(state, cmd.cropId, cmd.index);
-    case 'farm.water': return farm.care(state, cmd.index, 'water');
-    case 'farm.tend': return farm.care(state, cmd.index, 'tend');
+    case 'farm.water': return farm.care(state, cmd.index, 'water',cmd.helperId==='neo'?'영냥이':undefined);
+    case 'farm.tend': return farm.care(state, cmd.index, 'tend',cmd.helperId==='neo'?'영냥이':undefined);
     case 'farm.careAll': return farm.careAll(state);
     case 'farm.harvestAll': return farm.harvestAll(state);
     case 'farm.harvest': return farm.harvest(state, cmd.index, cmd.cropInstanceId);
@@ -160,8 +169,10 @@ function execute(state, cmd) {
     case 'interior.apply': return interior.apply(state);
 
     case 'bond.talk': return bonds.talk(state, cmd.id, cmd.choiceId, cmd.token);
-    case 'workshop.quest':return workshopQuestAction(state,cmd.id,cmd.action);
+    case 'workshop.quest':return workshopQuestAction(state,cmd.id,cmd.action||cmd.mode);
     case 'yun.quest': return acceptYunQuest(state);
+    case 'armory.honey.buy': return armory.buyHoney(state);
+    case 'armory.honey.use': return armory.useHoney(state,cmd.who);
     case 'armory.enhance': return armory.enhance(state,cmd.who,cmd.id);
     case 'armory.buy': return armory.buySupply(state,cmd.id);
     case 'armory.learn': return armory.learnSkill(state,cmd.id);

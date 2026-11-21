@@ -45,3 +45,15 @@ body[data-mode=hunt] #topbar .hunt-full[aria-pressed=true]{background:#f0cf92;co
  body[data-mode=hunt] .toasts{top:84px}
 }
 .hunt-home .hunter-growth-card,.hunt-home .hunter-growth-card :is(b,p,span){color:#493444}.hunt-home .hunter-growth-card p{line-height:1.65}.hunt-home .hunter-select .hunter-locked b{color:#51464b}.hunt-home .close{color:#493444}
+
+/* 전장 HUD: 체력과 경험치를 먼저 읽고 화면은 최대한 넓게 남긴다. */
+body[data-mode=hunt] #topbar{background:#171c2c;border-bottom:2px solid #8f765d;gap:7px 12px;padding-block:8px}
+body[data-mode=hunt] .hunt-face{border-color:#d6bb83;background:#29283a}
+body[data-mode=hunt] .hunt-clock b{font-size:21px;font-weight:800;color:#fff1d1}
+body[data-mode=hunt] .hunt-vitals meter,body[data-mode=hunt] .hunt-vitals progress{height:10px;background:#0d111d;border:1px solid #74657a}
+body[data-mode=hunt] .hunt-health meter::-webkit-meter-optimum-value{background:#bd6070}
+body[data-mode=hunt] .hunt-health meter::-moz-meter-bar{background:#bd6070}
+body[data-mode=hunt] .hunt-vitals progress::-webkit-progress-value{background:#b59de2}
+body[data-mode=hunt] .hunt-vitals progress::-moz-progress-bar{background:#b59de2}
+body[data-mode=hunt] .hunt-wallet{color:#e9d9c3}
+@media(max-width:600px){body[data-mode=hunt] #topbar{padding-top:max(8px,env(safe-area-inset-top))}.hunt-identity>div{gap:2px}.hunt-vitals>div>div{margin-bottom:3px}.hunt-wallet{padding:0}}

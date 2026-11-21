@@ -1,5 +1,8 @@
 {
   "ready": [
+    "actors/neo@honey_velvet",
+    "portraits/neo@honey_velvet",
+    "wardrobe/neo@honey_velvet",
     "actors/yun",
     "actors/seohanbi",
     "actors/museong",
@@ -561,14 +564,18 @@
     "guides/tutorial_decorate",
     "guides/tutorial_outfits",
     "guides/tutorial_bonds",
-    "guides/tutorial_fortune"
+    "guides/tutorial_fortune",
+    "actors/neo_cat_farm",
+    "actors/yeoni_farm_v2",
+    "actors/yeoni_farm_front",
+    "ui/farm_delegate",
+    "ui/dest1nova_human",
+    "actors/bambi_carry_formal",
+    "actors/bambi_carry_moon",
+    "actors/bambi_carry_garden",
+    "actors/bambi_carry_swim"
   ],
   "hd": [
-    "assets/illustrated/actors/bambi@bambi_formal.webp",
-    "assets/illustrated/actors/bambi@bambi_garden.webp",
-    "assets/illustrated/actors/bambi@bambi_moon.webp",
-    "assets/illustrated/actors/bambi@bambi_swim.webp",
-    "assets/illustrated/actors/bambi_stage.webp",
     "assets/illustrated/actors/cheongtokki.webp",
     "assets/illustrated/actors/customer_elder.webp",
     "assets/illustrated/actors/customer_elder_seated.webp",
@@ -658,7 +665,16 @@
     "assets/illustrated/enemies/shade_blob.webp",
     "assets/illustrated/enemies/shade_hand.webp",
     "assets/illustrated/enemies/shade_wisp.webp",
-    "assets/illustrated/enemies/thorn.webp"
+    "assets/illustrated/enemies/thorn.webp",
+    "assets/illustrated/actors/bambi_stage_v2.webp",
+    "assets/illustrated/actors/bambi_formal_v2.webp",
+    "assets/illustrated/actors/bambi_moon_v2.webp",
+    "assets/illustrated/actors/bambi_garden_v2.webp",
+    "assets/illustrated/actors/bambi_swim_v2.webp",
+    "assets/illustrated/actors/bambi_carry_formal.webp",
+    "assets/illustrated/actors/bambi_carry_moon.webp",
+    "assets/illustrated/actors/bambi_carry_garden.webp",
+    "assets/illustrated/actors/bambi_carry_swim.webp"
   ],
   "ultra": [
     "assets/illustrated/actors/yeoni.webp",

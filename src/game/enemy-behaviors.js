@@ -5,7 +5,7 @@ const H=TEMP.HUNT;
 // 받는 피해 = 기본 × 단계·달 배율 × (1 − 수호부 피해 감소 w.guard). 보호막 소모품(shieldUntil)은 무적
 export function damageHunter(state,w,base,t){const h=state.hunt,p=w.player;if(t<p.hurtUntil||t<(h.shieldUntil||0))return false;if(h.hunterId==='yeoni_pig'&&h.kfp?.passives?.pollen&&t>=(h.kfp.pollenAt||0)){h.kfp.pollenAt=t+(12-1.5*(h.kfp.passives.pollen-1))*1000;p.guardAt=t;for(let i=0;i<w.enemies.count;i++){const e=w.enemies.items[i],dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<140&&!ENEMIES[e.type].boss){e.kx+=dx/d*180;e.ky+=dy/d*180;}}return false;}h.hp=Math.max(0,h.hp-Math.max(1,Math.round(Math.max(0,base*h.scale.dmg-(w.kfpArmor||0))*(1-Math.min(.8,(w.guard||0)+(w.kfpGuard||0))))));p.hurtUntil=t+H.HURT_IFRAME_MS;p.action='hurt';p.actionUntil=t+240;w.shakeUntil=t+160;if(w.guard)p.guardAt=t;emit('huntHurt',{hp:h.hp});return true;}
 export function addBattleFx(w,fx){if(w.fx.length>=40)w.fx.shift();w.fx.push(fx);}
-function shoot(w,e,t,def){const n=def.role==='fan'?3:1;for(let k=0;k<n&&w.hostile.length<48;k++){const a=Math.atan2(e.aimY,e.aimX)+(k-(n-1)/2)*.25;w.hostile.push({x:e.x,y:e.y,vx:Math.cos(a)*155,vy:Math.sin(a)*155,r:6,dmg:def.dmg*.7,until:t+3000});}emit('huntEnemyAttack',{kind:'shot'});}
+function shoot(w,e,t,def){const n=def.role==='fan'?3:Math.min(4,1+Math.floor((e.patternTier||0)/2));for(let k=0;k<n&&w.hostile.length<48;k++){const a=Math.atan2(e.aimY,e.aimX)+(k-(n-1)/2)*.25;w.hostile.push({x:e.x,y:e.y,vx:Math.cos(a)*155,vy:Math.sin(a)*155,r:6,dmg:def.dmg*(.7+(e.patternTier||0)*.08),until:t+3000});}emit('huntEnemyAttack',{kind:'shot'});}
 // 보스는 src/game/hunt-boss.js 가 움직인다(여기서는 건너뛴다)
 export function stepEnemyBehaviors(state,w,t,dt){
  const p=w.player,sec=dt/1000,decay=Math.exp(-8*sec),grid=new Map(),cell=60;
@@ -15,20 +15,23 @@ export function stepEnemyBehaviors(state,w,t,dt){
   if(t<(e.kfpStunUntil||0)){e.motionX=0;e.motionY=0;continue;}if(t<(e.kfpSlowUntil||0))sp*=1-e.kfpSlow;
   if(e.life>0){e.life-=dt;e.x+=e.vx*sec;e.y+=e.vy*sec;if(e.life<=0){w.enemies.release(i);continue;}}
   else {
+   const tier=e.patternTier||0;
    if(def.role==='bomber'){
-    if(e.rolePhase==='approach'&&d<110){e.rolePhase='fuse';e.roleUntil=t+1100;e.warningR=92;}
-    if(e.rolePhase==='fuse'){planted=true;if(t>=e.roleUntil){addBattleFx(w,{kind:'burst',x:e.x,y:e.y,r:92,at:t,until:t+380});if(d<92+14)damageHunter(state,w,def.dmg,t);emit('huntEnemyAttack',{kind:'burst'});w.enemies.release(i);continue;}}
+    const radius=92+tier*8;
+    if(e.rolePhase==='approach'&&d<110+tier*12){e.rolePhase='fuse';e.roleUntil=t+Math.max(650,1100-tier*70);e.warningR=radius;}
+    if(e.rolePhase==='fuse'){planted=true;if(t>=e.roleUntil){addBattleFx(w,{kind:'burst',x:e.x,y:e.y,r:radius,at:t,until:t+380});if(d<radius+14)damageHunter(state,w,def.dmg*(1+tier*.1),t);emit('huntEnemyAttack',{kind:'burst'});w.enemies.release(i);continue;}}
    }else if(def.role==='dash'){
-    if(e.rolePhase==='approach'&&d<230&&t>=e.nextAttack){e.rolePhase='warning';e.roleUntil=t+750;e.aimX=mx;e.aimY=my;}
-    if(e.rolePhase==='warning'){planted=true;if(t>=e.roleUntil){e.rolePhase='dash';e.roleUntil=t+420;}}
-    else if(e.rolePhase==='dash'){mx=e.aimX;my=e.aimY;sp=245;if(t>=e.roleUntil){e.rolePhase='approach';e.nextAttack=t+2400;}}
+    if(e.rolePhase==='approach'&&d<230+tier*18&&t>=e.nextAttack){e.rolePhase='warning';e.roleUntil=t+750;e.aimX=mx;e.aimY=my;}
+    if(e.rolePhase==='warning'){planted=true;if(t>=e.roleUntil){e.rolePhase='dash';e.roleUntil=t+420+tier*35;}}
+    else if(e.rolePhase==='dash'){mx=e.aimX;my=e.aimY;sp=245+tier*24;if(t>=e.roleUntil){e.rolePhase='approach';e.nextAttack=t+Math.max(1000,2400-tier*170);}}
    }else if(['ranged','fan'].includes(def.role)){
     if(d<150){mx=-mx;my=-my;}else if(d<280){mx*=.15;my*=.15;}
     if(e.rolePhase==='warning'){planted=true;if(t>=e.roleUntil){shoot(w,e,t,def);e.rolePhase='approach';e.nextAttack=t+3600;}}
-    else if(d<350&&t>=e.nextAttack){e.rolePhase='warning';e.roleUntil=t+850;e.aimX=dx/d;e.aimY=dy/d;}
+    else if(d<350+tier*20&&t>=e.nextAttack){e.rolePhase='warning';e.roleUntil=t+Math.max(620,850-tier*35);e.aimX=dx/d;e.aimY=dy/d;}
    }else if(def.role==='slam'){
-    if(e.rolePhase==='approach'&&d<100&&t>=e.nextAttack){e.rolePhase='warning';e.roleUntil=t+950;e.warningR=95;}
-    if(e.rolePhase==='warning'){planted=true;if(t>=e.roleUntil){if(d<95+14)damageHunter(state,w,def.dmg*1.5,t);addBattleFx(w,{kind:'burst',x:e.x,y:e.y,r:95,at:t,until:t+300});e.rolePhase='approach';e.nextAttack=t+2300;}}
+    const radius=95+tier*7;
+    if(e.rolePhase==='approach'&&d<100+tier*10&&t>=e.nextAttack){e.rolePhase='warning';e.roleUntil=t+Math.max(650,950-tier*45);e.warningR=radius;}
+    if(e.rolePhase==='warning'){planted=true;if(t>=e.roleUntil){if(d<radius+14)damageHunter(state,w,def.dmg*(1.5+tier*.12),t);addBattleFx(w,{kind:'burst',x:e.x,y:e.y,r:radius,at:t,until:t+300});e.rolePhase='approach';e.nextAttack=t+Math.max(1000,2300-tier*150);}}
    }
    if(def.zigzag&&!planted){const z=Math.sin(t/520+e.phase)*.48,nx=mx-my*z,ny=my+mx*z,n=Math.hypot(nx,ny)||1;mx=nx/n;my=ny/n;}
    const blend=1-Math.exp(-12*sec);e.motionX+=(mx*sp-e.motionX)*blend;e.motionY+=(my*sp-e.motionY)*blend;
