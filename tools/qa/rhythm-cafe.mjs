@@ -47,7 +47,7 @@ try{
   await page.screenshot({path:path.join(out,'integrated-completion.png')});
   await resume();await page.locator('.rh-result').waitFor();
   assert.deepEqual(await page.evaluate(()=>window.__yeoni.state.activity.receipt),trace.receipt);
-  await rhythm('exit').click();await page.locator('.activity-board').first().waitFor();
+  await page.locator('.rh-result [data-rhythm="exit"]').click();await page.locator('.activity-board').first().waitFor();
   assert.equal(await page.evaluate(()=>window.__yeoni.state.gold),initial+trace.receipt.gold);
   assert.deepEqual(trace.errors,[]);trace.reload=true;
 }finally{
