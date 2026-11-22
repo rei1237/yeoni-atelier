@@ -6,11 +6,11 @@ import {getHuntWorld,spawnEnemy,mods,weaponStats,describeOption} from '../src/ga
 import {serialize,deserialize} from '../src/core/save.js';
 import {WEAPONS} from '../src/data/hunt-kit.js';
 
-test('기존 자석 수염 레벨은 달빛 낙뢰로 이어지고 실제로 주변 적을 공격한다',()=>{
+test('기존 자석 수염 레벨은 월광 파동로 이어지고 실제로 주변 적을 공격한다',()=>{
  let s=createGame();s.huntUnlocked=true;s.hunter.maxStage=7;s.armory.skills.whisker=1;assert.ok(dispatch(s,{type:'hunt.start'}).ok);s.hunt.weapons=[];s.hunt.passives={whisker:2};
- s=deserialize(serialize(s)).state;assert.equal(s.hunt.passives.whisker,2);assert.match(describeOption(s.hunt,{kind:'passive',id:'whisker'}).name,/달빛 낙뢰/);dispatch(s,{type:'resume'});
+ s=deserialize(serialize(s)).state;assert.equal(s.hunt.passives.whisker,2);assert.match(describeOption(s.hunt,{kind:'passive',id:'whisker'}).name,/월광 파동/);dispatch(s,{type:'resume'});
  const w=getHuntWorld(s),e=spawnEnemy(s,w,'shade_hand',w.player.x+100,w.player.y);e.hp=e.maxHp=10000;e.speed=0;
- for(let i=0;i<20&&e.hp===10000;i++)tick(s,50);assert.ok(e.hp<10000,'낙뢰가 실제 피해를 준다');const after=e.hp;
+ for(let i=0;i<20&&e.hp===10000;i++)tick(s,50);assert.ok(e.hp<10000,'월광 파동이 실제 피해를 준다');const after=e.hp;
  for(let i=0;i<30;i++)tick(s,50);assert.equal(e.hp,after,'발동 대기시간 동안 중복 피해가 없다');
 });
 

@@ -22,9 +22,10 @@ test('첫날 세 번 조리, 중복·실패·취소 무경험치, 행동력과 �
  assert.equal(cook(s,'cancel').ok,false);assert.ok(run(s,'gift.cancel',{id:first.jobId}).ok);assert.equal(s.ap.left,3);assert.equal(s.stock.bean,stock);assert.equal(s.yeoniGrowth.xp,0);
  assert.equal(run(s,'gift.cancel',{id:first.jobId}).ok,false);
  for(let i=0;i<3;i++){assert.ok(cook(s,'cook'+i).ok);if(i===0){tick(s,5000);s=deserialize(serialize(s)).state;}tick(s,20000);}
- assert.equal(s.ap.left,0);assert.equal(s.yeoniGrowth.xp,36);assert.equal(s.foodGifts.items.length,3);assert.equal(s.stock.bean,stock-3);assert.equal(yeoniProgress(s).level,2);
+ assert.equal(s.ap.left,1);assert.equal(s.yeoniGrowth.xp,36);assert.equal(s.foodGifts.items.length,3);assert.equal(s.stock.bean,stock-3);assert.equal(yeoniProgress(s).level,2);
+ assert.ok(cook(s,'levelup-ap').ok);tick(s,20000);assert.equal(s.ap.left,0);
  const before=serialize(s);assert.equal(cook(s,'empty').ok,false);tick(s,60000);assert.equal(serialize(s),before);
- const saved=deserialize(serialize(s)).state;assert.equal(saved.yeoniGrowth.xp,36);assert.equal(saved.foodGifts.items.length,3);
+ const saved=deserialize(serialize(s)).state;assert.equal(saved.yeoniGrowth.xp,48);assert.equal(saved.foodGifts.items.length,4);
 });
 test('직접 농장·대화·선물의 성공만 성장하고 대행과 재실행은 제외',()=>{
  const s=createGame();s.ledger.story.m1=true;
@@ -40,9 +41,9 @@ test('직접 농장·대화·선물의 성공만 성장하고 대행과 재실�
 test('레벨별 효과·칭호 잠금·선택·행동력은 상한과 저장을 지킨다',()=>{
  let s=createGame();const base=maxActionPoints(s);assert.equal(run(s,'yeoni.title',{id:'master'}).ok,false);
  s.yeoniGrowth={xp:yeoniThreshold(25),counts:{cook:10,farm:20,bond:15},title:'beginner'};
- assert.equal(yeoniTitles(s).length,6);assert.ok(run(s,'yeoni.title',{id:'master'}).ok);assert.equal(maxActionPoints(s),base+2);assert.equal(s.ap.left,3);
+ assert.equal(yeoniTitles(s).length,6);assert.ok(run(s,'yeoni.title',{id:'master'}).ok);assert.equal(maxActionPoints(s),base+24);assert.equal(s.ap.left,3);
  const slow=createGame();cook(slow,'slow');cook(s,'fast');assert.equal(s.foodGifts.job.durationMs,Math.round(slow.foodGifts.job.durationMs*.8),'선물 요리 시간은 레벨마다 줄고 −20%에서 멈춘다');
- s=deserialize(serialize(s)).state;assert.equal(s.yeoniGrowth.title,'master');s.yeoniGrowth.xp=1e9;assert.equal(yeoniProgress(s).level,50);assert.deepEqual(yeoniEffects(s),{revenue:.25,cookSpeed:.2,checkout:.4,patience:.2,review:.4,ap:2});
+ s=deserialize(serialize(s)).state;assert.equal(s.yeoniGrowth.title,'master');s.yeoniGrowth.xp=1e9;assert.equal(yeoniProgress(s).level,50);assert.deepEqual(yeoniEffects(s),{revenue:.25,cookSpeed:.2,checkout:.4,patience:.2,review:.4,ap:49});
 });
 test('성장 매출은 실제 주문 서빙 원장에 한 번만 반영한다',()=>{
  function revenue(level){const s=quietShift({neoDayOff:true}),g=seat(s,{kind:'regular'});s.yeoniGrowth.xp=yeoniThreshold(level);s.customers[g.cid].state='waiting_food';const o=placeOrder(s,s.visits[g.vid],'americano');run(s,'order.quick',{orderId:o.id,timing:50});tick(s,10000);const item=s.tray.find(i=>i?.orderId===o.id);assert.ok(run(s,'serve',{itemId:item.id,tableNo:g.tableNo}).ok);tick(s,14000);const result=s.ledger.sales[o.id];assert.ok(result>0);assert.equal(run(s,'serve',{itemId:item.id,tableNo:g.tableNo}).ok,false);assert.equal(s.ledger.sales[o.id],result);return result;}

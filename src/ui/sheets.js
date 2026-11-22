@@ -24,7 +24,6 @@ import {cafeCapacity} from '../game/capacity.js';
 import {groundsSheet} from './grounds.js';
 import {branchesSheet} from './branches.js';
 import {areaAvailable,branchLock} from '../game/branches.js';
-import {HELPERS,helperAvailable} from '../game/engine.js';
 import {maxActionPoints} from '../game/calendar.js';
 import {craftingSheet} from './crafting.js';
 import {creditView,exchangeRate} from '../game/finance.js';
@@ -64,7 +63,7 @@ import { describeOption, huntCheck, CHEST_WHEEL, CHEST_FALLBACK } from '../game/
 import { HANBI_STAGES } from '../data/hunt-stages.js';
 import { hiddenGuestQuest } from '../game/hidden-guest.js';
 import { survivalReward } from '../game/hunt-rewards.js';
-import { BONDS, BOND_IDS, COMMON_GIFT, ARCANA, MAX_RANK, bondRank, bondReady, rankWaits, perkTier, withWa } from '../data/bonds.js';
+import { BONDS, BOND_IDS, COMMON_GIFT, ARCANA, MAX_RANK, bondRank, bondReady, rankWaits, withWa } from '../data/bonds.js';
 import { SPEAKERS } from '../story/prologue.js';
 import { townCheck, nextExpansion, areaPrice, decorPrice } from '../game/town.js';
 import { placeLock, PLACE_NAMES, bondOpen, bondMasked, bondName } from '../game/unlocks.js';
@@ -82,15 +81,7 @@ const head = title => `<h2>${title}${btn({ action: 'sheet.close', cls: 'close gh
 const serviceBanner = (key, name, title, line) => `<section class="service-banner" style="${assetStyle(`services/${key}`)}"><div><h3>${esc(title)}</h3><p>${esc(line)}</p></div></section>`;
 const bar = (pct, cls = '') => `<span class="bar" aria-hidden="true"><i class="${cls}" style="width:${Math.max(0, Math.min(100, pct))}%"></i></span>`;
 
-export function sheetHtml(state,ui){
- const html=sheetBody(state,ui);
- if(state?.mode!=='prep'||ui.sheet?.kind!=='farm')return html;
- const helpers=Object.keys(HELPERS).filter(id=>state.roster[id]&&perkTier(state,id)>=HELPERS[id].tier);
- if(!helpers.length)return html;
- const helperPanel=`<section class="farm-helper-pick"><h3>이번 밭일, 한 번만 도와줘</h3><p>일손을 고른 뒤 밭의 작업 버튼을 눌러 주세요.</p>${helpers.map(id=>btn({action:'world.delegate',args:{id},disabled:!!state.ap.delegated?.[id],pressed:ui.delegate===id,cls:'farm-helper-button',label:`${assetIcon(id==='neo'?'ui/farm_delegate':'portraits/'+id)}<span><b>${id==='neo'?'영냥이':BONDS[id].name} ${state.ap.delegated?.[id]?'대행 완료':ui.delegate===id?'선택 중':'도움받기'}</b><small>${id==='yun'?'수확':'물주기 또는 돌보기'} 한 번${id==='neo'?' · 이번 순 사냥 불가':''}</small></span>`})).join('')}</section>`;
- return html.replace(`</div>${neoFarmRow(state)}`,`</div>${helperPanel}${neoFarmRow(state)}`);
-}
-function sheetBody(state, ui) {
+export function sheetHtml(state, ui) {
   const s = ui.sheet;
   if (!state || !s) return '';
   switch (s.kind) {

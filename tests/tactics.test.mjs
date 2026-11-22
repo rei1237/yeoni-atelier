@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGame} from '../src/game/state.js';
+import {tacticsCommand,stepBattle,advanceBattle,canDeploy,covers} from '../src/game/tactics.js';
+import {MAPS,terrain,ENEMIES,PIECES} from '../src/data/tactics.js';
+import {serialize,deserialize} from '../src/core/save.js';
+function setup(level=1){
+ const s=createGame({dev:true});s.activity={kind:'defense',id:'qa'};s.defenseProgress={highest:level-1};
+ const cmd=(op,args={})=>tacticsCommand(s,{type:'tactics.'+op,sessionId:'qa',runId:s.activity.battle?.runId,...args});
+ assert.ok(cmd('prepare',{level,map:'cafe'}).ok);
+ return {s,b:s.activity.battle,cmd};
+}
+test('새 게임의 잠금·방향·DP·중복 확정·환급과 재배치',()=>{
+ const {s,b,cmd}=setup();
+ assert.deepEqual(b.roster,['neo','luna','barrier','lantern','bell']);
+ const cell={id:'neo',x:1,y:0,dir:'south'};assert.ok(canDeploy(b,'neo',1,0).ok);assert.equal(b.dp,13);
+ assert.ok(!cmd('place',{...cell,dir:'diagonal'}).ok);
+ assert.ok(cmd('place',cell).ok);assert.equal(b.dp,6);assert.ok(!cmd('place',cell).ok);assert.equal(b.dp,6);
+ assert.ok(cmd('retreat',{uid:b.units[0].uid}).ok);assert.equal(b.dp,9);assert.ok(!cmd('place',cell).ok);
+ cmd('launch');for(let i=0;i<56;i++)cmd('tick',{ms:100});
+ assert.ok(cmd('place',cell).ok);assert.ok(b.dp>=0);assert.equal(s.gold,createGame().gold);
+});
+test('전장 경로는 연결되고 준비 타일과 고지가 분리된다',()=>{
+ for(const [id,m] of Object.entries(MAPS))for(const r of m.routes){
+   assert.equal(terrain(id,r[0].x,r[0].y),'entry');
+   assert.equal(terrain(id,r.at(-1).x,r.at(-1).y),'exit');
+   for(let i=1;i<r.length;i++)assert.equal(Math.abs(r[i].x-r[i-1].x)+Math.abs(r[i].y-r[i-1].y),1);
+   for(const p of m.high)assert.equal(terrain(id,p.x,p.y),'high');
+ }
+ assert.ok(covers({x:2,y:2},{x:2,y:0},2,'north'));assert.ok(!covers({x:2,y:2},{x:2,y:3},2,'north'));
+});
+test('투사체는 사라진 표적을 재조준하지 않고 소환 예약과 웨이브 공백은 전투를 유지한다',()=>{
+ const {b,cmd}=setup();cmd('launch');b.schedule=[{at:1,id:'shambler',wave:1,lane:0},{at:30,id:'splitter',wave:2,lane:0}];stepBattle(b);
+ b.shots.push({kind:'bolt',target:999,from:{x:1,y:1},to:{x:0,y:0},at:2,power:999,radius:0});
+ const hp=b.enemies[0].hp;stepBattle(b);assert.equal(b.enemies[0].hp,hp);b.enemies[0].hp=0;stepBattle(b);assert.equal(b.phase,'fighting');
+ while(b.turn<30)stepBattle(b);b.enemies[0].hp=0;stepBattle(b);assert.equal(b.summons.length,3);assert.equal(b.phase,'fighting');
+ while(b.turn<40)stepBattle(b);assert.equal(b.enemies.length,3);
+});
+test('저지 한도 초과와 퇴각·사망 시 연결 해제',()=>{
+ for(const death of [false,true]){
+   const {b,cmd}=setup();cmd('place',{id:'barrier',x:0,y:1,dir:'north'});cmd('launch');b.schedule=Array.from({length:3},()=>({at:1,id:'shambler',wave:1,lane:0}));
+   while(b.turn<11)stepBattle(b);const u=b.units[0];assert.equal(b.enemies.filter(e=>e.blockedBy===u.uid).length,2);assert.equal(b.metrics.overflows,1);
+   if(death){u.hp=1;b.enemies[0].nextAttack=b.turn;stepBattle(b);}else cmd('retreat',{uid:u.uid});
+   assert.ok(b.enemies.every(e=>!e.blockedBy));assert.equal(b.phase,'fighting');assert.ok(cmd('place',{id:'lantern',x:1,y:0,dir:'north'}).ok);
+ }
+});
+test('동시 마지막 처치·기지 소진은 패배, 반복 정산에도 승리 지급 없음',()=>{
+ const {s,b,cmd}=setup();cmd('launch');b.schedule=[0,1].map(()=>({at:1,id:'runner',lane:0,wave:1}));stepBattle(b);
+ b.enemies[0].hp=0;b.enemies[1].index=MAPS.cafe.routes[0].length-1;b.enemies[1].nextMove=0;b.gate=1;const gold=s.gold;
+ cmd('tick',{ms:100});assert.equal(b.phase,'result');assert.equal(b.won,false);assert.equal(b.receipt.gold,0);
+ assert.ok(cmd('settle').duplicate);assert.equal(s.gold,gold);
+});
+test('한 번 지급되는 첫 승리·매번 기본 G·레벨 고정·무보상 개발실',()=>{
+ const {s,cmd}=setup();
+ for(const [i,practice] of [false,false,true].entries()){
+   if(i)assert.ok(cmd('prepare',{level:1,map:'cafe',practice}).ok);
+   const b=s.activity.battle;cmd('launch');b.schedule=[];const gold=s.gold;cmd('tick',{ms:100});
+   assert.equal(b.receipt.sessionId,'qa');assert.equal(b.receipt.base,practice?0:185);assert.equal(b.receipt.first>0,i===0);
+   cmd('settle');assert.equal(s.gold,gold+b.receipt.gold);assert.equal(s.defenseProgress.highest,1);
+ }
+});
+test('강화 연타·세션 위조·저장 복원과 1배 2배 동일 틱',()=>{
+ const {s,b,cmd}=setup();s.gold=1000;
+ assert.ok(cmd('upgrade',{id:'neo',rank:1}).ok);assert.ok(cmd('upgrade',{id:'neo',rank:1}).duplicate);assert.equal(s.gold,580);
+ assert.ok(cmd('specialize',{id:'neo',branch:1}).ok);assert.equal(s.gold,580);
+ assert.ok(!tacticsCommand(s,{type:'tactics.prepare',sessionId:'old',map:'cafe',level:1}).ok);
+ cmd('launch');const b2=structuredClone(b);b2.speed=2;advanceBattle(b,6000);advanceBattle(b2,3000);b2.speed=1;assert.deepEqual(b,b2);
+ const loaded=deserialize(serialize(s)).state;assert.equal(loaded.activity.battle.paused,true);assert.equal(loaded.activity.battle.turn,b.turn);
+ const old=b.turn;cmd('pause',{on:true});advanceBattle(b,500);assert.equal(b.turn,old);
+});
+
+test('1~20 단계 보상 단조 증가, 레벨 재선택 시 성장에 독립인 적 HP',()=>{
+  let last=0;
+  for(let level=1;level<=20;level++){
+    const {s,b,cmd}=setup(level);
+    cmd('launch');while(!b.enemies.length)stepBattle(b);
+    const hp=b.enemies[0].hp;b.enemies=[];b.nextSpawn=b.schedule.length;cmd('tick',{ms:100});
+    assert.ok(b.receipt.base>last);last=b.receipt.base;assert.equal(s.defenseProgress.highest,level);
+    s.defenseProgress.training.neo={rank:4,branch:1};
+    assert.ok(cmd('prepare',{level,map:'cafe'}).ok);const replay=s.activity.battle;cmd('launch');while(!replay.enemies.length)stepBattle(replay);
+    assert.equal(replay.enemies[0].hp,hp);
+  }
+});

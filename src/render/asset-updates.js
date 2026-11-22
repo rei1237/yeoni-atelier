@@ -10204,8 +10204,6 @@ for(const style of ['moon','garden','swim']){
 ASSET_UPDATES.talking.bambi={...ASSET_UPDATES.talking.bambi,path:'assets/illustrated/talking/bambi_v2.webp'};
 ASSET_UPDATES.badges.bambi={...ASSET_UPDATES.badges.bambi,path:'assets/illustrated/badges/bambi_v2.webp'};
 ASSET_UPDATES.ui.dest1nova_human={kind:'ui',label:'데스티노바 인간형 단체 표지',path:'assets/illustrated/ui/dest1nova_human_v2.webp',dimensions:[960,960],opaque:true};
-// 11-15 연꽃 딸기 단계 원본에서 첫 프레임(y=0..127)만 잘라 투명 정사각형 PNG로 사용한다.
-for(const i of [0,1,2]) ASSET_UPDATES.crops[`berry-${i}`].path=`assets/illustrated/crops/berry-${i}-crop.png`;
 for(const style of ['formal','moon','garden','swim']){
  const key='bambi_carry_'+style;
  const base=ASSET_UPDATES.actors['bambi@bambi_formal'];

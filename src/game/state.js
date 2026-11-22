@@ -11,7 +11,7 @@ import { START_OUTFITS, OUTFIT_WEARERS } from '../data/outfits.js';
 import { newFarm } from '../data/farm.js';
 import { withHikeStats } from './creditor.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export function createGame({ dev = false, seed = 20261025 } = {}) {
   const learned = {};
@@ -34,6 +34,7 @@ export function createGame({ dev = false, seed = 20261025 } = {}) {
     resting: {},           // 이번 영업을 쉬는 직원(한계·휴무). 결산 때 풀린다
     dayOff: {},            // 다음 영업을 쉬게 한 직원(준비 중 지정)
     shift: null,
+    activity: null,
     lastSettlement: null,
     reputation:25,
     gold: TEMP.START_GOLD,

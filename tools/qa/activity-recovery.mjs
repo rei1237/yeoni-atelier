@@ -1,0 +1,52 @@
+import {createRequire} from 'node:module';
+import {writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
+const origin=process.env.ATELIER_PREVIEW||'http://127.0.0.1:5280';
+if(!['localhost','127.0.0.1'].includes(new URL(origin).hostname))throw Error('로컬 전용');
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
+const seen={},exceptions=[];
+const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+const page=await context.newPage();page.on('pageerror',e=>exceptions.push(e.message));
+const url=origin+'/?dev=1',act=k=>page.locator('[data-action="'+k+'"]:visible').first();
+const ready=()=>page.waitForFunction(()=>window.__yeoni?.state);
+try{
+ await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__yeoni);
+ await page.evaluate(async()=>{
+   const {createGame}=await import('/src/game/state.js'),{dispatch,tick}=await import('/src/game/engine.js');
+   const {GUIDES}=await import('/src/ui/tutorials.js'),{serialize,SAVE_KEYS}=await import('/src/core/save.js');
+   const {spawnCustomer,placeOrder}=await import('/src/game/cafe.js');
+   const s=createGame({dev:true,seed:130});s.tutorials=Object.fromEntries(Object.keys(GUIDES).map(k=>[k,true]));
+   dispatch(s,{type:'shift.start'});const guest=spawnCustomer(s,{kind:'regular'});
+   for(let i=0;i<500&&s.customers[guest.id].state==='entering';i++)tick(s,100);
+   const visit=s.visits[guest.visitId];placeOrder(s,visit,'americano');placeOrder(s,visit,'fortune_latte');
+   localStorage.setItem(SAVE_KEYS.dev,serialize(s));
+ });
+ await page.reload({waitUntil:'domcontentloaded'});await act('game.continue').click();await ready();
+ const other=await context.newPage();await other.goto(url,{waitUntil:'domcontentloaded'});
+ await other.locator('[data-action="game.continue"]').click();await other.waitForFunction(()=>document.querySelector('#toasts')?.textContent.includes('다른 탭'));
+ assert.equal(await other.evaluate(()=>window.__yeoni.state),null);await other.close();seen.exclusiveTab=true;
+ if(await act('resume').count())await act('resume').click();
+ await act('activities.defense').click();await page.locator('[data-tac="prepare"]').click();
+ await page.locator('[data-tac="launch"]').click();
+ const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('yeoni-atelier.dev-save.v1')));
+ const snapshot=s=>JSON.stringify([s.shift,s.customers,s.orders,s.visits,s.stock,s.stations,s.ap,s.day]);
+ const initial=await stored(),run=initial.activity.battle.runId;
+ assert.ok(Object.values(initial.visits).some(v=>v.orderIds?.length>=2));
+ await page.reload({waitUntil:'domcontentloaded'});await act('game.continue').click();await ready();
+ await page.locator('[data-tac="pause"]').waitFor();
+ const restored=await stored();assert.equal(restored.activity.battle.runId,run);assert.equal(restored.activity.battle.paused,true);
+ assert.equal(snapshot(restored),snapshot(initial));seen.defenseReload=true;
+ await page.locator('[data-tac="exit"]').click();await page.locator('[data-tac="leave"]').click();
+ await act('activities.performance').click();await page.locator('[data-rhythm="exit"]').waitFor();
+ const before=await stored();
+ await page.reload({waitUntil:'domcontentloaded'});await act('game.continue').click();await ready();
+ const after=await stored();assert.equal(after.activity,null);assert.equal(before.gold,after.gold);assert.equal(snapshot(after),snapshot(before));
+ seen.unfinishedShowRestoresCafe=true;
+ assert.deepEqual(exceptions,[]);seen.exceptions=exceptions;
+}finally{
+ await browser.close();
+ if(process.env.ATELIER_QA_DIR)await writeFile(path.join(process.env.ATELIER_QA_DIR,'recovery.json'),JSON.stringify(seen,null,2));
+}
+console.log(seen);

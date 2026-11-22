@@ -37,3 +37,14 @@ test('단일 농장 대행도 영냥이 모션이며 비용과 사냥 제한은 
  assert.equal(dispatch(s,{type:'farm.tend',index:0,helperId:'neo'}).ok,false);
  assert.match(neoFarmRow(createGame()),/aria-disabled="true"/);
 });
+
+test('게임방 농장을 다시 열면 영입한 일손 선택과 농장 액션을 함께 표시한다',async()=>{
+ const {createLocalRoom}=await import('../src/game/local-room.js');
+ const {sheetHtml}=await import('../src/ui/sheets.js');
+ const state=deserialize(serialize(createLocalRoom('farm'))).state;
+ const html=sheetHtml(state,{sheet:{kind:'farm'}});
+ assert.match(html,/class="farm-helper-pick"/);
+ assert.match(html,/data-action="world.delegate"/);
+ assert.match(html,/data-action="farm.plant"/);
+ assert.equal((html.match(/id="farm-assistant-title"/g)||[]).length,1);
+});

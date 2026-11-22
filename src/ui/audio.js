@@ -23,8 +23,10 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch
 export function trackForScene(scene){return ({title:'destinycafe-02',world:'meditation-01',hunt:'battle',huntDeep:'lion',huntBoss:'boss',huntResult:'dream',huntPrep:'strategy',farm:'dream',story:'dream',outfits:'lion',fever:'opening'}[scene]||'cafe');}
 function selected(){return activeTrack()==='auto'?(cafeScene()?CAFE_PLAYLIST[cafeIndex]:scene==='story'&&storyTrack?storyTrack:trackForScene(scene)):activeTrack();}
 export function setStoryAudio(track){const next=TRACKS[track]?track:null;if(storyTrack!==next){storyTrack=next;sync();}}
+let activityAudio = false;
+export function reserveActivityAudio(on){activityAudio=on;sync();}
 function sync(){
- if(!settings.music||!unlocked||document.hidden||(stageTrack&&stagePaused)){player.pause();pending=false;playGeneration++;return;}
+ if(activityAudio||!settings.music||!unlocked||document.hidden||(stageTrack&&stagePaused)){player.pause();pending=false;playGeneration++;return;}
  const id=TRACKS[selected()]?selected():'cafe';
  if(current!==id){player.pause();player.src=TRACKS[id].url;current=id;error='';pending=false;lastFailed='';playGeneration++;}
  player.loop=activeTrack()==='auto'?!cafeScene():settings.repeat==='one';

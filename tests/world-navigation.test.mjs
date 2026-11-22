@@ -25,3 +25,12 @@ test('무성 상점은 첫해 5월부터 열리고 기존 가구는 그대로 �
  assert.equal(dispatch(s,{type:'town.visit',place:'expand'}).ok,false);assert.equal(dispatch(s,{type:'world.arrive',place:'expand'}).ok,false);assert.deepEqual(s.interior.furniture,original);assert.equal(s.gold,gold);
  s.day=9;assert.equal(dispatch(s,{type:'town.visit',place:'expand'}).ok,true);assert.equal(dispatch(s,{type:'expand.decor',defId:'plant'}).ok,true);
 });
+
+test('이전 이동 응답이 늦게 와도 최근 도착 위치와 원장을 유지한다',()=>{
+ const s=createGame();
+ const go=(place,sequence)=>dispatch(s,{type:'world.arrive',place,sequence,requestId:'trip-'+sequence});
+ assert.ok(go('moka',1).ok);assert.ok(go('atelier',2).ok);
+ const checkpoint=serialize(s);
+ assert.equal(go('moka',1).duplicate,true);assert.equal(go('atelier',2).duplicate,true);
+ assert.equal(serialize(s),checkpoint);
+});

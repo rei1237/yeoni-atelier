@@ -49,7 +49,7 @@ test('윤달 공방은 강화·기술 해금·상한 연구에 월정석을 쓰�
  assert.equal(upgradeCost(s,'neo','power'),45);assert.equal(upgradeCost(s,'neo','vitality'),35);assert.equal(upgradeCost(s,'neo','stride'),40);
  assert.equal(techNext(s,'forge').currency,'moonstone');assert.equal(techNext(s,'charm').currency,'moonstone');
  let moon=s.moonstone,gold=s.gold;assert.ok(dispatch(s,{type:'armory.learn',id:'crescent'}).ok);assert.equal(s.moonstone,moon-skillMoonstoneCost('crescent'));assert.equal(s.gold,gold);
- gold=s.gold;assert.ok(dispatch(s,{type:'gear.buy',id:'crescent_wand'}).ok);assert.equal(s.gold,gold-GEAR.crescent_wand.cost.gold);assert.equal(s.moonstone,moon);
+ moon=s.moonstone;gold=s.gold;assert.ok(dispatch(s,{type:'gear.buy',id:'crescent_wand'}).ok);assert.equal(s.gold,gold-GEAR.crescent_wand.cost.gold);assert.equal(s.moonstone,moon);
  assert.ok(dispatch(s,{type:'armory.tech',line:'forge'}).ok);assert.ok(dispatch(s,{type:'armory.tech',line:'forge'}).ok);moon=s.moonstone;gold=s.gold;
  assert.ok(dispatch(s,{type:'armory.tech',line:'evo',id:'crescent'}).ok);assert.equal(s.gold,gold);assert.equal(s.moonstone,moon-TEMP.HUNT_SKILLS.TECH.evo.cost[0]);
  const html=armorySheet(s,{armoryTab:'upgrade'});assert.match(html,/달빛 발걸음/);assert.doesNotMatch(html,/월광 수집기/);

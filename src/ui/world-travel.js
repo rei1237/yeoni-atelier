@@ -8,7 +8,7 @@ export function createTrip(id,points){
 export function advanceTrip(trip,ms,instant=false){
  if(!trip||trip.complete)return null;
  // TEMP: 전체 경로를 최대 3.2초, 짧은 길은 약 1초에 걷는다.
- const speed=trip.native?180:Math.max(24,trip.total/3.2);
+ const speed=trip.native?(trip.durationMs?trip.total*1000/trip.durationMs:180):Math.max(24,trip.total/3.2);
  trip.distance=Math.min(trip.total,trip.distance+(instant?trip.total:Math.max(0,Math.min(ms,100))*speed/1000));
  let left=trip.distance,index=0;
  while(index<trip.lengths.length-1&&left>=trip.lengths[index])left-=trip.lengths[index++];

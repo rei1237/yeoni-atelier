@@ -1,4 +1,4 @@
-import {defenseEligible} from '../game/cafe-defense.js';
+import {activityBoard,wallNotices} from './cafe-activity-board.js';
 import {defenseHud} from './cafe-defense.js';
 import {NOTEBOOK} from './notebook.js';
 import {audioStatus} from './audio.js';
@@ -44,7 +44,7 @@ import { HELP_KINDS } from '../data/lines.js';
 import { fmtTime, personName, remainingShift, usableHosts, shiftDuration, lastAcceptAt } from '../game/state.js';
 import { STATION_NAMES, findServeTarget, openOrdersOfVisit, staffStatusText, foodPatienceMs } from '../game/cafe.js';
 import { feverCheck, personBusyReason } from '../game/nomination.js';
-import { stageCheck, stageActive, concertCheck, concertQuote, DEST1NOVA_IDS, fansOf, fanTierName, nextTierAt } from '../game/fans.js';
+import { stagePerformers, stagePower, stageCheck, stageActive, concertCheck, concertQuote, DEST1NOVA_IDS, fansOf, fanTierName, nextTierAt } from '../game/fans.js';
 import { startCheck } from '../game/shift.js';
 import { huntCheck, findBoss, getHuntWorld } from '../game/hunt.js';
 import { stageDef } from '../data/hunt-stages.js';
@@ -143,13 +143,12 @@ function hostServiceControls(state){
  const performing=stageActive(state),lineup=performing?state.stage.performers:stagePerformers(state);
  const names=lineup.map(id=>esc(personName(state,id))).join(', ')||'없음';
  const power=performing?state.stage.power:stagePower(state,lineup);
- return `${catCafeControl(state)}<p>${esc(personName(state,"neo"))} · ${esc(stressLabel(state))} · 스트레스 ${Math.round(stressOf(state))}/100</p>${btn({action:'fever.activate',disabled:!chk.ok,title:chk.reason||'20초 동안 대상 팁 2배',label:active?'피버 진행 중':`피버 ${state.fever.gauge}/100`})}${stageButton(state)}${DEST1NOVA_IDS.some(id=>id!=='neo'&&state.roster[id])?`<p class="small">${performing?'무대 위':'출연 가능'} ${names} · 공연 세기 ×${power}<br>${performing?'공연이 끝나면 출연자에게 팬이 생겨요.':'서빙과 접대로 피버를 채워요. 공연은 영업 후 행동력 1로 열고, 인기도와 테라스 시설이 보상을 높여요.'}</p>`:''}${fanRows(state)}`;
+ return `${catCafeControl(state)}<p>${esc(personName(state,"neo"))} · ${esc(stressLabel(state))} · 스트레스 ${Math.round(stressOf(state))}/100</p>${btn({action:'fever.activate',disabled:!chk.ok,title:chk.reason||'20초 동안 대상 팁 2배',label:active?'피버 진행 중':`피버 ${state.fever.gauge}/100`})}${stageButton(state)}${DEST1NOVA_IDS.some(id=>id!=='neo'&&state.roster[id])?`<p class="small">${performing?'무대 위':'출연 가능'} ${names} · 공연 세기 ×${power}<br>${performing?'공연이 끝나면 출연자에게 팬이 생겨요.':'피버는 카페 영업에 사용해요. 월간 콘서트는 테라스에서 개최할 수 있어요.'}</p>`:''}${fanRows(state)}`;
 }
 // 공연 준비 링크는 영업을 마친 뒤에만 보여 준다.
 function stageButton(state){
- if((state.mode!=='prep'&&!stageActive(state))||!DEST1NOVA_IDS.some(id=>id!=='neo'&&state.roster[id]))return '';
- const chk=stageCheck(state),on=stageActive(state);
- return btn({action:'terrace.open',cls:'stagebtn'+(on?' active':chk.ok?' ready':''),title:on?'야외 공연 보러 가기':chk.ok?'행동력 1로 외부 무대에서 공연':chk.reason,label:on?`야외 공연 ${fmtTime(state.stage.activeUntil-state.shift.elapsedMs)} · ×${state.stage.power}`:'🎤 외부 공연 · AP 1'});
+ if(stageActive(state)) return btn({action:'terrace.open',label:'진행 중인 야외 공연 보기'});
+ return btn({action:'activities.performance',cls:'stagebtn',label:'리듬 공연 시작'});
 }
 // 멤버 인기: 합류한 DEST1NOVA 멤버마다 팬 수와 인기 단계
 function fanRows(state){
@@ -194,14 +193,14 @@ function cafePanel(state,ui){
    break;
   }
   case 'prepare':
-   content = `<p>의자 ${capacity.seats}석 · 루나는 홀, 루나 언니는 주방을 맡아요.</p>${defenseEligible(state)?`<p>${state.day%3===0?'오늘 영업 2분 뒤 용역이 찾아와요.':'다음 습격까지 '+(3-state.day%3)+'순이에요.'} 외부 꾸미기에서 방어할 길을 골라요.</p>`:''}${concertButton(state)}${btn({action:'decor.open',label:'카페 꾸미기'})}${state.interior.checkoutLayout!=='entrance-left'?btn({action:'interior.checkoutPreview',label:'입구 계산대 미리보기'}):''}${btn({action:'sheet.open',args:{sheet:'shop'},label:'모카에게 재료 사기'})}${btn({action:'sheet.open',args:{sheet:'branches'},label:'지점 관리'})}`;
+   content = `<p>의자 ${capacity.seats}석 · 루나는 홀, 루나 언니는 주방을 맡아요.</p>${concertButton(state)}${btn({action:'decor.open',label:'카페 꾸미기'})}${state.interior.checkoutLayout!=='entrance-left'?btn({action:'interior.checkoutPreview',label:'입구 계산대 미리보기'}):''}${btn({action:'sheet.open',args:{sheet:'shop'},label:'모카에게 재료 사기'})}${btn({action:'sheet.open',args:{sheet:'branches'},label:'지점 관리'})}`;
    break;
   case 'menu':
    content = navRow([['town','재성의 섬'],['shop','재료'],['companions','동료'],['manage','수첩']]);
    break;
  }
  const utilityButtons=()=>`${btn({action:'sheet.open',args:{sheet:'manage'},cls:'cafe-utility',label:uiIcon('book')+'<span>수첩</span>'})}${musicToggle(shift)}${btn({action:'sheet.open',args:{sheet:'audio'},cls:'cafe-utility',label:uiIcon('music')+'<span>음악</span>'})}${btn({action:'game.title',cls:'cafe-utility',label:uiIcon('home')+'<span>메인</span>',title:'저장하고 메인 화면으로'})}`;
- return `<div class="cafe-commandbar">${creditorAlert(state)}${defenseHud(state)}${journeyHtml(state)}${shift?helpFeedbackHtml(ui):''}${hostDeskHtml(state)}${shift?cafeTodoHtml(state):''}<div class="cafe-utility-line"><p class="cafe-live-line" role="status">${shift?(ready?`완성 ${ready}개 · 전달하기를 눌러요`:`손님 ${count}명 · 테이블을 눌러 주문을 받아요`):'오늘은 어떤 손님이 찾아올까요?'}</p><div class="cafe-regular-tools">${utilityButtons()}</div>${shift?`<details class="cafe-compact-tools"><summary aria-label="카페 보조 메뉴">메뉴</summary><div>${utilityButtons()}</div></details>`:''}</div>${!shift?`<div class="cafe-opening"><span><b>오늘의 영업</b><small>${capacity.seats}석 · 10분</small></span>${btn({action:'shift.start',cls:'primary cafe-open',disabled:!sc.ok,title:sc.ok?'영업 시작하기':sc.reasons.join(' · '),label:uiIcon('cup')+'<span>영업 시작하기</span>'})}</div>${!sc.ok?`<p class="cafe-start-reason">${esc(sc.reasons.join(' · '))}</p>`:''}`:''}<nav class="cafe-actions" aria-label="카페 조작">${tabs.map(([tab,label])=>btn({action:'cafe.drawer',args:{tab},cls:'cafe-nav-item '+(selected===tab?'selected':''),pressed:selected===tab,label:uiIcon(({orders:'orders',kitchen:'kitchen',crew:'crew',prepare:'cup'})[tab])+`<span>${label}</span>`})).join('')}${btn({action:'delivery.open',cls:'cafe-nav-item',label:uiIcon('cup')+'<span>모카 배달</span>'})}${btn({action:'sheet.open',args:{sheet:'town'},cls:'cafe-nav-item',disabled:shift,title:shift?'영업 중에는 재성의 섬에 갈 수 없어요':'',label:uiIcon('island')+'<span>재성의 섬</span>'})}</nav></div>${selected?'':notebookShortcuts(state)}<section class="cafe-drawer" ${selected?'':'hidden'} aria-label="카페 상세 조작"><header><b>${({orders:'손님 주문',kitchen:'주방 · 픽업',crew:'카페와 동료',counter:'연이의 계산대',prepare:'영업 준비',menu:'수첩'})[selected]||''}</b>${btn({action:'cafe.drawer.close',label:'닫기'})}</header><div class="cafe-drawer-body">${content ? `<div data-cafe-tab="${esc(selected)}">${content}</div>` : ''}</div></section>`;
+ return `<div class="cafe-commandbar">${creditorAlert(state)}${defenseHud(state)}${activityBoard()}${journeyHtml(state)}${shift?helpFeedbackHtml(ui):''}${hostDeskHtml(state)}${shift?cafeTodoHtml(state):''}<div class="cafe-utility-line"><p class="cafe-live-line" role="status">${shift?(ready?`완성 ${ready}개 · 전달하기를 눌러요`:`손님 ${count}명 · 테이블을 눌러 주문을 받아요`):'오늘은 어떤 손님이 찾아올까요?'}</p><div class="cafe-regular-tools">${utilityButtons()}</div>${shift?`<details class="cafe-compact-tools"><summary aria-label="카페 보조 메뉴">메뉴</summary><div>${utilityButtons()}</div></details>`:''}</div>${!shift?`<div class="cafe-opening"><span><b>오늘의 영업</b><small>${capacity.seats}석 · 10분</small></span>${btn({action:'shift.start',cls:'primary cafe-open',disabled:!sc.ok,title:sc.ok?'영업 시작하기':sc.reasons.join(' · '),label:uiIcon('cup')+'<span>영업 시작하기</span>'})}</div>${!sc.ok?`<p class="cafe-start-reason">${esc(sc.reasons.join(' · '))}</p>`:''}`:''}<nav class="cafe-actions" aria-label="카페 조작">${tabs.map(([tab,label])=>btn({action:'cafe.drawer',args:{tab},cls:'cafe-nav-item '+(selected===tab?'selected':''),pressed:selected===tab,label:uiIcon(({orders:'orders',kitchen:'kitchen',crew:'crew',prepare:'cup'})[tab])+`<span>${label}</span>`})).join('')}${btn({action:'delivery.open',cls:'cafe-nav-item',label:uiIcon('cup')+'<span>모카 배달</span>'})}${btn({action:'sheet.open',args:{sheet:'town'},cls:'cafe-nav-item',disabled:shift,title:shift?'영업 중에는 재성의 섬에 갈 수 없어요':'',label:uiIcon('island')+'<span>재성의 섬</span>'})}</nav></div>${selected?'':notebookShortcuts(state)}<section class="cafe-drawer" ${selected?'':'hidden'} aria-label="카페 상세 조작"><header><b>${({orders:'손님 주문',kitchen:'주방 · 픽업',crew:'카페와 동료',counter:'연이의 계산대',prepare:'영업 준비',menu:'수첩'})[selected]||''}</b>${btn({action:'cafe.drawer.close',label:'닫기'})}</header><div class="cafe-drawer-body">${content ? `<div data-cafe-tab="${esc(selected)}">${content}</div>` : ''}</div></section>`;
 }
 
 function navRow(items) {
@@ -310,12 +309,13 @@ export function hitsHtml(state, v, ui) {
   if (state?.interior.draft) return decorStageHtml(state, ui);
   if (!state || !['shift','prep'].includes(state.mode) || !v || state.interior.draft) return '';
   const musicHits=state.interior.furniture.filter(f=>f.defId==='record_player'&&f.x!=null).map(f=>{const cells=furnitureCells(f),x=cells.reduce((n,c)=>n+c.x,0)/cells.length+.5,y=Math.max(...cells.map(c=>c.y))+1,p=cellToPx(v,x,y);return `<button class="hit record-player-hit" data-action="sheet.open" data-sheet="audio" aria-label="LP 플레이어 · 음악 켜기와 곡 선택" style="left:${p.x-v.tile*1.25}px;top:${p.y-v.tile*2.7}px;width:${Math.max(44,v.tile*2.5)}px;height:${Math.max(44,v.tile*2.7)}px"></button>`;}).join('');
-  if(state.mode==='prep')return musicHits;
+  const notices=wallNotices(v);
+  if(state.mode==='prep')return notices+musicHits;
   const size = Math.max(44, Math.round(v.tile * 1.3));
   const sel = ui.selectedSlot != null ? state.tray[ui.selectedSlot] : null;
   const target = sel && !sel.reservedFor ? findServeTarget(state, sel) : null;
   const fixtures=cafeLayout(state).fixtures.filter(f=>!f.wall).map(f=>{const x=f.cells.reduce((n,c)=>n+c[0],0)/f.cells.length+.5,y=f.cells.reduce((n,c)=>n+c[1],0)/f.cells.length+1,p=cellToPx(v,x,y);return `<button class="hit fixture-hit" data-key="fixture-${f.id}" data-action="cafe.drawer" data-tab="${f.id==='counter'?'counter':'kitchen'}" aria-label="${f.name} 누르기" style="left:${p.x-30}px;top:${p.y-36}px;width:60px;height:44px"></button>`;}).join('');
-  return musicHits+fixtures+state.tables.map(t => {
+  return notices+musicHits+fixtures+state.tables.map(t => {
     const p = cellToPx(v, t.table.x + 0.5, t.table.y + 0.5);
     const cls = target === t.no ? 'hit target' : 'hit';
     return `<button type="button" class="${cls}" data-key="h${t.no}" data-action="table.tap" data-no="${t.no}" aria-label="${t.no}번 테이블" style="left:${Math.round(p.x - size / 2)}px;top:${Math.round(p.y - size / 2)}px;width:${size}px;height:${size}px"></button>`;

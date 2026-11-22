@@ -1,5 +1,7 @@
 # 개발 안내
 
+2026-11-22 통합 개발판의 실행 주소와 세션·정산·검증 절차는 [카페 의뢰판 · 달빛 무대 · 재성의 섬](ATELIER-ACTIVITIES.md)에 있다.
+
 ## 실행·구조
 Node 20+, `npm start`, http://127.0.0.1:5280. 빌드 없는 ES module 게임. `npm test`, `node tools/check-assets.mjs`로 검사한다.
 

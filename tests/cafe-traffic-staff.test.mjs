@@ -22,10 +22,10 @@ for(const id of ['neo',...RECRUITABLE.map(x=>x.id)])test(id+' 출근·서빙·�
  const s=createHostDemo();s.roster[id]={id,usableFrom:1};s.people[id]={activity:'idle',form:'human',visitId:null,tableNo:null,endAt:null};s.staffing={selected:[id]};s.automation.hall=false;s.dayOff.luna=true;dispatch(s,{type:'shift.start'});s.shift.nextSpawnAt=Number.MAX_SAFE_INTEGER;s.shift.scriptIndex=99;
  assert.ok(s.staff[id]);const guest=seat(s,{kind:'regular'});tick(s,5000);const o=Object.values(s.orders).find(x=>x.visitId===guest.vid);assert.ok(o);if(!s.tray.some(x=>x?.menuId===o.menuId))dispatch(s,{type:'cook',menuId:o.menuId});
  for(let i=0;i<400&&!s.tray.some(x=>x?.menuId===o.menuId);i++)tick(s,100);
- const item=s.tray.find(x=>x?.menuId===o.menuId);assert.ok(item);if(id!=='neo')assert.ok(dispatch(s,{type:'serve',itemId:item.id,tableNo:guest.tableNo}).ok);
+ const item=s.tray.find(x=>x?.menuId===o.menuId);assert.ok(item);assert.ok(dispatch(s,{type:'serve',itemId:item.id,tableNo:guest.tableNo}).ok);
  let worked=false;for(let i=0;i<600&&s.orders[o.id].status!=='served';i++){tick(s,100);worked ||= s.staff[id].job?.kind==='deliver';}assert.ok(worked);assert.equal(s.orders[o.id].status,'served');
  for(let i=0;i<700&&s.tables.find(t=>t.no===guest.tableNo).state!=='dirty';i++)tick(s,100);
- if(id!=='neo')assert.ok(dispatch(s,{type:'clean',tableNo:guest.tableNo}).ok);for(let i=0;i<500&&s.tables.find(t=>t.no===guest.tableNo).state!=='empty';i++)tick(s,100);assert.equal(s.tables.find(t=>t.no===guest.tableNo).state,'empty');
+ assert.ok(dispatch(s,{type:'clean',tableNo:guest.tableNo}).ok);for(let i=0;i<500&&s.tables.find(t=>t.no===guest.tableNo).state!=='empty';i++)tick(s,100);assert.equal(s.tables.find(t=>t.no===guest.tableNo).state,'empty');
  const host=seat(s,{nominee:id});assert.ok(dispatch(s,{type:'nomination.accept',tableNo:host.tableNo}).ok);tick(s,60000);assert.equal(s.people[id].activity,'idle');for(let i=0;i<300&&s.staff[id].path.length;i++)tick(s,100);assert.equal(s.staff[id].path.length,0);assert.equal(s.shift.hostings.at(-1).nominee,id);
 });
 

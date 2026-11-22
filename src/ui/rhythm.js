@@ -1,0 +1,243 @@
+import {PERFORMANCE_TRACKS,DIFFICULTIES,chartFor} from '../data/rhythm-charts.js';
+import {createPlay,advancePlay,applyInput} from '../game/rhythm.js';
+import {audibleTime,inputTime} from './rhythm-clock.js';
+import {stageField} from './rhythm-field.js';
+import {startCalibration} from './rhythm-calibration.js';
+
+const keys=['KeyD','KeyF','KeyJ','KeyK'];
+const timeLabel=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+const config={speed:[650,2600,1450],volume:[0,100,65],input:[-240,240,0],display:[-240,240,0]};
+const settingsKey='yeoni-atelier.performance-settings.v1';
+function readSettings(){
+  let data={};
+  try{data=JSON.parse(localStorage.getItem(settingsKey))||{};}catch{}
+  return Object.fromEntries(Object.entries(config).map(([key,[lo,hi,defaultValue]])=>[key,Number.isFinite(data[key])?Math.max(lo,Math.min(hi,data[key])):defaultValue]));
+}
+function button(action,label,cls=''){
+  return '<button type="button" class="'+cls+'" data-rhythm="'+action+'">'+label+'</button>';
+}
+function settingsHtml(options){
+  const labels={volume:'공연 음량',input:'입력 보정',display:'표시 보정',speed:'노트 이동 시간'};
+  return '<details class="rh-settings"><summary>속도·음량·보정</summary>'+
+    Object.entries(labels).map(([k,label])=>'<label>'+label+' <output data-for="'+k+'">'+options[k]+(k==='volume'?'%':' ms')+'</output><input aria-label="'+label+'" type="range" data-option="'+k+'" min="'+config[k][0]+'" max="'+config[k][1]+'" step="'+(k==='speed'?50:k==='volume'?1:5)+'" value="'+options[k]+'"></label>').join('')+
+    '<p>늦게 누르면 입력 보정을 높이세요. 표시 보정이 높을수록 노트가 먼저 내려옵니다.</p>'+button('calibrate','터치 박자 측정')+'</details>';
+}
+export function mountPerformance(root,{state,send,exit,monthly=false}){
+  const abort=new AbortController(),signal=abort.signal;
+  const options=readSettings();
+  const media=new Audio();
+  media.preload='auto';media.volume=options.volume/100;media.playsInline=true;
+  const host=document.createElement('section');host.className='rh-stage';root.append(host);
+  let track=PERFORMANCE_TRACKS[0],difficulty='normal',phase='select',run=null,play=null,log=[],raf=0,timer=0,loadTimer=0,generation=0,field=null,context=null,node=null,closed=false;
+  let lastPaint=-1,playedUntil=0,info='',receipt=state.activity?.receipt||null,stopCalibration=null;
+  const keyOwners=new Map(),pressed=new Map();
+  const $=q=>host.querySelector(q);
+  const heading=()=>'<header class="rh-head"><div><span>'+ (monthly?'월간 콘서트':'달빛 무대')+'</span><h2>'+(phase==='select'?'공연 선곡':track.name)+'</h2></div>'+button('exit','카페로')+'</header>';
+  function message(text){
+    info=text;const target=$('.rh-message');if(target)target.textContent=text;
+  }
+  function cleanupTime(){clearTimeout(timer);clearTimeout(loadTimer);cancelAnimationFrame(raf);timer=0;loadTimer=0;raf=0;}
+  function clearSources(){
+    stopCalibration?.();stopCalibration=null;
+    cleanupTime();generation++;phase='idle';media.pause();media.removeAttribute('src');media.load();
+    field?.dispose();field=null;keyOwners.clear();pressed.clear();
+  }
+  function select(){
+    clearSources();run=null;play=null;log=[];phase='select';info='';
+    const chart=chartFor(track.id,difficulty);
+    const last=state.performanceRecords?.[chart.key+'@'+chart.version];
+    host.innerHTML=heading()+'<div class="rh-selector"><div class="rh-cover" role="img" aria-label="달빛 음악실 일러스트"></div><div class="rh-program"><h3>오늘의 곡</h3><div class="rh-tracklist">'+PERFORMANCE_TRACKS.map((s,i)=>'<button type="button" data-song="'+s.id+'" aria-pressed="'+(s===track)+'"><small>0'+(i+1)+'</small><span><b>'+s.name+'</b><em>'+s.artistName+'</em></span></button>').join('')+'</div><h3>난이도</h3><div class="rh-difficulties">'+Object.entries(DIFFICULTIES).map(([id,name])=>'<button type="button" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'">'+name+'</button>').join('')+'</div><p class="rh-meta">'+timeLabel(chart.end)+' 무대 편곡 · '+chart.notes.length+'노트 · '+(last?'최고 '+last.score.toLocaleString():'첫 도전')+'</p>'+settingsHtml(options)+button('start','연주 준비하기','rh-primary')+'<p class="rh-message" role="status"></p></div></div>';
+  }
+  function showField(){
+    phase='loading';
+    host.innerHTML=heading()+'<div class="rh-session"><div class="rh-line"><span>'+DIFFICULTIES[difficulty]+'</span><strong data-combo>0 COMBO</strong><output data-judge aria-label="판정"></output>'+button('pause','잠시 멈춤')+'</div><progress class="rh-progress" aria-label="연주 진행" max="'+play.chart.end+'" value="0"></progress><div class="rh-board"><canvas aria-label="네 레인과 판정선"></canvas><div class="rh-curtain" role="status"></div></div><div class="rh-pads" aria-label="리듬 레인">'+['D','F','J','K'].map((k,i)=>'<button type="button" data-lane="'+i+'" aria-label="'+(i+1)+'번 레인 '+k+'">'+k+'</button>').join('')+'</div><p class="rh-message" role="status">두 엄지 또는 D · F · J · K로 연주하세요.</p></div>';
+    field=stageField($('canvas'));
+    redraw(0);cover('음원을 준비하고 있어요.');
+  }
+  function cover(text,action,label){
+    const el=$('.rh-curtain');if(!el)return;
+    el.hidden=!text;el.replaceChildren();
+    if(text){const p=document.createElement('b');p.textContent=text;el.append(p);}
+    if(action)el.insertAdjacentHTML('beforeend',button(action,label,'rh-primary'));
+    if(text&&(phase==='paused'||phase==='error'))el.insertAdjacentHTML('beforeend',button('abandon','곡 선택으로'));
+  }
+  function record(kind,lane,t){
+    if(!run||!play)return;
+    const time=Math.round(Math.max(0,Math.min(play.chart.end+499,Math.max(log.at(-1)?.t||0,t))));
+    const event={kind,lane,t:time};log.push(event);applyInput(play,event);
+  }
+  function redraw(ms){
+    if(!field||!play)return;
+    field.draw(play,ms+options.display,options.speed,pressed);
+    const combo=$('[data-combo]'),judge=$('[data-judge]'),bar=$('.rh-progress');
+    const c=play.combo+' COMBO';if(combo.textContent!==c)combo.textContent=c;
+    const j=play.last&&ms-play.last.at<430?play.last.judge:'';
+    if(judge.textContent!==j)judge.textContent=j;
+    if(Math.abs(bar.value-ms)>120)bar.value=ms;
+  }
+  function complete(){
+    phase='settling';cleanupTime();media.pause();
+    const r=send({type:'rhythm.finish',performanceSessionId:run,events:log,playedUntil});
+    if(!r.ok){phase='settle-error';cover(r.reason||'결과를 저장하지 못했어요.','settle','저장 다시 시도');return;}
+    receipt=r.receipt;result();
+  }
+  function frame(now){
+    if(closed||phase!=='playing')return;
+    const ms=audibleTime(media,now,context);
+    playedUntil=Math.max(playedUntil,ms);
+    if(ms>=play.chart.end){complete();return;}
+    // 입력 이벤트 전달 순서가 한 프레임 뒤로 밀려도 판정 창을 먼저 닫지 않는다.
+    advancePlay(play,Math.max(0,ms-options.input-32));
+    if(now-lastPaint>=15){redraw(ms);lastPaint=now;}
+    raf=requestAnimationFrame(frame);
+  }
+  function interrupted(why){
+    if(!['playing','countdown','starting','loading'].includes(phase))return;
+    const wasPlaying=phase==='playing';
+    if(wasPlaying)record('break',-1,Math.max(0,audibleTime(media,performance.now(),context)-options.input));
+    generation++;phase='paused';cleanupTime();media.pause();pressed.clear();keyOwners.clear();
+    host.querySelectorAll('[data-lane]').forEach(el=>el.classList.remove('pressed'));
+    cover(why,'resume','카운트다운 후 계속');
+  }
+  function failed(text){
+    if(closed||!run||!['playing','loading','countdown','starting','paused','error'].includes(phase))return;
+    if(phase==='playing')interrupted(text);
+    phase='error';generation++;cleanupTime();media.pause();
+    cover(text,'retry-audio','음원 다시 준비');
+  }
+  function timeoutLoad(){clearTimeout(loadTimer);loadTimer=setTimeout(()=>failed('음원을 기다리고 있어요. 연결을 확인한 뒤 다시 시도해 주세요.'),15000);}
+  function countdown(){
+    if(closed||!run||phase!=='loading')return;
+    clearTimeout(loadTimer);
+    if(document.hidden){interrupted('화면이 전환되어 잠시 멈췄어요.');return;}
+    phase='countdown';const token=++generation;
+    const deadline=performance.now()+1800;
+    function count(){
+      if(token!==generation||closed)return;
+      const left=deadline-performance.now();
+      if(left>0){cover(String(Math.ceil(left/600)));timer=setTimeout(count,Math.min(left,140));return;}
+      phase='starting';cover('음악을 시작하고 있어요.');timeoutLoad();
+      media.play().then(()=>{
+        if(closed||token!==generation)return;
+        clearTimeout(loadTimer);phase='playing';cover('');lastPaint=-1;raf=requestAnimationFrame(frame);
+      }).catch(()=>{if(token===generation)failed('음악을 재생할 수 없어요. 음원을 다시 준비해 주세요.');});
+    }
+    count();
+  }
+  async function prime(reload=false){
+    if(!run||closed)return;
+    const token=++generation;
+    phase='loading';cover('음원을 준비하고 있어요.');timeoutLoad();
+    const position=reload?Math.max(0,playedUntil/1000):media.currentTime;
+    try{
+      if(!media.getAttribute('src')||reload){
+        media.src=track.url;media.load();
+      }
+      // 같은 출처 스트림은 실제 출력 시각을 읽을 수 있는 Web Audio 경로를 쓴다.
+      if(!context&&new URL(media.src,location.href).origin===location.origin&&window.AudioContext){
+        context=new AudioContext();node=context.createMediaElementSource(media);node.connect(context.destination);
+        context.addEventListener('statechange',()=>{
+          if(context.state!=='running'&&phase==='playing')interrupted('오디오 출력이 중단되었어요.');
+        },{signal});
+      }
+      if(context?.state==='suspended')await context.resume();
+      // 최초 터치 안에서 출력 허가를 받는다. 이후 카운트다운 동안 미디어는 정지한다.
+      await media.play();
+      if(token!==generation||closed)return;
+      media.pause();
+      if(!Number.isFinite(media.duration)||Math.abs(media.duration*1000-track.duration)>1800)throw Error('등록한 음원 버전과 재생 길이가 달라요.');
+      if(Math.abs(media.currentTime-position)>.001)media.currentTime=position;
+      if(media.seeking)await new Promise((resolve,reject)=>{
+        const done=()=>{media.removeEventListener('seeked',done);media.removeEventListener('error',bad);resolve();};
+        const bad=()=>{media.removeEventListener('seeked',done);media.removeEventListener('error',bad);reject(Error('음원 위치를 확인할 수 없어요.'));};
+        media.addEventListener('seeked',done,{once:true,signal});media.addEventListener('error',bad,{once:true,signal});
+      });
+      if(token===generation)countdown();
+    }catch(e){if(token===generation)failed(e.message?.includes('버전')?e.message:'음원을 재생할 수 없어요. 연결과 소리 설정을 확인해 주세요.');}
+  }
+  function begin(){
+    if(phase!=='select')return;
+    const r=send({type:'rhythm.begin',songId:track.id,difficulty});
+    if(!r.ok){message(r.reason);return;}
+    run=r.performanceSessionId;playedUntil=0;log=[];play=createPlay(chartFor(track.id,difficulty));
+    showField();void prime();
+  }
+  function abandon(){
+    if(run){const r=send({type:'rhythm.cancel',performanceSessionId:run});if(!r.ok){message(r.reason);return;}}
+    select();
+  }
+  function result(){
+    clearSources();phase='result';run=null;
+    track=PERFORMANCE_TRACKS.find(it=>it.id===receipt.songId)||track;difficulty=receipt.difficulty;
+    host.innerHTML=heading()+'<div class="rh-result"><div class="rh-rank">'+receipt.rank+'</div><h3>'+(receipt.record?'개인 최고 기록':'연주 완료')+'</h3><strong>'+receipt.score.toLocaleString()+'점</strong><p>'+DIFFICULTIES[difficulty]+' · 정확도 '+receipt.accuracy.toFixed(2)+'% · 최대 '+receipt.maxCombo+' 콤보</p><dl>'+Object.entries(receipt.counts).map(([j,n])=>'<div><dt>'+j+'</dt><dd>'+n+'</dd></div>').join('')+'</dl><p>공연 수입 +'+receipt.gold.toLocaleString()+'G · 최고 '+receipt.bestScore.toLocaleString()+'점</p><p>'+(receipt.missedBars.length?'다시 연습할 마디 · '+receipt.missedBars.join(' · '):'모든 노트를 연주했어요.')+'</p><div>'+(monthly?'':button('again','다시 연주','rh-primary')+button('select','다른 곡 선택'))+button('exit','카페로 돌아가기')+'</div></div>';
+  }
+  function down(owner,lane,event){
+    if(phase!=='playing'||keyOwners.has(owner)||pressed.has(lane))return;
+    keyOwners.set(owner,lane);pressed.set(lane,owner);record('down',lane,inputTime(media,event,options.input,context));
+    host.querySelector('[data-lane="'+lane+'"]').classList.add('pressed');
+  }
+  function up(owner,event,kind='up'){
+    if(!keyOwners.has(owner))return;
+    const lane=keyOwners.get(owner);keyOwners.delete(owner);pressed.delete(lane);
+    if(phase==='playing')record(kind,lane,inputTime(media,event,options.input,context));
+    host.querySelector('[data-lane="'+lane+'"]')?.classList.remove('pressed');
+  }
+  host.addEventListener('click',e=>{
+    const el=e.target.closest('button');if(!el)return;
+    const action=el.dataset.rhythm;
+    if(el.dataset.song){track=PERFORMANCE_TRACKS.find(t=>t.id===el.dataset.song);select();}
+    else if(el.dataset.level){difficulty=el.dataset.level;select();}
+    else if(action==='start')begin();
+    else if(action==='calibrate'&&phase==='select'&&!host.querySelector('.rh-calibration')){
+      if(!window.AudioContext){message('이 기기에서는 입력 보정 슬라이더로 맞춰 주세요.');return;}
+      const box=document.createElement('section');box.className='rh-calibration';
+      el.after(box);
+      void startCalibration(box,{volume:options.volume/100,apply:value=>{
+        options.input=value;
+        host.querySelector('[data-option=input]').value=value;
+        host.querySelector('[data-for=input]').textContent=value+' ms';
+        try{localStorage.setItem(settingsKey,JSON.stringify(options));}catch{}
+      },onClose:()=>{stopCalibration=null;el.focus();}}).then(stop=>{
+        if(box.isConnected)stopCalibration=stop;else stop();
+      }).catch(()=>message('기준음을 재생할 수 없어요. 입력 보정 슬라이더로 맞춰 주세요.'));
+    }
+    else if(action==='pause')interrupted('연주를 멈췄어요. 홀드는 같은 레인을 다시 눌러 이어 주세요.');
+    else if(action==='resume')void prime();
+    else if(action==='retry-audio')void prime(true);
+    else if(action==='settle')complete();
+    else if(action==='abandon')abandon();
+    else if(action==='select')select();
+    else if(action==='again'){select();begin();}
+    else if(action==='exit'){if(run&&phase==='playing'){interrupted('카페로 돌아가면 이번 연주가 종료돼요.');return;}exit();}
+  },{signal});
+  host.addEventListener('input',e=>{
+    const k=e.target.dataset.option;if(!Object.hasOwn(config,k))return;
+    options[k]=Math.max(config[k][0],Math.min(config[k][1],Number(e.target.value)));
+    media.volume=options.volume/100;
+    host.querySelector('[data-for="'+k+'"]').textContent=options[k]+(k==='volume'?'%':' ms');
+    try{localStorage.setItem(settingsKey,JSON.stringify(options));}catch{}
+  },{signal});
+  host.addEventListener('pointerdown',e=>{
+    const btn=e.target.closest('[data-lane]');
+    if(!btn||phase!=='playing')return;e.preventDefault();btn.setPointerCapture(e.pointerId);
+    down('p'+e.pointerId,Number(btn.dataset.lane),e);
+  },{signal});
+  host.addEventListener('pointerup',e=>up('p'+e.pointerId,e),{signal});
+  host.addEventListener('pointercancel',e=>up('p'+e.pointerId,e,'cancel'),{signal});
+  host.addEventListener('lostpointercapture',e=>up('p'+e.pointerId,e,'cancel'),{signal});
+  document.addEventListener('keydown',e=>{
+    const lane=keys.indexOf(e.code);
+    if(lane>=0&&phase==='playing'){e.preventDefault();if(!e.repeat)down(e.code,lane,e);}
+    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(['playing','countdown','starting','loading'].includes(phase))interrupted('연주를 멈췄어요.');else exit();}
+  },{capture:true,signal});
+  document.addEventListener('keyup',e=>up(e.code,e),{signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupted('화면이 전환되어 잠시 멈췄어요.');},{signal});
+  window.addEventListener('blur',()=>interrupted('다른 화면으로 이동해 잠시 멈췄어요.'),{signal});
+  window.addEventListener('pagehide',()=>interrupted('연주를 멈췄어요.'),{signal});
+  for(const type of ['waiting','pause','stalled'])media.addEventListener(type,()=>{
+    if(phase==='playing'&&(type!=='stalled'||media.readyState<3)&&(type!=='pause'||media.paused))interrupted('음악이 중단되었어요.');
+  },{signal});
+  media.addEventListener('error',()=>failed('음원 연결을 확인하고 다시 시도해 주세요.'),{signal});
+  if(receipt)result();else select();
+  return ()=>{closed=true;abort.abort();clearSources();node?.disconnect();if(context&&context.state!=='closed')void context.close().catch(()=>{});host.remove();};
+}

@@ -1,3 +1,4 @@
+import {legacyShiftShow} from './fixtures/legacy-shift-show.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from '../src/game/state.js';
@@ -7,7 +8,7 @@ import { TEMP } from '../src/config/balance.temp.js';
 import { RULES } from '../src/config/rules.js';
 import { addFever } from '../src/game/nomination.js';
 import { hostFeeQuote } from '../src/game/host-fees.js';
-import { fanTier, fansOf, addFans, pickNominee, fanMultiplier, concertQuote } from '../src/game/fans.js';
+import { fanTier, fansOf, addFans, pickNominee, fanMultiplier, concertQuote, holdConcert } from '../src/game/fans.js';
 import { pick } from '../src/core/rng.js';
 import { quietShift, seat, tickTo } from './helpers.mjs';
 
@@ -23,7 +24,7 @@ test('응원금 그림은 실제로 던진 시각에 한 번 나오고 복원·�
   readyVenue(s);
   const {vid} = seat(s,{kind:'regular'});
   addFever(s,100,'test');
-  assert.ok(dispatch(s,{type:'stage.perform'}).ok);
+  legacyShiftShow(s);
   assert.equal(stageThrowAge(s.shift,{stageThrown:500}),null,'구 저장의 과거 누적액');
   const first=s.stage.nextThrowAt;
   tickTo(s,first);
@@ -46,7 +47,7 @@ test('멤버 인기: 팬 수로 단계가 오르고, 단계만큼 팁·지명료
   assert.equal(fanTier(s, 'neo'), 0);
   addFans(s, 'neo', TEMP.FANS.TIERS[1]);
   assert.equal(fanTier(s, 'neo'), 2);
-  assert.equal(fanMultiplier(s, 'neo'), 1 + 2 * TEMP.FANS.TIP_PER_TIER);
+  assert.equal(fanMultiplier(s, 'neo'), (1 + TEMP.FANS.TIP_PER_TIER) ** 2);
   const visit = { wealthId: 'ordinary', nominee: 'neo' };
   const base = hostFeeQuote({ ...s, fans: {} }, visit);
   assert.ok(Math.abs(hostFeeQuote(s, visit) - base * fanMultiplier(s, 'neo')) <= 1, '인기 단계가 지명료를 올린다');
@@ -74,17 +75,19 @@ test('접대 정산 팬은 방문당 한 번, 저장 뒤에도 늘지 않는다'
   assert.equal(fansOf(r, 'neo'), got);
 });
 
-test('무대 공연: 멤버 합류 전엔 잠기고, 게이지를 써서 30초 동안 손님이 금화를 던지며 끝나면 팬이 는다', () => {
+test('이전 저장의 무대 공연은 남은 영업 시간 동안 응원금과 팬을 한 번만 정산한다', () => {
   const s = quietShift();
   addFever(s, 100, 'test');
-  assert.equal(dispatch(s, { type: 'stage.perform' }).ok, false, '멤버가 없으면 무대를 열 수 없다');
+  assert.ok(dispatch(s, { type: 'stage.perform' }).ok);
+  assert.equal(s.activity.kind,'performance');
+  assert.ok(dispatch(s,{type:'session.close',sessionId:s.activity.id}).ok);
   join(s, 'solv');
-  assert.equal(dispatch(s,{type:'stage.perform'}).ok,false,'일부 합류만으로 열지 않는다');
+  assert.ok(dispatch(s,{type:'stage.perform'}).ok);
+  assert.ok(dispatch(s,{type:'session.close',sessionId:s.activity.id}).ok);
   readyVenue(s);
   const { vid } = seat(s, { kind: 'regular' });
   const t0 = s.shift.elapsedMs;
-  const r = dispatch(s, { type: 'stage.perform' });
-  assert.ok(r.ok, r.reason);
+  const r = legacyShiftShow(s);
   assert.deepEqual(r.performers, ['neo', 'solv', 'bambi', 'lune', 'raven']);
   assert.equal(s.fever.gauge, 0, '피버 게이지를 모두 쓴다');
   assert.equal(s.people.solv.activity, 'performing');
@@ -110,7 +113,7 @@ test('공연 중 마감이면 멤버를 돌려보내고 팬은 한 번만 정산
   readyVenue(s);
   tickTo(s, RULES.SHIFT_MS - TEMP.STAGE.DURATION_MS);
   addFever(s, 100, 'test');
-  assert.ok(dispatch(s, { type: 'stage.perform' }).ok);
+  legacyShiftShow(s);
   tickTo(s, RULES.SHIFT_MS - 1000);
   const r = reload(s);
   tick(r, 1000);
@@ -124,20 +127,20 @@ test('공연 중 마감이면 멤버를 돌려보내고 팬은 한 번만 정산
 
 test('정기 콘서트: 멤버 합류 뒤 한 달에 한 번, 행동력 1로 티켓 수입과 멤버 전원 팬', () => {
   const s = createGame({ seed: 5 });
-  assert.equal(dispatch(s, { type: 'concert.hold' }).ok, false, '멤버 합류 전');
+  assert.equal(holdConcert(s).ok, false, '멤버 합류 전');
   readyVenue(s);
   const gold = s.gold, ap = s.ap.left, q = concertQuote(s);
-  const r = dispatch(s, { type: 'concert.hold' });
+  const r = holdConcert(s);
   assert.ok(r.ok, r.reason);
   assert.equal(r.gold, q.gold);
   assert.equal(s.gold, gold + q.gold);
   assert.equal(s.ap.left, ap - TEMP.CONCERT.AP);
   assert.equal(fansOf(s, 'neo'), TEMP.CONCERT.FANS);
   assert.equal(fansOf(s, 'bambi'), TEMP.CONCERT.FANS);
-  const again = dispatch(s, { type: 'concert.hold' });
+  const again = holdConcert(s);
   assert.equal(again.ok, false, '같은 달 두 번째는 거절');
   const back = reload(s);
-  assert.equal(dispatch(back, { type: 'concert.hold' }).ok, false, '저장 뒤에도 이번 달은 열었다');
+  assert.equal(holdConcert(back).ok, false, '저장 뒤에도 이번 달은 열었다');
   assert.equal(back.gold, s.gold);
 });
 

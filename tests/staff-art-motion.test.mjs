@@ -5,14 +5,15 @@ import {ASSETS} from '../src/render/assets.js';
 import {cookingSockets} from '../src/render/cooking-pose.js';
 test('홀 모션은 실제 작업에만 연결되고 정면 대기와 의상을 보존한다',()=>{
  for(const id of ['luna','neo']){
+  const scale=id==='luna'?1.36:1;
   assert.equal(staffMotion(id,{state:'idle',facing:'down'}),null);
   assert.equal(staffMotion(id,{carry:{menuId:'americano'},outfitId:'custom'}),null);
   const o={state:'walk',carry:{menuId:'americano'},t:320};const before=JSON.stringify(o);
-  assert.deepEqual(staffMotion(id,o),{key:id+'_tray_walk',frame:2});assert.equal(JSON.stringify(o),before);
+  assert.deepEqual(staffMotion(id,o),{key:id+'_tray_walk',frame:2,scale});assert.equal(JSON.stringify(o),before);
   assert.equal(staffMotion(id,{...o,reducedMotion:true}).frame,0);
   for(const [progress,frame] of [[0,0],[.3,1],[.6,2],[.9,3],[1,3]]){
-   assert.deepEqual(staffMotion(id,{servicePose:{kind:'serve',progress}}),{key:id+'_place_plate',frame});
-   assert.deepEqual(staffMotion(id,{cleaning:true,servicePose:{kind:'clean',progress}}),{key:id+'_wipe',frame});
+   assert.deepEqual(staffMotion(id,{servicePose:{kind:'serve',progress}}),{key:id+'_place_plate',frame,scale});
+   assert.deepEqual(staffMotion(id,{cleaning:true,servicePose:{kind:'clean',progress}}),{key:id+'_wipe',frame,scale});
   }
  }
  assert.equal(staffMotion('yeoni',{cleaning:true}),null);

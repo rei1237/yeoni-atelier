@@ -1,3 +1,4 @@
+import {legacyShiftShow} from './fixtures/legacy-shift-show.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHostDemo} from '../src/game/host-demo.js';
@@ -20,7 +21,7 @@ test('외부는 실내보다 비싸며 승인·잔액·중복·저장 복원으�
  assert.equal(cmd(s,'terrace.expand',{level:1,confirmed:true}).duplicate,true);assert.equal(s.gold,paid);
  assert.equal(terraceOffer(s).level,2);assert.ok(cmd(s,'terrace.expand',{level:2,confirmed:true}).ok);
 });
-test('다섯 멤버 중 누구라도 미합류·내일 합류면 두 공연을 잠그고 자원을 보존한다',()=>{
+test('다섯 멤버 중 누구라도 미합류·내일 합류면 월간 콘서트를 잠그고 자원을 보존한다',()=>{
  for(const missing of ['neo','solv','bambi','lune','raven']){
   const s=fresh();cmd(s,'terrace.expand',{level:1,confirmed:true});delete s.roster[missing];
   const gold=s.gold,ap=s.ap.left;assert.match(performanceVenueLock(s),/다섯/);
@@ -31,7 +32,7 @@ test('다섯 멤버 중 누구라도 미합류·내일 합류면 두 공연을 �
 });
 test('구 저장의 진행 중 공연은 테라스가 없어도 끝나고 보상을 다시 주지 않는다',()=>{
  let s=fresh();cmd(s,'terrace.expand',{level:1,confirmed:true});assert.ok(cmd(s,'shift.start').ok);s.fever.gauge=100;
- assert.ok(cmd(s,'stage.perform').ok);delete s.outdoor.terraceLevel;
+ legacyShiftShow(s);delete s.outdoor.terraceLevel;
  s=deserialize(serialize(s)).state;cmd(s,'resume');tick(s,30000);assert.equal(s.stage.activeUntil,null);
  const fans=structuredClone(s.fans);tick(s,1000);assert.deepEqual(s.fans,fans);assert.equal(terraceLevel(s),0);
 });

@@ -1,3 +1,4 @@
+import {restoreActivity} from '../game/activity.js';
 import {ensureRecordPlayer} from '../game/music-furniture.js';
 import {normalizeKfp} from '../game/kfp-loadout.js';
 import {migrateFurniture} from '../data/layout.js';
@@ -120,6 +121,7 @@ export function deserialize(text) {
   state.interior.draft = null;
   // 영업·사냥 중 저장을 이어하면 일시정지 상태로 시작한다(같은 손님·같은 남은 시간)
   if (state.mode === 'shift' || state.mode === 'hunt') state.paused = true;
+  restoreActivity(state);
   return { ok: true, state };
 }
 

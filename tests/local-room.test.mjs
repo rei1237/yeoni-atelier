@@ -11,7 +11,7 @@ import {guideForContext} from '../src/ui/tutorials.js';
 import {placeLock} from '../src/game/unlocks.js';
 
 test('외부 공연 화면 위에 지명 입문 안내가 끼어들지 않는다',()=>{
- const s=createLocalRoom('stage');s.paused=false;s.tutorials.localroom=true;s.tutorials.host=false;
+ const s=createLocalRoom('stage');assert.ok(dispatch(s,{type:'shift.start'}).ok);s.tutorials.localroom=true;s.tutorials.host=false;
  s.customers.test={state:'requesting'};
  assert.equal(guideForContext(s,{dev:true,sheet:{kind:'terrace'}}),'terrace');
  assert.equal(guideForContext(s,{dev:true,sheet:null}),'host');
@@ -37,14 +37,20 @@ test('로컬에서만 여섯 체험을 표시하고 저장 키를 모두 분리�
  }
  assert.equal(storage.getItem(SAVE_KEYS.normal),before);
 });
-test('공연·방어전은 본편 시간과 명령으로 시작하고 복원해도 시작 자원을 다시 주지 않는다',()=>{
- const stage=createLocalRoom('stage');assert.equal(stage.shift.durationMs,600000);
- assert.ok(stageCheck(stage).ok);assert.ok(dispatch(stage,{type:'resume'}).ok);
- assert.ok(dispatch(stage,{type:'stage.perform'}).ok);
- assert.equal(dispatch(stage,{type:'stage.perform'}).ok,false);
- const restored=deserialize(serialize(stage)).state;assert.deepEqual(restored.stage,stage.stage);
- const d=createLocalRoom('defense');assert.equal(d.shift.defense,undefined);
- assert.equal(d.outdoor.items.filter(x=>['barrier','lantern','bell'].includes(x.id)).length,3);
- assert.ok(dispatch(d,{type:'resume'}).ok);tick(d,1100);assert.equal(d.shift.defense.version,2);
- const gold=d.gold;assert.ok(dispatch(d,{type:'debt.repay',amount:100,requestId:'room-defense-first-payment'}).duplicate);assert.equal(d.gold,gold);
+test('공연·방어전 체험은 카페 준비에서 열리고 시설·지갑은 재접속 뒤 그대로다',()=>{
+ for(const [room,kind] of [['stage','performance'],['defense','defense']]){
+  const s=createLocalRoom(room),before=s.gold;
+  assert.equal(s.mode,'prep');
+  assert.equal(s.shift,null);
+  assert.ok(dispatch(s,{type:'session.open',kind}).ok);
+  assert.equal(dispatch(s,{type:'session.open',kind}).ok,false);
+  const back=deserialize(serialize(s)).state;
+  assert.equal(back.gold,before);
+  if(room==='defense'){
+   assert.equal(back.outdoor.items.filter(x=>['barrier','lantern','bell'].includes(x.id)).length,3);
+   if(back.activity)assert.ok(dispatch(back,{type:'session.close',sessionId:back.activity.id}).ok);
+   assert.ok(dispatch(back,{type:'debt.repay',amount:100,requestId:'room-defense-first-payment'}).duplicate);
+   assert.equal(back.gold,before);
+  }
+ }
 });

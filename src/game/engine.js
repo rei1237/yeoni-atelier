@@ -1,3 +1,6 @@
+import {activityCommand} from './activity.js';
+import {tacticsCommand} from './tactics.js';
+import {rhythmCommand} from './rhythm.js';
 import {deliverFarmOrder} from './farm-order.js';
 import {expandTerrace} from './terrace.js';
 import {repel} from './cafe-defense.js';
@@ -38,7 +41,6 @@ import {selectStaff} from './capacity.js';
 import { toggleAutomation } from './permissions.js';
 import { setDayOff, shelter } from './stress.js';
 import { delegateFarm } from './farm-delegate.js';
-import { startStage, holdConcert } from './fans.js';
 
 // 일시정지 중에도 받는 명령
 const ALLOWED_WHILE_PAUSED = new Set(['resume', 'pause', 'auto.toggle', 'automation.toggle', 'tutorial.seen']);
@@ -52,6 +54,19 @@ export const HELPERS = Object.freeze({neo:{tier:1,actions:['farm.water','farm.te
 // 네오 대행은 같은 순 사냥과 겹치지 않는다(사냥을 다녀왔으면 거절, 대행하면 그 순 사냥 거절)
 export function helperAvailable(state,id,type){const h=HELPERS[id];return !!(h && state.roster[id] && perkTier(state,id)>=h.tier && h.actions.includes(type) && !state.ap.delegated?.[id] && !(id==='neo'&&state.ap.neoTask==='hunt'));}
 function route(state, cmd) {
+ if (cmd?.type === 'session.open' || cmd?.type === 'session.close') return activityCommand(state,cmd);
+ if (state.activity || /^(tactics|rhythm)\./.test(cmd?.type)) {
+   const a=state.activity;
+   if (!a || a.id !== cmd.sessionId) {
+     const key=cmd.type==='rhythm.finish'?'performance:'+cmd.performanceSessionId:cmd.type==='tactics.settle'?'tactics:'+cmd.runId:null;
+     const receipt=key && state.ledger.rewards[key];
+     if(receipt && cmd.sessionId && receipt.sessionId===cmd.sessionId)return {ok:true,duplicate:true,receipt};
+     return {ok:false,reason:'다른 게임이 진행 중이거나 이미 끝났어요.'};
+   }
+   if (a.kind==='defense' && cmd.type.startsWith('tactics.')) return tacticsCommand(state,cmd);
+   if (a.kind==='performance' && cmd.type.startsWith('rhythm.')) return rhythmCommand(state,cmd);
+   return {ok:false,reason:'카페로 돌아온 뒤 이용해 주세요.'};
+ }
  const paid=state.mode==='prep' && FARM_ACTIONS.has(cmd?.type);
  const helper=paid && cmd.helperId && helperAvailable(state,cmd.helperId,cmd.type);
  if(paid && cmd.helperId && !helper)return {ok:false,reason:'이 일을 대신할 수 없거나 이번 순 대행을 이미 마쳤어요'};
@@ -115,9 +130,9 @@ function execute(state, cmd) {
     case 'help.respond': return nom.respondHelp(state, cmd.visitId, cmd.index, cmd.choice);
     case 'counter.respond': return respondDemand(state, cmd.visitId);
     case 'fever.activate': return nom.activateFever(state);
-    case 'stage.perform': return startStage(state,cmd.songId);
+    case 'stage.perform': return activityCommand(state,{type:'session.open',kind:'performance'});
     case 'terrace.expand': return expandTerrace(state,cmd);
-    case 'concert.hold': return holdConcert(state);
+    case 'concert.hold': return activityCommand(state,{type:'session.open',kind:'performance',monthly:true});
 
     case 'shop.deliver':return orderDelivery(state,cmd.items,cmd.requestId);
     case 'order.table':return cookTable(state,Number(cmd.no),cmd.timing);
@@ -140,8 +155,10 @@ function execute(state, cmd) {
     case 'finance.repay': return finance.repayFinance(state,cmd.target,cmd.amount,cmd.currency);
     case 'moonstone.exchange': return town.exchange(state, cmd.qty);
     case 'world.arrive':
+      if(cmd.requestId && (cmd.requestId===state.lastTravelId || (Number.isSafeInteger(cmd.sequence)&&cmd.sequence<=(state.seq.travel||0))))return {ok:true,duplicate:true};
       if (!['atelier','moka','expand','luna','finance','gear','hunt','farm'].includes(cmd.place)) return {ok:false,reason:'장소를 찾을 수 없어요'};
       if (cmd.place!=='atelier') { const chk=town.townCheck(state); if(!chk.ok)return chk; const lock=placeLock(state,cmd.place); if(lock)return {ok:false,reason:lock}; }
+      if(cmd.requestId){state.lastTravelId=cmd.requestId;if(Number.isSafeInteger(cmd.sequence))state.seq.travel=cmd.sequence;}
       state.worldLocation=cmd.place; return {ok:true};
     case 'town.visit': return town.markVisit(state, cmd.place);
     case 'gear.buy': return town.buyGear(state, cmd.id);
@@ -214,7 +231,7 @@ const runAuto = state => autoStep(state, cmd => normalize(route(state, cmd)));
 // 큰 dt 는 SIM_STEP_MS 이하의 고정 단계로 나눈다(정수 ms).
 export function tick(state, dtMs, { input } = {}) {
   return withEvents(() => {
-    if (state.paused) return;
+    if (state.paused || state.activity) return;
     let left = Math.max(0, Math.floor(dtMs));
     while (left > 0) {
       const dt = Math.min(TEMP.SIM_STEP_MS, left);

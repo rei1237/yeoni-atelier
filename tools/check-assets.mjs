@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 // 외부 의존성 없이 WebP 컨테이너·크기·알파·문서·모바일 전송량을 검사한다.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +37,25 @@ for(const id of manifest.ready) {
 }
 const font=await readFile(new URL('assets/fonts/YeoniUI-Subset.woff2',root));totalBytes+=font.length;
 if(font.length>1_500_000)errors.push('글꼴 1.5MB 초과');
+// 방어전 진입 뒤에만 읽는 별도 아틀라스와 숲 원경도 전송 예산에 포함한다.
+const tacticsAssets=[
+ ['rabbit1.webp',456,76,'b170df27c08d414ae25861305ada07d7e8029a1a29a78285aa6b739439a515a9'],
+ ['rabbit2.webp',456,76,'e9d93b07612dac98f641586f059eba7f84e0b29e50778a1189a5b977d4f398b1'],
+ ['rabbit3.webp',456,76,'31088e23d04e10937a1ea63bff4f70d637f1e94ffd05fb70c113c518edffcc3a'],
+ ['boss-01.webp',624,104,'139135c82a31b0c7ebbd82c9b53c090fb6255167080012051376f3097cf88062'],
+ ['atelier-moonlit-field.svg',840,620,'0708e89b57aec87af4e54d7c59abfa7a01c7ce64eacab428bc8e8fea48f9d312'],
+];
+for(const [file,w,h,hash] of tacticsAssets){
+ const path='assets/illustrated/tactics/'+file;
+ try{
+   const bytes=await readFile(new URL(path,root));totalBytes+=bytes.length;paths.add(path);
+   const source=file.endsWith('.svg')?bytes.toString('utf8').replaceAll('\r\n','\n'):bytes;
+   if(createHash('sha256').update(source).digest('hex')!==hash)throw Error('검수 원본 해시 불일치');
+   if(file.endsWith('.webp')){
+     if(bytes.toString('ascii',12,16)!=='VP8X'||bytes.readUIntLE(24,3)+1!==w||bytes.readUIntLE(27,3)+1!==h)throw Error('시트 크기 불일치');
+   }else if(!bytes.toString('utf8').includes('viewBox="0 0 '+w+' '+h+'"'))throw Error('원경 크기 불일치');
+ }catch(err){errors.push(path+': '+err.message);}
+}
 if(totalBytes>=20_000_000)errors.push('런타임 에셋 20MB 전송 예산 초과');
 // Git 배포 대상에는 미등록 파일도 포함한다. 추적 제외한 로컬 원본은 별도 합계로 보인다.
 // Git 정보가 없으면 배포 디렉터리의 모든 파일을 검사한다.

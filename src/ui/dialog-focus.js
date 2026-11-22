@@ -6,9 +6,11 @@ export function installDialogFocus() {
   function sync() {
     queued=false;
     const novel=document.getElementById('novel'), overlay=document.getElementById('overlay'), wrap=document.getElementById('sheet-wrap');
-    const next=visible(novel)?novel:visible(overlay)?overlay:visible(wrap)?document.getElementById('sheet'):null;
+    const world=document.getElementById('world-screen');
+    const place=visible(world)?world.querySelector('.island-postcard'):null;
+    const next=visible(novel)?novel:visible(overlay)?overlay:visible(wrap)?document.getElementById('sheet'):place;
     document.getElementById('app').inert=!!next;
-    document.getElementById('world-screen').inert=!!next;
+    world.inert=!!next && !world.contains(next);
     wrap.inert=!!next && next!==document.getElementById('sheet');
     overlay.inert=!!next && next!==overlay;
     if(next===current)return;
@@ -29,7 +31,7 @@ export function installDialogFocus() {
       else if(!e.shiftKey && (document.activeElement===last||!current.contains(document.activeElement))){e.preventDefault();first.focus();}
     }
     if(e.key==='Escape') {
-      const close=current.querySelector('[data-action="confirm.no"], [data-action="lore.close"], [data-action="sheet.close"], [data-action="craft.cancel"]');
+      const close=current.querySelector('[data-action="confirm.no"], [data-action="lore.close"], [data-action="sheet.close"], [data-action="craft.cancel"], [data-action="world.card.close"], [data-action="world.travel.cancel"]');
       if(close){e.preventDefault();close.click();}
     }
   },true);

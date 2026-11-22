@@ -1,3 +1,4 @@
+import {legacyShiftShow} from './fixtures/legacy-shift-show.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { endingFixture, summerFarmFixture } from './fixtures/atelier-play.mjs';
@@ -35,20 +36,18 @@ for (const id of ['grand','clear','close','extend','bad']) {
     run(state,'hunt.start');
     run(state,'hunt.retreat');
     run(state,'hunt.finish');
-    while(state.day%3){
-      run(state,'shift.start');
-      tick(state,state.shift.durationMs);
-      run(state,'settlement.close');
-    }
     run(state,'shift.start');
+    const elapsed=state.shift.elapsedMs;
+    run(state,'session.open',{kind:'defense'});
     tick(state,122000);
-    assert.ok(state.shift.defense?.spawned);
+    assert.equal(state.shift.elapsedMs,elapsed);
     state=reload(state);
     assert.ok(state.calendar.freePlay);
     assert.equal(state.calendar.endingId,id);
     assert.equal(state.calendar.endedDebt,record);
     assert.equal(state.calendar.freePlayDay,firstDay);
-    assert.ok(state.shift.defense?.spawned);
+    assert.equal(state.activity.kind,'defense');
+    run(state,'session.close',{sessionId:state.activity.id});
   });
 }
 test('여름에 심을 씨앗을 보여 주고 레벨 상승·저장 복원 뒤에도 같은 재료를 한 번 납품한다',()=>{
@@ -82,9 +81,10 @@ test('공연은 착용 의상을 반영하고 재개·마감 뒤 팬 합계를 �
   run(state,'outfit.equip',{who,slot:'outfit',itemId:outfit});
   run(state,'terrace.expand',{level:1,confirmed:true});
   run(state,'shift.start');
-  assert.equal(dispatch(state,{type:'stage.perform'}).ok,false);
+  assert.ok(dispatch(state,{type:'stage.perform'}).ok);
+  run(state,'session.close',{sessionId:state.activity.id});
   state.fever.gauge=100; // 지명·서빙을 마쳐 공연 직전인 픽스처
-  const stage=run(state,'stage.perform');
+  const stage=legacyShiftShow(state);
   assert.equal(stage.power,dressed);
   tick(state,12000);
   state=reload(state);
@@ -97,4 +97,3 @@ test('공연은 착용 의상을 반영하고 재개·마감 뒤 팬 합계를 �
   assert.equal(state.lastSettlement.stageFans,gain);
   assert.deepEqual(state.fans,fans);
 });
-

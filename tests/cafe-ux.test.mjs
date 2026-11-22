@@ -19,10 +19,10 @@ test('지도·의뢰를 그리는 것만으로 행동력·보상·난수는 바�
  assert.match(worldScreenHtml(s,{screen:'quests'}),/data-key="quest-portrait-luna"/);
 });
 test('의뢰 보상 버튼은 엔진의 1회 수령과 저장 복원을 따른다',()=>{
- const s=createGame();s.stats.served=1;const gold=s.gold;
+ const s=createGame();s.stats.served=1;const gold=s.gold,stock={...s.stock};
  assert.match(worldScreenHtml(s,{screen:'quests',questId:'q_first_serve'}),/보상 받기/);
  assert.ok(dispatch(s,{type:'quest.claim',questId:'q_first_serve'}).ok);
- assert.equal(s.gold,gold+200);const saved=deserialize(serialize(s));assert.ok(saved.ok);
+ assert.equal(s.gold,gold);assert.ok(s.learned.moon_milk_tea);for(const id of ['tea','milk','sugar'])assert.equal(s.stock[id],stock[id]+4);const saved=deserialize(serialize(s));assert.ok(saved.ok);
  assert.equal(dispatch(saved.state,{type:'quest.claim',questId:'q_first_serve'}).ok,false);
  assert.equal(saved.state.gold,s.gold);assert.match(worldScreenHtml(saved.state,{screen:'quests',questId:'q_first_serve'}),/보상 수령 완료/);
 });
@@ -69,7 +69,7 @@ test('부탁 노트 사연은 기존 완료 원장을 따르고 전용 정지 �
  const s=createGame();s.stats.served=1;
  const before=worldScreenHtml(s,{screen:'quests',questId:'q_first_serve'});
  assert.match(before,/부탁을 남긴 이유/);assert.match(before,/첫 접시/);assert.doesNotMatch(before,/data-talking-portrait/);
- assert.ok(dispatch(s,{type:'quest.claim',questId:'q_first_serve'}).ok);const gold=s.gold;
+ assert.ok(dispatch(s,{type:'quest.claim',questId:'q_first_serve'}).ok);const gold=s.gold,stock={...s.stock};
  const after=worldScreenHtml(s,{screen:'quests',questId:'q_first_serve'});
  assert.match(after,/함께 남긴 이야기/);assert.match(after,/빈 접시/);
  assert.equal(s.ledger.rewards['quest:q_first_serve'],true);

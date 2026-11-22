@@ -67,6 +67,6 @@ test('일반 손님이 우세하고 요청 중인 지명의 중복은 드물다'
  const s=createHostDemo();assert.ok(dispatch(s,{type:'shift.start'}).ok);s.shift.scriptIndex=99;s.shift.spawnCount=0;
  const sample=()=>Array.from({length:5000},()=>nextSpec(s)).filter(x=>x.kind==='nomination').length;
  const ordinary=sample();s.customers.example={state:'requesting',visitId:'v'};s.visits.v={kind:'nomination'};const overlap=sample();
- assert.ok(ordinary>700&&ordinary<1300,`지명 ${ordinary}`);assert.ok(overlap<ordinary*.3,`겹침 ${overlap}/${ordinary}`);
+ assert.ok(ordinary>1400&&ordinary<1800,`지명 ${ordinary}`);assert.ok(overlap<ordinary*.3,`겹침 ${overlap}/${ordinary}`);
  s.people.neo.activity='hosting';for(let i=0;i<500;i++){const x=nextSpec(s);assert.notEqual(x.nominee,'neo');}
 });

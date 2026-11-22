@@ -45,6 +45,8 @@ test('늦게 낸 접시에는 수령 후 반응이 붙고 실제로 서빙한 �
  const order=placeOrder(s,s.visits[g.vid],'americano');
  tick(s,76000);
  assert.ok(dispatch(s,{type:'order.quick',orderId:order.id}).ok);
+ tick(s,9000);const item=s.tray.find(it=>it?.orderId===order.id);assert.ok(item);
+ assert.ok(dispatch(s,{type:'serve',itemId:item.id,tableNo:g.tableNo}).ok);
  const events=tick(s,18000);
  const event=events.find(e=>e.type==='guestChatter'&&e.context==='servedLate');
  assert.ok(event);

@@ -1,0 +1,32 @@
+#activity-screen:not([hidden]){position:fixed;inset:0;z-index:90;overflow:auto;overscroll-behavior:contain;background:#201d2d;color:#fff8ec}
+body[data-activity]{overflow:hidden}
+body[data-activity] #app,body[data-activity] #world-screen,body[data-activity] #overlay,body[data-activity] #sheet-wrap{display:none!important}
+.activity-board{display:flex;align-items:stretch;gap:6px;grid-column:1/-1;min-width:0}
+.activity-board button{display:inline-flex;flex:1;align-items:center;justify-content:center;gap:.5rem;min-height:44px;color:#553c45;background:linear-gradient(160deg,#fffbef,#f5e3c4);border:1px solid #af8d64;border-radius:8px;box-shadow:inset 0 1px #fff8,0 2px 5px #4a34251c;font:inherit;font-weight:700;cursor:pointer}
+.activity-board button:nth-child(2){background:linear-gradient(145deg,#faf1fa,#e9d7e6);color:#573b58;border-color:#b297b4}
+.activity-board button:focus-visible,.island-postcard button:focus-visible{outline:3px solid #624974;outline-offset:2px}
+.activity-board .ml-icon{width:20px;height:20px;flex:none}
+@media(min-width:860px){.activity-board{max-width:540px;width:100%;margin-inline:auto}}
+
+.island-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.island-route polyline{fill:none;stroke:#fff4aa;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:3 6;filter:drop-shadow(0 1px 3px #7c5427)}
+.world-node.place-selected{filter:drop-shadow(0 0 7px #ffec9c)}
+.island-postcard-wrap,.world-map-screen .world-travel-tools.travel-postcard{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:12px;margin:0;background:#29243d50;max-width:none;border:0;border-radius:0}
+.island-postcard{position:relative;width:min(350px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff8ea;color:#44313e;border:2px solid #c09a67;padding:6px;border-radius:16px;box-shadow:0 15px 42px #32243a61;animation:island-rise .23s ease-out both}
+.island-picture{height:clamp(105px,21dvh,196px);border-radius:10px 10px 3px 3px;overflow:hidden;background:#ddc9b1 url('assets/illustrated/backgrounds/atelier_lit.webp') center/cover}
+.island-picture img{width:100%;height:100%;object-fit:cover;display:block}
+.island-caption{padding:12px 14px 10px;text-align:left}.island-caption h2{font-size:clamp(21px,4vw,28px);line-height:1.15;margin:4px 0}.island-caption small{color:#775438;font-weight:700}.island-caption p{margin:5px 0 9px;color:#614d55}
+.island-caption dl{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;margin:10px 0;font-size:13px}.island-caption dt{color:#775438}.island-caption dd{margin:0}
+.island-actions{display:flex;gap:6px}.island-actions button{flex:1;min-height:44px}.island-postcard .world-card-close{position:absolute;right:12px;top:12px;width:44px;height:44px;z-index:1;border-radius:50%;background:#fff7ea;color:#513746}
+@keyframes island-rise{from{opacity:0;transform:translateY(7px) rotate(-1deg)}to{opacity:1;transform:none}}
+@media(max-height:490px) and (min-width:520px){.island-postcard{width:min(540px,96%);display:grid;grid-template-columns:42% 1fr}.island-picture{height:100%;min-height:145px}.island-postcard .world-card-close{left:8px;right:auto}}
+@media(prefers-reduced-motion:reduce){.island-postcard{animation:none}}
+
+@keyframes island-fade{from{opacity:.25}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.island-postcard{animation:island-fade .12s linear both}}
+
+#hits .cafe-wall-notices{position:absolute;display:flex;gap:4px;width:100px;height:44px;pointer-events:none}
+#hits .cafe-wall-notices button{position:relative;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;touch-action:manipulation;width:48px;height:44px;min-width:0;padding:0;border:3px ridge #b5966a;border-radius:2px;color:#fff6df;background:#79624a url('assets/illustrated/guides/hunt.webp') center 42%/cover;box-shadow:1px 3px 3px #422a244d;cursor:pointer}
+#hits .cafe-wall-notices button:nth-child(2){background-image:url('assets/illustrated/guides/music-v2.webp');border-color:#c2aa83}
+#hits .cafe-wall-notices button span{width:100%;color:#fff4de;background:#402b2dea;font-size:10px;line-height:13px;white-space:nowrap}
+#hits .cafe-wall-notices button:focus-visible{outline:3px solid #fff0a2;outline-offset:2px}

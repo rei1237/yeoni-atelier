@@ -1,3 +1,4 @@
+import {activityBoard} from './cafe-activity-board.js';
 // 영업 마감 화면: 결산 원장의 실제 숫자만 쓴다. 평가 도장은 서빙률, 최고 기록은 이전 결산과 비교해 정한다.
 import { esc, btn } from './dom.js';
 import { won } from './hud.js';
@@ -89,7 +90,7 @@ export function settlementScreen(state) {
       <p class="small muted">서빙 ${s.servedCount}건 · 일반 ${s.regularVisits}${host ? ` · 지명 ${s.nominationVisits}` : ''} · 놓친 주문 ${s.lostOrders} · 폐기 ${s.wasted}</p>
       ${host ? `<p>네오 스트레스 ${s.stressStart ?? 0} → ${s.stressEnd ?? 0} · 결산을 닫으면 ${Math.abs(TEMP.NEO_STRESS.settle)} 회복해요.</p><h3>지명 대화</h3>${hostings}` : ''}
     </details>
-    <div class="settle-actions">${btn({ action: 'settlement.close', cls: 'primary', label: last ? '📜 마지막 결산 닫고 결말 보기' : '다음 순 준비로' })}</div></div>`;
+    ${activityBoard()}<div class="settle-actions">${btn({ action: 'settlement.close', cls: 'primary', label: last ? '📜 마지막 결산 닫고 결말 보기' : '다음 순 준비로' })}</div></div>`;
 }
 
 // 하순 결산의 청토끼 금융 이자 줄(낸 만큼 −, 못 낸 만큼 빚에 +)

@@ -1,3 +1,7 @@
+import {placeArt} from './world-postcard.js';
+import { createActivityScreen } from './activity-screen.js';
+import { createSaveSlot } from './save-slot.js';
+import { serialize } from '../core/save.js';
 import {installApp} from './install-app.js';
 import {worldMeetingAccess} from '../game/world-meetings.js';
 import {recruitView} from '../game/economy.js';
@@ -100,6 +104,12 @@ let storage = browserStorage();
 const storageOk = !!storage;
 if (!storage) storage = memoryStorage();
 
+const slot=createSaveSlot(storage,SAVE_KEY,navigator.locks);
+async function ownSlot(){
+  const owned=await slot.acquire();
+  if(!owned)toast('이 카페는 다른 탭에서 열려 있어요. 그 탭을 닫은 뒤 이어가 주세요.','bad');
+  return owned;
+}
 let state = null;
 // 영업 배속은 기기 설정으로 남긴다(10-29 사용자 요청: 배속 유지). 저장 게임과 별개다.
 const SPEED_KEY='yeoni-atelier.play-speed.v1';
@@ -140,10 +150,13 @@ const joystick = createJoystick(el.canvas, { radius: 56 });
 // ── 저장
 function save(quiet = true) {
   if (!state) return;
-  const r = saveGame(storage, SAVE_KEY, state);
+  const r = slot.save(state,serialize);
   ui.hasSave = hasSave(storage, SAVE_KEY);
   if (!quiet) toast(r.ok ? (storageOk ? '💾 저장했습니다' : '💾 임시 저장(새로고침하면 사라짐)') : r.reason, r.ok ? 'good' : 'bad');
+  return r;
 }
+
+const activityScreen=createActivityScreen({stateOf:()=>state, command:dispatch, save:()=>save(), render:()=>render(true), notify:m=>toast(m,'bad')});
 
 // 독립 화면의 주소 이력은 UI만 바꾸며 게임 저장과 분리한다.
 // 10-29 영업 중에는 가게를 비울 수 없어 재성의 섬 지도도 열지 않는다
@@ -153,8 +166,8 @@ function navigateScreen(screen, replace=false) {
   ui.worldTrip=null; ui.worldMarker=null; ui.worldCardOpen=false; ui.screen=screen; ui.sheet=null; ui.tablePop=null; ui.cafeDrawer=null;
   history[replace?'replaceState':'pushState']({yeoniScreen:screen},'',screen?'#'+screen:location.pathname+location.search);
 }
-window.addEventListener('popstate',e=>{ui.worldTrip=null;ui.worldMarker=null;ui.worldCardOpen=false;if(state?.interior.draft&&decorBack(true))return;ui.screen=state?(e.state?.yeoniScreen||null):null;if(ui.screen==='world'&&state?.mode==='shift')ui.screen=null;ui.sheet=null;ui.tablePop=null;ui.cafeDrawer=null;render(true);});
-document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.key!=='Escape'||novelActive())return;if(ui.worldTrip){ui.worldTrip=null;ui.worldMarker=null;render(true);return;}if(ui.worldCardOpen){ui.worldCardOpen=false;render(true);return;}if(state?.interior.draft&&!ui.sheet&&!ui.confirm){decorBack(false);render(true);return;}if(ui.cafeDrawer){ui.cafeDrawer=null;render(true);}else if(ui.tablePop){ui.tablePop=null;render(true);}else if(ui.screen&&!ui.sheet){navigateScreen(null,true);render(true);}});
+window.addEventListener('popstate',e=>{if(state?.activity){activityScreen.close(true);return;}if(ui.worldTrip){ui.worldTrip=null;ui.worldMarker=null;ui.worldCardOpen=false;history.pushState({yeoniScreen:'world',yeoniPlace:ui.worldAt},'','#world');render(true);return;}if(ui.screen==='world' && e.state?.yeoniScreen==='world' && state){ui.sheet=null;requestTravel(e.state.yeoniPlace||'atelier',{fromBack:true});render(true);return;}ui.worldTrip=null;ui.worldMarker=null;ui.worldCardOpen=false;if(state?.interior.draft&&decorBack(true))return;ui.screen=state?(e.state?.yeoniScreen||null):null;if(ui.screen==='world'&&state?.mode==='shift')ui.screen=null;ui.sheet=null;ui.tablePop=null;ui.cafeDrawer=null;render(true);});
+document.addEventListener('keydown',e=>{if(state?.activity||e.defaultPrevented||e.key!=='Escape'||novelActive())return;if(ui.worldTrip){ui.worldTrip=null;ui.worldMarker=null;render(true);return;}if(ui.worldCardOpen){ui.worldCardOpen=false;render(true);return;}if(state?.interior.draft&&!ui.sheet&&!ui.confirm){decorBack(false);render(true);return;}if(ui.cafeDrawer){ui.cafeDrawer=null;render(true);}else if(ui.tablePop){ui.tablePop=null;render(true);}else if(ui.screen&&!ui.sheet){navigateScreen(null,true);render(true);}});
 // 꾸미기 뒤로: 고른 가구는 선택만 풀고, 적용 전 변경이 있으면 묻고, 없으면 닫는다. 화면을 유지하면 true.
 function decorBack(fromHistory){
  const keep=()=>{if(fromHistory)history.pushState({yeoniScreen:null,yeoniEditor:true},'',location.pathname+location.search);};
@@ -173,22 +186,59 @@ function afterDecorBuy(uid){
  if(s.ok){focusCell(s.x,s.y);toast('구매 완료 · 추천 자리에 올려 뒀어요','good',2600);}
  else toast('구매 완료 · 보관함에 있어요. 지금 열린 공간에는 빈자리가 없어요 · 다른 가구를 보관하거나 공간 확장에서 넓혀요','good',5600);
 }
-function enterWorldPlace(id){
+function enterWorldPlace(id,requestId,sequence,fromBack=false){
  const p=WORLD_PLACES.find(p=>p.id===id);if(!p)return;
  const lock=placeLock(state,id)||(id!=='atelier'&&!townCheck(state).ok?townCheck(state).reason:'');
  if(lock){toast(lock);return;}
- const recorded=run({type:"world.arrive",place:id},{keepQuiet:true});if(!recorded.ok)return;
+ const old={location:state.worldLocation,travel:state.lastTravelId,sequence:state.seq.travel};
+ const recorded=dispatch(state,{type:'world.arrive',place:id,requestId,sequence});
+ if(!recorded.ok||recorded.duplicate)return false;
+ const stored=save();
+ if(!stored.ok){state.worldLocation=old.location;state.lastTravelId=old.travel;state.seq.travel=old.sequence;toast(stored.reason,'bad');return false;}
  ui.worldAt=id;
- if(id==='atelier'){navigateScreen(null);return;}
+ if(id==='atelier'){navigateScreen(null,fromBack);return true;}
  ui.sheet={kind:id==='farm'?'farm':id==='hunt'?'hunt':'town',tab:id};
  if(id==='hunt')ui.huntMenu='title';else maybeVisit(id);
+ return true;
+}
+let travelSeq=0;
+function requestTravel(id,{fromBack=false}={}){
+ const place=WORLD_PLACES.find(p=>p.id===id);
+ if(!place)return;
+ const lock=placeLock(state,id)||(id!=='atelier'&&!townCheck(state).ok?townCheck(state).reason:'');
+ if(lock){toast(lock);return;}
+ if(ui.worldTrip?.id===id)return;
+ const from=ui.worldAt||state.worldLocation||'atelier', path=worldRoute(WORLD_NAV,from,id);
+ if(!path){toast('이동 경로를 찾지 못했어요.');return;}
+ const trip=createWorldTrip(id,path.length===1?[path[0],path[0]]:path);
+ Object.assign(trip,{from,sequence:(state.seq.travel||0)+1,requestId:state.meta.createdAt+'-'+Date.now()+'-'+(++travelSeq),fromBack,elapsed:0,ready:false,durationMs:560});
+ ui.worldCardOpen=false;ui.worldTrip=trip;ui.worldMarker={...path[0],facing:'down',frame:0};
+ const image=new Image();
+ image.src=placeArt(id);
+ const keys=id==='farm'?['backgrounds/farm_ground','actors/yeoni']:id==='atelier'?['backgrounds/cafe_room']:['portraits/'+(place.who==='neo_cat'?'neo_cat':place.who)];
+ const load=loadAssetImages(undefined,{keys}).then(loaded=>{if(keys.some(k=>!loaded.includes(k)))throw Error('장소 에셋 준비 실패');});
+ Promise.all([image.decode(),load]).then(()=>{if(ui.worldTrip===trip)trip.ready=true;},()=>{
+   if(ui.worldTrip!==trip)return;
+   ui.worldTrip=null;ui.worldMarker=null;ui.worldPlace=id;ui.worldCardOpen=true;
+   toast('장소 그림을 불러오지 못했어요. 다시 이동해 주세요.','bad');render(true);
+ });
 }
 function stepWorldTravel(ms){
- if(ui.screen!=='world'||!ui.worldTrip)return;
- const trip=ui.worldTrip,id=trip.id,instant=trip.skip||motionPreference.matches;
- if(trip.complete){trip.idleMs=(trip.idleMs||0)+ms;if(trip.idleMs>=240){ui.worldTrip=null;enterWorldPlace(id);render(true);}return;}
- const pose=advanceTrip(trip,ms,instant);if(pose)ui.worldMarker=pose;
- if(pose?.arrived){if(instant){ui.worldTrip=null;enterWorldPlace(id);}render(true);}
+ const trip=ui.worldTrip;
+ if(ui.screen!=='world'||!trip)return;
+ trip.elapsed+=ms;
+ if(trip.elapsed>10000&&!trip.ready){
+   ui.worldTrip=null;ui.worldMarker=null;toast('장소 준비가 지연됐어요. 다시 이동해 주세요.','bad');render(true);return;
+ }
+ const instant=trip.skip||motionPreference.matches;
+ const pose=advanceTrip(trip,ms,instant);
+ if(pose)ui.worldMarker=pose;
+ if(!trip.ready||!trip.complete||(!instant&&trip.elapsed<480))return;
+ ui.worldTrip=null;
+ const entered=enterWorldPlace(trip.id,trip.requestId,trip.sequence,trip.fromBack);
+ if(entered && !trip.fromBack && trip.id!=='atelier' && trip.from!==trip.id)
+   history.pushState({yeoniScreen:'world',yeoniPlace:trip.id},'','#world/'+trip.id);
+ render(true);
 }
 function drawWorldMarker(t){
  if(ui.screen!=='world')return;
@@ -221,8 +271,8 @@ function run(cmd, { keepQuiet = false } = {}) {
   return r;
 }
 
-function startNew() {
-  if(state || novelActive())return;
+async function startNew() {
+  if(state || novelActive() || !await ownSlot() || state)return;
   state = LOCAL_ROOM?createLocalRoom(LOCAL_ROOM):HOST_DEMO?createHostDemo():createGame({ dev: DEV, seed: (Date.now() % 2147483647) | 0 });
   ui.worldAt='atelier';
   recordWallClock(state, Date.now());
@@ -236,11 +286,11 @@ function startNew() {
   playNovel(PROLOGUE, { onEnd:finishPrologue, onCancel:finishPrologue });
 }
 
-function openLocalRoom(){
+function openLocalRoom(autoEnter=true){
  if(!LOCAL_ROOM)return;
  const game=LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM);
  toast(game.name+' · '+game.hint,'',8000);
- if(LOCAL_ROOM==='stage'){ui.sheet={kind:'terrace'};loadTerraceArt();}
+ if(autoEnter&&(LOCAL_ROOM==='stage'||LOCAL_ROOM==='defense')){activityScreen.open(LOCAL_ROOM==='stage'?'performance':'defense');}
  if(state.mode==='prep'&&['farm','hunt'].includes(LOCAL_ROOM)){
   ui.sheet={kind:LOCAL_ROOM};if(LOCAL_ROOM==='hunt')ui.huntMenu='title';
  }
@@ -250,7 +300,7 @@ function goTitle() {
   if (state && (state.mode === 'shift' || state.mode === 'hunt') && !state.paused) dispatch(state, { type: 'pause' });
   save();
   history.replaceState({},'',location.pathname+location.search);
-  ui.screen=null; state = null; ui.sheet = null; ui.selectedSlot = null; ui.recruitEvent = null; ui.ending = null; ui.credits = false;
+  slot.release();ui.screen=null; state = null; ui.sheet = null; ui.selectedSlot = null; ui.recruitEvent = null; ui.ending = null; ui.credits = false;
 }
 
 // 달 이야기·결말: id → 박자
@@ -268,7 +318,7 @@ function storyBeats(id) {
 
 // 영업 준비 화면에서 아직 안 본 이야기가 있으면 한 번 튼다. 본 기록은 엔진 명령(story.seen)으로만 남긴다.
 function maybeStory() {
-  if (!state || ui.storyHold || novelActive() || ui.confirm || ui.discovery || ui.recruitEvent || ui.ending || state.interior.draft || ui.sheet?.kind === 'rankup') return; // 랭크 업 카드를 닫으면 해방 이야기로 잇는다
+  if (!state || ui.worldTrip || ui.storyHold || novelActive() || ui.confirm || ui.discovery || ui.recruitEvent || ui.ending || state.interior.draft || ui.sheet?.kind === 'rankup') return; // 랭크 업 카드를 닫으면 해방 이야기로 잇는다
   // 옛 결말 저장에는 자유 플레이 선택이 없다. 준비 화면에서 한 번 선택할 수 있게 한다.
   const endingId = state.calendar?.endingId;
   if (state.mode === 'prep' && state.calendar?.ended && !state.calendar.freePlay && state.ledger.story[`ending:${endingId}`]) {
@@ -317,9 +367,12 @@ function replayStory() {
 const n = v => Number(v);
 // data-action → 처리. 엔진 명령은 같은 이름을 쓰고, 화면 전용 동작(시트·확인창·저장)은 여기서만 처리한다.
 const ACTIONS = {
+  'activities.wall':d=>activityScreen.open(d.kind),
+  'activities.defense':()=>activityScreen.open('defense'),
+  'activities.performance':()=>activityScreen.open('performance'),
   'world.close': () => navigateScreen(null),
   'world.back': () => navigateScreen(ui.questReturn==='world'?'world':null),
-  'world.select': d => {if(ui.worldTrip||!WORLD_PLACES.some(p=>p.id===d.id))return;ui.worldPlace=d.id;ui.worldCardOpen=true;requestAnimationFrame(()=>document.querySelector('.world-card-close')?.focus());},
+  'world.select': d => {if(!WORLD_PLACES.some(p=>p.id===d.id))return;ui.worldTrip=null;ui.worldMarker=null;ui.worldPlace=d.id;ui.worldCardOpen=true;requestAnimationFrame(()=>document.querySelector('.world-card-close')?.focus());},
   'world.card.close':()=>{ui.worldCardOpen=false;requestAnimationFrame(()=>document.querySelector('.world-node[data-id="'+ui.worldPlace+'"]')?.focus());},
   'world.zoom': d => {ui.worldZoom=Math.max(1,Math.min(2.5,(ui.worldZoom||1)+Number(d.delta)));},
   'world.travel.cancel':()=>{ui.worldTrip=null;ui.worldMarker=null;},
@@ -328,16 +381,7 @@ const ACTIONS = {
   'quest.host': d => {ui.questHost=d.id;ui.questId=null;ui.questDetail=false;},
   'quest.select': d => {ui.questId=d.id;ui.questDetail=true;},
   'quest.list': () => {ui.questDetail=false;},
-  'world.enter': d => {
-    if(ui.worldTrip)return;
-    const p=WORLD_PLACES.find(p=>p.id===d.id);if(!p)return;
-    const lock=placeLock(state,p.id)||(p.id!=='atelier'&&!townCheck(state).ok?townCheck(state).reason:'');if(lock){toast(lock);return;}
-    ui.worldCardOpen=false;
-    const at=WORLD_PLACES.some(x=>x.id===(ui.worldAt||state.worldLocation))?(ui.worldAt||state.worldLocation):'atelier';
-    if(at===p.id){enterWorldPlace(p.id);return;}
-    const path=worldRoute(WORLD_NAV,at,p.id);if(!path){toast('이동 경로를 찾지 못했어요.');return;}
-    ui.worldTrip=createWorldTrip(p.id,path);ui.worldMarker={...path[0],facing:'down',frame:0};
-  },
+  'world.enter':d=>requestTravel(d.id),
   'cafe.areaInfo':()=>{if(state.mode!=='prep'){toast('영업을 마친 뒤 꾸미기에서 새 구역을 열 수 있어요.');return;}ACTIONS['decor.open']({tab:'expand'});},
   'cafe.drawer':d=>{ui.cafeDrawer=ui.cafeDrawer===d.tab?null:d.tab;ui.tablePop=null;requestAnimationFrame(()=>document.querySelector('.cafe-drawer:not([hidden]) header button')?.focus());},
   'cafe.drawer.close':()=>{const tab=ui.cafeDrawer;ui.cafeDrawer=null;requestAnimationFrame(()=>document.querySelector('.cafe-actions [data-tab="'+tab+'"]')?.focus());},
@@ -435,11 +479,12 @@ const ACTIONS = {
   'lore.close':()=>{ui.loreBook=null;},
   'game.install':()=>installApp(),
   'game.wake':()=>{ui.exited=false;},
-  'game.exit':()=>{if(state&&(!storageOk||!saveGame(storage,SAVE_KEY,state).ok)){toast('저장을 완료하지 못했어요. 종료 전에 저장 상태를 확인해 주세요.','bad');return;}ui.exitSaved=!!state;goTitle();ui.exited=true;if(audioStatus().music)audioAction('music');if(window.opener)window.close();},
+  'game.exit':()=>{if(state&&(!storageOk||!save().ok)){toast('저장을 완료하지 못했어요. 종료 전에 저장 상태를 확인해 주세요.','bad');return;}ui.exitSaved=!!state;goTitle();ui.exited=true;if(audioStatus().music)audioAction('music');if(window.opener)window.close();},
   'game.continue': async () => {
     if(state || novelActive() || ui.huntLoading)return;
+    if(!await ownSlot() || state)return;
     const r = loadGame(storage, SAVE_KEY);
-    if (!r.ok) { toast(r.reason, 'bad'); return; }
+    if (!r.ok) { slot.release();toast(r.reason, 'bad'); return; }
     if(r.state.mode==='hunt'){
       ui.huntLoading=true; const notice=toast('사냥터 그림을 준비하고 있어요.','',12000);
       try { const keys=huntAssets(r.state.hunt?.hunterId||'neo',ASSETS.enemies); await loadAssetImages(undefined,{keys}); if(state||novelActive())return; if(keys.some(id=>!imageFor(id))){toast('사냥터 그림을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.','bad');return;} }
@@ -449,7 +494,7 @@ const ACTIONS = {
     if(HOST_DEMO&&state.meta?.hostDemo)dispatch(state,{type:'hostDemo.prepare'});
     ui.worldAt=WORLD_PLACES.some(x=>x.id===state.worldLocation)?state.worldLocation:'atelier';
     ui.sheet = null; ui.selectedSlot = null;
-    openLocalRoom();
+    if (state.activity) activityScreen.show(); else openLocalRoom(false);
     save(); // 프롤로그 생략 마이그레이션을 다음 새로고침에도 유지한다.
     if (state.paused) toast('저장한 지점에서 일시정지 상태로 이어집니다', 'good');
   },
@@ -460,7 +505,7 @@ const ACTIONS = {
   },
   'game.reset': () => {
     ui.confirm = { title: '저장을 초기화할까요?', text: '이 기기에 저장된 연이의 아틀리에 진행이 지워집니다. 되돌릴 수 없습니다.', yesLabel: '초기화', danger: true,
-      onYes: () => { const r = resetSave(storage, SAVE_KEY, { confirmed: true }); ui.hasSave = hasSave(storage, SAVE_KEY); toast(r.ok ? '저장을 지웠습니다' : r.reason, r.ok ? 'good' : 'bad'); } };
+      onYes: async () => { if(!await ownSlot())return;const r = resetSave(storage, SAVE_KEY, { confirmed: true }); slot.refresh();if(!state)slot.release();ui.hasSave = hasSave(storage, SAVE_KEY); toast(r.ok ? '저장을 지웠습니다' : r.reason, r.ok ? 'good' : 'bad'); } };
   },
   'game.save': () => save(false),
   'game.title': () => goTitle(),
@@ -595,8 +640,8 @@ const ACTIONS = {
 };
 for (const t of ['shift.start', 'settlement.close', 'pause', 'resume', 'fever.activate', 'interior.begin', 'interior.cancel', 'interior.apply',
   'hunt.retreat', 'hunt.finish', 'hunt.next', 'hunt.chest', 'expand.table', 'stage.perform', 'concert.hold']) ACTIONS[t] = () => run({ type: t });
-ACTIONS['stage.perform']=()=>{if(ui.sheet?.kind!=='terrace'){ACTIONS['terrace.open']();return;}const r=run({type:'stage.perform',songId:ui.terraceSong||'dest1nova-20'});if(r.ok){ui.terraceConcert={...r,songId:r.songId,performance:true,at:performance.now()};ui.terraceResult=null;loadTerraceArt();}};
-ACTIONS['concert.hold']=()=>{if(ui.sheet?.kind!=='terrace'){ACTIONS['terrace.open']();return;}const r=run({type:'concert.hold'});if(r.ok){ui.terraceConcert={...r,songId:ui.terraceSong||'dest1nova-20',at:performance.now()};loadTerraceArt();}};
+ACTIONS['stage.perform']=()=>activityScreen.open('performance');
+ACTIONS['concert.hold']=()=>activityScreen.open('performance',true);
 ACTIONS['shift.start']=()=>{if(!state.tutorials?.opening){ui.guideReturn={kind:null};ui.guideId='opening';ui.guideStep=0;ui.guideAction='shift.start';ui.sheet={kind:'tutorial'};return;}if(run({type:'shift.start'}).ok){ui.cafeDrawer=null;ui.tablePop=null;ui.sheet=null;}};
 // 카페 꾸미기 진입점은 하나다. 월드맵(sheet.open town)을 거치지 않는다.
 ACTIONS['decor.open']=(d={})=>{const was=!!state?.interior.draft;if(!run({type:'interior.begin'}).ok)return;if(!was){history.pushState({yeoniScreen:null,yeoniEditor:true},'',location.pathname+location.search);ui.editTab=!state.tutorials?.decorate&&state.interior.draft.furniture.some(f=>f.x==null)?'stored':'all';ui.editCategory='all';ui.editSearch='';ui.groundItem=null;ui.groundExpand=false;ui.decorArea=null;ui.decorSpace='indoor';ui.decorTab='owned';}ui.sheet=null;ui.screen=null;ui.cafeDrawer=null;ui.tablePop=null;if(d.tab)ui.decorTab=d.tab;if(d.space==='outdoor')ACTIONS['decor.space']({id:'outdoor'});};
@@ -649,6 +694,7 @@ ACTIONS['gift.cancelConfirm']=d=>{ui.confirm={title:'선물 조리를 취소할�
 ACTIONS['bond.gift'] = d => {const b=BONDS[d.id],g=d.gift===b?.gift.id?b.gift:d.gift===COMMON_GIFT.id?COMMON_GIFT:null;if(!g)return;ui.confirm={title:b.name+'에게 선물할까요?',text:g.name+' · '+g.cost+'G · 이번 순 선물 1회 사용',yesLabel:'구매해서 선물',onYes:()=>run({type:'bond.gift',id:d.id,giftId:d.gift})};};
 
 document.addEventListener('click', e => {
+  if(state?.activity)return;
   const tools=document.querySelector('.cafe-compact-tools[open]');
   if(tools&&(!tools.contains(e.target)||e.target.closest('button')))tools.open=false;
   if(ui.tablePop&&!e.target.closest('.table-pop,.table-badge,.hit')){ui.tablePop=null;render(true);}
@@ -837,6 +883,7 @@ function countUpSettlement(){
 }
 
 function render(force = false) {
+  if(state?.activity){activityScreen.show();return;}
   const now = performance.now();
   if (!force && now - lastUi < 200) return;
   document.body.dataset.mode=state?.mode||'title';
@@ -916,16 +963,17 @@ function draw(t) {
 // ── 프레임 루프(숨김/페이지 이탈 시 일시정지·저장)
 let last = null, autosaveAcc = 0;
 const loop = createFrameLoop({
-  liveFallback:()=>state?.mode==='shift'&&!state.paused&&!ui.gameRoom&&!novelActive()&&ui.sheet?.kind!=='tutorial',
+  liveFallback:()=>!state?.activity&&state?.mode==='shift'&&!state.paused&&!ui.gameRoom&&!novelActive()&&ui.sheet?.kind!=='tutorial',
   reset: () => { last = null; },
   onSuspend: () => {
-    if (state && (state.mode === 'shift' || state.mode === 'hunt') && !state.paused) dispatch(state, { type: 'pause' });
+    if (state && !state.activity && (state.mode === 'shift' || state.mode === 'hunt') && !state.paused) dispatch(state, { type: 'pause' });
     save();
   },
   onResume: () => render(true),
   frame: now => {
     const raw = last == null ? 0 : Math.min(now - last, TEMP.FRAME_DT_CAP_MS);
     last = now;
+    if(state?.activity)return;
     if (state) {
       const huntOn = state.mode === 'hunt' && state.hunt?.status === 'running' && !state.paused && !huntPaused(state.hunt);
       if (huntOn && !joystick.state.enabled) joystick.enable();

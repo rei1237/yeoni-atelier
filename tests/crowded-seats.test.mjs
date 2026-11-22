@@ -1,3 +1,4 @@
+import {legacyShiftShow} from './fixtures/legacy-shift-show.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -61,7 +62,7 @@ test('옆 상판을 가린 터치 영역·의자 폭은 바로 이웃한 두 좌
 test('혼잡한 실내 가구는 그대로 두고 공연자와 말풍선은 외부로 분리한다',()=>{
  const s=deserialize(fixture).state;s.outdoor.terraceLevel=1;
  const before=structuredClone(s.interior.furniture);
- cmd(s,'resume');cmd(s,'stage.perform');
+ cmd(s,'resume');legacyShiftShow(s);
  const lineup=stagePositions(s);assert.equal(Object.keys(lineup).length,5);
  for(const [id,p]of Object.entries(lineup)){assert.ok(p.x>0&&p.x<1&&p.y>0&&p.y<1);assert.equal(anchorCell(s,id),null);}
  assert.deepEqual(s.interior.furniture,before);

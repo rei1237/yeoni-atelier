@@ -43,8 +43,13 @@ for group,size,margin in [('actors',128,6),('wardrobe',256,8),('enemies',128,6)]
     mask=Image.new('L',(cw,ch));draw=ImageDraw.Draw(mask)
     for y,a,b in parts[0]:draw.line((a,y,b-1,y),fill=255)
     reach=mask.filter(ImageFilter.MaxFilter(7 if size*k==128 else 13)).load()
+    # 승인된 원화의 파종 마지막 자세에는 흙더미 양옆으로 튀는 두 흙 알갱이가 있다.
+    # 검수한 알파 마스크의 이 두 연결 성분만 허용한다. 다른 조각과 바뀐 마스크는 재검수한다.
+    planting_dirt=(path.name=='yeoni_farm_v2.webp' and (row,col)==(0,3)
+      and hashlib.sha256(alpha.tobytes()).hexdigest()=='cd60459cc721eb8cb64d19e7d84406a9b340ff5abd37434ead79c84cacfe6076')
     for part in parts[1:]:
      area=sum(b-a for y,a,b in part)
+     if planting_dirt and (area,min(a for _,a,_ in part),min(y for y,_,_ in part)) in {(19,31,112),(18,93,112)}:continue
      if area>=4 and not any(reach[x,y] for y,a,b in part for x in range(a,b)):errors.append(key+': 본체와 떨어진 알파 조각')
 print(f'{sheets}시트 / {frames}프레임 / 경계·알파 오류 {len(errors)}')
 if errors:print('\n'.join(errors));raise SystemExit(1)

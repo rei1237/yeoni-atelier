@@ -15,6 +15,12 @@ test('33곡 가사는 원곡 경로와 일치하고 두 줄로 읽으며 곡 멘
  }
 });
 test('공연 저장의 선곡과 기존 보상을 보존한다',()=>{
- const s=createLocalRoom('stage');dispatch(s,{type:'resume'});assert.ok(dispatch(s,{type:'stage.perform',songId:'dest1nova-25'}).ok);
- const back=deserialize(serialize(s)).state;assert.equal(back.stage.songId,'dest1nova-25');assert.equal(dispatch(back,{type:'stage.perform'}).ok,false);
+ const s=createLocalRoom('stage');
+ s.version=3;
+ s.stage={activeUntil:null,performers:[],power:0,gold:825,lastSong:'dest1nova-25'};
+ const before=s.gold,back=deserialize(serialize(s)).state;
+ assert.equal(back.stage.lastSong,'dest1nova-25');
+ assert.equal(back.stage.gold,825);
+ assert.equal(back.gold,before);
+ assert.equal(deserialize(serialize(back)).state.gold,before);
 });
