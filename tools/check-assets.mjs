@@ -68,8 +68,9 @@ for(const id of manifest.expedition||[]){
  const [g,k]=id.split('/'),def=ASSETS[g]?.[k];
  if(!def||g!=='expedition'||manifest.ready.includes(id))throw Error('원정 등록 오류 '+id);
  const b=await readFile(new URL(def.path,root));labBytes+=b.length;
- if(b.toString('ascii',8,16)!=='WEBPVP8X'||!(b[20]&16)||b.readUIntLE(24,3)!==639||b.readUIntLE(27,3)!==799||
-    !document.includes('| '+id+' | 640×800 | 완료 |')||!prompts.some(p=>p.id===id&&p.sourceFile)||
+ const [w,h]=id==='expedition/yeoni_letter'?[1920,576]:[640,800];
+ if(b.toString('ascii',8,16)!=='WEBPVP8X'||!(b[20]&16)||b.readUIntLE(24,3)!==w-1||b.readUIntLE(27,3)!==h-1||def.dimensions[0]!==w||def.dimensions[1]!==h||
+    !document.includes('| '+id+' | '+w+'×'+h+' | 완료 |')||!prompts.some(p=>p.id===id&&p.sourceFile)||
     (shipping&&!shipping.has(def.path)))errors.push('원정 시트 확인 필요 '+id);
 }
 console.log('개발 원정 전용 '+manifest.expedition.length+'개 · '+labBytes+'바이트');

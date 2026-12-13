@@ -1,5 +1,5 @@
 {
-  "expedition": ["expedition/yeoni","expedition/neo","expedition/luna","expedition/yun"],
+  "expedition": ["expedition/yeoni","expedition/neo","expedition/luna","expedition/yun","expedition/yeoni_letter"],
   "ready": [
     "ui/command-jewels",
     "actors/neo@honey_velvet",

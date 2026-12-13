@@ -47,7 +47,7 @@ const icon = (key, label, color) => ({ kind: 'icon', label, path: `assets/sprite
 const portrait = (key, label, expressions) => ({ kind: 'portrait', label, path: `assets/sprites/portraits/${sourceKey(key)}.webp`, legacyPath: `assets/portraits/${key}.png`, image: null, px: ART.PORTRAIT, expressions });
 
 const LEGACY_ASSETS = {
-  expedition:Object.fromEntries(['yeoni','neo','luna','yun'].map(k=>[k,{kind:'sequence',path:'assets/illustrated/expedition/'+k+'.webp',dimensions:[640,800]}])),
+  expedition:{yeoni_letter:{kind:'sequence',path:'assets/illustrated/expedition/yeoni_letter.webp',dimensions:[1920,576]},...Object.fromEntries(['yeoni','neo','luna','yun'].map(k=>[k,{kind:'sequence',path:'assets/illustrated/expedition/'+k+'.webp',dimensions:[640,800]}]))},
   actors: {
     ...Object.fromEntries(RECRUITABLE.filter(c => c.id !== 'moka').map(c => [c.id, actor(c.id, c.name, { shape: 'person', body: c.color, hair: '#342b40', skin: '#ffe6da' })])),
     ...Object.fromEntries(Object.values(OUTFITS).filter(o => o.slot === 'outfit').map(o => [`${o.who}@${o.id}`, actor(`${o.who}@${o.id}`, o.name, { shape: 'person', body: o.color, hair: o.who === 'neo' ? '#e8ebf5' : '#d98ea6', skin: '#ffe6da' })])),
