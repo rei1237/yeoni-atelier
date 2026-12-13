@@ -143,7 +143,7 @@ function prep(){
  crafts[id].map((n,i)=>'<p>'+n+' +'+gear[i]+'</p>').join('')+'<small>장비 공격 +'+bonuses.atk+' · 방어 +'+bonuses.def+' · HP +'+bonuses.hp+'</small>'+
  '<p>인연　'+(links.join(' · ')||'야영지에서 대화하기')+'</p></div></article>'+
  '<div class="lineup"><div class="vanguard">'+img('illustrated/portraits/'+form(id),'')+'<div><b>'+u.name+'　Lv. '+u.level+'</b><p>'+u.finisher+' · HP '+u.hp+'</p></div></div><h2>'+field[1]+'</h2><p>적 전멸　·　'+units(s).filter(v=>v.enemy).length+'명　·　'+field[2]+' × '+field[3]+'</p><div>'+difficulties.map((t,i)=>button('diff:'+i,t,s.difficulty===i?'on':'')).join('')+'</div><h3>출전 순서</h3><p>한 명을 고르고 교대할 동료나 시작 칸을 누르세요.</p>'+
- '<div>'+crew.team.map((k,i)=>button('slot:'+i,badge(k)+actors[k][0]+' '+crew.starts[i],slot===i?'on':'')).join('')+'</div><div>'+heroes.map(k=>button('swap:'+k,badge(k)+actors[k][0]+(crew.team.includes(k)?'':' · 대기'),'',k===id)).join('')+'</div>'+
+ '<div>'+crew.team.map((k,i)=>button('slot:'+i,badge(k)+actors[k][0]+'<span class="position">'+crew.starts[i]+'</span>',slot===i?'on':'')).join('')+'</div><div>'+heroes.map(k=>button('swap:'+k,badge(k)+actors[k][0]+(crew.team.includes(k)?'':' · 대기'),'',k===id)).join('')+'</div>'+
  '<h3>시작 위치</h3><div class="positions">'+s.setup.map(p=>button('pos:'+p,p,p===crew.starts[slot]?'on':'')).join('')+'</div>'+
  '<p>도시락　'+(s.recipes.map(k=>meals[k].name).join(' · ')||'농장에서 수확해 준비하세요')+'</p><p>축복　'+(blessings[s.prep.blessing]||'선택 전')+'</p></div>'+
  '<div class="survey"><canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>적군 '+enemies.length+'명 · 숫자는 아군 순서</p><div class="scouts">'+enemies.map(e=>'<span>'+e.name+'　HP '+e.hp+'　공격 '+e.atk+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');

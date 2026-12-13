@@ -135,3 +135,11 @@ dialog button{margin-right:3px}
 .outcome h2{color:inherit;border:0;padding:0}
 .outcome.victory{background:linear-gradient(110deg,#183c49,#105c5c)}
 #lab dialog article:has(.badge){font-size:17px;line-height:1.7}
+@media(orientation:portrait),(max-width:680px){
+ #wings aside{bottom:var(--facts,29px)}
+ #factors{background:#172d40}
+ #board{user-select:none}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #factors{max-width:calc(100% - 350px);font-size:14px;padding:3px}
+}

@@ -89,9 +89,10 @@ function duel(a,pv,after){
  const planned=threat?'명중 '+(threat.amount?'100%':'0%')+' · 피해 '+threat.amount:!right.hp?'행동 불가':intent?.hits.length?'다른 칸 조준':intent?.route.length?'이동 '+intent.route.length+'칸':'대기';
  $('wings').innerHTML=wing(actor,Math.max(0,left.hp-loss),'선공　'+names[a.action],'명중 100%　필살 '+a.chance.F+'%')+
   wing(target,right.hp,'적 차례　'+(!right.hp?'격파':threat?'공격':intent?.route.at(-1)||'제자리'),planned);
- const details=[ground(actor),bonus?'인연 '+bonus:'',status(actor),'상대 '+ground(target),status(right),
+ const details=[ground(actor),bonus?'인연 '+bonus+' (공격 +'+(bonus>=5?2:1)+(bonus>=2?' 방어 +'+(bonus>=4?2:1):'')+(bonus>=3?' 필살 +3%p':'')+')':'',status(actor),'상대 '+ground(target),status(right),
   target.bound&&a.action==='attack'&&!s.linkUsed&&vacant(pv.state,pv.p).length?'연계 이동 가능':''].filter(Boolean);
  $('wings').insertAdjacentHTML('beforeend','<div id="factors">'+details.join(' · ')+'</div>');
+ $('wings').style.setProperty('--facts',$('factors').offsetHeight+'px');
  if(ui.framed!==a){
   ui.framed=a;
   const [x,y]=center(pv.p),[tx,ty]=center(pos(target));

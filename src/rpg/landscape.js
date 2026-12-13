@@ -76,6 +76,30 @@ export function landscape(s){
   for(let j=0;j<22;j++)oval(-48+rnd()*96,21+rnd()*10,2,7,j%2?'#668242':'#afc468',rnd()*2-1);
   for(let i=0;i<8;i++)oval(-43+rnd()*82,18+rnd()*8,3,2,flower);
  }
+ // 경사면은 작은 점토층을 쌓고 경계에 풀과 자갈을 흩뿌린다.
+ function outcrop(){
+  oval(2,19,45,20,'#1a31394d');
+  for(const [x,y,r] of [[-14,3,24],[19,14,22],[-1,-10,29]]){
+   const edge=Array.from({length:17},(_,i)=>{
+    const a=i*6.283/17,d=r*(.83+.23*rnd());
+    return [x+d*Math.cos(a),y+d*.58*Math.sin(a)];
+   });
+   for(let j=22;j>=0;j--){
+    c.beginPath();
+    for(const [px,py] of edge)c.lineTo(px+j*.12,py+j);
+    c.closePath();c.fillStyle=j===0?'#a1aa63':j===1?'#d9cc83':j%7===0?'#665f4d':['#504e42','#7c7159','#9d8862','#bea379'][Math.floor((22-j)/6)];
+    c.fill();
+   }
+   for(let i=0;i<32;i++){
+    const angle=rnd()*6.28,d=rnd()*r*.8;
+    oval(x+d*Math.cos(angle),y+d*.54*Math.sin(angle),rnd()*4,1.2,i%3?'#d5c67d':'#698346');
+   }
+   for(const [px,py] of edge)if(py>y&&rnd()<.72){
+    oval(px,py+4,2,7,'#6b8b40',rnd()*.6);
+    oval(px+3,py+1,2,6,'#adb851',-.4);
+   }
+  }
+ }
  function shrine(){
   const g=c.createRadialGradient(0,0,0,0,0,50);
   g.addColorStop(0,'#e7fff4');g.addColorStop(.5,'#30cdbd');g.addColorStop(1,'#156c79bb');
@@ -116,7 +140,8 @@ export function landscape(s){
    for(let j=0;j<26;j++)oval(-35+rnd()*70,-33+rnd()*66,9+rnd()*6,4,j%4?'#644859':'#c99a8f');
    art('crops/rice-2',-23,6,40,63,.78);
   }
-  if(t==='h'){
+  if(t==='h'&&!['mine','eclipse'].includes(s.field))outcrop();
+  else if(t==='h'){
    oval(1,27,45,13,'#22384970');
    c.filter=s.field==='eclipse'?'none':'saturate(.38) sepia(.4) brightness(1.5)';
    art('objects/hunt_obsidian',0,-2,101,96);

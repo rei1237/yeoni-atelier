@@ -80,3 +80,21 @@ test('인연 대화 다섯 단계와 지명 실적의 합은 5를 넘지 않고 
  assert.deepEqual(loadout(p,'2026-12-13').bonds,{'neo.yeoni':5});
  assert.equal(progress(p,{type:'bond',pair:'neo.yeoni',level:5}),p);
 });
+
+test('공격 예측은 행동 전 상태를 보존하고 일반 결과 피해와 일치한다',async()=>{
+ const {project}=await import('../src/rpg/battle.js');
+ const s=expedition('garden'),before=structuredClone(s);
+ const pv=preview(s,'neo','D10'),a=pv.actions.find(v=>v.action==='attack');
+ const projection=project(pv,'neo',a);
+ const result=step(s,command(s,'neo','D10','attack',a.target),()=>9999);
+ assert.equal(projection.units[a.target].hp,result.state.units[a.target].hp);
+ assert.deepEqual(projection.intents,result.state.intents);
+ assert.deepEqual(before,s);
+});
+test('개발 원정의 동작 시트는 일반 카페 초기 로딩 대상에서 제외한다',async()=>{
+ const {ASSETS,BOOT_ASSETS}=await import('../src/render/assets.js');
+ for(const id of ['neo','luna','yun','yeoni']){
+  assert.deepEqual(ASSETS.expedition[id].dimensions,[640,800]);
+  assert.equal(BOOT_ASSETS.includes('expedition/'+id),false);
+ }
+});

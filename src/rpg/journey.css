@@ -95,3 +95,10 @@
  #place .vista{min-height:64px;height:24%}#place article{padding:5px 12px}#place h2{font-size:21px;margin:3px auto}#place p{line-height:1.35;margin:3px auto;font-size:14px}
  #place article:after{display:none}#place footer{padding:4px}.divider{height:10vh}.crest{display:none}
 }
+#lab .lineup button .position{font-size:14px;opacity:.9}
+#lab .lineup button:has(.position){gap:4px}
+@media(orientation:portrait) and (max-width:430px){
+ #lab .lineup button:has(.position){padding:6px 3px}
+ .point{transform:translate(-50%,-50%) scale(max(.85,var(--inverse)))}
+ .preparation header button{min-width:45px}
+}
