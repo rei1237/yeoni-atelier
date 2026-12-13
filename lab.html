@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>카페 방어전 · 연이의 아틀리에</title>
+<main id="lab"><a href="/?dev=1">카페로</a></main>
+<script type="module">
+ if(new URLSearchParams(location.search).get('dev')!=='1')location.replace('/');
+ else await import('./src/rpg/screen.js');
+</script>
+</html>
