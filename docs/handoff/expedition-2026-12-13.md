@@ -1,16 +1,16 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-13
-next: G. 부가 활동 진입과 원정 복귀를 src/ui에서 연결하고 검증한다.
+next: 다음 작업 요청 시 04 범위에서 전장 미술과 방향별 적 원화부터 검수한다. 05 본편은 보류한다.
 ---
 
 # 내일을 훔친 달 · 00~04 원정 개편
 
 ## 첫 행동
-atelier-integration에서 git status -sb와 이 문서, docs/rpg/STATUS.md 확인. 기존 7×9는 v3 저장 재생용으로만 보존한다. 5281 서버 lab.html?dev=1&stage=world.
+atelier-integration에서 git status -sb와 이 문서, docs/rpg/STATUS.md 확인. 기존 7×9는 v3 저장 재생용으로만 보존한다. PowerShell에서 $env:PORT='5281' 설정 후 npm start. http://127.0.0.1:5281/lab.html?dev=1&stage=title 로 열고 모험 시작 → 꽃등 마을 → 출전 준비 → 출전하기. 검증 스크립트의 기본 포트는 5281이다.
 
 ## 지금 상태
-game/lab01-20261213 · C:/Users/user/Documents/ChatGPT/코드데스티니 마케팅 2/atelier-integration/ · 규칙 d6f9ae5. 구버전 테스트 620개. git 이외의 외부 서비스에서 쓰기 없음.
+game/lab01-20261213 · C:/Users/user/Documents/ChatGPT/코드데스티니 마케팅 2/atelier-integration/ · 최종 코드 4faa4c6, 원정 화면 2ac8509, 규칙 d6f9ae5, 검수 46620d3. 전체 테스트 635개. git 이외의 외부 서비스에서 쓰기 없음.
 
 ## 승인 상태
 2026-12-13 “Please implement the plan.” “기존 쓰레기 에셋을 ui/ux를 참조하지말고 하나부터 다 검수해서 제대로 내가 요청한 대로의 게임을 단계별로 만들어주면 좋겠어”. 05 이후, 운영 배포, 결제 및 유료 생성은 제외.
@@ -24,5 +24,13 @@ game/lab01-20261213 · C:/Users/user/Documents/ChatGPT/코드데스티니 마케
 ## 단계
 - [x] A. tools/qa/expedition-art.mjs 로 기존 733개 파일 Chrome 디코드 및 8장 접촉 시트 검수. 검수본 tmp/audit. 214~229 배지는 목록, 410~456 중 형태 일치 원화는 큰 초상, 488~499 기술과 661~700 아이콘은 작은 명령에 한정한다. 415 루나는 하단에 분리된 발이 있어 하단을 가린다. 손 모양 안내가 박힌 308, 309, 저해상도 이동용 시트의 확대, 기존 버튼 테두리 706~709, 7×9 배경과 화면 틀은 제외. 적은 가능한 HD 전투 원화를 쓴다. 새 장식과 지도, 패널은 직접 그린다. 썸네일 검수와 개별 프레임 원화 검수는 별도다.
 - [x] C/F. 대형 전장과 영구 성장 규칙. npm test 632 통과. 50턴 내구성 검사는 생존용 체력 픽스처를 쓴다. 무강화·필살 없이 8전장 승리 검사는 별도다.
-- [ ] B/D/E. 원정·준비·전투·연출
-- [ ] G/H. 부가 활동·회귀·플레이 검사
+- [x] B/D/E. 원정·준비·전투·연출
+- [x] G/H. 부가 활동·회귀·플레이 검사
+
+## 04 검증과 다음 대화
+- 2026-12-13 “너무 토큰 가격이 비싸지면 인수인계해서 새 채팅창에서 진행할 수 있도록해”. 이 파일과 docs/rpg/STATUS.md 마지막 04 원정 기록부터 읽고 git status -sb, git log -4 --oneline 확인. 과거 문서의 7×9와 열쇠 귀환, 시간 제한은 v3 전용이다. 현재 시작점은 lab.html → journey.js / screen.js. 기존 world.js와 lab.css의 시안은 새 화면에서 로드하지 않는다.
+- 4개 권역은 한 수채화 지도에 구분한 16개 장소다. 8개 전투는 즉시 선택할 수 있다. 05 캠페인 해금과 결말은 구현하지 않는다. 지도 지점은 드래그와 핀치, 휠, 전체 목록으로 찾는다. 사냥터에는 이벤트 전투와 기존 자유 사냥 입구를 함께 둔다.
+- 저장은 yeoni-atelier.dev-expedition.v4에 진행 중인 전투 1개와 동료별 성장, 실적 및 장비를 보관한다. 출전 교체는 확인 후에만 한다. 카페 개발 저장에서 실적을 읽기만 한다. 새 전투에서 변경 사항을 적용한다. v3 전투는 덮어쓰지 않고 승리 프로필 가운데 동료별 최고 레벨·경험치를 읽는다. 이전 전투 중간 기록을 v4 지형으로 변환하지 않는다.
+- npm test 635/635, node tools/check-assets.mjs 575/575, node tools/expedition.mjs 16/16. Chrome Playwright 실제 클릭·키 입력은 tools/qa/expedition-flow.mjs, expedition-support.mjs, expedition-river.mjs, expedition-visits.mjs 및 lab-cafe.mjs. 1366×768에서 첫 전장 4턴 승리, 390×844 등 총 다섯 크기에서 예측. tmp/play, tmp/support4, tmp/special4, tmp/expedition-visits는 로컬 캡처라 새 체크아웃에는 없다.
+- QA 중 제목 HTML이 이전 CSS를 불러오던 문제, 세로 미니맵과 가로 짧은 화면에서 공격 대상 가림, 영냥이 미편성 시 되감기 연출 오류를 수정했다. 장기전 검사에 체력 500 보너스를 쓰는 이유는 대기만 하는 아군이 먼저 전멸하기 때문이다. 별도 무강화 실제 규칙 검사가 있다.
+- 다음 검수 순서 ① 기존 모션 시트의 적 후면과 좌우 합성 프레임을 확인하고 원화 제작 범위 결정 ② 권역별 전용 지형 타일, 지역별 배경과 컷신 차별화 ③ 실제 기기에서 핀치·연속 플레이의 가독성과 메모리, 다른 시드 및 초심자 밸런스 확인. 하나의 지도와 공통 지형 생성기를 쓴다. 기존 원화에 기반한 방향별 합성은 새로 수작업한 전 방향 원화와 구분한다. 비용 발생 작업 및 공개 배포는 승인된 적 없다.

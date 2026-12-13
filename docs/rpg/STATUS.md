@@ -94,3 +94,24 @@ node tools/qa/lab-sheets.mjs
 | | | | | | | | |
 
 이전 상태 비교는 작업을 보존한 상태에서 local/atelier-tactical-rhythm-20261122 기준 eb4f559를 사용한다. 공개 배포·원격 반영 없음. 04에서 멈추며 05 이후는 별도 요청이 있어야 진행한다.
+
+## 04 원정판 · 2026-12-13 · 기존 LAB 기록보다 우선
+
+- 최신 코드 4faa4c6. [인수인계](../handoff/expedition-2026-12-13.md). 개발 모드에서 [타이틀](http://127.0.0.1:5281/lab.html?dev=1&stage=title) → 원정 → 출전 준비 → 전투 → 결과. 카페의 원정 시작에서도 접근한다. 일반 모드에 새 기능을 노출하지 않는다.
+- 원본 733개를 디코드하고 접촉 시트로 검수했다. 지도·초상·지형·기술 그림은 선별해 재사용했다. 밝은 양피지 명령창, 대형 초상, 적의 조준·합산 피해, 4방향 이동과 공격, 축소도, 화면 이동, 전투 중 대화와 필살 컷인. [닌텐도 전투·월드맵 소개](https://www.nintendo.com/kr/games/switch2/aacsa/gamesystem/index.html) 및 사용자가 제시한 화면의 정보 구성을 참고했다. 타 작품의 화면이나 그림을 반입하지 않았다.
+- 전장은 꽃등 마을·연화 나루·달빛 사냥터·흑월의 제단과 바람 언덕·물안개 습지·폐광·황혼의 성채다. 3명 출전, 시작 칸 6곳. 전부 적 전멸, 턴 제한 없음. 영냥이의 달빛 되감기 5번, 패배 직후에도 사용 가능. 수문과 덩굴길은 선택이다. 명중은 일반 공격 가능 시 100%, 수풀 원거리 회피는 확정이다. 회심과 필살은 단일 판정이다. 일반 피해로 예측하고 적 차례 피해를 별도 표시한다.
+- 영업 완료·수확·처치·방어전 승리·공연 실적을 저장 최고치로 읽어 부대 5항목을 자동 성장시킨다. 공방 4명 × 3부위 +10. 야영지 6쌍 × 5대화. 타로 축복은 한국 날짜 하루 한 번 수동 선택한다. 카페 개업과 시설 잠금은 기존 규칙을 따른다.
+- npm test 635개 통과. node tools/check-assets.mjs 575개 통과. node tools/expedition.mjs 일반 무강화 8전장 고정 시드와 필살 비활성 양쪽 모두 승리. 고정 시드 613에서 4~8턴, 필살 비활성 5~9턴. 같은 trial로 어려움 5~9턴, 고난도 무강화 8~16턴, 고난도 최대 장비와 부대 보너스 4~7턴. 단일 자동 전술 결과이며 실사용자 평가가 필요하다.
+- 브라우저 검증은 360×740, 390×844, 844×390, 1366×768, 1920×1080 Chrome 에뮬레이션이다. 첫 전투의 전체 승리 흐름은 1366×768에서 확인했다. 연화 나루 수문 개방→되감기→덩굴길→적 차례→철수, 흑월 2턴, 영냥이 미편성 복구, 공방·인연·축복·재개, 카페 개발 전용 왕복과 잠금을 검증했다. 실기기와 사람 대상 설문은 별도다.
+- 재현 시 PowerShell에서 아래 환경을 사용한다. 과거 lab-browser 등의 v3 화면 선택자는 현행 회귀 검증에 사용하지 않는다.
+
+```powershell
+$env:PLAYWRIGHT_PATH="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright"
+$env:CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe"
+$env:ATELIER_QA_DIR="tmp/play"
+node tools/qa/expedition-flow.mjs
+node tools/qa/expedition-river.mjs
+node tools/qa/expedition-support.mjs
+node tools/qa/expedition-visits.mjs
+node tools/qa/lab-cafe.mjs
+```
