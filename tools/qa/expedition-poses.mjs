@@ -64,16 +64,48 @@ async function sample(width,height){
   await p.goto(origin+'/?dev=1&visit='+id);
   await p.locator('#boot-screen').waitFor({state:'hidden'});
   await p.locator(sel).first().waitFor();
+  if(id==='farm'){
+   await p.locator('.farm-cell').last().tap();
+   await p.waitForFunction(()=>document.querySelector('#farm-yeoni')?.dataset.phase==='idle'&&document.querySelector('#farm-yeoni')?.dataset.plot==='3');
+   const clear=await p.evaluate(()=>{
+    const actor=document.querySelector('#farm-yeoni').getBoundingClientRect();
+    const sign=document.querySelector('.farm-cell:last-child .plot-sign').getBoundingClientRect();
+    return actor.bottom<=sign.top+2;
+   });
+   assert.ok(clear,'농장 이름표와 연이 겹침');
+  }
   await shot(id);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+  if(id==='performance'||id==='defense'){
+   const box=await p.locator(sel).boundingBox();
+   if(box.height<44||box.y+box.height>height)errors.push([width,id,box]);
+  }
   results.push([width,id,await p.evaluate(()=>[document.documentElement.scrollWidth,...[...document.querySelectorAll('.expedition-link,[data-rhythm=start],[data-tac=prepare]')].map(el=>[el.innerText,...['x','y','width','height'].map(k=>Math.round(el.getBoundingClientRect()[k]))])])]);
   if(id==='performance'){
    await p.locator('[data-level]').last().tap();
    await p.locator('[data-song]').last().tap();
+   assert.equal(await p.locator('[data-song]').last().getAttribute('aria-pressed'),'true');
+   assert.equal(await p.locator('[data-level]').last().getAttribute('aria-pressed'),'true');
    await shot('track');
+   await p.locator('.rh-settings summary').tap();
+   await p.locator('.rh-settings input').first().waitFor();
+   await p.locator('.rh-settings summary').tap();
+  }else if(id==='hunt'){
+   await p.locator('.hh-menu .primary').tap();
+   await p.locator('.hunter-select').waitFor();
+   await shot('depart');
+   await p.locator('.hh-back').tap();
+   await p.locator('.hh-logo').waitFor();
+  }else if(id==='fortune'){
+   await p.locator('[data-action="fortune.flip"]').tap();
+   await p.locator('.fortune-card.is-open').waitFor();
+   await shot('tarot');
   }else if(id==='defense'){
    await p.locator(sel).tap();
    await p.locator('[data-tac=launch]').waitFor();
    await shot('deploy');
+   await p.locator('[data-tac=piece]').last().tap();
+   assert.equal(await p.locator('[data-tac=piece]').last().getAttribute('aria-pressed'),'true');
   }
  }
  await p.close();

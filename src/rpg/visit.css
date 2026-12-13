@@ -1,7 +1,144 @@
 @import url('type.css');
-body.expedition-visit :is(button,a,input,select,.sheet-title,.sheet-head,h1,h2,h3,p,.label){font-family:var(--body);font-variant-numeric:tabular-nums}
-body.expedition-visit :is(h1,h2,h3,.sheet-title){font-family:var(--display);font-weight:700}
-body.expedition-visit .expedition-link{width:min(94%,540px);border-radius:3px}
+/* 개발 원정에서 찾아온 카페에만 적용한다. */
+body.expedition-visit{
+ --dp-font:var(--body);
+ --visit-dark:#152a40;
+ --visit-gold:#e9bd7e;
+ --visit-red:#92364f;
+ font-variant-numeric:tabular-nums;
+}
+body.expedition-visit :is(button,a,input,select,.sheet-title,.sheet-head,h1,h2,h3,p,.label,.tc-room,.rh-stage,.sheet){
+ font-family:var(--body);font-variant-numeric:tabular-nums
+}
+body.expedition-visit :is(h1,h2,h3,.sheet-title),
+body.expedition-visit[data-mode] #sheet-wrap .sheet h2{
+ font-family:var(--display);font-weight:700;letter-spacing:0
+}
+body.expedition-visit .expedition-link{width:min(94%,540px);border-radius:4px}
 body.expedition-visit .expedition-link img{object-fit:contain}
-body.expedition-visit button:focus-visible{outline:3px solid #e49c3e}
-body.expedition-visit #sheet-wrap{--accent:#903554;--paper:#fff7e8}
+body.expedition-visit :is(button,a,select,summary):focus-visible{outline:3px solid #e49c3e;outline-offset:1px}
+body.expedition-visit #sheet-wrap{--accent:var(--visit-red);--paper:#fff7e8}
+.expedition-visit .sheet:has(>.expedition-link){--dp-font:var(--body)}
+.expedition-visit #sheet-wrap .sheet>.expedition-link+h2{
+ color:var(--visit-dark);background:transparent;font-size:clamp(19px,5vw,24px);
+ border-bottom:1px solid #bf9959;padding-block:6px;margin:4px 0 12px
+}
+.expedition-visit #sheet-wrap .sheet h2 .close,
+.expedition-visit #sheet-wrap .hh-top .close{
+ min-width:44px;min-height:44px;box-shadow:none;border:1px solid #b29973;
+ border-radius:5px;background:transparent;color:inherit;font:700 15px var(--body)
+}
+.expedition-visit #sheet-wrap .hh-top .close{color:#ffe7c8}
+.expedition-visit .sheet .fortune-cover{border-radius:4px;outline:1px solid #b29973}
+.expedition-visit .sheet .farm-playfield .plot-sign{position:relative;z-index:3}
+.expedition-visit .sheet #farm-yeoni{transform:translateY(-76px);pointer-events:none}
+.expedition-visit .tc-panel .tc-deck{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
+.expedition-visit .tc-panel .tc-card:is([aria-pressed=true]) small{color:#ffe6ad}
+.expedition-visit .sheet .farm-header{color:#294d42}
+.expedition-visit .sheet .staffing-list button{min-height:44px}
+/* 사냥터에서 출발과 성장 기록을 한눈에 볼 수 있게 한다. */
+.expedition-visit .hh-logo h2{
+ color:#ffe5af;-webkit-text-fill-color:currentColor;background:none;
+ font-size:clamp(25px,4vw,33px);filter:none;line-height:1.2
+}
+.expedition-visit .hh-logo p{line-height:1.5;word-break:keep-all}
+.expedition-visit .hh-hero{
+ width:min(210px,27dvh);height:min(228px,29dvh);overflow:hidden;
+ background:radial-gradient(ellipse at 50% 75%,#75659b,#23284e 72%);margin:12px auto
+}
+.expedition-visit .hh-hero canvas{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.expedition-visit .hh-stats dt{font-size:13px}
+.expedition-visit .hh-menu{grid-template-columns:1fr 1fr;gap:8px}
+.expedition-visit .hh-menu .primary{grid-column:1/-1}
+.expedition-visit .hh-menu button{font-size:16px;letter-spacing:0;min-height:46px}
+.expedition-visit .hh-menu small{margin-left:6px}
+@media(min-width:650px) and (max-height:560px){
+ .expedition-visit .sheet:has(.hh-logo){padding-block:8px;max-height:100dvh}
+ .expedition-visit .hunt-home:has(.hh-logo){
+  display:grid;grid-template-columns:32% 1fr;gap:6px 16px;align-items:center;position:relative
+ }
+ .expedition-visit .hh-top{position:absolute;top:0;right:0}
+ .expedition-visit .hh-logo{margin:0;grid-column:2}
+ .expedition-visit .hh-logo h2{font-size:23px;margin:0 44px}
+ .expedition-visit .hh-logo p{margin:3px 0;font-size:12px}
+ .expedition-visit .hh-logo .night-orn{height:16px}
+ .expedition-visit .hh-hero{grid-area:1/1/4/2;width:96%;height:min(50dvh,200px);margin:0 auto}
+ .expedition-visit .hh-stats,.expedition-visit .hh-menu{width:100%;margin:0 auto}
+ .expedition-visit .hh-menu button{padding:5px}
+}
+/* 방어 의뢰의 출현구와 배치 칸은 기존 Canvas와 같은 비율을 유지한다. */
+.expedition-visit .tc-room{border-radius:6px;--ink:#203348}
+.expedition-visit .tc-head{background:var(--visit-dark);border-bottom:2px solid var(--visit-gold)}
+.expedition-visit .tc-head small,.expedition-visit .tc-card[aria-pressed=true] small{color:#ffe0a3}
+.expedition-visit .tc-room :is(.tc-tools button,.tc-panel button,select,.tc-check){min-height:44px;border-radius:5px}
+.expedition-visit .tc-panel{gap:8px}
+.expedition-visit .tc-panel .tc-primary{color:#fff9ef;background:var(--visit-red);border-color:#863145}
+.expedition-visit .tc-panel [aria-pressed=true]{background:#175356;color:#fff;border-color:#d0a75d}
+.expedition-visit .tc-panel .tc-card small{font-size:12px}
+.expedition-visit .tc-front{background:#203e40}
+.expedition-visit .tc-legend{font-size:12px;word-break:keep-all}
+.expedition-visit .tc-panel:has([data-tac=prepare]){
+ grid-template-columns:minmax(0,1fr) auto;align-items:center
+}
+.expedition-visit .tc-panel:has([data-tac=prepare])>*{grid-column:1/-1}
+.expedition-visit .tc-panel:has([data-tac=prepare])>h3{grid-column:1;grid-row:1}
+.expedition-visit .tc-panel:has([data-tac=prepare])>[data-tac=prepare]{grid-column:2;grid-row:1}
+.expedition-visit .tc-panel .expedition-link{order:1;width:100%}
+.expedition-visit .tc-pay{border-radius:4px;color:#6c3342;background:#f4e3c7}
+.expedition-visit .tc-foes{gap:6px}
+.expedition-visit .tc-foes span{font-size:13px}
+@media(min-width:661px) and (max-height:550px){
+ .expedition-visit .tc-panel{max-height:calc(100dvh - 88px)}
+ .expedition-visit .tc-board{max-width:min(100%,calc((100dvh - 108px)*1.114))}
+}
+/* 선택한 곡은 음량 막대로도 구분한다. */
+.expedition-visit .rh-stage{background:#131f33;--rh-brass:#f3cd90;--rh-panel:#1b3046}
+.expedition-visit .rh-head{border-bottom:1px solid #bd9659;padding-bottom:8px}
+.expedition-visit .rh-stage button{background:#223650;border-color:#51627a;border-radius:5px}
+.expedition-visit .rh-stage button[aria-pressed=true]{
+ background:#493045;color:#ffefcd;border-color:var(--rh-brass);box-shadow:inset 0 0 0 1px var(--rh-brass)
+}
+.expedition-visit .rh-tracklist button[aria-pressed=true]::after{
+ content:"";width:20px;height:21px;margin-left:auto;
+ background:linear-gradient(#ffdf99 0 0) left center/4px 50% no-repeat,
+ linear-gradient(#ffdf99 0 0) center/4px 100% no-repeat,
+ linear-gradient(#ffdf99 0 0) right center/4px 75% no-repeat
+}
+.expedition-visit .rh-stage .rh-primary{color:#302132;background:#f4d299;border-color:#ffdea9}
+.expedition-visit .rh-stage .rh-primary:hover{background:#ffe4b8}
+.expedition-visit .rh-program h3{color:#ffdfac;font-size:16px}
+.expedition-visit .rh-cover{border-radius:5px;border:1px solid #ab8155}
+.expedition-visit .rh-meta{font-size:14px;margin:10px 0}
+.expedition-visit .rh-settings{background:#1b3046;border-radius:4px}
+.expedition-visit .rh-settings summary{font-size:14px;min-height:44px}
+.expedition-visit .rh-program .rh-message:empty{margin:0;min-height:0}
+.expedition-visit .rh-stage .rh-pads .pressed{background:#805167}
+.expedition-visit .rh-stage .rh-pads button{min-height:46px;border-bottom:3px solid var(--rh-brass)}
+.expedition-visit .rh-stage .rh-pads button:nth-child(odd){border-bottom-color:#eba7be}
+@media(min-width:640px) and (max-height:550px){
+ .expedition-visit .rh-head{padding-bottom:4px;margin-bottom:5px}
+ .expedition-visit .rh-head button,.expedition-visit .rh-line button{min-height:44px}
+ .expedition-visit .rh-selector{
+  grid-template-columns:minmax(190px,2fr) minmax(330px,3fr);
+  grid-template-rows:repeat(7,auto);gap:4px 16px
+ }
+ .expedition-visit .rh-cover{grid-area:1/1/5/2;min-height:130px}
+ .expedition-visit .rh-program{display:contents}
+ .expedition-visit .rh-program .expedition-link{grid-area:6/1/7/2;width:100%;margin:0!important}
+ .expedition-visit .rh-program>*:not(.expedition-link){grid-column:2}
+ .expedition-visit .rh-program h3,.expedition-visit .rh-meta,.expedition-visit .rh-settings{margin:0}
+ .expedition-visit .rh-tracklist{gap:4px}
+ .expedition-visit .rh-tracklist button{min-height:44px;padding:3px 10px}
+ .expedition-visit .rh-tracklist span{display:flex;align-items:baseline;gap:12px}
+ .expedition-visit .rh-tracklist em{font-size:12px}
+ .expedition-visit .rh-program .rh-settings{grid-column:1;grid-row:5/6;align-self:end}
+ .expedition-visit .rh-program .rh-meta{grid-row:5;align-self:center}
+ .expedition-visit .rh-program h3{font-size:15px;line-height:18px}
+ .expedition-visit .rh-program h3:first-of-type{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .expedition-visit .rh-tracklist{grid-row:1/3}
+ .expedition-visit .rh-selector{row-gap:3px}
+ .expedition-visit .rh-program .rh-settings[open]{grid-column:1/-1;grid-row:7}
+ .expedition-visit .rh-program .rh-message:empty{display:none}
+ .expedition-visit .rh-program>.rh-primary{grid-row:6}
+ .expedition-visit .rh-board{height:calc(100dvh - 184px)}
+}
