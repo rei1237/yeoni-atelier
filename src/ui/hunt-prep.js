@@ -35,7 +35,7 @@ function titleView(state,ui){
  <div class="hh-logo"><small>꽃과 달의 밤 사냥</small><h2>달빛 사냥터</h2>${NIGHT_ORN}<p>달빛이 꽃잎에 내려앉는 밤, 그림자를 쫓아 월정석을 모아요</p></div>
  <div class="hh-hero" aria-hidden="true"><canvas data-talking-portrait="${hunterPortrait(id)}" width="256" height="320"></canvas></div>
  <dl class="hh-stats"><div><dt>탐사 성장</dt><dd>Lv.${p.level}</dd></div><div><dt>열린 단계</dt><dd>${maxHuntDepth(state)}단계</dd></div><div><dt>누적 처치</dt><dd>${num(state.hunter.kills)}</dd></div></dl>
- ${ui.dev?'<a href="lab.html?dev=1&stage=hunt" target="_blank" rel="noopener" style="background:#17223e;color:#ffeaae;display:block;text-align:center;padding:12px;border:1px solid #b29362;border-radius:8px">이벤트 전투 · 사냥터의 빈 비석 ›</a>':''}
+ ${ui.dev&&!ui.expeditionVisit?'<a href="lab.html?dev=1&stage=hunt" target="_blank" rel="noopener" style="background:#17223e;color:#ffeaae;display:block;text-align:center;padding:12px;border:1px solid #b29362;border-radius:8px">이벤트 전투 · 사냥터의 빈 비석 ›</a>':''}
  <nav class="hh-menu" aria-label="사냥터 메뉴">${btn({action:'hunt.menu',args:{menu:'depart'},cls:'primary big',label:'출발'})}${btn({action:'hunt.menu',args:{menu:'achieve'},label:`업적<small>${achieved(state)}/${HUNT_ACHIEVEMENTS.length}</small>`})}${btn({action:'hunt.menu',args:{menu:'codex'},label:`수집 도감<small>${codexPercent(state)}%</small>`})}</nav>`;
 }
 

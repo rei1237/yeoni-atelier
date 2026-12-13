@@ -1,3 +1,4 @@
+import {expeditionVisit,expeditionLink} from './expedition-link.js';
 import {placeArt} from './world-postcard.js';
 import { createActivityScreen } from './activity-screen.js';
 import { createSaveSlot } from './save-slot.js';
@@ -116,6 +117,7 @@ const SPEED_KEY='yeoni-atelier.play-speed.v1';
 const savedSpeed=()=>{try{const v=Number(storage.getItem(SPEED_KEY));return [1,2,3].includes(v)?v:1;}catch{return 1;}};
 function setPlaySpeed(v){ui.playSpeed=[1,2,3].includes(v)?v:1;try{storage.setItem(SPEED_KEY,String(ui.playSpeed));}catch{}}
 const ui = { huntMap:true, playSpeed:savedSpeed(), camera:{zoom:1,x:0,y:0}, dev: DEV, hostDemo:HOST_DEMO, speed: 1, sheet: null, confirm: null, selectedSlot: null, recruitEvent: null, combo: [], discovery: null, ending: null, storageOk, hasSave: hasSave(storage, SAVE_KEY) };
+ui.expeditionVisit=SAVE_KEY===SAVE_KEYS.dev?expeditionVisit(location.search):null;
 ui.localRoom=LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM);
 ui.canFullscreen=!!document.fullscreenEnabled&&typeof document.documentElement.requestFullscreen==='function';
 document.addEventListener('fullscreenchange',()=>{ui.fullscreen=!!document.fullscreenElement;if(!ui.fullscreen)ui.huntFullscreen=false;render(true);});
@@ -156,7 +158,7 @@ function save(quiet = true) {
   return r;
 }
 
-const activityScreen=createActivityScreen({stateOf:()=>state, command:dispatch, save:()=>save(), render:()=>render(true), notify:m=>toast(m,'bad')});
+const activityScreen=createActivityScreen({expedition:!!ui.expeditionVisit,stateOf:()=>state, command:dispatch, save:()=>save(), render:()=>render(true), notify:m=>toast(m,'bad')});
 
 // 독립 화면의 주소 이력은 UI만 바꾸며 게임 저장과 분리한다.
 // 10-29 영업 중에는 가게를 비울 수 없어 재성의 섬 지도도 열지 않는다
@@ -282,7 +284,7 @@ async function startNew() {
   if(HOST_DEMO){ui.guideId='host';ui.guideStep=0;ui.guideReturn={kind:null};ui.sheet={kind:'tutorial'};return;}
   // 새 게임은 프롤로그부터. 영업 준비 화면이라 그동안 시간은 흐르지 않는다.
   const started=state;
-  const finishPrologue=()=>{if(state!==started)return;run({type:'story.seen',id:'prologue'},{keepQuiet:true});toast('새 게임 · 토끼 자매와 첫 영업을 준비해요','good',3200);};
+  const finishPrologue=()=>{if(state!==started)return;run({type:'story.seen',id:'prologue'},{keepQuiet:true});toast('새 게임 · 토끼 자매와 첫 영업을 준비해요','good',3200);if(ui.expeditionVisit)openExpeditionVisit();};
   playNovel(PROLOGUE, { onEnd:finishPrologue, onCancel:finishPrologue });
 }
 
@@ -899,7 +901,8 @@ function render(force = false) {
   if (state && ui.selectedSlot != null && !state.tray[ui.selectedSlot]) ui.selectedSlot = null;
   if (ui.sheet?.kind === 'table' && state?.mode !== 'shift') ui.sheet = null;
   morph(el.topbar, topbarHtml(state, ui));
-  morph(el.panel, (LOCAL_ROOM?`<p class="local-room-note">게임방 · ${LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM).name} · 체험 전용 저장</p>`:'')+panelHtml(state, ui));
+  const back=ui.expeditionVisit&&state?.meta.devData&&state.mode==='prep'&&!state.interior.draft?expeditionLink():'';
+  morph(el.panel, (!ui.screen&&!ui.sheet?back:'')+(LOCAL_ROOM?`<p class="local-room-note">게임방 · ${LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM).name} · 체험 전용 저장</p>`:'')+panelHtml(state, ui));
   morph(el.bubbles, state?.mode === 'shift' || state?.mode === 'hunt' ? bubblesHtml(ui) : '');
   // 방어 시트가 입력을 받는 동안 뒷면 테이블의 HTML과 배지 위치를 다시 계산할 필요가 없다.
   if(ui.sheet?.kind!=='defense'){
@@ -921,12 +924,15 @@ function render(force = false) {
   }
   const sh = sheetHtml(state, ui);
   el.sheetWrap.hidden = !sh;
-  morph(el.sheet, sh);
+  morph(el.sheet, (sh&&['farm','hunt','staffing','fortune','tutorial','visit-locked'].includes(ui.sheet.kind)?back:'')+sh);
   const ov = overlayHtml(state, ui);
   el.overlay.hidden = !ov;
   morph(el.overlay, ov);
   countUpSettlement();
-  if (state?.mode === 'prep') maybeStory();
+  if (state?.mode === 'prep') {
+    maybeStory();
+    if(ui.visitAfterStory&&!ui.storyHold&&!novelActive()&&!pendingStory(state))openExpeditionVisit();
+  }
 }
 
 let lastHuntMapDraw = 0;
@@ -1009,12 +1015,29 @@ loop.start();
 render(true);
 installDialogFocus();
 
-// 개발 모드에서만 콘솔 확인용 핸들 노출(일반 플레이에는 없음)
-if(DEV&&!LOCAL_ROOM&&ui.hasSave&&new URLSearchParams(location.search).get('visit')==='farm'){
-  ACTIONS['game.continue']().then(()=>{
-    if(state?.mode==='prep'&&!state.activity&&!novelActive()&&!state.paused){navigateScreen('world');requestTravel('farm');render(true);}
-  });
+// 원정의 목적지는 열려 있는 개발 저장에서 한 번만 방문한다.
+function openExpeditionVisit(){
+  const id=ui.expeditionVisit;
+  ui.visitAfterStory=false;
+  if(!id||!state?.meta.devData||state.activity||state.paused||state.mode!=='prep'||ui.ending)return;
+  // 첫 개업처럼 연달아 나오는 이야기를 모두 마친 뒤 목적지로 이동한다.
+  if(novelActive()||pendingStory(state)){ui.visitAfterStory=true;return}
+  if(id==='defense'||id==='performance'){
+    activityScreen.open(id);
+  }else if(id==='hunt'||id==='farm'){
+    const reason=placeLock(state,id)||townCheck(state).reason;
+    if(reason)ui.sheet={kind:'visit-locked',id,reason};
+    else{navigateScreen('world');requestTravel(id);}
+  }else if(id==='host'){
+    ui.sheet=state.hostbar.open?{kind:'staffing'}:{kind:'visit-locked',id,reason:'첫해 5월에 호스트 카페 개업 이야기를 마치면 지명 손님을 맞을 수 있어요.'};
+  }else if(id==='fortune'){
+    if(!state.ledger.story['ev:fortune'])ui.sheet={kind:'visit-locked',id,reason:'두 번째 영업을 마치면 연이가 수첩을 꺼내요.'};
+    else ACTIONS['sheet.open']({sheet:'fortune'});
+  }
+  render(true);
 }
+if(ui.expeditionVisit&&ui.hasSave)ACTIONS['game.continue']().then(openExpeditionVisit);
+// 개발 모드에서만 콘솔 확인용 핸들 노출(일반 플레이에는 없음)
 if (DEV) window.__yeoni = { get state() { return state; }, ui, audioStatus };
 if (DEV && new URLSearchParams(location.search).get('qa') === 'actors') import('./qa-actors.js').then(m => m.mountActorQA());
 if (SEAT_PREVIEW) {

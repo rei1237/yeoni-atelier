@@ -1,3 +1,4 @@
+import {expeditionLink} from './expedition-link.js';
 import {PERFORMANCE_TRACKS,DIFFICULTIES,chartFor} from '../data/rhythm-charts.js';
 import {createPlay,advancePlay,applyInput} from '../game/rhythm.js';
 import {audibleTime,inputTime} from './rhythm-clock.js';
@@ -22,7 +23,7 @@ function settingsHtml(options){
     Object.entries(labels).map(([k,label])=>'<label>'+label+' <output data-for="'+k+'">'+options[k]+(k==='volume'?'%':' ms')+'</output><input aria-label="'+label+'" type="range" data-option="'+k+'" min="'+config[k][0]+'" max="'+config[k][1]+'" step="'+(k==='speed'?50:k==='volume'?1:5)+'" value="'+options[k]+'"></label>').join('')+
     '<p>늦게 누르면 입력 보정을 높이세요. 표시 보정이 높을수록 노트가 먼저 내려옵니다.</p>'+button('calibrate','터치 박자 측정')+'</details>';
 }
-export function mountPerformance(root,{state,send,exit,monthly=false}){
+export function mountPerformance(root,{state,send,exit,monthly=false,expedition=false}){
   const abort=new AbortController(),signal=abort.signal;
   const options=readSettings();
   const media=new Audio();
@@ -46,7 +47,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false}){
     clearSources();run=null;play=null;log=[];phase='select';info='';
     const chart=chartFor(track.id,difficulty);
     const last=state.performanceRecords?.[chart.key+'@'+chart.version];
-    host.innerHTML=heading()+'<div class="rh-selector"><div class="rh-cover" role="img" aria-label="달빛 음악실 일러스트"></div><div class="rh-program"><h3>오늘의 곡</h3><div class="rh-tracklist">'+PERFORMANCE_TRACKS.map((s,i)=>'<button type="button" data-song="'+s.id+'" aria-pressed="'+(s===track)+'"><small>0'+(i+1)+'</small><span><b>'+s.name+'</b><em>'+s.artistName+'</em></span></button>').join('')+'</div><h3>난이도</h3><div class="rh-difficulties">'+Object.entries(DIFFICULTIES).map(([id,name])=>'<button type="button" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'">'+name+'</button>').join('')+'</div><p class="rh-meta">'+timeLabel(chart.end)+' 무대 편곡 · '+chart.notes.length+'노트 · '+(last?'최고 '+last.score.toLocaleString():'첫 도전')+'</p>'+settingsHtml(options)+button('start','연주 준비하기','rh-primary')+'<p class="rh-message" role="status"></p></div></div>';
+    host.innerHTML=heading()+'<div class="rh-selector"><div class="rh-cover" role="img" aria-label="달빛 음악실 일러스트"></div><div class="rh-program">'+(expedition?expeditionLink():'')+'<h3>오늘의 곡</h3><div class="rh-tracklist">'+PERFORMANCE_TRACKS.map((s,i)=>'<button type="button" data-song="'+s.id+'" aria-pressed="'+(s===track)+'"><small>0'+(i+1)+'</small><span><b>'+s.name+'</b><em>'+s.artistName+'</em></span></button>').join('')+'</div><h3>난이도</h3><div class="rh-difficulties">'+Object.entries(DIFFICULTIES).map(([id,name])=>'<button type="button" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'">'+name+'</button>').join('')+'</div><p class="rh-meta">'+timeLabel(chart.end)+' 무대 편곡 · '+chart.notes.length+'노트 · '+(last?'최고 '+last.score.toLocaleString():'첫 도전')+'</p>'+settingsHtml(options)+button('start','연주 준비하기','rh-primary')+'<p class="rh-message" role="status"></p></div></div>';
   }
   function showField(){
     phase='loading';

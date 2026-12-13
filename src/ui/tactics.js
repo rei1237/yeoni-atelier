@@ -1,3 +1,4 @@
+import {expeditionLink} from './expedition-link.js';
 import {CLOCK,MAPS,PIECES,ENEMIES,DIRECTIONS,terrain,stats,upgradeCost,MAX_RANK,firstBonus,rewardBase,scheduleFor,isHero} from '../data/tactics.js';
 import {canDeploy,deployCost} from '../game/tactics.js';
 import {mountField} from '../render/tactics-view.js';
@@ -6,7 +7,7 @@ const dirName={north:'위',east:'오른쪽',south:'아래',west:'왼쪽'};
 const btn=(op,label,attrs='')=>`<button type="button" data-tac="${op}" ${attrs}>${label}</button>`;
 const option=(id,name,selected)=>`<option value="${id}" ${selected?'selected':''}>${name}</option>`;
 const art=id=>{const p=PIECES[id];return p.actor?`<span class="tc-face" style="background-image:url('assets/illustrated/actors/${p.actor}.webp')"></span>`:`<img class="tc-object" src="assets/illustrated/objects/${p.object}.webp" alt="">`;};
-export function mountDefense(root,{state,send,exit}){
+export function mountDefense(root,{state,send,exit,expedition=false}){
   let map=state.activity.battle?.map||'cafe',level=state.activity.battle?.level||Math.min(20,(state.defenseProgress?.highest||0)+1);
   let practice=false,showLobby=!state.activity.battle,piece='neo',selection=null,unitId=null,dir='north',notice='',confirmLeave=false,options=false,train=false;
   let pausedForExit=false;
@@ -47,7 +48,7 @@ export function mountDefense(root,{state,send,exit}){
   function lobby(){
     const max=practice?20:Math.min(20,(state.defenseProgress?.highest||0)+1),list=previewFor().schedule;
     const foes=[...new Set(list.map(s=>s.id))];
-    return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?'<a class="tc-primary" style="display:grid;place-items:center;min-height:44px;color:#fff6d9;background:#203559" href="lab.html?dev=1" target="_blank" rel="noopener">전술 RPG · 별도 훈련 열기 ↗</a>':''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><p>${MAPS[map].subtitle}</p><h4>예고된 적</h4><ul class="tc-foes">${foes.map(id=>`<li><strong>${ENEMIES[id].name}</strong><span>${ENEMIES[id].hint}</span></li>`).join('')}</ul><p class="tc-pay">승리 ${rewardBase(level)}G · 첫 클리어 +${firstBonus(level)}G<br><small>기지 잔여 HP에 따라 성적 보너스 최대 15%</small></p>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
+    return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?expedition?expeditionLink():expeditionLink('title',true):''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><p>${MAPS[map].subtitle}</p><h4>예고된 적</h4><ul class="tc-foes">${foes.map(id=>`<li><strong>${ENEMIES[id].name}</strong><span>${ENEMIES[id].hint}</span></li>`).join('')}</ul><p class="tc-pay">승리 ${rewardBase(level)}G · 첫 클리어 +${firstBonus(level)}G<br><small>기지 잔여 HP에 따라 성적 보너스 최대 15%</small></p>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
   }
   function settings(b){
     if(!b||showLobby)return '<p>전투를 준비하면 배속과 효과를 조절할 수 있어요.</p>'+btn('options','닫기');
