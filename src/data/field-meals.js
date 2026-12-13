@@ -5,8 +5,13 @@ export const meals={
  berry:{name:'딸기 샌드',hp:3,shield:2},rice:{name:'초승달 주먹밥',hp:2,move:1},
  coffee:{name:'밤샘 커피',shield:2,move:1},pumpkin:{name:'호박 수프',hp:6},dew:{name:'이슬 라테',hp:3,shield:3}
 };
-export function effect(id){
- const {hp,shield,move}=meals[id];
+export function portion(id,bonus=0){
+ const item={...meals[id]};
+ for(const k of ['hp','shield'])if(item[k])item[k]=Math.round(item[k]*(1+bonus/100));
+ return item;
+}
+export function effect(id,bonus=0){
+ const {hp,shield,move}=portion(id,bonus);
  return [hp&&'HP +'+hp,shield&&'보호막 +'+shield,move&&'이동 +'+move].filter(Boolean).join(' · ');
 }
 export function recipes(state){

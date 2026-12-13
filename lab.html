@@ -3,14 +3,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="src/rpg/lab.css">
 <link rel="stylesheet" href="novel.css">
-<title>카페 방어전 · 연이의 아틀리에</title>
-<main id="lab"><a href="/?dev=1">카페로</a></main>
+<link rel="stylesheet" href="src/rpg/spring.css">
+<title>내일을 훔친 달 · 연이의 아틀리에</title>
+<main id="lab"></main>
 <div id="novel" class="novel" hidden></div>
 <script type="module">
- if(new URLSearchParams(location.search).get('dev')!=='1')location.replace('/');
- else if(new URLSearchParams(location.search).get('stage')==='world')await import('./src/rpg/world.js');
- else await import('./src/rpg/screen.js');
+ const q=new URLSearchParams(location.search);
+ if(q.get('dev')!=='1')location.replace('/');
+ else {
+  const {ids}=await import('./src/rpg/fields.js');
+  await import(ids.includes(q.get('stage'))?'./src/rpg/screen.js':'./src/rpg/journey.js');
+ }
 </script>
 </html>

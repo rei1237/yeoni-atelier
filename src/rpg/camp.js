@@ -1,5 +1,5 @@
 import {playNovel} from '../ui/novel.js';
-import {bondKey,pairs,ranks} from './bonds.js';
+import {pairs} from './bonds.js';
 const actors={yeoni:['연이','yeoni_pig'],neo:['영냥이','neo_cat'],luna:['루나','luna'],yun:['윤달','yun']};
 const tales=[
  [['아까 내 등을 믿고 뛰라더니, 왜 네가 먼저 뛰었지?','네가 뒤에서 받을 줄 알았거든.','…받는 건 한 번이면 충분하다. 다음엔 같이 뛰자.'],['오늘도 눈 감고 뛸 건가?','아니. 이번엔 내가 네 쪽을 볼게.','그럼 내 뒤는 네게 맡기지.']],
@@ -8,29 +8,23 @@ const tales=[
  [['꼬리에 밀가루 묻었어.','모르는 일이다.','그럼 오븐 옆 발자국도 모르는 일이겠네?'],['오늘은 네 몫도 구웠어.','어제는 빵이 아니라 불을 살피러 간 거다.','알아. 그래서 어제 것도 남겨 뒀어.']],
  [['윤달, 비석에 내 이름도 새겨 줄래?','오래 쓸 거라면 신중하게 고르게.','그럼 이름 말고, 빵 나오는 시간!'],['저 비석 앞에 벌써 줄이 섰어.','자네, 내일 날짜를 새길 자리도 남겨 뒀겠지?','응. 그건 우리가 매일 고쳐 쓰자.']]
 ];
-export function readBonds(){
- try{return ranks(JSON.parse(localStorage.getItem(bondKey)))}catch{return {}}
-}
-export function camp(panel,root,update){
- const levels=readBonds();
- panel.innerHTML='<h2>모닥불 곁에서</h2><p>두 사람이 나란히 서면 인연 1에서 공격 +1, 인연 2에서 방어도 +1이에요. 가장 높은 인연 한 쌍만 적용돼요. 다음 출전부터 반영돼요.</p>'+
- pairs.map((key,i)=>'<button data-pair="'+i+'">'+key.split('.').map(id=>actors[id][0]).join(' · ')+'　♥ '+(levels[key]||0)+'/2　'+(levels[key]===2?'다시 읽기':'대화하기')+'</button>').join('')+'<button class="back">지도로</button>';
- panel.querySelector('.back').onclick=()=>panel.close();
- panel.showModal();
- panel.querySelectorAll('[data-pair]').forEach(el=>el.onclick=()=>{
-  const i=Number(el.dataset.pair),key=pairs[i],lv=levels[key]||0;
-  const pair=key.split('.').map(id=>actors[id][1]);
-  const beats=tales[i][Math.min(lv,1)].map((t,j)=>({s:pair[j%2],t,l:pair[0]+':normal',r:pair[1]+':normal',bg:'river_night'}));
-  beats.at(-1).choices=[{id:'join',text:lv===2?'지도로 돌아가기':'함께 싸우자',beats:[]}];
-  panel.close();root.inert=true;
-  playNovel(beats,{duo:true,onCancel:()=>{root.inert=false},onChoose:()=>{
-   let message='인연 대화를 다시 읽었어요.';
-   if(lv<2){
-    const latest=readBonds();latest[key]=Math.max(latest[key]||0,lv+1);
-    try{localStorage.setItem(bondKey,JSON.stringify(latest));message='인연 Lv.'+(lv+1)+' · 인접 시 '+(lv?'방어 +1 추가':'공격 +1')}
-    catch{message='저장 공간이 부족해 인연을 저장하지 못했어요.'}
-   }
-   update(message);return {ok:true,beats:[]};
-  },onEnd:()=>{root.inert=false}});
- });
+
+tales.push([['윤달, 금고를 열면 자꾸 한숨 소리가 나.','그렇다면 기름칠보다 입금이 먼저겠네.','…금고도 그 말 하더라.'],['동전 하나 넣었더니 조용해졌어.','그건 나사 구멍일세.','내 돈 돌려줘!']]);
+const later=[
+ ['네가 웃을 때마다 꽃이 한 송이씩 핀다.|그럼 오늘은 꽃밭이겠네.|아니다. 들판이다.','한 발 늦었다.|시간 돌렸지? 내 발자국이 두 개야.|…두 번 다 내가 늦었다.','이 시계를 받아라.|왜 멈춰 있어?|널 기다린 시간은 빼기로 했다.'],
+ ['연이 언니, 울어도 돼?|그럼. 잠깐 장부 덮어 둘게.|거기다 적어 줘. 오늘은 기뻐서 운 거야.','언니는 뭐가 제일 무서워?|계산이 딱 맞는 날.|아, 다들 자기 몫을 두고 떠날까 봐?','내일 아침에도 두 개 구울까?|네 개. 우리 다 같이 먹자.|응. 하나는 조금 더 크게.'],
+ ['망치 소리가 멈췄군.|한 번쯤은 시간을 두들겨 보고 싶어서 말일세.|멍이 들 거다. 내가 안다.','손을 보여라.|불똥이 조금 튀었네.|조금이라서 지금 감는 거다.','이 방울이 울리면 돌아오겠다.|시간이 거꾸로 가도 들리겠나?|자네 망치 소리라면.'],
+ ['발바닥에 뭐 묻었어?|별가루다.|아니, 그거 설탕이야.','어제 구운 빵을 또 먹었네?|어제는 하나도 못 먹었다.|…시간을 돌려서 내 몫을 남겼구나.','다음에 길을 잃으면 어떡해?|네가 부르면 된다.|그럼 지금도 불러도 돼?'],
+ ['이 돌은 왜 따뜻해?|낮에 받은 볕을 밤에 돌려주지.|나도 그런 돌 하나 될래.','망치 한 번만 빌려 줘.|그 가는 팔로 뭘 새기려고 그러나?|돌아오는 길에 화살표 하나.','화살표가 거꾸로야!|길 반대편에서 보게나.|아… 우리를 데리러 오는 길이네.'],
+ ['왜 내 지팡이에 흠집을 남겼어?|처음 자네가 버틴 자리 아닌가.|그럼 여긴 금으로 메워 줘.','이 금은 어디서 났어?|내 첫 망치 손잡이를 녹였네.|그럼 수리비는 나중에 망치로 갚을게.','자, 새 망치야. 별 다섯 개 새겼어.|평가가 후하군.|그거 우리 넷이랑 네 첫 망치야.']
+];
+export function converse(i,level,done){
+ const pair=pairs[i].split('.').map(id=>actors[id][1]);
+ const lines=level<2?tales[i][level]:later[i][Math.min(2,level-2)].split('|');
+ const beats=lines.map((t,j)=>({s:pair[j%2],t,l:pair[0]+':normal',r:pair[1]+':normal',bg:'river_night'}));
+ beats.at(-1).choices=[{id:'join',text:level===5?'야영지로':'함께 싸우자',beats:[]}];
+ const root=document.getElementById('lab');root.inert=true;
+ let accepted=false;
+ const end=()=>{root.inert=false;done(accepted)};
+ playNovel(beats,{duo:true,onCancel:end,onChoose:()=>{accepted=true;return {ok:true,beats:[]}},onEnd:end});
 }

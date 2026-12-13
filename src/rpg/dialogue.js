@@ -1,5 +1,9 @@
 // 사건을 한 번씩만 기록한다. 메뉴에서 다시 읽을 수 있고 입력을 막지 않는다.
 const lines={
+ hill:['neo','지도에 구멍이 세 개나 났군.','yeoni','겹쳐 봐. 저기 길이 이어져!'],
+ marsh:['luna','수레 좀 잡아 줘!','yeoni','놓지 마. 저 안에 내 계산기도 있어!'],
+ keep:['neo','성 안쪽에서 문을 잠갔다.','luna','그래서 아무도 못 돌아온 거야?'],
+ mine:['yun','등불 심지에 날짜가 새겨져 있네.','neo','불이 꺼지면 하루가 사라지는 건가.'],
  bell:['neo','끊었다. 이제 조용하겠군.','luna','…울타리 씹는 소리 들려?'],
  chair:['luna','언니, 저 녀석 의자 다리까지 먹었어!','yeoni','계산서에 의자 하나 추가할게.'],
  bridge:['yeoni','내 덩굴 밟고 가. 튼튼해!','neo','그 말, 왜 눈을 감고 하지?'],
@@ -16,7 +20,7 @@ export function exchange(s,events){
  if(s.result||s.pendingLink)return;
  const action=events.find(e=>e.kind==='action')?.action;
  const round=events.some(e=>e.kind==='round');
- const keys=s.boss?[s.units.eclipse.hp<=19&&'half',round&&s.round%2===0&&'pulse',action==='cut'&&'silence']:
+ const keys=lines[s.field]&&round?[s.field]:s.boss?[s.units.eclipse.hp<=19&&'half',round&&s.round%2===0&&'pulse',action==='cut'&&'silence']:
   s.hunt?[action==='break'&&'split',round&&s.round>=3&&'ruin',round&&'cover']:
   s.field==='river'?[action==='bridge'&&'bridge',events.some(e=>e.kind==='gate')&&'key']:
   s.field&&s.field!=='garden'?[]:s.clear?[action==='cut'&&'bell',round&&'chair']:

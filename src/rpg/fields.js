@@ -50,6 +50,8 @@ export function buildField(id,prep){
   const u={...pool[kind],...xy(p),id:k,actorId:k,role};
   if(u.enemy){
    const elite=difficulty===2;
+   if(kind==='left')u.name='물방울 먹깨비';
+   if(kind==='right')u.name='보랏빛 먹깨비';
    u.maxHp=u.hp+=difficulty*(kind==='eclipse'?6:2);
    u.atk+=difficulty;u.def+=Number(elite);
    if(u.move)u.move=Math.max(3,u.move);

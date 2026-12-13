@@ -1,0 +1,90 @@
+@import url("scene.css");
+@import url("journey.css");
+@font-face{font-family:Yeoni;src:url(../../assets/fonts/YeoniUI-Subset.woff2)}
+:root{--ink:#243755;--rose:#9c3e59;--gold:#bb8640;--paper:linear-gradient(120deg,#fff6df,#fffdf4 54%,#fce7d0);--edge:inset 0 0 0 2px #fff8e5,inset 0 0 0 3px #c69d61,0 4px 13px #39253c42}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#ebddbf;font:16px/1.5 Yeoni,"Malgun Gothic",sans-serif;word-break:keep-all}
+#lab{position:relative;height:100dvh;overflow:hidden;isolation:isolate;animation:arrive .35s ease-out}
+@keyframes arrive{from{opacity:0;transform:translateY(5px)}}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3,.serif{font-family:"Batang","Noto Serif KR",serif;letter-spacing:-.035em;line-height:1.25}
+#lab button,#lab a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;font:inherit;font-weight:700;line-height:1.2;gap:5px;min-height:43px;border:1px solid #c09759;border-radius:6px;background:var(--paper);color:var(--ink);padding:7px 14px;box-shadow:inset 0 0 0 2px #fff9e3,0 2px 3px #402a4426;transition:filter .15s,translate .15s}
+#lab .primary,#lab button.on{color:#fffae8;background:linear-gradient(#b9526b,#8e334f);border-color:#89354c;box-shadow:inset 0 0 0 1px #92374f,inset 0 0 0 2px #f3ba91,0 3px 6px #60384144;text-shadow:0 1px 3px #642b42}
+#lab .accent{background:linear-gradient(#335f71,#253e5a);color:#fff9e7;box-shadow:inset 0 0 0 2px #3f6076}
+#lab button:disabled{opacity:.53;cursor:default;filter:grayscale(.5)}
+#lab :is(button:not(:disabled),a):hover{filter:brightness(1.07);translate:0 -1px}#lab :focus-visible{outline:3px solid #e89038;outline-offset:-3px}
+#lab header{display:flex;align-items:center;gap:12px;padding:7px 2%;background:var(--paper);box-shadow:0 3px 0 #b88950,0 6px 12px #1e203e42;z-index:3}
+#lab header h1{font-size:clamp(17px,2vw,28px);margin-right:auto}
+#lab header h1:before{content:'✦';color:var(--gold);margin-right:10px}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--gold);box-shadow:var(--edge);padding:24px;border-radius:12px;width:min(94vw,570px);max-height:91dvh}
+dialog::backdrop{background:#141e388f;backdrop-filter:blur(5px)}
+dialog>*+*{margin-top:10px}dialog h2{color:var(--rose);border-bottom:1px solid #d6b17d;padding-bottom:10px}
+dialog article,dialog label{display:block;padding:8px 0;border-bottom:1px solid #d5b48a88}dialog footer{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+dialog button{margin-right:4px}dialog .badge{vertical-align:middle;margin-right:12px}
+.gearIcon{width:40px;vertical-align:middle;margin-right:6px}
+#lab .point button{min-width:max-content}
+.badge{height:52px;width:52px;object-fit:contain}.gem{width:31px;height:31px;object-fit:contain}
+.battle{display:grid;grid-template-rows:auto 1fr auto;background:linear-gradient(#fff5e18c,#1e38499c),url(../../assets/illustrated/guides/world-v2.webp) center/cover}
+.battle figure:before,.battle figure:after{content:'';position:absolute;bottom:0;width:15%;height:50%;pointer-events:none;background:left bottom/contain no-repeat url(../../assets/illustrated/ui/botanical_left.webp)}
+.battle figure:after{right:0;transform:scaleX(-1);z-index:-1}
+.battle figure{position:relative;min-height:0;overflow:hidden;backdrop-filter:blur(4px)}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.mission,.lens{position:absolute;top:14px;z-index:1;box-shadow:var(--edge);border-radius:6px;overflow:hidden}
+.mission{left:14px;background:var(--paper);display:flex;align-items:center;gap:12px;padding-right:18px;pointer-events:none}
+#turn{padding:9px 16px;background:var(--ink);color:#fff0c8}
+.lens{right:14px;padding:4px;background:#fff7e3}
+#mini{display:block;width:clamp(78px,8vw,128px);cursor:crosshair}
+.lens div{display:flex}#lab .lens button{min-height:31px;padding:0;flex:1;border:0}
+.battle section{z-index:2;display:grid;grid-template-columns:minmax(320px,1fr) minmax(265px,1fr) minmax(360px,1fr);align-items:center;background:var(--paper);padding:14px 1.4%;gap:10px;box-shadow:0 -3px 0 #e8bd79,0 -6px 16px #1e203e4f}
+#party,#opts{display:flex;gap:5px;justify-content:center;align-items:stretch}
+#lab #party button{padding:4px;flex:1;min-width:0;background:transparent;border-color:transparent;box-shadow:none;font-size:16px;gap:3px}
+#lab #party button.on{background:#953a55;box-shadow:var(--edge)}
+#party .badge{width:clamp(37px,3.9vw,70px);height:auto}
+#party span:not(.life){flex:auto}#party small{font-size:12px}
+.life,.meter{display:block;height:8px;background:#d9c8b1;border-radius:10px;overflow:hidden;margin:4px auto}
+.life i{display:block;height:100%;background:#369b86}
+#hint{text-align:center;border-inline:1px solid #d3b489;padding:0 6px;font-size:clamp(14px,1.15vw,18px)}
+#hint b{color:var(--rose)}
+#opts{flex-wrap:wrap}#lab #opts button{padding:6px;flex:1 0 auto;flex-direction:column;font-size:15px;min-width:58px}
+#wings{position:absolute;inset:0;pointer-events:none}
+#wings aside{position:absolute;bottom:2%;left:1%;width:clamp(180px,18vw,340px);text-align:center;animation:arrive .25s}
+#wings aside.red{left:auto;right:1%;--ink:#8f2e4f}
+#wings aside div{position:relative;background:var(--paper);box-shadow:var(--edge);border-radius:7px;padding:10px;color:var(--ink);font-size:clamp(13px,1.1vw,18px)}
+#wings aside .face{object-position:center 32%}
+#wings aside div:before{content:'✦';position:absolute;left:10px;top:8px;color:#c0965f}
+#wings h2{margin:4px auto}#wings strong{font-size:1.25em}
+.meter{background:linear-gradient(to right,#28a9bf var(--hp),#eca358 var(--hp) var(--old),#c8bba6 var(--old));height:10px}
+.red .meter{background:linear-gradient(to right,#d94b65 var(--hp),#eca358 var(--hp) var(--old),#c8bba6 var(--old))}
+.face,.foe{display:block;width:100%;height:min(30vh,20vw);object-fit:cover;object-position:center 22%;filter:drop-shadow(0 4px 6px #15203985)}
+.foe{height:auto;aspect-ratio:1;background-size:400% 300%;transform:scaleX(-1)}
+#notice:not(:empty),#flash:not(:empty){position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(96%,670px);background:linear-gradient(95deg,#1e3149da,#252b49fa,#823857ec);color:#fff6d9;padding:14px;border-block:2px solid #ffc882;text-align:center;pointer-events:none;z-index:6}
+#notice:not(:empty){top:15%;background:#862b44}#flash b{display:block;font:700 clamp(20px,3.2vw,48px) Batang,serif}#flash .face{float:left;width:28%;height:115px}
+.battle.dueling section{grid-template-columns:1fr 1fr;padding-inline:15%}.dueling #party{display:none}
+
+@media(max-width:1040px){
+ .battle section{grid-template-columns:1fr 1fr;padding:7px}
+ #party{grid-column:span 2}#party .badge{height:40px;width:40px}
+ #lab #party button{padding:1px}
+ #lab #opts button{font-size:14px;min-width:42px;padding:5px}
+}
+@media(orientation:portrait),(max-width:680px){
+ #lab header{gap:4px;padding:5px}#lab header h1:before{display:none}
+ #lab header button,#lab header a{padding:5px 9px;font-size:14px}
+ .battle section,.battle.dueling section{grid-template-columns:100%;padding:6px;gap:5px}
+ #party{grid-column:auto}#hint{font-size:14px;border:0}#opts .gem{height:24px;width:24px}
+ .mission{font-size:13px;left:6px;top:8px;gap:8px;padding-right:10px}#turn{padding:7px}
+ .lens{top:8px;right:6px}#mini{width:85px}
+ #wings aside{width:46%;bottom:1%}#wings aside div{padding:6px;font-size:12px}#wings h2{font-size:16px;margin:0}
+ .face,.foe{width:100%;height:15vh;object-position:50% 30%}.foe{width:15vh;margin:auto}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #lab header{padding:3px 8px}#lab header :is(button,a){min-height:36px}
+ .battle section,.battle.dueling section{grid-template-columns:1fr 1fr;padding:4px 8px;gap:3px}
+ #party{position:absolute;left:4px;top:90px;flex-direction:column;gap:1px}
+ #lab #party button{background:#fff3dbed;font-size:13px;padding:2px 6px}
+ #lab #party button.on{background:var(--rose)}
+ #party .badge{width:34px;height:34px}.life{margin:0 auto;height:4px}
+ #hint{font-size:13px}#lab #opts button{min-height:37px}#opts .gem{width:23px;height:23px}
+ #wings aside div{padding:6px}#wings h2{font-size:15px;margin:0}#wings aside{width:160px}
+ .foe,.face{width:28vh;height:28vh;margin:auto}
+ .dueling .lens,.dueling .mission{display:none}#mini{width:85px}.mission{top:7px;left:6px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#lab,#lab *{animation:none!important;transition:none!important}}

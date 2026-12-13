@@ -1,3 +1,4 @@
+import {ultimate} from './actions.js';
 import {pos,xy} from './board.js';
 import {center} from './paint.js';
 let audio;
@@ -30,7 +31,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   const u=view.units[e.id],v=view.units[e.target];
   hint((enemy?'적 행동 중 · ':'')+report(e).replaceAll(/<[^>]*>/g,' '));
   if(e.kind==='rewind'){
-   tone(true,pref);flash.innerHTML=face(u)+'<b>달빛 되감기</b><span>“자, 한 수 전으로.” · 남은 횟수 '+e.left+'</span>';
+   tone(true,pref);flash.innerHTML=face(u||{id:"neo",form:"neo_cat"})+'<b>달빛 되감기</b><span>“자, 한 수 전으로.” · 남은 횟수 '+e.left+'</span>';
    await play(850);flash.innerHTML='';
   }else if(e.kind==='move'){
    for(const p of e.path){
@@ -40,7 +41,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    }
   }else if(e.kind==='action'){
    if(e.rank){
-    tone(true,pref);flash.innerHTML=face(u)+'<b>'+u.finisher+'</b><span>'+e.line+'</span>';
+    tone(true,pref);flash.innerHTML=face(u)+'<b>'+ultimate(u,e.action)+'</b><span>'+e.line+'</span>';
     await play(990);flash.innerHTML='';
    }
    if(e.action==='bridge')view.boardChanges.bridge=true;
@@ -67,6 +68,9 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   }else if(e.kind==='heal'||e.kind==='shield'){
    if(e.kind==='heal')v.hp+=e.amount;
    await play(460,()=>({p:e.p,text:'+'+e.amount}));
+  }else if(e.kind==='gate'){
+   view.objective.ground=null;view.boardChanges.gate=true;
+   await play(480,()=>({text:'수문 개방',p:view.gate}));
   }else if(e.kind==='take'){
    view.objective.ground=null;view.objective.holder=u.id;
    await play(360,()=>({p:e.p,text:'획득'}));
@@ -75,6 +79,9 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   }else if(e.kind==='level'){
    flash.innerHTML=face(u)+'<b>레벨 상승</b><span>'+report(e)+'</span>';
    await play(1280);flash.innerHTML='';
+  }else if(e.kind==='talk'){
+   flash.innerHTML=face(u)+'<b>'+u.name+' · '+view.units[e.other].name+'</b><span>'+e.a+'<br>'+e.b+'</span>';
+   await play(2200);flash.innerHTML='';
   }else if(e.kind==='link')await play(200);
  }
 }

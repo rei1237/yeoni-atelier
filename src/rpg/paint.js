@@ -1,29 +1,31 @@
 import {sheet} from './motion.js';
-import {coord,xy,pos,tile,tide,at,units} from './board.js';
+import {coord,xy,pos,tile,cost,at,units} from './board.js';
 import {imageFor} from '../render/assets.js';
 export const art=['actors/yun@yun_garden','portraits/yun@yun_garden','talking/yun','tiles/hunt_ruins','objects/moon_lamp','backgrounds/farm_ground','buildings/cafe_blossom','talking/cheongtokki','enemies/blue_rabbit','tiles/hunt_heukwol','enemies/heukwol_fragment','backgrounds/cafe_room','objects/basic_table','objects/lotus_pot','objects/garden_bench','objects/bamboo','buildings/cafe_original','talking/yeoni_pig','talking/neo_cat','talking/luna','ui/command-jewels','actors/neo_cat_attack','enemies/shade_bat','enemies/shade_hand','backgrounds/river_night','tiles/hunt_garden','actors/yeoni_pig','actors/neo_cat','actors/luna',
  'portraits/yeoni_pig','portraits/luna','portraits/neo_cat','enemies/clock','enemies/shade_blob'];
+export const cam={x:0,y:0,zoom:1};
+export const focus=p=>{[cam.x,cam.y]=center(p)};
 export function cell(canvas,x,y){
  const r=canvas.getBoundingClientRect();
- return coord(Math.floor((x-r.left)*7/r.width),Math.floor((y-r.top)*9/r.height));
+ return coord(Math.floor((x-r.left-cam.left)/cam.size),Math.floor((y-r.top-cam.top)/cam.size));
 }
 const center=p=>[(xy(p).x+.5)*100,(xy(p).y+.5)*100];
 let terrainCache,cacheKey;
 function terrain(s){
- const key=[s.mapId,s.boardChanges.bridge,tide(s.round)].join();
+ const key=[s.mapId,s.boardChanges.bridge,s.boardChanges.gate].join();
  if(key===cacheKey)return terrainCache;
  cacheKey=key;
- const layer=document.createElement('canvas');layer.width=1400;layer.height=1800;
- const c=layer.getContext('2d');c.scale(2,2);
- c.fillStyle='#355b59';c.fillRect(0,0,700,900);
- const grass=imageFor('tiles/hunt_garden');
- if(grass)c.drawImage(grass,0,0,900,900);
- c.fillStyle='#16384655';c.fillRect(0,0,700,900);
+ const layer=document.createElement('canvas'),W=layer.width=s.width*100,H=layer.height=s.height*100;
+ const c=layer.getContext('2d');
+ const grass=imageFor(s.boss?'tiles/hunt_heukwol':s.hunt?'tiles/hunt_ruins':'tiles/hunt_garden');
+ c.fillStyle='#9aaf71';c.fillRect(0,0,W,H);
+ if(grass){
+  c.drawImage(grass,0,0,W,H);
+  c.fillStyle=({garden:'#b6ce5570',hill:'#fbc47875',river:'#73ced752',marsh:'#3f9b8c70',keep:'#ba675463',mine:'#63424966'})[s.field]||'#30508540';
+  c.fillRect(0,0,W,H);
+ }
  if(s.boss){
-  const dark=imageFor('tiles/hunt_heukwol');
-  if(dark)c.drawImage(dark,0,0,900,900);
-  c.fillStyle='#180e32aa';c.fillRect(0,0,700,900);
-  c.save();c.translate(350,350);
+  c.save();c.translate(W/2-50,H/2-250);
   for(const r of [88,114,243,250]){
    c.strokeStyle='#ca97fb99';c.lineWidth=2;c.beginPath();c.arc(0,0,r,0,7);c.stroke();
   }
@@ -31,36 +33,24 @@ function terrain(s){
    c.rotate(Math.PI/18);c.fillStyle='#ffdc9b99';c.fillRect(-1,-241,2,i%3?8:23);
   }
   c.restore();
- }else if(!s.clear){
-  const garden=imageFor('backgrounds/farm_ground');
-  if(garden){
-   c.drawImage(garden,0,0,800,400,0,0,700,400);
-   c.drawImage(garden,0,400,800,400,0,500,700,400);
-  }
-  c.fillStyle='#294f4850';c.fillRect(0,0,700,900);
-  for(const x of [150,550]){
-   for(let j=0;j<22;j++){
-    c.save();c.translate(x+Math.sin(j*43)*18,280+17*j);
-    c.beginPath();c.ellipse(0,0,12+Math.cos(j*14)*7,7,j*.4,0,7);
-    c.fillStyle='#ead9b6ae';c.fill();c.strokeStyle='#977850aa';c.stroke();c.restore();
-   }
-  }
  }else{
-  const field=imageFor(s.hunt?'tiles/hunt_ruins':'backgrounds/farm_ground');
-  if(field)c.drawImage(field,0,0,700,900);
-  if(!s.hunt){
-   c.fillStyle='#1c493445';c.fillRect(0,0,700,900);
-   const cafe=imageFor('buildings/cafe_blossom');
-   if(cafe)c.drawImage(cafe,250,-65,200,190);
-  }else{
-   c.fillStyle='#111e37a3';c.fillRect(0,0,700,900);
+  // 마을을 잇는 흙길과 바람에 흩어진 꽃잎
+  c.save();c.filter='blur(14px)';c.lineCap='round';
+  for(let j=0;j<4;j++){
+   c.beginPath();c.moveTo(W*.43+j*17,H);c.bezierCurveTo(W*.13,H*.64,W*.89,H*.28,W*.52,0);
+   c.strokeStyle=s.hunt?'#bba4a32e':'#ffdf993b';c.lineWidth=190-30*j;c.stroke();
+  }
+  c.restore();
+  for(let i=0;i<920;i++){
+   c.fillStyle=['#fffeda99','#ffb9cfad','#fee19299','#a1dc8199'][i%4];
+   c.beginPath();c.ellipse((i*439+i*i)%W,(i*277+17*i*i)%H,2+i%6,2.6,i,0,7);c.fill();
   }
  }
+
  for(const p of Object.keys(s.board)){
   const [x,y]=center(p),t=tile(s,p);
   c.save();c.translate(x,y);
-  if(t==='#'||s.clear&&t==='~'){
-   if(!s.hunt&&t==='#'&&x>200&&x<500){c.restore();continue}
+  if(t==='#'){
    c.shadowColor='#17262288';c.shadowBlur=5;c.shadowOffsetY=6;
    for(const [a,b,w,h] of [[-50,-13,100,13],[-50,12,100,12],...[-42,-11,20].map(a=>[a,-30,18,66])]){
     const g=c.createLinearGradient(a,b,a+w,b);
@@ -90,12 +80,12 @@ function terrain(s){
    c.shadowColor='#132c26bb';c.shadowBlur=5;
    for(let j=0;j<38;j++){
     const dx=(j*29)%79-39,dy=(j*47)%60-29;
-    c.fillStyle=['#1b4f41','#548443','#86af55','#518139','#bdd978'][j%5];
+    c.fillStyle=(t==='f'?['#326e58','#56a999','#86ba87']:['#1b4f41','#548443','#86af55','#518139','#bdd978'])[j%(t==='f'?3:5)];
     c.beginPath();c.ellipse(dx,dy,10,18,j,0,7);c.fill();
     if(j%6===1){c.fillStyle='#ffe3b0';c.beginPath();c.arc(dx,dy,4,0,7);c.fill()}
    }
   }
-  if(!s.clear&&(t==='~'||y===450)){
+  if('~bvxg'.includes(t)){
    const g=c.createLinearGradient(0,-50,0,50);
    ['#9fceb6','#41878b','#144863','#267779','#8aaea4'].forEach((v,i)=>g.addColorStop(i/4,v));
    c.fillStyle=g;c.fillRect(-50,-50,100,100);
@@ -105,10 +95,6 @@ function terrain(s){
     c.beginPath();c.moveTo(xx,yy);c.quadraticCurveTo(xx+10,yy-3,xx+18,yy);c.stroke();
    }
    if(t==='~'){
-    const pool=imageFor('backgrounds/farm_ground');
-    if(pool){
-     c.drawImage(pool,p==='A5'||p==='E5'?0:680,685,120,115,-50,-50,100,100);
-    }
     for(const [dx,dy,r] of [[-21,0,18],[7,11,13],[21,-18,11]]){
      c.fillStyle='#377361';c.strokeStyle='#a0ca98';c.beginPath();c.ellipse(dx,dy,r,r*.65,-.4,.3,5.8);c.closePath();c.fill();c.stroke();
     }
@@ -165,15 +151,29 @@ function terrain(s){
  terrainCache=layer;return layer;
 }
 export function draw(canvas,s,ui,fx={}){
- const w=Math.round(canvas.getBoundingClientRect().width*Math.min(3,devicePixelRatio));
- if(!w)return;
- if(canvas.width!==w){canvas.width=w;canvas.height=Math.round(w*9/7)}
- const c=canvas.getContext('2d');c.setTransform(w/700,0,0,canvas.height/900,0,0);
- c.drawImage(terrain(s),0,0,700,900);
+ const r=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+ if(!w||!h)return;
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ const c=canvas.getContext('2d'),size=cam.size=Math.min(96,Math.max(43,r.height/9.5,r.width/17))*cam.zoom;
+ const point=fx.point||fx.p&&center(fx.p)||fx.b;
+ if(point){
+  const clamp=(v,n)=>Math.sign(v)*Math.max(0,Math.abs(v)-Math.max(0,n/size/2-1.7)*100);
+  cam.x+=clamp(point[0]-cam.x,r.width);cam.y+=clamp(point[1]-cam.y,r.height);
+ }
+ function offset(key,n,max){
+  const half=n*50/size;
+  cam[key]=half*2>=max?max/2:Math.min(max-half,Math.max(half,cam[key]));
+  return n/2-cam[key]*size/100;
+ }
+ const left=cam.left=offset('x',r.width,s.width*100),top=cam.top=offset('y',r.height,s.height*100);
+ c.resetTransform();c.clearRect(0,0,w,h);c.setTransform(size*dpr/100,0,0,size*dpr/100,left*dpr,top*dpr);
+ c.drawImage(terrain(s),0,0);
+ c.lineWidth=6;c.strokeStyle='#f3c578';c.strokeRect(0,0,s.width*100,s.height*100);
+ if(!fx.flow)mini(s,r);
  function label(text,x,y,color='#fff3d1',size=23,bg='#14223bf2'){
   c.font='bold '+size+'px "Malgun Gothic",sans-serif';c.textAlign='center';c.textBaseline='middle';
   const width=c.measureText(text).width+14;
-  x=Math.max(width/2,Math.min(700-width/2,x));
+  x=Math.max(width/2,Math.min(s.width*100-width/2,x));
   if(bg){c.fillStyle=bg;c.beginPath();c.roundRect(x-width/2,y-size*.63,width,size*1.26,7);c.fill()}
   c.fillStyle=color;c.fillText(text,x,y);
  }
@@ -202,9 +202,9 @@ export function draw(canvas,s,ui,fx={}){
   if(!at(s,p)){
    const t=tile(s,p);
    if(t==='x')label('덩굴',x,y,'#fff3cc',22);
-   if('rhmwf'.includes(t))label(({r:'엄폐',h:'고지',m:'회복',w:'늪 3',f:'회피'})[t],x,y+29,'#fff',21);
-   if(!s.clear&&p===tide(s.round))label('≈ 3',x,y,'#97eaff',25);
-   else if(!s.clear&&p===tide(s.round+1))label('↑ 3',x,y,'#ffdf99',24);
+   if(t==='b'&&cost(s,p)===3)label('밀물 3',x,y,'#c1fcff',22);
+   if(t==='g')label('수문',x,y,'#ffdfa4',24);
+   if((ui.coords||ui.stops?.[p]||'mw'.includes(t))&&'rhmwf'.includes(t))label(({r:'엄폐',h:'고지',m:'회복',w:'늪 3',f:'회피'})[t],x,y+29,'#fff',21);
   }
  }
  function path(points,color,dashed=false){
@@ -242,7 +242,6 @@ export function draw(canvas,s,ui,fx={}){
    c.restore();
   }
  }
- if(!s.clear)ring('D8','#e8c383');
  if(s.objective.ground){
   const [x,y]=center(s.objective.ground);
   c.save();c.translate(x,y-8);c.fillStyle='#342644c9';c.beginPath();c.arc(0,0,39,0,7);c.fill();c.rotate(.7);c.shadowColor='#ffcc4a';c.shadowBlur=18;
@@ -288,11 +287,6 @@ export function draw(canvas,s,ui,fx={}){
   if(u.acted)label('✓',x+31,y+18,'#bcfbea');
   if(u.bound||u.shield||u.guard)label(u.bound?'묶임':u.shield?'막 '+u.shield:'방어',x,y-35,'#fff',19);
  }
- if(!s.clear){
-  const home=imageFor('buildings/cafe_blossom');
-  if(home&&!at(s,'D8'))c.drawImage(home,295,680,110,110);
-  label('카페 입구',350,at(s,'D8')?816:786,'#ffe298',20);
- }
  if(fx.cast){
   const {a,b,t,skill}=fx,amount=Math.min(1,t*1.6);
   const x=a[0]+(b[0]-a[0])*amount,y=a[1]+(b[1]-a[1])*amount;
@@ -316,3 +310,16 @@ export function draw(canvas,s,ui,fx={}){
  if(fx.text)label(fx.text,...center(fx.p),'#ffdfa8',30);
 }
 export {center};
+
+function mini(s,r){
+ const m=document.getElementById('mini'),z=10;
+ if(!m)return;
+ m.width=s.width*z;m.height=s.height*z;
+ const c=m.getContext('2d');c.drawImage(terrain(s),0,0,m.width,m.height);
+ c.fillStyle='#12233777';c.fillRect(0,0,m.width,m.height);
+ for(const u of units(s)){
+  c.fillStyle=u.enemy?'#ff6362':'#73faff';c.fillRect(u.x*z,u.y*z,z,z);
+ }
+ c.lineWidth=3;c.strokeStyle='#fff5c6';
+ c.strokeRect(-cam.left*z/cam.size,-cam.top*z/cam.size,r.width*z/cam.size,r.height*z/cam.size);
+}

@@ -57,3 +57,26 @@ for(const id of ids)test(id+' 필살·열쇠·덩굴 없이 적 전멸',()=>{
  assert.equal(s.result,'win');assert.equal(s.boardChanges.gate,false);
  assert.equal(s.boardChanges.bridge,false);assert.equal(units(s).some(u=>u.enemy),false);
 });
+
+test('전멸 후에도 마지막 적 차례를 되감고 그대로 재현할 수 있다',()=>{
+ let s=expedition('garden'),before;
+ for(let i=0;!s.result&&i<100;i++){
+  before=s;s=act(s,{type:'end'});
+ }
+ assert.equal(s.result,'wiped');
+ s=act(s,{type:'rewind'});assert.equal(s.result,null);
+ assert.deepEqual(s.units,before.units);assert.equal(s.rewinds,1);
+ assert.deepEqual(replay(record(s)),s);
+});
+test('전장 간 활동과 첫 승리 보너스를 구분하고 부대 외 동료의 기록을 유지한다',()=>{
+ const a=trial('garden'),b=expedition('hunt',{},613,a.profile);
+ assert.ok(a.profile.neo.rewardIds.includes('dev-lab/EXP/garden/first/neo'));
+ assert.deepEqual(b.profile.yeoni,a.profile.yeoni);assert.equal(b.units.neo.level,a.units.neo.level);
+ assert.equal(b.units.neo.xp,a.units.neo.xp);assert.equal(b.units.yun.level,1);
+});
+test('인연 대화 다섯 단계와 지명 실적의 합은 5를 넘지 않고 미개방 인연에 적용되지 않는다',()=>{
+ let p=newCareer();p.visits=16;
+ for(let i=0;i<5;i++)p=progress(p,{type:'bond',pair:'neo.yeoni',level:i});
+ assert.deepEqual(loadout(p,'2026-12-13').bonds,{'neo.yeoni':5});
+ assert.equal(progress(p,{type:'bond',pair:'neo.yeoni',level:5}),p);
+});
