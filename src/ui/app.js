@@ -36,7 +36,7 @@ import {TEMP as GAME_TEMP} from '../config/balance.temp.js';
 // 상태 변경은 모두 dispatch(명령)·tick(활성 시간)으로만 하고, 이 파일은 골드·지명 시간·영입 상태를 직접 바꾸지 않는다.
 
 import {showHelpFeedback} from './help-feedback.js';
-import { unlockAudio,setAudioScene,setStagePlayback,audioAction,sound,audioStatus,startShiftMusic } from './audio.js';
+import { cafeSound,unlockAudio,setAudioScene,setStagePlayback,audioAction,sound,audioStatus,startShiftMusic } from './audio.js';
 import {tableCookingOrders} from '../game/table-cooking.js';
 import { GUIDES,guideForContext } from './tutorials.js';
 import { FORTUNE_BIRTH_KEY } from './fortune-sheet.js';
@@ -113,7 +113,7 @@ async function ownSlot(){
 }
 let state = null;
 // 영업 배속은 기기 설정으로 남긴다(10-29 사용자 요청: 배속 유지). 저장 게임과 별개다.
-const SPEED_KEY='yeoni-atelier.play-speed.v1';
+const SPEED_KEY=SAVE_KEY===SAVE_KEYS.dev&&expeditionVisit(location.search)?'yeoni-atelier.dev-expedition.play-speed.v1':'yeoni-atelier.play-speed.v1';
 const savedSpeed=()=>{try{const v=Number(storage.getItem(SPEED_KEY));return [1,2,3].includes(v)?v:1;}catch{return 1;}};
 function setPlaySpeed(v){ui.playSpeed=[1,2,3].includes(v)?v:1;try{storage.setItem(SPEED_KEY,String(ui.playSpeed));}catch{}}
 const ui = { huntMap:true, playSpeed:savedSpeed(), camera:{zoom:1,x:0,y:0}, dev: DEV, hostDemo:HOST_DEMO, speed: 1, sheet: null, confirm: null, selectedSlot: null, recruitEvent: null, combo: [], discovery: null, ending: null, storageOk, hasSave: hasSave(storage, SAVE_KEY) };
@@ -121,8 +121,12 @@ ui.expeditionVisit=SAVE_KEY===SAVE_KEYS.dev?expeditionVisit(location.search):nul
 if(ui.expeditionVisit){
  const sheet=document.createElement('link');sheet.rel='stylesheet';
  sheet.href='src/rpg/visit.css';document.head.append(sheet);
+ const counter=sheet.cloneNode();counter.href='src/rpg/counter.css';document.head.append(counter);
+ const story=sheet.cloneNode();story.href='src/rpg/letter.css';document.head.append(story);
  document.body.classList.add('expedition-visit');
 }
+// 개발 방문만 편지와 원정 음향을 불러온다. 일반 카페는 전술 모듈을 요청하지 않는다.
+const letter=ui.expeditionVisit?await import('../rpg/letter.js'):null;
 ui.localRoom=LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM);
 ui.canFullscreen=!!document.fullscreenEnabled&&typeof document.documentElement.requestFullscreen==='function';
 document.addEventListener('fullscreenchange',()=>{ui.fullscreen=!!document.fullscreenElement;if(!ui.fullscreen)ui.huntFullscreen=false;render(true);});
@@ -265,6 +269,7 @@ function run(cmd, { keepQuiet = false } = {}) {
   const checkoutDraft=state.interior.draft?.checkoutPreview||cmd.type==='interior.checkoutPreview';
   const helperId=ui.delegate && helperAvailable(state,ui.delegate,cmd.type)?ui.delegate:null;
   const r = dispatch(state, helperId?{...cmd,helperId}:cmd);
+  if(ui.expeditionVisit&&r.ok)cafeSound(cmd);
   handleEvents(r.events);
   sound(r.ok ? cmd.type.startsWith('farm.')?'farm':cmd.type.startsWith('bond.')?'bond':'good' : 'bad');
   if (!r.ok) {
@@ -278,8 +283,9 @@ function run(cmd, { keepQuiet = false } = {}) {
   return r;
 }
 
-async function startNew() {
+async function startNew(arriving=false) {
   if(state || novelActive() || !await ownSlot() || state)return;
+  if(arriving&&storage.getItem(SAVE_KEY)!==null){slot.release();return ACTIONS['game.continue']();}
   state = LOCAL_ROOM?createLocalRoom(LOCAL_ROOM):HOST_DEMO?createHostDemo():createGame({ dev: DEV, seed: (Date.now() % 2147483647) | 0 });
   ui.worldAt='atelier';
   recordWallClock(state, Date.now());
@@ -290,6 +296,7 @@ async function startNew() {
   // 새 게임은 프롤로그부터. 영업 준비 화면이라 그동안 시간은 흐르지 않는다.
   const started=state;
   const finishPrologue=()=>{if(state!==started)return;run({type:'story.seen',id:'prologue'},{keepQuiet:true});toast('새 게임 · 토끼 자매와 첫 영업을 준비해요','good',3200);if(ui.expeditionVisit)openExpeditionVisit();};
+  if(arriving&&letter?.attach(state)){finishPrologue();return;}
   playNovel(PROLOGUE, { onEnd:finishPrologue, onCancel:finishPrologue });
 }
 
@@ -331,6 +338,8 @@ function maybeStory() {
   if (state.mode === 'prep' && state.calendar?.ended && !state.calendar.freePlay && state.ledger.story[`ending:${endingId}`]) {
     ui.sheet = null; ui.ending = endingId; render(true); return;
   }
+  if(letter&&state.mode==='prep'&&!state.activity&&!state.paused&&!ui.sheet&&!ui.screen&&
+     letter.interlude(state,()=>render(true)))return;
   const id = pendingStory(state);
   if (!id) return;
   if (id === 'ev:forge' && (ui.sheet || ui.worldTrip)) return; // 금융 센터 볼일을 마치고 창을 닫으면 공방 이야기로 잇는다
@@ -338,10 +347,10 @@ function maybeStory() {
   if (!beats) { run({ type: 'story.seen', id }, { keepQuiet: true }); return; }
   ui.sheet = null;
   const started=state;let ended=false;
-  const done = (skip=false) => {if(ended||state!==started)return;ended=true;ui.storyHold=true;try{const result=completeStory(id,cmd=>run(cmd),{skip});if(result.ok&&!result.duplicate&&result.destination==='hunt'){navigateScreen(result.entry?.ok?null:'world');ui.sheet=result.entry?.ok?null:{kind:'hunt'};ui.huntMenu='title';} if(result.ok&&!result.duplicate&&(result.destination==='finance'||result.destination==='gear'))goStoryPlace(result.destination); if(result.ok&&!result.duplicate&&result.destination==='fortune'){loadFortuneBirth();ui.sheet={kind:'fortune'};} if (result.ok&&id.startsWith('ending:')) ui.ending = id.slice(7);}finally{ui.storyHold=false;} render(true); }; // 끝난 이야기의 행선지를 다 열 때까지 다음 이야기를 틀지 않는다
+  const done = (skip=false) => {if(ended||state!==started)return;ended=true;ui.storyHold=true;try{const stay=!!ui.expeditionVisit&&id==='ev:hunt';const result=completeStory(id,cmd=>run(cmd),{skip:skip||stay});if(result.ok&&!result.duplicate&&result.destination==='hunt'&&stay)toast('달빛 사냥터가 열렸어요. 영냥이에게 말을 걸면 출발을 준비해요.','good',4200);else if(result.ok&&!result.duplicate&&result.destination==='hunt'){navigateScreen(result.entry?.ok?null:'world');ui.sheet=result.entry?.ok?null:{kind:'hunt'};ui.huntMenu='title';} if(result.ok&&!result.duplicate&&(result.destination==='finance'||result.destination==='gear'))goStoryPlace(result.destination); if(result.ok&&!result.duplicate&&result.destination==='fortune'){loadFortuneBirth();ui.sheet={kind:'fortune'};} if (result.ok&&id.startsWith('ending:')) ui.ending = id.slice(7);}finally{ui.storyHold=false;} render(true); }; // 끝난 이야기의 행선지를 다 열 때까지 다음 이야기를 틀지 않는다
   // 이야기 속 선택지는 분위기용: 상태를 바꾸지 않고 고른 답의 박자만 잇는다. 건너뛰어도 본 것으로 친다.
   const onChoose = (cid, beat) => ({ ok: true, beats: beat?.choices?.find(c => c.id === cid)?.beats || [] });
-  playNovel(beats, { onEnd:()=>done(false), onCancel:()=>done(true), onChoose });
+  playNovel(ui.expeditionVisit&&id==='ev:hunt'?letter.huntIntro(beats):beats, { onEnd:()=>done(false), onCancel:()=>done(true), onChoose });
 }
 
 // 운세 수첩의 생일은 게임 저장이 아니라 이 기기에만, 사용자가 기억하기를 켰을 때만 둔다
@@ -374,6 +383,12 @@ function replayStory() {
 const n = v => Number(v);
 // data-action → 처리. 엔진 명령은 같은 이름을 쓰고, 화면 전용 동작(시트·확인창·저장)은 여기서만 처리한다.
 const ACTIONS = {
+  'visit.walk': d => {
+    if(!ui.expeditionVisit||state?.mode!=='prep'||state.interior.draft||!['farm','hunt','gear'].includes(d.id))return;
+    const lock=placeLock(state,d.id)||townCheck(state).reason;
+    if(lock){toast(lock);return;}
+    navigateScreen('world');requestTravel(d.id);
+  },
   'activities.wall':d=>activityScreen.open(d.kind),
   'activities.defense':()=>activityScreen.open('defense'),
   'activities.performance':()=>activityScreen.open('performance'),
@@ -515,7 +530,11 @@ const ACTIONS = {
       onYes: async () => { if(!await ownSlot())return;const r = resetSave(storage, SAVE_KEY, { confirmed: true }); slot.refresh();if(!state)slot.release();ui.hasSave = hasSave(storage, SAVE_KEY); toast(r.ok ? '저장을 지웠습니다' : r.reason, r.ok ? 'good' : 'bad'); } };
   },
   'game.save': () => save(false),
-  'game.title': () => goTitle(),
+  'game.title': () => {
+    if(!ui.expeditionVisit)return goTitle();
+    if(state&&(!storageOk||!save().ok)){toast('저장 상태를 확인한 뒤 다시 눌러 주세요.','bad');return;}
+    goTitle();location.replace('/lab.html?dev=1&stage=title');
+  },
   'game.prologue': () => {if(!state&&!novelActive())playNovel(PROLOGUE, { onEnd: () => render(true) });},
   'story.replay': () => { ui.ending = null; replayStory(); },
   'credits.open': () => { ui.credits = true; },
@@ -687,7 +706,7 @@ ACTIONS['yeoni.kitchen']=()=>{ui.giftRecipient=null;ui.foodFilter='all';ui.sheet
 ACTIONS['yeoni.title']=d=>run({type:'yeoni.title',id:d.id});
 ACTIONS['yeoni.register']=d=>{if(run({type:'yeoni.menu.register',menuId:d.menu}).ok)toast('카페 메뉴에 등록했어요. 다음 손님부터 주문할 수 있어요.','good');};
 ACTIONS['bond.read']=d=>{const key='bond:'+d.id+':'+d.tier;if(state.mode!=='prep'||bondMasked(state,d.id)||!state.ledger.story[key])return;const story=storyBeats(key);if(!story)return;const back=ui.sheet;ui.sheet=null;playNovel(story,{onEnd:()=>{ui.sheet=back;render(true);},onCancel:()=>{ui.sheet=back;render(true);}});};
-ACTIONS['world.companion']=d=>{if(state.roster[d.id]&&BONDS[d.id]){ui.companionId=d.id;ui.sheet={kind:'companions'};}};
+ACTIONS['world.companion']=d=>{if((state.roster[d.id]||(ui.expeditionVisit&&['luna','luna_sis'].includes(d.id)))&&BONDS[d.id]){ui.companionId=d.id;ui.sheet={kind:'companions'};}};
 ACTIONS['companion.select']=d=>{if(BONDS[d.id])ui.companionId=d.id;};
 ACTIONS['rankup.close']=()=>{ui.sheet=ui.sheet?.kind==='rankup'?ui.sheet.back:null;};
 ACTIONS['gift.back']=()=>{ui.companionId=ui.giftRecipient;ui.sheet={kind:'companions'};};
@@ -777,6 +796,7 @@ function handleEvents(events) {
   if (!events?.length) return;
   const stageTips = [];
   for (const ev of events) {
+    if(ui.expeditionVisit){cafeSound(ev);if(ev.type==='paidAtCounter')letter?.paid(state,toast);}
     if(['served','cooked','takeawayDone'].includes(ev.type))sound('cook');
     const soundKind={huntAttack:ev.weapon,huntHit:'hit',huntHurt:'hurt',huntDeath:'death',huntGem:'gem',huntPickup:'moon',huntLevelUp:'level',huntChest:'chest',huntEvolve:'level',huntEnemyAttack:'aura',feverOn:'level'}[ev.type];if(soundKind)sound(soundKind);
     if(ev.type==='huntEvent'&&ev.warn)sound('boss');
@@ -907,7 +927,7 @@ function render(force = false) {
   if (ui.sheet?.kind === 'table' && state?.mode !== 'shift') ui.sheet = null;
   morph(el.topbar, topbarHtml(state, ui));
   const back=ui.expeditionVisit&&state?.meta.devData&&state.mode==='prep'&&!state.interior.draft?expeditionLink():'';
-  morph(el.panel, (!ui.screen&&!ui.sheet?back:'')+(LOCAL_ROOM?`<p class="local-room-note">게임방 · ${LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM).name} · 체험 전용 저장</p>`:'')+panelHtml(state, ui));
+  morph(el.panel, (LOCAL_ROOM?`<p class="local-room-note">게임방 · ${LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM).name} · 체험 전용 저장</p>`:'')+panelHtml(state, ui));
   morph(el.bubbles, state?.mode === 'shift' || state?.mode === 'hunt' ? bubblesHtml(ui) : '');
   // 방어 시트가 입력을 받는 동안 뒷면 테이블의 HTML과 배지 위치를 다시 계산할 필요가 없다.
   if(ui.sheet?.kind!=='defense'){
@@ -920,7 +940,7 @@ function render(force = false) {
   const stagePlaying=state?.stage?.activeUntil!=null&&state.mode==='shift';
   const concertPlaying=ui.terraceConcert&&performance.now()-ui.terraceConcert.at<9000&&ui.sheet?.kind==='terrace';
   setStagePlayback(stagePlaying?(state.stage.songId||'dest1nova-20'):concertPlaying?ui.terraceConcert.songId:null,!!state?.paused);
-  setAudioScene(novelActive()?'story':hunting?(h.status!=='running'?'huntResult':hanbiAlive?'huntBoss':h.depth>=55?'huntDeep':'hunt'):state?.fever?.activeUntil!=null?'fever':ui.sheet?.kind==='hunt'?'huntPrep':ui.sheet?.kind==='outfits'?'outfits':ui.screen==='world'?'world':!state?'title':ui.sheet?.kind||'cafe');
+  setAudioScene(novelActive()?'story':hunting?(h.status!=='running'?'huntResult':hanbiAlive?'huntBoss':h.depth>=55?'huntDeep':'hunt'):state?.fever?.activeUntil!=null?'fever':ui.sheet?.kind==='hunt'?'huntPrep':ui.sheet?.kind==='outfits'?'outfits':ui.screen==='world'?'world':!state?'title':ui.sheet?.kind||(ui.expeditionVisit&&state.mode==='shift'?'shift':'cafe'));
   const guide=guideForContext(state,ui);
   // 잠긴 농장·공방에서는 안내를 띄우지 않는다
   const guideLocked=guide==='farm'?placeLock(state,'farm'):guide==='armory'?placeLock(state,'gear'):'';
@@ -997,6 +1017,7 @@ const loop = createFrameLoop({
         if (autosaveAcc >= TEMP.AUTOSAVE_MS) { autosaveAcc = 0; recordWallClock(state, Date.now()); save(); }
       }
     }
+    if(novelActive()&&ui.expeditionVisit)return;
     stepWorldTravel(raw);
     const occupied=draw(now);
     if(state?.mode==='prep'&&!ui.screen&&!ui.sheet&&!state.interior.draft&&!novelActive())prepTalk(ui.talk??=newTalk(),state,performance.now());
@@ -1042,6 +1063,7 @@ function openExpeditionVisit(){
   render(true);
 }
 if(ui.expeditionVisit&&ui.hasSave)ACTIONS['game.continue']().then(openExpeditionVisit);
+else if(ui.expeditionVisit==='home'&&letter?.arriving()&&storageOk)startNew(true);
 // 개발 모드에서만 콘솔 확인용 핸들 노출(일반 플레이에는 없음)
 if (DEV) window.__yeoni = { get state() { return state; }, ui, audioStatus };
 if (DEV && new URLSearchParams(location.search).get('qa') === 'actors') import('./qa-actors.js').then(m => m.mountActorQA());

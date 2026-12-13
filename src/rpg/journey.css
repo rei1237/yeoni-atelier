@@ -87,3 +87,24 @@
  .point{transform:translate(-50%,-50%) scale(max(.85,var(--inverse)))}
  .preparation header button{min-width:45px}
 }
+/* 접어서 보관하는 현장 안내 */
+.field-note{background:#15283df5;color:#ffedd2;padding:0 12px;border-left:3px solid #d9ad67;font:500 15px/1.52 var(--body);text-align:left;box-shadow:var(--edge);margin:0 0 10px}
+.field-note summary{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:44px;font-weight:700;list-style:none}
+.field-note summary::after{content:"＋";margin-left:auto}
+.field-note[open] summary::after{content:"−"}
+.field-note img{width:36px;height:36px}
+#lab .field-note p{color:#fff8e9;font:500 15px/1.55 var(--body);padding:2px 2px 12px;margin:0}
+.field-note strong{color:#ffd08b}
+.window .field-note{position:absolute;top:8px;left:8px;max-width:min(360px,calc(100% - 16px));max-height:calc(100% - 70px);overflow:auto}
+#lab .field-note :focus-visible{outline-offset:1px}
+#lab :is(.window,.roster) .field-note{animation:reveal .28s}
+#lab .field-note:not([open]){width:fit-content}
+#lab :is(.window,.roster) .field-note:not([open]){margin:0}
+@media(max-height:600px),(orientation:portrait){
+ .window .field-note{max-width:calc(100% - 16px)}
+ .window .field-note[open]{width:100%}
+ #lab .window .field-note p{font-size:14px}
+}
+.new-yeoni{display:block;background:url(../../assets/illustrated/expedition/yeoni_letter.webp) 0 0/400% 100% no-repeat;aspect-ratio:5/6;align-self:center}
+.new-yeoni.leader{height:min(42vh,25vw);max-width:100%;min-height:0}
+.vanguard .new-yeoni{height:88px}

@@ -1,0 +1,109 @@
+/* 원정에서 이어진 영업. 매장과 주문표를 남기고 설정은 점장 수첩으로 모은다. */
+body.expedition-visit[data-cafe-focus=true] #app{
+ --desk:#19334a;--cream:#fff8e9;--pin:#8e3a50;--thread:#d5b47d;--dp-font:var(--body);
+ --dp-ink:#253044;--dp-rose:var(--pin);--dp-ivory:var(--cream);
+ --dp-tile:none;--dp-edge:none;
+ background:#f4e6ca;font:500 15px/1.4 var(--body)
+}
+body.expedition-visit[data-mode][data-cafe-focus=true] #app #topbar{
+ display:grid;grid-template-columns:minmax(0,1fr);width:100%;padding:max(env(safe-area-inset-top),4px) 0 0;margin:0;
+ gap:2px;color:var(--cream);background:var(--desk);box-shadow:0 3px 9px #29172026;border-bottom:2px solid #b98750
+}
+#app #topbar .cafe-status-main:has(.keeper){
+ display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 8px 2px;width:100%;min-height:48px;border:0
+}
+#app #topbar .cafe-status-main:has(.keeper) .cafe-seal{display:block;flex:0 0 44px;width:44px;height:44px;overflow:hidden;border-radius:50%;border:1px solid var(--thread);background:#ffe7bc}
+.keeper{display:block;background:url(../../assets/illustrated/expedition/yeoni_letter.webp) 66.6666667% 50%/400% 100% no-repeat;width:100%;aspect-ratio:5/6;margin-top:-3px}
+#app #topbar .cafe-status-main:has(.keeper) .cafe-clock{flex:1;min-width:0;gap:3px;padding:0}
+#app #topbar .cafe-status-main:has(.keeper) .cafe-clock b{font:700 clamp(16px,4vw,20px)/1.2 var(--display);color:#fff4d9;white-space:nowrap}
+#app #topbar .cafe-status-main:has(.keeper) .cafe-clock small{color:#f6dbb5;font:500 12px/1.2 var(--body);white-space:nowrap}
+#app #topbar .cafe-status-main:has(.keeper) .cafe-gold{font:750 clamp(13px,3.5vw,18px) var(--body);color:#ffd898;margin:0 5px 0 0;max-width:30%;overflow-wrap:anywhere}
+#app #topbar .cafe-status-main:has(.keeper) button{height:44px;min-width:44px;background:#294660;color:var(--cream);padding:2px 7px;font-size:14px;border:1px solid #ffe0ac59;box-shadow:none;border-radius:5px}
+#app #topbar .cafe-status-main button.ledger-menu{color:#ffe2a5;background:transparent;border:0}
+.ledger-menu svg{width:24px;height:24px}
+#app #topbar:has(.keeper) .cafe-status-details{
+ background:var(--cream);padding:0 4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;width:100%
+}
+#app #topbar:has(.keeper) .cafe-status-details button{
+ background:none;border:0;border-radius:0;display:flex;flex-direction:row;align-items:center;justify-content:center;
+ gap:5px;min-width:0;min-height:44px;margin:0;padding:0;box-shadow:none;position:relative
+}
+#app #topbar:has(.keeper) .cafe-status-details button+button:after{content:"";position:absolute;left:0;top:28%;height:44%;border-left:1px solid #dbbf97}
+#app #topbar:has(.keeper) .cafe-status-details button b{color:var(--desk);font:700 14px var(--body)}
+#app #topbar:has(.keeper) :is(.status-symbol,.status-symbol svg){width:18px;height:18px;color:var(--pin)}
+#app #topbar:has(.keeper) .status-atmosphere svg{color:#336648}
+#app #topbar:has(.keeper) .status-energy svg{color:#89511f}
+#app #topbar:has(.keeper) .cafe-status-details small{display:flex;align-items:center;gap:4px}
+#app #panel:has(.house-desk){padding:0;margin:0;background:var(--cream);border-top:2px solid #bd8b50;box-shadow:0 -4px 14px #52231122}
+body.expedition-visit[data-mode][data-cafe-focus=true] #app #panel .house-desk{
+ display:flex;flex-direction:column;gap:5px;align-items:stretch;justify-content:flex-start;background:var(--cream);width:100%;max-width:none;
+ padding:6px 9px 0;color:var(--ink);border:0;box-shadow:none;overflow:visible
+}
+#app #panel .house-desk:before{display:none}
+#app #panel .house-desk>*{flex:none!important}
+#app #panel .house-desk :is(.cafe-utility-line,.cafe-opening>span,.cafe-live-line){display:none!important}
+#app #panel .house-desk .visit-stops{width:100%;gap:0;border-bottom:1px solid #c7985d88;margin:0;padding:0 0 4px}
+#app #panel .house-desk .visit-stops :is(a,button){min-height:44px!important;border:0;border-radius:3px;box-shadow:none;background:none;color:var(--desk);font-weight:700}
+#app #panel .house-desk .visit-stops a{background:var(--desk);color:var(--cream)}
+#app #panel .house-desk .visit-stops a img{width:29px;height:29px}
+#app #panel .house-desk .visit-stops button+button{border-left:1px solid #e1c9a7}
+#app #panel .house-desk .visit-stops svg{width:20px;height:20px;color:var(--pin)}
+#app #panel .house-desk .cafe-opening{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:0}
+#app #panel .house-desk .cafe-opening .cafe-open{
+ border:1px solid #7a263d;box-shadow:inset 0 0 0 3px #973b55,inset 0 0 0 4px #f2cc8996;
+ background:#953953;color:#fff6df;min-height:48px;font:700 17px var(--body);letter-spacing:.05em;border-radius:4px
+}
+#app #panel .house-desk .cafe-opening .cafe-open:before,#app #panel .house-desk .cafe-opening .cafe-open:after{display:none}
+#app #panel .house-desk .first-day-guide{
+ padding:4px 2px 4px 9px;gap:8px;border:0;border-left:3px solid var(--pin);background:#fbedd7;align-items:center;box-shadow:none
+}
+#app #panel .house-desk .first-day-guide summary{min-height:44px;display:grid;align-content:center;gap:2px;grid-template-columns:1fr auto}
+#app #panel .house-desk .first-day-guide summary small{font:700 12px var(--body);color:#873a50}
+#app #panel .house-desk .first-day-guide summary b{grid-row:2;grid-column:1/-1;color:var(--desk);font:650 14px var(--body)}
+#app #panel .house-desk .first-day-guide summary span{font-size:12px;color:#69442b;grid-column:2;grid-row:1}
+#app #panel .house-desk .first-day-guide button{padding:6px 10px;border-radius:4px;box-shadow:none;background:#1d565a;font-size:14px}
+#app #panel .house-desk:has(.visit-order) .cafe-todo{display:none}
+#app #panel .house-desk .cafe-actions{
+ width:calc(100% + 18px);margin:0 -9px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+ padding:3px 4px max(4px,env(safe-area-inset-bottom));background:var(--desk);border-top:1px solid var(--thread);gap:0
+}
+#app #panel .house-desk .cafe-actions button.cafe-nav-item{
+ display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;color:#fff3df;
+ font:650 13px/1.2 var(--body);box-shadow:none;border:0;min-height:53px;background:transparent;padding:3px
+}
+#app #panel .house-desk .cafe-actions button.cafe-nav-item svg{width:22px;height:22px;color:#f2ca8e}
+#app #panel .house-desk .cafe-actions button.cafe-nav-item span{font:inherit;color:inherit}
+#app #panel .house-desk .cafe-actions button.cafe-nav-item:is(.selected,:hover){background:#33526a;color:#fff6e4;box-shadow:inset 0 -2px #edc68d}
+#app #panel .house-desk button:not([aria-disabled=true]):active{transform:translateY(2px);filter:brightness(.92)}
+#app #panel .house-desk :focus-visible{outline:3px solid #d39738;outline-offset:-3px}
+#app #panel .ledger-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#app #panel .ledger-tools button{color:var(--desk);padding:6px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.ledger-tools svg{width:19px;height:19px}
+@media(max-width:420px){
+ #app #topbar:has(.keeper) .status-label{display:none}
+ #app #topbar:has(.keeper) .cafe-status-details button{gap:3px}
+}
+@media(max-width:365px){
+ #app #topbar .cafe-status-main:has(.keeper){padding-inline:4px;gap:3px}
+ #app #topbar .cafe-status-main:has(.keeper) .cafe-clock small{font-size:11px}
+ #app #topbar .cafe-status-main:has(.keeper) .cafe-gold{font-size:13px;margin:0}
+ #app #topbar .cafe-status-main:has(.keeper) button{padding:2px 4px;font-size:13px}
+ #app #topbar:has(.keeper) .cafe-status-details button b{font-size:13px}
+ #app #topbar:has(.keeper) :is(.status-symbol,.status-symbol svg){width:15px;height:15px}
+ #app #panel .house-desk .first-day-guide summary b{font-size:13px}
+}
+@media(orientation:landscape) and (min-width:700px){
+ body.expedition-visit[data-mode][data-cafe-focus=true] #app:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(328px,34vw,440px);grid-template-rows:auto minmax(0,1fr);
+  max-width:1240px;height:100dvh;margin:auto;padding:0;gap:0
+ }
+ body.expedition-visit[data-cafe-focus=true] #app #stage{grid-column:1;grid-row:2;width:100%;height:100%;min-height:0}
+ body.expedition-visit[data-cafe-focus=true] #app #topbar:has(.keeper){grid-column:1/-1;grid-row:1;grid-template-columns:1fr 1fr;align-items:center;padding:4px 8px}
+ #app #topbar:has(.keeper) .cafe-status-details{background:none}
+ #app #topbar:has(.keeper) .cafe-status-details button b,#app #topbar:has(.keeper) .cafe-status-details small,#app #topbar:has(.keeper) .status-symbol svg{color:#ffe4b8}
+ body.expedition-visit[data-mode][data-cafe-focus=true] #app #panel:has(.house-desk){grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:flex-end;position:relative;max-height:none;height:100%;width:auto;overflow:visible;background:linear-gradient(180deg,#15263e33,#fff6e3 49%),url(../../assets/illustrated/backgrounds/atelier_lit.webp) center top/100% auto no-repeat,#fff6e3}
+ #app #panel .house-desk .cafe-actions button.cafe-nav-item{font-size:13px}
+ #app #panel:has(.house-desk) .cafe-drawer:not([hidden]){position:fixed;top:68px;bottom:12px;left:auto;right:10px;width:min(410px,95vw);max-height:calc(100dvh - 80px);z-index:35}
+}
+@media(orientation:landscape) and (max-width:1000px){#app #topbar:has(.keeper) .status-label{display:none}}
+

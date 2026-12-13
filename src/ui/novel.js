@@ -11,7 +11,7 @@ let active=null;
 export const novelActive=()=>!!active;
 export const novelPlaying=novelActive;
 export const focusedPortrait=(slots,speaker)=>speaker?(Object.values(slots).find(slot=>slot?.split(':')[0].split('@')[0]===speaker)||speaker+':normal'):null;
-export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false}={}){
+export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false,book=null}={}){
  if(active)active.close(false);
  const beats=input.slice(),root=document.getElementById('novel');
  root.hidden=false;root.classList.add('focus-speaker');document.documentElement.classList.add("novel-open");
@@ -20,14 +20,18 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false}=
  const pts=Object.fromEntries(['l','c','r'].map(k=>[k,q('.nv-pt.'+k)])),layers=[q('.a'),q('.b')],slots={l:null,c:null,r:null};
  let idx=-1,full='',shown=0,typing=false,mode=false,timer=0,wait=0,raf=0,front=0,bgName='',speaker=null,pauseUntil=0,choiceLocked=false,backFloor=0,guideDone=false,transformCancel=null,closed=false;
  const log=[],focusBefore=document.activeElement;
+ const still=()=>book?.reduce||reduced();
  const stop=()=>{clearTimeout(timer);clearTimeout(wait);};
  function setBg(bg){
   if(!bg||bgName===bg)return;bgName=bg;front=1-front;
   layers[front].className='nv-bg-layer '+(front?'b':'a')+' bg-'+bg+' on';layers[1-front].classList.remove('on');
   const im=imageFor('backgrounds/'+bg);layers[front].style.backgroundImage=im?'url("'+im.src+'")':'';
  }
+ let lastPaint=-Infinity;
  function paint(now){
   if(closed)return;
+  if(book&&now-lastPaint<50){raf=requestAnimationFrame(paint);return}
+  lastPaint=now;
   root.dataset.castCount=speaker?1:0;root.dataset.speaker=speaker||'';
   const focus=focusedPortrait(slots,speaker);
   for(const k of ['l','c','r']){
@@ -37,12 +41,12 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false}=
    const shown=!!slot&&panel.hidden&&!beats[idx]?.chapter;
    cv.classList.toggle('show',shown);cv.classList.toggle('speaking',shown&&speaking);
    if(!shown)continue;
-   const [key,expression='normal']=slot.split(':');cv.dataset.character=key;
+   const [key,expression='normal']=slot.split(':');if(cv.dataset.character!==key){cv.dataset.character=key;delete cv.dataset.face;}
    cv.classList.toggle('shadow',expression==='shadow');box.dataset.speakerSlot='c';
-   paintTalkingPortrait(cv,{key,expression,now,talking:typing&&speaking,reduced:reduced(),pauseUntil});
+   if(!book?.portrait(cv,key,expression,now,typing&&speaking))paintTalkingPortrait(cv,{key,expression,now,talking:typing&&speaking,reduced:still(),pauseUntil});
   }
   const choiceSpeaker=speaker||Object.values(slots).find(Boolean)?.split(':')[0].split('@')[0];
-  if(choiceSpeaker){const slot=focusedPortrait(slots,choiceSpeaker)||choiceSpeaker+':normal',[key,expression='normal']=slot.split(':');for(const choiceFace of root.querySelectorAll('.nv-choice-face'))paintTalkingPortrait(choiceFace,{key,expression,now,reduced:reduced()});}
+  if(choiceSpeaker){const slot=focusedPortrait(slots,choiceSpeaker)||choiceSpeaker+':normal',[key,expression='normal']=slot.split(':');for(const choiceFace of root.querySelectorAll('.nv-choice-face'))paintTalkingPortrait(choiceFace,{key,expression,now,reduced:still()});}
   if(bgName&&!layers[front].style.backgroundImage){const im=imageFor('backgrounds/'+bgName);if(im)layers[front].style.backgroundImage='url("'+im.src+'")';}
   // Dialog height follows actual Korean copy, so portraits never sit behind its first line.
   root.style.setProperty('--nv-box-height',box.offsetHeight+'px');
@@ -69,11 +73,11 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false}=
   clearTimeout(timer);typing=false;text.textContent=full;shown=full.length;
   if(!log.some(e=>e.i===idx))log.push({i:idx,who:SPEAKERS[beats[idx].s]?.name||'',t:full});
   if(beats[idx].choices){choices();return;}next.classList.add('on');
-  if(mode)wait=setTimeout(advance,autoReadMs());
+  if(mode&&!beats[idx].inspect)wait=setTimeout(advance,autoReadMs());
  }
  function show(i,instant=false){
   stop();transformCancel?.();transformCancel=null;idx=i;
-  const b=beats[idx];let bg=null,bgm=null;
+  const b=beats[idx];book?.show(b,i);let bg=null,bgm=null;
   Object.keys(slots).forEach(k=>slots[k]=null);
   for(let j=0;j<=i;j++){const x=beats[j];bg=x.bg||bg;bgm=x.bgm||bgm;Object.keys(slots).forEach(k=>{if(k in x)slots[k]=x[k];});}
   setBg(bg);setStoryAudio(bgm||({river_night:'strategy',atelier_dark:'dream',atelier_lit:'tea'}[bg]||'dream'));
@@ -89,25 +93,31 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false}=
   full=b.t||'';shown=0;text.textContent='';next.classList.remove('on');
   const start=()=>{
    if(closed)return;
-   if(instant||reduced())return finish();
+   if(instant||still()||book?.speed===0)return finish();
    typing=true;
-   const tick=()=>{shown++;text.textContent=full.slice(0,shown);if(shown>=full.length)return finish();const punct=/[,，.。!?…]/.test(full[shown-1]);if(punct)pauseUntil=performance.now()+180;timer=setTimeout(tick,punct?210:TYPE_MS);};
-   timer=setTimeout(tick,TYPE_MS);
+   const tick=()=>{shown++;text.textContent=full.slice(0,shown);if(shown>=full.length)return finish();const punct=/[,，.。!?…]/.test(full[shown-1]);if(punct)pauseUntil=performance.now()+180;timer=setTimeout(tick,punct?210:book?.speed??TYPE_MS);};
+   timer=setTimeout(tick,book?.speed??TYPE_MS);
   };
   // fx:'transform' 은 장면의 가운데 인물(c)로 방향을 정한다: 영냥이가 나오면 고양이로, 아니면 사람으로
   const tf=b.transform||(b.fx==='transform'?(/^neo_cat/.test(b.c||'')?'cat':'human'):null);
-  if(b.fx&&b.fx!=='transform'&&!instant&&!reduced()){root.classList.add('fx-'+b.fx);setTimeout(()=>root.classList.remove('fx-'+b.fx),700);}
-  if(tf&&!instant){typing=false;transformCancel=playTransformation(root,tf,start);}else start();
+  if(b.fx&&b.fx!=='transform'&&!instant&&!still()){root.classList.add('fx-'+b.fx);setTimeout(()=>root.classList.remove('fx-'+b.fx),700);}
+  if(tf&&!instant&&(!book||!still())){typing=false;transformCancel=playTransformation(root,tf,start);}else start();
  }
- function advance(){if(idx+1>=beats.length)return close(true);show(idx+1);}
- function tap(){if(transformCancel?.running||!q('.nv-log').hidden||!q('.nv-chapter').hidden||beats[idx]?.choices)return;if(typing)finish();else advance();}
+ function advance(){if(book&&document.hidden){wait=setTimeout(advance,900);return}if(idx+1>=beats.length)return close(true);show(idx+1);}
+ function tap(){if(book?.blocked)return;if(transformCancel?.running||!q('.nv-log').hidden||!q('.nv-chapter').hidden||beats[idx]?.choices)return;if(typing)finish();else if(beats[idx].inspect)book?.hint();else advance();}
  function close(done){
-  if(closed)return;closed=true;stop();cancelAnimationFrame(raf);transformCancel?.();setStoryAudio(null);
+  if(closed)return;closed=true;book?.destroy();stop();cancelAnimationFrame(raf);transformCancel?.();setStoryAudio(null);
   root.removeEventListener('click',click);window.removeEventListener('keydown',key,true);root.hidden=true;document.documentElement.classList.remove("novel-open");root.innerHTML='';root.classList.remove('choosing','transforming');active=null;
   if(done)onEnd?.();else onCancel?.();focusBefore?.focus?.({preventScroll:true});
  }
  function click(e){
   e.stopPropagation();const b=e.target.closest('[data-nv]');if(!b)return tap();const act=b.dataset.nv;
+  if(book&&['speed','inspect','end'].includes(act)){
+   clearTimeout(wait);if(typing)finish();clearTimeout(wait);
+   if(act==='inspect'&&beats[idx].inspect){book.inspect(beats[idx]);advance();return}
+   if(act==='speed'){book.changeSpeed();if(mode&&!beats[idx].inspect)wait=setTimeout(advance,autoReadMs());return}
+   if(act==='end'){mode=false;q('[data-nv=auto]').classList.remove('on');book.confirm(()=>close(true));return}
+  }
   if(act==='choice'){
    if(choiceLocked)return;
    const beat=beats[idx], selected=beat.choices.find(choice=>choice.id===b.dataset.choice);
@@ -117,7 +127,7 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false}=
    if(!result?.ok){choiceLocked=false;const el=q('.nv-choice-error');if(el)el.textContent=result?.reason||'답을 다시 골라 주세요.';return;}
    sound('bond');beats.splice(idx+1,0,...(result.beats||[]));backFloor=idx+1;advance();
   }else if(act==='guide'){guideDone=true;onGuideSeen?.();choices();}
-  else if(act==='auto'){if(beats[idx]?.choices||beats[idx]?.chapter)return;mode=!mode;b.classList.toggle('on',mode);clearTimeout(wait);if(mode&&!typing)wait=setTimeout(advance,autoReadMs());}
+  else if(act==='auto'){if(beats[idx]?.choices||beats[idx]?.chapter)return;mode=!mode;b.classList.toggle('on',mode);clearTimeout(wait);if(mode&&!typing&&!beats[idx].inspect)wait=setTimeout(advance,autoReadMs());}
   else if(act==='log'){const el=q('.nv-log');if(beats[idx]?.chapter)return;el.hidden=!el.hidden;if(!el.hidden){mode=false;q('[data-nv="auto"]').classList.remove('on');stop();if(typing)finish();q('.nv-log-list').innerHTML=log.map(x=>'<p>'+(x.who?'<b>'+esc(x.who)+'</b>':'')+esc(x.t)+'</p>').join('');q('.nv-log-list').scrollTop=1e6;}}
   else if(act==='back'){let j=idx-1;while(j>backFloor&&beats[j].chapter)j--;if(j>=backFloor)show(j,true);}
   else if(act==='end'){
@@ -125,9 +135,12 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false}=
    const c=beats.findIndex((x,i)=>i>idx&&x.choices);if(c>=0)show(c,true);else close(true);
   }
  }
- function key(e){if(e.target.closest?.('button'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();tap();}else if(e.key==='Escape'&&!q('.nv-log').hidden)q('.nv-log').hidden=true;}
+ function key(e){if(book?.blocked||book&&e.repeat)return;if(e.key==='Escape'&&!q('.nv-log').hidden){q('.nv-log').hidden=true;return}if(book&&e.key==='Escape'){q('[data-nv=end]').click();return}if(e.target.closest?.('button'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();if(book&&beats[idx]?.inspect&&!typing)q('[data-nv=inspect]').click();else tap();}else if(e.key==='Escape'&&!q('.nv-log').hidden)q('.nv-log').hidden=true;}
  root.addEventListener('click',click);window.addEventListener('keydown',key,true);active={close};raf=requestAnimationFrame(paint);
  // Load only the cast/backdrops for this story, never the whole portrait catalogue.
  const keys=new Set();function preload(list){for(const b of list){if(b.bg)keys.add('backgrounds/'+b.bg);for(const k of ['l','c','r'])if(b[k])keys.add('talking/'+talkingKey(b[k]));const face=SPEAKERS[b.s]?.portrait;if(face)keys.add('talking/'+talkingKey(face+':normal'));for(const choice of b.choices||[])preload(choice.beats||[]);}}preload(beats);
- loadAssetImages(undefined,{keys:[...keys]});box.focus({preventScroll:true});advance();
+ loadAssetImages(undefined,{keys:[...keys]});box.focus({preventScroll:true});
+ const start=Math.min(book?.index||0,beats.length-1);
+ if(book){book.mount(root);for(let i=0;i<start;i++)if(beats[i].t)log.push({i,who:SPEAKERS[beats[i].s]?.name||'',t:beats[i].t});}
+ show(start);
 }

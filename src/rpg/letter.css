@@ -1,0 +1,59 @@
+/* 달력이 지워지는 밤. 일반 카페는 이 스타일을 읽지 않는다. */
+#novel.postcard{max-width:none;cursor:default;font-family:var(--body);background:#152033}
+#novel.postcard .nv-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(#100e2c55,transparent 42%,#100d29db);pointer-events:none}
+#novel.postcard .nv-bg-layer.on{animation:approach 18s ease-out both;transition:opacity .6s}
+@keyframes approach{from{transform:scale(1.06) translateY(-2%)}to{transform:scale(1)}}
+#novel.postcard :is(.nv-portraits,.folio){inset:env(safe-area-inset-top) 0 calc(var(--nv-box-height,135px) + 62px + env(safe-area-inset-bottom));width:min(100%,940px);height:auto;margin:auto;position:absolute;pointer-events:none}
+#novel.postcard .nv-pt:is(.l,.r){height:88%;width:55%;object-fit:contain;object-position:center bottom;bottom:-2%;transform-origin:bottom}
+#novel.postcard .nv-pt.l{left:-2%;right:auto}#novel.postcard .nv-pt.r{left:auto;right:-2%}
+#novel.postcard .nv-pt.dim{filter:brightness(.78) saturate(.88);transform:scale(.94)}
+#novel.postcard .nv-box{max-height:none;background:#fff7e9fa;color:#182f45;box-shadow:inset 0 0 0 4px #fff6e6,inset 0 0 0 5px #bc8e5999,0 8px 24px #100f2580;cursor:pointer;padding:26px 24px 28px;border-radius:5px;border:1px solid #a16c48}
+#novel.postcard .nv-name{position:absolute;left:50%;transform:translateX(-50%);margin:0;border:1px solid #f8cf88;border-radius:3px;font:700 17px/1.5 var(--display);background:#863550;color:#fff8e7;padding:3px 25px;top:-19px}
+#novel.postcard :is(.who-neo,.who-neo_cat) .nv-name{background:#193854}
+#novel.postcard :is(.nv-text,.nv-next){color:#1d3046;font:500 clamp(16px,1.5vw,21px)/1.6 var(--body);text-shadow:none}
+#novel.postcard .nv-next{font-size:13px;color:#814052}
+#novel.postcard :is(.nv-tools,.nv-box){box-sizing:border-box;left:50%;right:auto;transform:translateX(-50%);width:min(94vw,780px)}
+#novel.postcard .nv-tools{padding:0;gap:4px;display:flex}
+#novel.postcard .nv-tools button{flex:auto;padding:0 6px;min-width:42px;min-height:44px;white-space:nowrap;font:600 14px var(--body);color:#ffefd3;background:#142539db;border:1px solid #dbaf706e;border-radius:4px}
+#novel.postcard .nv-tools button.on{background:#913954}
+#novel.postcard .nv-log{z-index:8;background:#152538fa;font:500 16px/1.6 var(--body)}
+#novel.postcard .nv-log button{min-height:44px}
+#novel.postcard .chapter-name{position:absolute;top:6%;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 3px #111;font:700 clamp(14px,1.5vw,21px) var(--display);color:#ffedc2;background:linear-gradient(90deg,transparent,#122036db 18% 82%,transparent);padding:8px 42px}
+.folio button,.folio>i{pointer-events:auto;display:grid;justify-items:center;align-content:center;gap:10px;position:absolute;inset:12% 0 4%;width:fit-content;height:fit-content;margin:auto;background:none;border:none;cursor:pointer}
+.folio button strong{padding:11px 24px;color:#fff1d2;font:700 17px/1.4 var(--body);background:#7c2a4a;border:1px solid #ffd181;box-shadow:0 5px 18px #1010298f;border-radius:4px}
+.folio button img{width:min(75vw,36dvh,340px);filter:drop-shadow(0 6px 14px #150d1a80)}
+.folio button:focus-visible strong{outline:3px solid white}
+.folio button:active{scale:.96}
+.folio .envelope,.dates{position:relative;display:flex;align-items:center;justify-content:space-around;width:min(50vw,32dvh,230px);height:min(31vw,19dvh,140px);background:#fff1ce;border:2px solid #cf9d69;box-shadow:0 7px 20px #100f25a8;rotate:-5deg;color:#853850;font:700 18px var(--display)}
+.envelope::before,.envelope::after{content:'';position:absolute;inset:0;background:#ebca97;clip-path:polygon(0 0,100% 0,50% 65%)}
+.envelope::after{inset:45% 43% 32%;border-radius:50%;background:#a43a53;box-shadow:0 0 0 3px #dcad65;clip-path:none}
+.folio>i.envelope{top:24%;bottom:auto;scale:.65;pointer-events:none}
+.dates{border-top:12px solid #a53b55;rotate:4deg}
+.dates b+b{animation:vanish 3s infinite alternate;border-left:1px solid #bb986f;padding:10%}
+@keyframes vanish{to{opacity:.06}}
+#novel.postcard.inspecting .nv-portraits{opacity:.3}
+#novel.postcard.inspecting .nv-next{display:none}
+#novel.postcard.ink-moon .nv-bg{filter:brightness(.6)}
+.folio .waxing{width:min(25vw,17vh);aspect-ratio:1;top:21%;bottom:auto;overflow:hidden;background:#ffdc96;border-radius:50%;box-shadow:0 0 42px #ffd3b974;pointer-events:none}
+.waxing:after{content:'';position:absolute;inset:0;border-radius:50%;background:#171938;transform:translate(-15%,-10%);animation:ink 3s ease-out}
+@keyframes ink{from{transform:translate(-96%,0)}}
+.skip-letter{max-width:min(90vw,400px);padding:24px;background:#fff8eb;color:#132739;border:2px solid #c2975a;border-radius:7px;font:500 16px/1.65 var(--body);box-sizing:border-box}
+.skip-letter::backdrop{background:#0c1527a6}
+.skip-letter h2{margin:0;font:700 21px var(--display)}
+.skip-letter p{margin:12px 0 20px}
+.skip-letter button{min-height:46px;cursor:pointer;background:#efdcbc;color:#1b2c41;padding:8px 12px;font:700 15px var(--body);margin:3px;border:none;border-radius:4px}
+.skip-letter button+button{background:#923850;color:white}
+#novel.postcard.quiet *{animation:none!important;transition:none!important}
+@media(max-height:520px){
+ #novel.postcard .nv-box{min-height:76px;padding:20px 19px 17px}
+ #novel.postcard .nv-text{font-size:16px}
+ #novel.postcard .chapter-name{top:0;font-size:13px}
+ #novel.postcard .nv-pt:is(.l,.r){width:50%;height:90%}
+ .folio>i.envelope{top:23%}
+ .folio button img{width:26dvh}
+}
+@media(max-width:350px){#novel.postcard .nv-tools button{font-size:13px;padding:0 4px}}
+body.expedition-visit #novel.postcard .nv-portraits{overflow:visible}
+body.expedition-visit #novel.postcard .nv-tools button{line-height:1.2}
+body.expedition-visit #boot-screen{background:#13233b;color:#fff2cf}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s}}

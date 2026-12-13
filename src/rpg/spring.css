@@ -1,6 +1,7 @@
 @import url('type.css');
 @import url('scene.css');
 @import url('journey.css');
+@import url('letter.css');
 *{box-sizing:border-box}
 body{margin:0;background:var(--navy);font:500 16px/1.48 var(--body);letter-spacing:-.018em;font-variant-numeric:tabular-nums;word-break:keep-all;color:var(--ink)}
 #lab{height:100dvh;overflow:hidden;position:relative;isolation:isolate;animation:reveal .32s both}
