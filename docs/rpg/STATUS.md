@@ -13,3 +13,7 @@ Kit (1) / Yeoni-RPG-V3.md 기준 sourceHash 7b686d55d4f60c191050421464386e1bcd7b
 
 ## 01 · 75693a9 이후
 - src/game/engine.js 개발 명령 라우팅, src/rpg의 board·battle·intents·growth·actions, tests/rpg.test.mjs. LAB 규칙 v1. 등록된 전용 상태 → 복사본 검증 → 아군 → 연계 → 적 → 지형 → 다음 라운드. 저장은 시드·초기 프로필·revision·명령만 재생. 전원 대기 패배·불법 입력·경로 재생 3개 및 npm test 통과. 다음 02에서 기술과 실전 재생 검증. 화면은 03.
+
+## 02 · ccb1f2e 이후
+- src/rpg/actions.js, battle.js, tools/lab.mjs, tests/lab-routes.mjs, tests/rpg.test.mjs. 손계산·승패·전달·이탈·연계·휴식·성장 검증. node --test tests/rpg.test.mjs 15/15, npm test 608/608. 처음 연계 실험에서 D5 양옆은 강, D6은 연이가 막아 이동 후보가 없었다. 연이를 D7로 빼고 묶도록 변경. 회복 테스트의 잘못된 null 대상도 수정.
+- 2026-12-13 사용자 결정으로 규칙 v2. 회심과 필살을 하나로 통합해 유효 공격·회복은 두 확률의 합으로 한 번만 판정, 2배 효과와 한 라운드 휴식. 영냥이 단독 첫 제압 19%, 일반 81%. 이전 분리 경계 500/1400/8100 확인 후 1900/8100으로 재검증. 비수치 지원은 원래 필살 확률만 적용. 각 행동 전용 대사. 다음 03 화면.

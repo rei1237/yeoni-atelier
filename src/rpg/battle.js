@@ -3,7 +3,7 @@ import {plan,refresh} from './intents.js';
 import {initGrowth,settle,activity} from './growth.js';
 import {actions,perform} from './actions.js';
 
-export const rulesVersion=1,mapId='LAB-01';
+export const rulesVersion=2,mapId='LAB-01';
 export function start(seed=613,profile=null,revision=0){
  const units=spawnUnits();
  const s={rulesVersion,mapId,seed,rng:{seed,count:0},profileId:'dev-lab',profile,units,

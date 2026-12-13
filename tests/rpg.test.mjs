@@ -33,3 +33,113 @@ test('지형 검증, 통과와 정지, 밀물 진입 비용',()=>{
  assert.throws(()=>parseBoard(LAB,[u,u]));
  assert.throws(()=>parseBoard(LAB.with(4,'~~~~~~~'),[]));
 });
+import {center,side,link,solo} from './lab-routes.mjs';
+import {run} from '../tools/lab.mjs';
+import {grade,odds,actions} from '../src/rpg/actions.js';
+import {plan,refresh} from '../src/rpg/intents.js';
+import {activity,gain} from '../src/rpg/growth.js';
+import {damage,reach} from '../src/rpg/board.js';
+import {preview} from '../src/rpg/battle.js';
+const ordinary=()=>9999;
+function act(s,id,p,action,target,to,roll=ordinary){
+ const r=step(s,command(s,id,p,action,target,to),roll);assert.ok(r.ok,action);return r.state;
+}
+function put(s,id,p){Object.assign(s.units[id],xy(p))}
+for(const [name,lines,bridge] of [['중앙',center,true],['돌다리',side,false]])for(const normal of [false,true]){
+ test(name+(normal?' 일반 고정':' 실제 시드')+' 승리와 재생, 재도전 보상 중복 없음',()=>{
+  const {s}=run(lines,613,normal);
+  assert.equal(s.result,'win');assert.equal(s.boardChanges.bridge,bridge);assert.equal(s.round,bridge?4:5);
+  assert.deepEqual(replay(record(s),normal?ordinary:null),s);
+  assert.equal(s.history.at(-1).events.filter(e=>e.kind==='result').length,1);
+  assert.equal(s.history.at(-1).events.some(e=>e.kind==='enemy'),false);
+  const next=step(s,{type:'retry',revision:s.revision}).state;
+  assert.deepEqual(next.profile,s.profile);
+  let t=next;
+  for(const cmd of s.commandLog)t=step(t,{...cmd,revision:t.revision},normal?ordinary:null).state;
+  assert.equal(t.result,'win');assert.deepEqual(t.profile,s.profile);
+ });
+}
+test('단독 이동과 전원 대기 시간 초과',()=>assert.equal(run(solo).s.result,'timeout'));
+test('손계산 · 시작 칸 개통, 제압, 갈대와 언덕, 미리보기 난수 불변',()=>{
+ let s=start();s=act(s,'yeoni','D8','bridge',null,'D5');
+ const copy=structuredClone(s);
+ const {state,actions:list}=preview(s,'neo','D5');
+ assert.deepEqual(s,copy);
+ assert.equal(reachable(s,s.units.neo).pass.D8.cost,1);assert.equal(reachable(s,s.units.neo).stops.D8,undefined);
+ assert.deepEqual(list.find(a=>a.action==='cut').chance,{F:19,N:81,amount:[6,12]});
+ for(const [r,n] of [[499,12],[500,12],[1899,12],[1900,6]]){
+  const t=act(s,'neo','D5','cut','bell',null,()=>r);
+  assert.equal(t.units.bell.hp,16-n);assert.equal(t.units.neo.cool,2);
+  assert.ok(!t.intents.some(i=>i.id==='bell'));
+ }
+ const {luna,left,neo}=state.units;
+ assert.equal(damage(s,left,luna,'A4','C4'),2);luna.guard=true;
+ assert.equal(damage(s,left,luna,'A4','C4'),1);
+ assert.equal(reach(s,neo,'B3'),1);assert.equal(reach(s,luna,'F3'),3);
+});
+test('등급 전수와 연속 미발동, 휴식, 회복 제한',()=>{
+ const counts=[0,0];
+ for(let i=0;i<10000;i++)counts[grade({F:19},i)]++;
+ assert.deepEqual(counts,[8100,1900]);
+ let s=start();s.units.neo.miss=3;
+ assert.equal(odds(s,s.units.neo,s.units.bell,6).F,33);
+ s.units.luna.hp=13;s.units.neo.hp=9;
+ s=act(s,'luna','E8','heal','luna',null,()=>0);
+ assert.equal(s.units.luna.hp,14);assert.equal(s.units.neo.hp,11);
+ assert.equal(s.rng.count,1);assert.equal(s.units.luna.activity,14);
+ s=step(s,{type:'end',revision:s.revision}).state;
+ assert.equal(odds(s,s.units.luna,s.units.neo,5,true).F,0);
+ s=act(s,'luna','E8','heal','neo',null,()=>1000);
+ assert.equal(s.units.luna.miss,0);
+});
+test('인연은 처치 뒤에도 한 번만, 해결 전 종료 금지와 건너뛰기',()=>{
+ const {s}=run(link,613,true);
+ assert.equal(s.phase,'link');assert.equal(step(s,{type:'end',revision:s.revision}).ok,false);
+ const r=step(s,{type:'link',revision:s.revision,to:null});
+ assert.equal(r.state.phase,'player');assert.equal(r.state.linkUsed,true);
+ assert.equal(r.state.units.neo.acted,true);
+ const t=run(link.slice(0,4),613,true).s;t.units.bell.hp=1;
+ const b=act(t,'neo','D5','attack','bell');assert.equal(b.phase,'link');
+ assert.ok(!b.intents.some(i=>i.id==='bell'));
+});
+test('빈칸 울림, 경로 차단, 묶기와 만료',()=>{
+ let s=start();put(s,'yeoni','B4');
+ s=act(s,'yeoni','B4','bind','left');
+ assert.deepEqual(s.intents[1].route,[]);
+ const r=step(s,{type:'end',revision:1});
+ assert.equal(pos(r.state.units.left),'C3');assert.equal(r.state.units.left.bound,0);
+ assert.equal(r.events.filter(e=>e.kind==='miss').length,4);
+ const t=start();put(t,'neo','C4');refresh(t);assert.deepEqual(t.intents[1].route,[]);
+ assert.equal(t.intents[1].goal,'C8');
+});
+test('이탈 시 바닥에 하나만 남고 다른 동료가 회수, 전멸 패배',()=>{
+ const s=start();put(s,'neo','D3');s.units.neo.hp=1;
+ s.objective.holder='neo';s.objective.ground=null;
+ put(s,'luna','D2');plan(s);
+ const r=step(s,{type:'end',revision:0});assert.equal(r.state.objective.ground,'D3');
+ assert.equal(r.state.objective.holder,null);
+ const t=act(r.state,'luna','D3','wait');
+ assert.equal(t.objective.holder,'luna');assert.equal(t.objective.ground,null);
+ s.units.luna.hp=s.units.yeoni.hp=0;
+ assert.equal(step(s,{type:'end',revision:0}).state.result,'wiped');
+});
+test('마지막 전달, 당기기 두 후보와 연계 이동 귀환',()=>{
+ const s=start();s.round=5;put(s,'neo','D7');s.objective.holder='neo';s.objective.ground=null;
+ assert.equal(act(s,'neo','D7','pass','yeoni').result,'win');
+ put(s,'yeoni','B8');
+ assert.equal(actions(s,s.units.luna).filter(a=>a.action==='pull').length,2);
+ assert.equal(act(s,'luna','E8','pull','neo','D8').result,'win');
+ put(s,'left','C7');s.units.left.bound=5;
+ const t=act(s,'neo','D7','attack','left');
+ assert.equal(step(t,{type:'link',revision:1,to:'D8'}).state.result,'win');
+});
+test('성장 이월, 결손 보정, 최대 레벨, 이탈자와 경험치 상한',()=>{
+ const s=start(),{neo,luna,yeoni}=s.units;
+ luna.xp=84;activity(s,luna,16,false,[]);assert.equal(luna.level,2);assert.equal(luna.xp,0);
+ neo.xp=96;activity(s,neo,12,true,[]);assert.equal(neo.xp,18);
+ for(let i=1;i<=5;i++){s.round=i;activity(s,neo,18,true,[])}
+ assert.equal(neo.activity,75);assert.equal(neo.roundXP[1],30);
+ yeoni.growthIndex=4;yeoni.level=5;yeoni.hp=0;gain(s,yeoni,100,[]);
+ assert.ok(yeoni.bonus.includes(0));gain(s,yeoni,100,[]);assert.equal(yeoni.hp,0);
+ gain(s,yeoni,5000,[]);assert.equal(yeoni.level,30);assert.equal(yeoni.xp,0);
+});
