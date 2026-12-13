@@ -3,12 +3,10 @@ import { ASSETS, responsiveAssetPath } from '../render/assets.js';
 import {firstDayStep} from '../game/first-day.js';
 import {shortIngredients} from '../game/delivery.js';
 export const GUIDES = Object.freeze({
- lab:{title:'카페 방어전 · 전술 훈련',image:'backgrounds/river_night',steps:[
- '카페 방어전에서는 일곱 턴 안에 적 다섯을 모두 물리치세요. 각 동료는 한 턴에 한 번 이동하고 행동해요. 열쇠 되찾기에서는 금빛 열쇠 위에 멈춰 다섯 번째 턴 안에 카페 입구로 돌아오세요. 입구에 동료가 있으면 자리를 비우거나 옆에서 전달하세요.',
- '연이는 강에 덩굴길을 놓거나 적을 묶어요. 묶여도 사거리 안이면 공격해요. 다른 동료가 묶인 적을 공격하면 팀이 턴마다 한 번, 빈칸으로 한 칸 더 움직여요.',
- '영냥이는 종지기 옆에서 홀수 턴의 울림을 끊어요. 흑월 옆에서는 파동을 끊을 수 있어요. 루나는 아군을 회복하거나 두 칸 떨어진 동료를 한 칸 당겨요.',
- '엄폐물과 높은 곳은 이동 비용 2예요. 덤불은 원거리 피해를 2 줄이고 고지는 원거리 사거리를 1 늘려요. 밀물 때 돌다리에 들어가면 이동력 3을 써요.',
- '필살은 공격·회복량을 두 배로 올려요. 연이의 덩굴은 아군 보호막, 루나의 당기기는 회복도 줘요. 동료가 옆에 있으면 발동 확률이 올라가요. 첫 승리 때만 성장을 저장해요.'
+ lab:{title:'원정 · 첫 전투',image:'backgrounds/river_night',steps:[
+ '동료를 고르면 갈 수 있는 칸이 보여요. 도착할 곳을 고른 뒤 공격할 적을 눌러 예상 피해를 확인해요.',
+ '적을 모두 물리치면 승리해요. 턴 제한은 없으니 적의 사거리와 동료가 설 자리를 먼저 살펴보세요.',
+ '달빛 되감기는 한 전투에 다섯 번 쓸 수 있어요. 영냥이가 없어도, 방금 패배했어도 쓸 수 있어요.'
  ]},
  terrace:{title:'카페 밖의 공연 테라스',image:'backgrounds/host_opening',steps:['영업 준비 때 별도 테라스를 지어요. 무대와 객석은 기존 정원 옆에 생기며, 테라스를 확장할수록 관람석이 늘어요.','카페의 공연 포스터에서 언제든 곡과 난이도를 골라요. 음악에 맞춰 노트를 누르면 결과 화면에서 정확도와 최고 기록을 확인할 수 있어요.','월간 콘서트는 멤버가 합류하고 테라스를 준비한 뒤 열려요. 영업 준비 중 이달의 콘서트를 선택하면 기존 월간 행사 조건과 보상이 적용돼요.']},
  localroom:{title:'게임방의 아틀리에 체험',image:'ui/game_room',steps:['고른 콘텐츠를 바로 즐길 수 있도록 준비한 카페예요. 공연 포스터에서 곡을, 방어 의뢰판에서 전장을 고를 수 있어요.','체험마다 진행을 따로 저장해요. 게임방에서 같은 항목을 열고 이어하기를 누르면 돌아올 수 있어요. 영업 준비 때 외부 꾸미기에서 방어 기물을 옮길 수 있어요.']},
@@ -72,10 +70,50 @@ export function guideForContext(s,ui){
  if(ui.cafeDrawer==='crew')return 'growth';
  return s.day===1&&s.mode==='prep'&&!s.tutorials?.firstdayintro?'firstday':null;
 }
-export function journeyHtml(s){const step=firstDayStep(s);return step?`<section class="first-day-guide" aria-label="첫날 실습 안내"><details><summary><small>연이의 첫날 · ${s.mode==='prep'?'영업 준비':'첫 영업'}</small><b>${esc(step.title)}</b><span>안내 보기</span></summary><p>${esc(step.text)}</p></details>${btn({action:step.action,args:step.args||{},cls:'primary',label:step.label})}</section>`:'';}
+export function journeyHtml(s,ui){
+ const step=firstDayStep(s);
+ if(ui?.expeditionVisit&&step&&s.mode==='shift')return serviceGuide(s,step);
+ return step?`<section class="first-day-guide" aria-label="첫날 실습 안내"><details><summary><small>연이의 첫날 · ${s.mode==='prep'?'영업 준비':'첫 영업'}</small><b>${esc(step.title)}</b><span>안내 보기</span></summary><p>${esc(step.text)}</p></details>${btn({action:step.action,args:step.args||{},cls:'primary',label:step.label})}</section>`:'';}
 export function tutorialSheet(ui) {
  const id=GUIDES[ui.guideId]?ui.guideId:'cook',g=GUIDES[id],step=Math.min(ui.guideStep||0,g.steps.length-1);
  const [group,key]=g.image.includes('/')?g.image.split('/'):['guides',g.image];
  const picture=ASSETS[group]?.[key]?.path;
+ if(ui.expeditionVisit&&ui.guideReturn){
+  const lines=VISIT_LINES[id]||g.steps;
+  return `<section class="visit-guide" data-key="guide-${id}">
+   <h2><span>${esc(g.title)}</span>${btn({action:'guide.close',cls:'close ghost',label:'×',title:'안내 닫기'})}</h2>
+   <div class="guide-picture">${picture?`<img class="pixel-icon" src="${esc(responsiveAssetPath(picture))}" alt="">`:''}</div>
+   <div class="visit-instruction" aria-live="polite">
+    <small>아틀리에 수첩　${step+1} / ${g.steps.length}</small>
+    <p data-key="page-${step}">${esc(lines[step])}</p>
+    <footer>${step?btn({action:'guide.back',label:'이전'}):''}
+    ${btn({action:'guide.next',cls:'primary',label:step<g.steps.length-1?'다음':id==='opening'?'영업 시작하기':id==='restock'?'배달 열기':'직접 해보기'})}</footer>
+   </div>
+  </section>`;
+ }
  return `<h2><span class="guide-title">${ui.guideReturn?'처음 만나는 '+g.title:'튜토리얼'}</span>${btn({action:'guide.close',cls:'close ghost',label:'✕',title:'안내 닫기'})}</h2>${ui.guideReturn?'':`<label class="guide-selector">다시 볼 기능<select id="guide-selector">${Object.entries(GUIDES).filter(([k])=>k!=="lab"||ui.dev).map(([key,x])=>`<option value="${key}" ${key===id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label>`}<div class="guide-picture">${picture?`<img class="pixel-icon" src="${esc(responsiveAssetPath(picture))}" alt="" loading="eager">`: ''}</div><p class="eyebrow">${step+1} / ${g.steps.length}</p><h3>${esc(g.title)}</h3><p class="guide-instruction">${esc(g.steps[step])}</p><div class="row">${step?btn({action:'guide.back',label:'이전'}):''}${btn({action:'guide.next',cls:'primary grow',label:step===g.steps.length-1?'시작하기':'다음'})}</div><p class="small muted">기타 → 튜토리얼에서 언제든 다시 볼 수 있어요.</p>`;
+}
+
+// 첫 안내의 장수는 기존 가이드의 완료 조건과 일치시킨다.
+export const VISIT_LINES={
+ firstday:['연이　계산은 내가 맡을게! 먼저 아래의 영업 시작하기를 눌러 줘.','준비 중에는 동료를 눌러 대화하고 입구에서 외출해요. 영업을 열면 첫날 안내가 주문부터 정리까지 따라와요.'],
+ opening:['루나　연이 언니, 손님이 오면 테이블에 주문표를 달아 둘게! 메뉴를 눌러 재료를 골라 줘.','루나 언니　준비가 끝나면 제가 만들게요. 완성된 음식은 전달하기를 누르면 루나가 가져가요.','연이　계산은 나한테 맡겨. 손님이 떠나면 빈자리를 눌러 정리를 부탁해 줘!'],
+ farm:['꽃돼지 연이　빈 밭을 골라 씨앗을 심자. 비가 오면 물뿌리개는 쉬어도 돼!','영업이 끝나면 작물이 자라요. 수확하면 주방에 재료가 쌓이고 작물별 원정 도시락이 열려요.'],
+ hunt:['영냥이　화면을 끌어 적을 피해라. 공격은 내게 맡기고 별조각을 모아라.','우두머리를 쓰러뜨리면 다음 단계가 열려요. 돌아오면 처치 기록이 원정 훈련에 반영돼요.'],
+ fortune:['연이　요즘 자주 떠오르는 장면이 있어? 그 마음을 떠올리며 카드를 한 번 눌러 봐.','생일을 입력하면 일간과 띠, 별자리 풀이도 보여요. 생일을 기억할지는 직접 고를 수 있어요.','영냥이　카드는 네 마음을 들여다보는 거다. 전투에 쓸 축복은 바람 전망대에서 따로 골라라.'],
+};
+
+// 같은 테이블에 두 주문이 있어도 조리 버튼은 엔진이 선택한 실제 주문 하나에 연결한다.
+function serviceGuide(s,step){
+ const job=Object.values(s.stations).some(st=>st.current||st.next||st.parallel);
+ const serving=s.tasks.some(t=>t.type==='deliver');
+ const waiting=job?'루나 언니가 조리 중이에요':serving?'루나가 손님에게 가고 있어요':step.title;
+ const title=step.id==='wait'?waiting:step.title;
+ const order=s.orders[step.args?.id];
+ const now=step.id==='order'?'주문표':step.id==='serve'||serving?'전달':step.id==='clean'?'정리':job?'조리':s.stats.served?'계산':'입장';
+ return `<section class="first-day-guide visit-order" aria-label="첫날 실습 안내">
+ <details><summary aria-live="polite"><small>첫 영업　·　${now}</small>
+ <b>${order?.tableNo?order.tableNo+'번 · ':''}${esc(title)}</b><span>안내 보기</span></summary>
+ <p>${esc(step.text)}</p></details>
+ ${btn({action:step.action,args:step.args||{},cls:'primary',label:step.label})}</section>`;
 }

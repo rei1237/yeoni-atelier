@@ -61,7 +61,7 @@ export function drawFarm(state,now,ui={}){
  const cv=document.getElementById('farm-yeoni'),field=cv?.parentElement;if(!cv)return;
  const ctx=cv.getContext('2d');ctx.clearRect(0,0,192,192);
  const motion=currentFarmMotion(ui,now),active=!!motion;
- const index=active?motion.index:ui.farmLastPlot??ui.farmPlot??0;
+ const index=active?motion.index:(ui.expeditionVisit?ui.farmPlot??ui.farmLastPlot:ui.farmLastPlot??ui.farmPlot)??0;
  const cell=field.querySelector(`[data-action="farm.plot"][data-index="${index}"]`);
  if(!cell)return;
  const rect=cell.querySelector('.soil-bed').getBoundingClientRect(),base=field.getBoundingClientRect(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

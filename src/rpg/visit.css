@@ -142,3 +142,157 @@ body.expedition-visit #sheet-wrap{--accent:var(--visit-red);--paper:#fff7e8}
  .expedition-visit .rh-program>.rh-primary{grid-row:6}
  .expedition-visit .rh-board{height:calc(100dvh - 184px)}
 }
+/* 카페의 지도와 수첩은 같은 창에 두고, 무대 위의 인물과 출입구는 기존 바닥 좌표에 맞춘다. */
+.expedition-visit #hits .visit-pin{
+ background:none;border:0;outline-offset:-2px;display:flex;align-items:flex-start;justify-content:flex-end;
+ box-shadow:none;color:var(--visit-dark);font:800 14px/1 var(--body)
+}
+.expedition-visit #hits .visit-pin span{
+ padding:0 4px 1px;background:#fff8e6;border:1px solid #ae7b43;border-radius:6px;
+ box-shadow:0 2px 4px #451b213b;transform:translate(7px,-3px)
+}
+.expedition-visit #hits .visit-pin.visit-entrance{align-items:end;justify-content:center}
+.expedition-visit #hits .visit-entrance span{
+ background:var(--visit-dark);color:#fff0cd;letter-spacing:1px;padding:6px 9px 6px 15px;
+ border-color:var(--visit-gold);border-radius:4px;transform:translateY(-3px)
+}
+.expedition-visit #hits .visit-pin:is(:active,:focus-visible,:hover) span{background:var(--visit-red);color:white}
+body.expedition-visit[data-mode] :is(#panel,#topbar,#sheet) button:not(.fortune-card,.farm-cell,.cafe-nav-item,.cafe-utility,.crop-card,.hunt-home button){
+ border:1px solid #cbb18a;border-radius:5px;box-shadow:0 2px 0 #6e43201f;min-height:44px
+}
+body.expedition-visit[data-mode] :is(#panel,#topbar,#sheet) button.primary:not(.hunt-home button){
+ color:#fff8ed;background:var(--visit-red);border-color:#772b40;box-shadow:inset 0 0 0 2px var(--visit-red),inset 0 0 0 3px #f1c4848c
+}
+body.expedition-visit[data-mode] #topbar .cafe-status-details button{border:none;border-left:1px solid #d8be98;box-shadow:none}
+body.expedition-visit[data-mode] #topbar .cafe-status-details{background:#fff6e5;border-top:1px solid #ead4b8}
+body.expedition-visit[data-mode] #topbar .cafe-clock b{font-family:var(--display);color:#593945}
+body.expedition-visit[data-mode] #panel .host-prep{display:flex;flex-wrap:nowrap;justify-content:space-between}
+body.expedition-visit[data-mode] #panel .host-prep span{display:none}
+body.expedition-visit[data-mode] #panel .first-day-guide{box-shadow:none;background:#edf1e6;border-inline-start:3px solid #627158}
+body.expedition-visit[data-mode] #panel .first-day-guide small{color:#45624a}
+body.expedition-visit[data-mode] #sheet{
+ border:1px solid #b89263;border-radius:10px;box-shadow:inset 0 0 0 3px #f7eccd,0 15px 40px #4523164a
+}
+.expedition-visit #sheet .visit-book{display:grid;gap:8px;padding:0 5px 8px}
+.expedition-visit #sheet .visit-book>p{
+ display:flex;gap:15px;margin:0;align-items:center;font:700 16px/1.6 var(--display);word-break:keep-all
+}
+.expedition-visit #sheet .visit-book>p b{display:block;color:var(--visit-red);font:700 14px/1.8 var(--body)}
+.expedition-visit #sheet .visit-book>p img{width:72px;height:80px;object-fit:contain;image-rendering:auto}
+.expedition-visit #sheet .visit-book .expedition-link{width:100%}
+.expedition-visit #sheet .visit-book nav{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.expedition-visit #sheet .visit-book nav a,.expedition-visit #sheet .visit-moon a{
+ min-height:44px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;
+ font-weight:700;font-size:14px;color:var(--visit-dark);border-bottom:1px solid #b2885488
+}
+.expedition-visit #sheet .visit-book h3{margin:12px 0 0;color:var(--visit-red)}
+.expedition-visit #sheet .visit-book button{text-align:left;display:grid;padding:9px 12px;gap:4px}
+.expedition-visit #sheet .visit-book button[aria-disabled]{background:#f4efe4;color:#665746;opacity:1}
+.expedition-visit #sheet .visit-book small{color:#665746;font-size:13px}
+.expedition-visit #sheet .visit-guide{padding:0 4px 4px}
+.expedition-visit #sheet:has(.visit-guide)>.expedition-link{display:none!important}
+.expedition-visit #sheet .visit-guide h2{font-size:clamp(18px,4vw,23px);margin:4px 0}
+.expedition-visit #sheet .visit-guide .guide-picture{aspect-ratio:16/8.5;max-height:30dvh;border-radius:4px;margin:4px 0 14px}
+.expedition-visit #sheet .visit-guide img{image-rendering:auto}
+.expedition-visit #sheet .visit-instruction small{font:700 13px var(--body);color:var(--visit-red)}
+.expedition-visit #sheet .visit-instruction p{font:700 16px/1.7 var(--display);word-break:keep-all;min-height:5.1em}
+.expedition-visit #sheet .visit-guide footer{display:flex;justify-content:end;gap:8px}
+.expedition-visit #sheet .visit-guide footer button{padding-inline:20px}
+.expedition-visit #sheet .visit-guide footer .primary{flex:1}
+.expedition-visit #sheet .visit-mystery{display:grid;place-content:center;min-height:72px;color:#a98e68;font:700 44px var(--display)}
+.expedition-visit #sheet .visit-moon{border-top:1px solid #c1a06a;padding:12px 4px 0;font-size:14px;line-height:1.6}
+.expedition-visit #sheet .visit-moon b{margin-right:6px;color:#704758}
+.expedition-visit #sheet .fortune-tarot{overflow:hidden;background:#fffaee;border:1px solid #b8935b;box-shadow:none;border-radius:6px}
+.expedition-visit #sheet .fortune-tarot .fortune-card{border-radius:6px;box-shadow:0 3px 16px #6b4b3980}
+.expedition-visit #sheet .fortune-tarot .fortune-card img{image-rendering:auto}
+.expedition-visit #sheet .fortune-card.is-open{position:relative}
+.expedition-visit #sheet .fortune-say{font:700 16px/1.7 var(--display);background:transparent;box-shadow:none;border:0}
+.expedition-visit #sheet:has(.farm-playfield) h2{position:static}
+.expedition-visit #sheet .farm-cell.selected{background:#fff2c8;box-shadow:inset 0 0 0 2px #81552e}
+@media(min-width:650px) and (max-height:550px){
+ .expedition-visit #sheet .visit-guide{display:grid;grid-template-columns:40% 1fr;gap:0 14px}
+ .expedition-visit #sheet .visit-guide h2{grid-column:1/-1}
+ .expedition-visit #sheet .visit-guide .guide-picture{align-self:center;max-height:unset;aspect-ratio:1.1}
+ .expedition-visit #sheet .visit-instruction p{margin:6px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .expedition-visit #sheet .visit-instruction p,.expedition-visit #sheet .visit-book{animation:visit-turn .24s both}
+ .expedition-visit #sheet .fortune-card.is-open::before,.expedition-visit #sheet .fortune-card.is-open::after{
+  content:'';position:absolute;left:-25px;top:15%;width:14px;height:9px;border-radius:100% 0;
+  background:#b55d75;box-shadow:12px 40px 0 -2px #e7a4aa,-5px 73px 0 -1px #e4bd77;animation:visit-petal 1.7s ease both
+ }
+ .expedition-visit #sheet .fortune-card.is-open::after{left:auto;right:-25px;animation-delay:.2s}
+ .expedition-visit :is(button,a):active:not([aria-disabled],:disabled,.hit,.tc-grid button){translate:0 1px;filter:brightness(.92)}
+}
+@keyframes visit-turn{from{transform:translateY(5px);opacity:.4}}
+@keyframes visit-petal{0%{opacity:0;transform:translateY(-14px)}20%{opacity:1}100%{opacity:0;transform:translateY(65px) rotate(25deg)}}
+.expedition-visit .rh-selector .rh-cover{display:flex;flex-direction:column;justify-content:space-between;padding:6px;align-items:start}
+.expedition-visit .rh-cover>b{font-size:13px;padding:4px 8px;background:#152a40de;color:#fff3d1}
+.expedition-visit .rh-cover>div{display:flex;gap:6px}
+.expedition-visit .rh-cover button{font-size:14px;padding-inline:10px;background:#152a40f5;border-color:#dfb478}
+.expedition-visit .visit-lesson{margin:0 auto 12px;padding:12px 16px;background:#fcf5e8;color:#172a43;max-width:860px;word-break:keep-all;line-height:1.5}
+.expedition-visit .visit-lesson h3{color:#7c3343;font:700 18px var(--display);margin:0}
+.expedition-visit .visit-lesson p{font-size:14px;margin:10px 0}
+.expedition-visit .tc-room .tc-letter{
+ display:flex;align-items:center;gap:8px;color:#713544;word-break:keep-all;font:700 14px/1.5 var(--display)
+}
+.expedition-visit .tc-room .tc-letter button{flex:none;margin-inline-start:auto}
+.expedition-visit .tc-room .visit-lesson{padding:8px;margin:0}
+.expedition-visit .tc-room .visit-lesson ol{font-size:14px;padding-left:20px}
+.expedition-visit .tc-room .visit-lesson li+li{margin-top:6px}
+.expedition-visit .tc-room .tc-grid .tc-legal{
+ background:repeating-linear-gradient(135deg,#12384219 0 5px,#fff5c857 5px 8px);
+ box-shadow:inset 0 0 0 2px #fff3ba,inset 0 0 0 3px #306358;border-radius:4px
+}
+.expedition-visit .tc-room .tc-grid .tc-picked{box-shadow:inset 0 0 0 2px #fffef2,inset 0 0 0 5px #862a47}
+.expedition-visit .tc-status.tc-crisis{background:#78273b;color:#fff2cf}
+.expedition-visit .tc-status.tc-crisis small{color:#fff2cf}
+body.expedition-visit[data-mode] #panel .visit-stops{
+ display:grid;grid-template-columns:1.2fr 1fr .85fr;gap:5px;width:100%;max-width:none;align-items:stretch;flex:1 1 100%
+}
+body.expedition-visit[data-mode] #panel .visit-stops :is(a,button){
+ margin:0!important;min-width:0;width:100%;padding:3px!important;border-radius:5px;gap:4px!important;font-size:14px!important;white-space:nowrap
+}
+body.expedition-visit[data-mode] #panel .visit-stops a span{display:none}
+body.expedition-visit[data-mode] #panel .visit-stops img{width:26px;height:26px}
+body.expedition-visit[data-mode] #sheet>.expedition-link{
+ width:fit-content;margin:0 0 0 auto!important;font-size:14px!important;min-height:44px!important;
+ background:transparent!important;color:inherit!important;border:none!important;padding:2px 8px!important
+}
+body.expedition-visit[data-mode] #sheet>.expedition-link img{width:28px;height:28px}
+body.expedition-visit[data-mode] #sheet>.expedition-link svg{stroke:currentColor}
+body.expedition-visit[data-mode] #sheet .farm-tools .farm-action-dock{
+ border-radius:6px;border-top:1px solid #997447;background:#fff8e5
+}
+.expedition-visit #sheet .farm-playfield{isolation:isolate}
+.expedition-visit #sheet .farm-playfield:is(.frost,.dry,.rain)::before{
+ content:'';position:absolute;inset:0;pointer-events:none;background:#bddafc4a
+}
+.expedition-visit #sheet .farm-playfield.dry::before{background:#f5b15230}
+.expedition-visit #sheet .farm-playfield.rain::before{
+ background:repeating-linear-gradient(112deg,#529cff11 0 19px,#d9f9ff47 20px 21px,#529cff11 22px 47px)
+}
+@media(prefers-reduced-motion:no-preference){
+ .expedition-visit #sheet .farm-playfield.rain::before{animation:visit-rain 1.4s linear infinite}
+}
+@keyframes visit-rain{to{background-position:0 126px}}
+@media(max-width:600px){
+ .expedition-visit .rh-cover{height:clamp(82px,16dvh,148px)}
+ .expedition-visit .rh-cover>div{align-self:end}
+}
+@media(max-width:600px) and (max-height:650px){
+ .expedition-visit .rh-stage{padding:5px 10px}
+ .expedition-visit .rh-selector{gap:0}
+ .expedition-visit .rh-selector .rh-cover{height:90px}
+ .expedition-visit .rh-cover button{font-size:13px}
+ .expedition-visit .rh-meta,.expedition-visit .rh-program h3{margin:4px 0;font-size:13px}
+ .expedition-visit .rh-head{margin:0;padding-bottom:4px}
+ .expedition-visit .rh-head span{display:none}
+ .expedition-visit .rh-program h3:first-of-type{display:none}
+ .expedition-visit .rh-tracklist{gap:3px}
+ .expedition-visit .rh-tracklist button{height:44px;padding:3px 6px}
+ .expedition-visit .rh-tracklist span{display:flex;align-items:baseline;gap:6px;font-size:13px}
+ .expedition-visit .rh-tracklist em{font-size:11px}
+ .expedition-visit .rh-selector .rh-program .expedition-link{margin:3px auto!important}
+ .expedition-visit .rh-selector .rh-settings{margin:2px 0}
+}

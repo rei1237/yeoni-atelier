@@ -3,9 +3,10 @@ import {btn,esc} from './dom.js';
 import {TAROT_NOTES,FORTUNE_GUIDES,RELATION_NOTES} from '../data/fortune-guide.js';
 import {readFortune,parseDate} from '../game/fortune.js';
 import {responsiveAssetPath} from '../render/assets.js';
+import {expeditionVisit} from './expedition-link.js';
 
 export const FORTUNE_SITE='https://code-destiny.com/';
-export const FORTUNE_BIRTH_KEY='yeoni.fortune.birth';
+export const FORTUNE_BIRTH_KEY=expeditionVisit(globalThis.location?.search)?'yeoni-atelier.dev-expedition.fortune.birth':'yeoni.fortune.birth';
 export const todayParts=(now=new Date())=>({y:now.getFullYear(),m:now.getMonth()+1,d:now.getDate()});
 
 const row=(label,value,line,basis='')=>`<div class="fortune-row"><small>${esc(label)}</small><b>${esc(value)}</b><p>${esc(line)}</p>${basis?`<p class="fortune-basis">네오: ${esc(basis)}</p>`:''}</div>`;
@@ -26,7 +27,7 @@ export function fortuneSheet(ui,now=new Date()){
  return `<h2>달빛 운세 수첩${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2>
  <img class="fortune-cover" src="${responsiveAssetPath('assets/illustrated/guides/fortune-yeoni-v2.webp')}" alt="연이와 함께 펼치는 달빛 운세 수첩" width="1000" height="563">
  <p class="fortune-date">${esc(f.dateKey)} · 오늘 일진 ${esc(f.day.hanja)}(${esc(f.day.hangul)})일 · ${esc(f.day.elementName)} 기운 · 오행의 상징색 ${esc(f.day.color)}</p>
- <section class="fortune-section fortune-tarot fortune-step"><h3>오늘의 타로 한 장</h3>${card}<p class="fortune-basis">네오: 같은 날, 같은 생일이면 몇 번을 열어도 같은 카드야. 다시 뽑기는 없어.</p></section>
+ <section class="fortune-section fortune-tarot fortune-step"><h3>오늘의 타로 한 장</h3>${card}${ui.expeditionVisit?'<aside class="visit-moon"><b>영냥이</b> 같은 날, 같은 생일이면 다시 펼쳐도 같은 카드다. 원정 축복은 별도로 골라라.<a href="lab.html?dev=1&amp;stage=world&amp;open=lookout">바람 전망대에서 축복 고르기 〉</a></aside>':'<p class="fortune-basis">네오: 같은 날, 같은 생일이면 몇 번을 열어도 같은 카드야. 다시 뽑기는 없어.</p>'}</section>
  <section class="fortune-section fortune-step"><h3>나의 생일</h3><label class="fortune-birth">생년월일(양력, 선택)<input type="date" id="fortune-birth" min="1900-01-01" max="${todayKey}" aria-describedby="fortune-birth-help" aria-invalid="${invalid}" value="${esc(parsed?ui.fortuneBirth:'')}"></label>
  <p id="fortune-birth-help" class="fortune-hint" role="status">${invalid?'1900년 이후부터 오늘까지의 생년월일을 확인해 주세요.':'생일 없이도 오늘의 카드와 일진을 볼 수 있어요.'}</p>
  <label class="fortune-remember"><input type="checkbox" id="fortune-remember" ${ui.fortuneRemember?'checked':''}> 이 기기에 기억하기</label>

@@ -3,7 +3,7 @@ import {drawActor} from '../render/sprite-renderer.js';
 import {imageFor,loadAssetImages} from '../render/assets.js';
 
 const lamp=['#d495a9','#f3cf89','#aec9e7','#c7addc'];
-export function stageField(canvas){
+export function stageField(canvas,expedition=false){
   const c=canvas.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   void loadAssetImages(undefined,{keys:['actors/neo_stage','actors/yeoni_cheer','buildings/cafe_original']}).catch(()=>{});
@@ -62,6 +62,21 @@ export function stageField(canvas){
       c.fillStyle='#fff4df';c.fillRect(x+width*.1,y-3,width*.8,2);
     }
     c.restore();
+    // 실제 판정된 레인만 반응한다. 표시 보정으로 타격 순간이 앞당겨지지 않게 재생 시각을 쓴다.
+    if(expedition&&play.last&&play.last.judge!=='Miss'&&!reduce){
+      const age=play.time-play.last.at;
+      if(age>=0&&age<220){
+        const fraction=age/220,x=6+(play.last.lane+.5)*laneW;
+        c.save();c.globalAlpha=1-fraction;
+        c.strokeStyle='#fff6cb';c.lineWidth=2;
+        c.beginPath();c.ellipse(x,judge,laneW*(.1+fraction*.32),3+fraction*10,0,0,Math.PI*2);c.stroke();
+        c.fillStyle=lamp[play.last.lane];
+        for(let i=-2;i<=2;i++){
+          c.fillRect(x+i*laneW*.18*fraction,judge-3-(28-i*i*3)*fraction,3,3);
+        }
+        c.restore();
+      }
+    }
   }
   return {draw,dispose:()=>resize.disconnect()};
 }

@@ -1,4 +1,5 @@
 import {expeditionLink} from './expedition-link.js';
+import {activityVolume} from './audio.js';
 import {CLOCK,MAPS,PIECES,ENEMIES,DIRECTIONS,terrain,stats,upgradeCost,MAX_RANK,firstBonus,rewardBase,scheduleFor,isHero} from '../data/tactics.js';
 import {canDeploy,deployCost} from '../game/tactics.js';
 import {mountField} from '../render/tactics-view.js';
@@ -10,7 +11,7 @@ const art=id=>{const p=PIECES[id];return p.actor?`<span class="tc-face" style="b
 export function mountDefense(root,{state,send,exit,expedition=false}){
   let map=state.activity.battle?.map||'cafe',level=state.activity.battle?.level||Math.min(20,(state.defenseProgress?.highest||0)+1);
   let practice=false,showLobby=!state.activity.battle,piece='neo',selection=null,unitId=null,dir='north',notice='',confirmLeave=false,options=false,train=false;
-  let pausedForExit=false;
+  let pausedForExit=false,lesson=false;
   let lastPurchase=-Infinity;
   let last=0,lag=0,raf,dirty=true,lastKey='',audio,disposed=false,playhead=0,lastSound=0,preview;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,10 +35,12 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     const f=b.effects.at(-1);
     if(!f||f.turn<=lastSound||b.turn-f.turn>3||!['moon','bolt','heal','leak','shock','slash'].includes(f.kind))return;
     lastSound=f.turn;
+    const volume=activityVolume('sfx',b.settings.volume);
+    if(!volume)return;
     const osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime;
     osc.frequency.value=f.kind==='leak'?128:f.kind==='heal'?620:345;
     osc.frequency.exponentialRampToValueAtTime(osc.frequency.value*.55,at+.07);
-    gain.gain.setValueAtTime(b.settings.volume*.085,at);gain.gain.exponentialRampToValueAtTime(.0001,at+.08);
+    gain.gain.setValueAtTime(volume*.085,at);gain.gain.exponentialRampToValueAtTime(.0001,at+.08);
     osc.connect(gain);gain.connect(audio.destination);osc.onended=()=>{osc.disconnect();gain.disconnect();};
     osc.start(at);osc.stop(at+.08);
   }
@@ -55,6 +58,27 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     const s=b.settings;
     return `<h3>전투 연출</h3><label>효과 강도<select data-tac="intensity">${[[0,'끄기'],[.5,'잔잔하게'],[1,'기본']].map(([v,n])=>option(v,n,s.intensity===v)).join('')}</select></label><label>효과음 음량<input type="range" data-tac="volume" min="0" max="1" step=".05" value="${s.volume}"></label>${['shake','flash'].map(k=>`<label class="tc-check"><input type="checkbox" data-tac="${k}" ${s[k]?'checked':''}> ${k==='shake'?'화면 흔들림':'피격 밝기 효과'}</label>`).join('')}${btn('options','설정 닫기')}`;
   }
+  function lessonCard(){
+    return `<section class="visit-lesson">
+     <h3>꽃길의 첫 방어</h3>
+     <p>루나　연이 언니, 대문에서 발소리가 나! 난 길 위에 서 있을게.</p>
+     <ol><li>편성 화면에서 영냥이를 골라요. 빗금이 있는 칸은 지금 가진 배치 포인트로 놓을 수 있어요.</li>
+     <li>금빛 고지를 누르고 적이 올 길을 향해 방향을 골라요. 범위를 확인하고 배치를 확정해요.</li>
+     <li>루나는 길에서 적을 막아요. 습격을 시작하고 마지막 웨이브까지 카페의 HP를 지켜요.</li></ol>
+     ${btn('lesson','의뢰로 돌아가기','class="tc-primary"')}
+    </section>`;
+  }
+  function markTiles(b){
+    const active=b&&!unitId&&!options&&!confirmLeave&&!train&&b.phase!=='result'&&!b.paused;
+    for(const cell of grid.children){
+      const x=+cell.dataset.x,y=+cell.dataset.y;
+      const open=!!active&&canDeploy(b,piece,x,y).ok;
+      cell.classList.toggle('tc-legal',open);
+      cell.classList.toggle('tc-picked',active&&selection?.x===x&&selection?.y===y);
+      const label=(x+1)+'열 '+(y+1)+'행 '+tileName[terrain(map,x,y)]+(open?' · 배치 가능':'');
+      if(cell.getAttribute('aria-label')!==label)cell.setAttribute('aria-label',label);
+    }
+  }
   function upgrades(b){
     const heroes=b.roster.filter(isHero);if(!heroes.includes(piece))piece=heroes[0];
     const p=PIECES[piece],row=b.training[piece]||{rank:0,branch:0},cost=upgradeCost(row.rank),before=stats(piece,row),after=stats(piece,{...row,rank:Math.min(MAX_RANK,row.rank+1)});
@@ -71,7 +95,10 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     const cooldown=Math.max(0,Math.ceil(((b.returnAt[id]||0)-b.turn)/10));
     const cards=b.roster.map(k=>{
       const cd=Math.max(0,Math.ceil(((b.returnAt[k]||0)-b.turn)/10));
-      return btn('piece',`${art(k)}<span>${PIECES[k].name}</span><small>${cd?cd+'초':deployCost(b,k)+' DP'}</small>`,`class="tc-card" data-id="${k}" aria-pressed="${!u&&k===id}"`);
+      const placed=expedition&&isHero(k)&&b.units.some(actor=>actor.id===k);
+      const need=deployCost(b,k)-b.dp;
+      const badge=placed?'배치됨':cd?cd+'초':expedition&&need>0?need+' 부족':deployCost(b,k)+' DP';
+      return btn('piece',`${art(k)}<span>${PIECES[k].name}</span><small>${badge}</small>`,`class="tc-card" data-id="${k}" aria-pressed="${!u&&k===id}"`);
     }).join('');
     const directions=Object.keys(DIRECTIONS).map(k=>btn('dir',dirName[k],`data-dir="${k}" aria-pressed="${dir===k}"`)).join('');
     const placeCheck=v&&canDeploy(b,id,v.x,v.y);
@@ -95,6 +122,16 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       grid.innerHTML=Array.from({length:42},(_,i)=>{const x=i%7,y=Math.floor(i/7),t=terrain(model.map,x,y);return btn('tile','',`data-x="${x}" data-y="${y}" aria-label="${x+1}열 ${y+1}행 ${tileName[t]}" ${!current||t==='rock'?'disabled':''}`);}).join('');
     }
     panel.innerHTML=confirmLeave?`<h3>방어전을 중단할까요?</h3><p>이번 전투의 승리 보상은 지급되지 않아요.</p>${btn('leave','중단하고 카페 복귀')}${btn('stay','전장에 머물기')}`:options?settings(b):!current?lobby():b.phase==='result'?result(b):train?upgrades(b):controls(b);
+    if(expedition){
+      if(!current&&!options&&!confirmLeave){
+        if(lesson)panel.innerHTML=lessonCard();
+        else panel.querySelector('.tc-selects').insertAdjacentHTML('beforebegin',
+          '<div class="tc-letter">루나　대문 쪽 좀 봐! 카페까지 오기 전에 막아 줘.'+btn('lesson','방어 방법')+'</div>');
+      }
+      markTiles(current?b:null);
+      status.classList.toggle('tc-crisis',!!current&&b.phase==='fighting'&&b.gate<=2);
+      if(current&&b.phase==='fighting'&&b.gate<=2)q('.tc-notice').textContent='입구가 위험해요! '+(notice||'길에 방책을 세우거나 동료의 기술을 써 보세요.');
+    }
     panel.scrollTop=scroll;
     if(focus){const el=[...panel.querySelectorAll('[data-tac]')].find(el=>focusKey(el)===focus);if(el)el.focus({preventScroll:true});}
   }
@@ -114,12 +151,27 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     if(audio?.state==='suspended')audio.resume().catch(()=>{});
     notice='';
     switch(op){
+      case 'lesson':lesson=!lesson;panel.scrollTop=0;break;
       case 'prepare':case 'retry':prepare();break;
       case 'lobby':showLobby=true;level=Math.min(20,(state.defenseProgress.highest||0)+1);break;
-      case 'tile':{const x=+el.dataset.x,y=+el.dataset.y,hit=b?.units.find(v=>v.x===x&&v.y===y);unitId=hit?.uid||null;selection={x,y};break;}
-      case 'hero':case 'piece':piece=el.dataset.id;unitId=null;selection=null;break;
+      case 'tile':{const x=+el.dataset.x,y=+el.dataset.y,hit=b?.units.find(v=>v.x===x&&v.y===y);unitId=hit?.uid||null;selection={x,y};
+        if(expedition&&!hit){const check=canDeploy(b,piece,x,y);notice=check.ok?'공격할 방향을 고른 뒤 배치를 확정하세요.':check.reason;}
+        break;}
+      case 'hero':case 'piece':piece=el.dataset.id;unitId=null;selection=null;
+        if(expedition&&op==='piece'){
+          const existing=isHero(piece)&&b.units.find(actor=>actor.id===piece);
+          if(existing){unitId=existing.uid;selection={x:existing.x,y:existing.y};}
+          else if(deployCost(b,piece)>b.dp)notice='배치 포인트가 '+(deployCost(b,piece)-b.dp)+' 더 필요해요.';
+          else notice=PIECES[piece].tile==='high'?'빗금이 있는 고지를 누르세요.':'빗금이 있는 길을 누르세요.';
+        }
+        break;
       case 'dir':dir=el.dataset.dir;break;
-      case 'confirm':if(selection&&action('place',{id:piece,...selection,dir})){selection=null;notice='배치를 마쳤어요.';}break;
+      case 'confirm':if(selection&&action('place',{id:piece,...selection,dir})){
+        const placed=expedition&&b.units.find(v=>v.x===selection.x&&v.y===selection.y);
+        unitId=placed?.uid||null;
+        if(!placed)selection=null;
+        notice='배치를 마쳤어요.';
+      }break;
       case 'cancel':selection=null;unitId=null;break;
       case 'retreat':if(u&&action('retreat',{uid:u.uid})){unitId=null;selection=null;}break;
       case 'skill':if(u)action('skill',{uid:u.uid});break;
@@ -138,6 +190,11 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       case 'stay':dismissExit();break;
     }
     dirty=true;render();
+    if(expedition){
+      if(op==='tile')panel.scrollTop=panel.scrollHeight;
+      if(['prepare','confirm','cancel','retry','launch','piece','lobby'].includes(op))panel.scrollTop=0;
+      if(op==='lesson')q('[data-tac="lesson"]')?.focus({preventScroll:true});
+    }
   }
   function change(e){
     const el=e.target,op=el.dataset.tac,b=state.activity?.battle;
@@ -150,7 +207,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   function escape(e){
     if(e.key!=='Escape')return;
     e.preventDefault();e.stopImmediatePropagation();
-    if(options)options=false;else if(confirmLeave)dismissExit();else if(selection){selection=null;unitId=null;}else{q('[data-tac="exit"]').click();return;}
+    if(options)options=false;else if(lesson)lesson=false;else if(confirmLeave)dismissExit();else if(selection){selection=null;unitId=null;}else{q('[data-tac="exit"]').click();return;}
     dirty=true;render();
   }
   function conceal(){if(document.hidden){const b=state.activity?.battle;if(b?.phase==='fighting'&&!b.paused)action('pause',{on:true});last=0;lag=0;}}

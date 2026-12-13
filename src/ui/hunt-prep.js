@@ -32,7 +32,7 @@ export function huntPrepSheet(state,ui) {
 function titleView(state,ui){
  const id=pickHunter(state,ui),p=hunterProgress(state.hunter.xp);
  return `<div class="hh-top">${close()}</div>
- <div class="hh-logo"><small>꽃과 달의 밤 사냥</small><h2>달빛 사냥터</h2>${NIGHT_ORN}<p>달빛이 꽃잎에 내려앉는 밤, 그림자를 쫓아 월정석을 모아요</p></div>
+ <div class="hh-logo"><small>꽃과 달의 밤 사냥</small><h2>달빛 사냥터</h2>${NIGHT_ORN}<p>${ui.expeditionVisit?(id==='neo'?'영냥이　발소리를 낮춰라. 저 꽃잎 너머에 있다.':'그림자를 쫓아 월정석을 모아요.'):'달빛이 꽃잎에 내려앉는 밤, 그림자를 쫓아 월정석을 모아요'}</p></div>
  <div class="hh-hero" aria-hidden="true"><canvas data-talking-portrait="${hunterPortrait(id)}" width="256" height="320"></canvas></div>
  <dl class="hh-stats"><div><dt>탐사 성장</dt><dd>Lv.${p.level}</dd></div><div><dt>열린 단계</dt><dd>${maxHuntDepth(state)}단계</dd></div><div><dt>누적 처치</dt><dd>${num(state.hunter.kills)}</dd></div></dl>
  ${ui.dev&&!ui.expeditionVisit?'<a href="lab.html?dev=1&stage=hunt" target="_blank" rel="noopener" style="background:#17223e;color:#ffeaae;display:block;text-align:center;padding:12px;border:1px solid #b29362;border-radius:8px">이벤트 전투 · 사냥터의 빈 비석 ›</a>':''}
@@ -42,7 +42,7 @@ function titleView(state,ui){
 function departView(state,ui){
  const hunterId=pickHunter(state,ui),p=hunterProgress(state.hunter.xp),max=maxHuntDepth(state),chk=huntCheck(state,hunterId);
  const selected=Math.min(max,Math.max(1,Number(ui.huntStage)||state.hunter.builds?.[hunterId]?.stage||state.hunter.lastStage||1)),scale=depthScale(selected,monthScale(state.day, state.calendar?.turnsPerMonth || 3),calendarOf(state.day, state.calendar?.turnsPerMonth || 3).monthIdx);
- return `${head('출발 준비')}<div class="hunter-select">${HUNT_CAST.map(id=>{const open=hunterUnlocked(state,id);return btn({action:'hunt.hunter',args:open?{id}:{},disabled:!open,title:open?hunterName(id):'잠긴 동료',cls:open?(id===hunterId?'on':''):'hunter-locked',label:`<canvas data-talking-portrait="${hunterPortrait(id)}" width="256" height="320" aria-hidden="true"></canvas><b>${open?hunterName(id):'🔒 잠긴 동료'}</b>`});}).join('')}</div>
+ return `${head('출발 준비')}<div class="hunter-select">${HUNT_CAST.map(id=>{const open=hunterUnlocked(state,id);return btn({action:'hunt.hunter',args:open?{id}:{},disabled:!open,title:open?hunterName(id):'잠긴 동료',cls:open?(id===hunterId?'on':''):'hunter-locked',label:`${ui.expeditionVisit&&!open?'<span class="visit-mystery" aria-hidden="true">?</span>':`<canvas data-talking-portrait="${hunterPortrait(id)}" width="256" height="320" aria-hidden="true"></canvas>`}<b>${open?hunterName(id):'🔒 잠긴 동료'}</b>`});}).join('')}</div>
  <div class="card hunter-growth-card"><b>탐사 성장 Lv.${p.level}</b>${p.level>TEMP.HUNT_CAREER.statCap?`<span class="small"> · 체력·피해 보너스는 Lv${TEMP.HUNT_CAREER.statCap}까지</span>`:''}<progress value="${p.xp}" max="${p.xpNext}" aria-label="지속 성장 경험치"></progress><p>경험치 ${p.xp}/${p.xpNext} · 사냥 레벨·선택한 무기와 보조 능력·마지막 단계는 사냥꾼별로 유지돼요. 공방 강화와 물품은 별도로 적용돼요. 성장 보너스는 Lv${TEMP.HUNT_CAREER.statCap}에서 멈추고, 기술 레벨 상한은 윤달 공방의 상한 해방으로 풀어요.</p></div>
  <p class="small note-heal">폭탄은 윤달의 무기 공방에서 1개까지 구매해요 · 사냥터에는 회복 아이템이 없어요 · 모카의 회복 수프를 챙겨 가세요(최대 ${SUPPLIES.tonic.limit}개 · 보유 ${state.armory?.supplies?.tonic||0}개)</p>
  <p>행동력 1 · 보스를 쓰러뜨리면 클리어 · 언제든 돌아오기</p><h3>${selected}단계 · ${stageName(selected)}</h3><p class="small">적 Lv.${selected} · 체력 ×${scale.hp.toFixed(1)} · 피해 ×${scale.dmg.toFixed(1)} · 월정석 ×${scale.reward.toFixed(1)}</p>

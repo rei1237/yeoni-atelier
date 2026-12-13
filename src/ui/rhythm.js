@@ -1,6 +1,7 @@
 import {expeditionLink} from './expedition-link.js';
+import {activityVolume,cafeSound} from './audio.js';
 import {PERFORMANCE_TRACKS,DIFFICULTIES,chartFor} from '../data/rhythm-charts.js';
-import {createPlay,advancePlay,applyInput} from '../game/rhythm.js';
+import {createPlay,advancePlay,applyInput,WINDOWS} from '../game/rhythm.js';
 import {audibleTime,inputTime} from './rhythm-clock.js';
 import {stageField} from './rhythm-field.js';
 import {startCalibration} from './rhythm-calibration.js';
@@ -8,8 +9,7 @@ import {startCalibration} from './rhythm-calibration.js';
 const keys=['KeyD','KeyF','KeyJ','KeyK'];
 const timeLabel=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 const config={speed:[650,2600,1450],volume:[0,100,65],input:[-240,240,0],display:[-240,240,0]};
-const settingsKey='yeoni-atelier.performance-settings.v1';
-function readSettings(){
+function readSettings(settingsKey){
   let data={};
   try{data=JSON.parse(localStorage.getItem(settingsKey))||{};}catch{}
   return Object.fromEntries(Object.entries(config).map(([key,[lo,hi,defaultValue]])=>[key,Number.isFinite(data[key])?Math.max(lo,Math.min(hi,data[key])):defaultValue]));
@@ -25,20 +25,62 @@ function settingsHtml(options){
 }
 export function mountPerformance(root,{state,send,exit,monthly=false,expedition=false}){
   const abort=new AbortController(),signal=abort.signal;
-  const options=readSettings();
+  const settingsKey=expedition?'yeoni-atelier.dev-expedition.performance-settings.v1':'yeoni-atelier.performance-settings.v1';
+  const options=readSettings(settingsKey);
   const media=new Audio();
-  media.preload='auto';media.volume=options.volume/100;media.playsInline=true;
+  media.preload='auto';media.volume=activityVolume('music',options.volume/100);media.playsInline=true;
   const host=document.createElement('section');host.className='rh-stage';root.append(host);
   let track=PERFORMANCE_TRACKS[0],difficulty='normal',phase='select',run=null,play=null,log=[],raf=0,timer=0,loadTimer=0,generation=0,field=null,context=null,node=null,closed=false;
   let lastPaint=-1,playedUntil=0,info='',receipt=state.activity?.receipt||null,stopCalibration=null;
   const keyOwners=new Map(),pressed=new Map();
   const $=q=>host.querySelector(q);
+  // 선곡 미리 듣기는 공연 세션을 열지 않는다. 동일 미디어를 비운 뒤에만 판정을 시작한다.
+  let audition=0,previewing=false;
+  function stopPreview(){
+    if(!previewing)return;
+    previewing=false;audition++;clearTimeout(timer);clearTimeout(loadTimer);
+    media.pause();media.removeAttribute('src');media.load();
+    const key=$('[data-rhythm="preview"]');
+    if(key){key.setAttribute('aria-pressed','false');key.textContent='미리 듣기';}
+  }
+  async function preview(){
+    if(phase!=='select'||!expedition)return;
+    if(previewing){stopPreview();return;}
+    if($('.rh-calibration')){message('박자 측정을 끝낸 뒤 들어 주세요.');return;}
+    if(!activityVolume('music',options.volume)){message('음소거와 공연 음량을 확인해 주세요.');return;}
+    const token=++audition,key=$('[data-rhythm="preview"]');
+    previewing=true;message('');key.textContent='준비 중 · 취소';key.setAttribute('aria-pressed','true');
+    const error=()=>{
+      if(token!==audition)return;
+      stopPreview();message('미리 듣기가 끊겼어요. 연결을 확인해 주세요.');
+    };
+    loadTimer=setTimeout(error,12000);
+    try{
+      media.src=track.url;
+      await media.play();
+      if(token!==audition)return;
+      clearTimeout(loadTimer);key.textContent='듣기 멈춤';
+      timer=setTimeout(stopPreview,12000);
+    }catch{error();}
+  }
+  function selectionTools(){
+    const cover=$('.rh-cover');
+    cover.removeAttribute('role');cover.removeAttribute('aria-label');
+    cover.innerHTML='<b>'+track.bpm+' BPM</b><div>'+button('preview','미리 듣기')+button('guide','연주 방법')+'</div>';
+    $('[data-rhythm="preview"]').setAttribute('aria-pressed','false');
+    $('[data-rhythm="guide"]').setAttribute('aria-expanded','false');
+    $('.rh-head').insertAdjacentHTML('afterend','<section class="visit-lesson" hidden><h3>첫 박자를 맞춰 봐</h3>'+
+      '<p>연이　짧은 음은 아래 판정선에 닿을 때 한 번, 꼬리가 있는 음은 끝까지 눌러 줘!</p>'+
+      '<p>왼쪽부터 D · F · J · K 또는 네 칸을 눌러요. 오차가 '+WINDOWS.Perfect+'ms 안이면 Perfect, '+WINDOWS.Great+'ms 안이면 Great, '+WINDOWS.Good+'ms 안이면 Good이에요.</p>'+
+      '<p>박자가 어긋나면 속도·음량·보정에서 터치 박자를 측정해요. 끝까지 연주한 기록은 원정 사기에 반영돼요.</p>'+button('guide','선곡으로')+'</section>');
+  }
   const heading=()=>'<header class="rh-head"><div><span>'+ (monthly?'월간 콘서트':'달빛 무대')+'</span><h2>'+(phase==='select'?'공연 선곡':track.name)+'</h2></div>'+button('exit','카페로')+'</header>';
   function message(text){
     info=text;const target=$('.rh-message');if(target)target.textContent=text;
   }
   function cleanupTime(){clearTimeout(timer);clearTimeout(loadTimer);cancelAnimationFrame(raf);timer=0;loadTimer=0;raf=0;}
   function clearSources(){
+    stopPreview();
     stopCalibration?.();stopCalibration=null;
     cleanupTime();generation++;phase='idle';media.pause();media.removeAttribute('src');media.load();
     field?.dispose();field=null;keyOwners.clear();pressed.clear();
@@ -48,11 +90,12 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     const chart=chartFor(track.id,difficulty);
     const last=state.performanceRecords?.[chart.key+'@'+chart.version];
     host.innerHTML=heading()+'<div class="rh-selector"><div class="rh-cover" role="img" aria-label="달빛 음악실 일러스트"></div><div class="rh-program">'+(expedition?expeditionLink():'')+'<h3>오늘의 곡</h3><div class="rh-tracklist">'+PERFORMANCE_TRACKS.map((s,i)=>'<button type="button" data-song="'+s.id+'" aria-pressed="'+(s===track)+'"><small>0'+(i+1)+'</small><span><b>'+s.name+'</b><em>'+s.artistName+'</em></span></button>').join('')+'</div><h3>난이도</h3><div class="rh-difficulties">'+Object.entries(DIFFICULTIES).map(([id,name])=>'<button type="button" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'">'+name+'</button>').join('')+'</div><p class="rh-meta">'+timeLabel(chart.end)+' 무대 편곡 · '+chart.notes.length+'노트 · '+(last?'최고 '+last.score.toLocaleString():'첫 도전')+'</p>'+settingsHtml(options)+button('start','연주 준비하기','rh-primary')+'<p class="rh-message" role="status"></p></div></div>';
+    if(expedition)selectionTools();
   }
   function showField(){
     phase='loading';
     host.innerHTML=heading()+'<div class="rh-session"><div class="rh-line"><span>'+DIFFICULTIES[difficulty]+'</span><strong data-combo>0 COMBO</strong><output data-judge aria-label="판정"></output>'+button('pause','잠시 멈춤')+'</div><progress class="rh-progress" aria-label="연주 진행" max="'+play.chart.end+'" value="0"></progress><div class="rh-board"><canvas aria-label="네 레인과 판정선"></canvas><div class="rh-curtain" role="status"></div></div><div class="rh-pads" aria-label="리듬 레인">'+['D','F','J','K'].map((k,i)=>'<button type="button" data-lane="'+i+'" aria-label="'+(i+1)+'번 레인 '+k+'">'+k+'</button>').join('')+'</div><p class="rh-message" role="status">두 엄지 또는 D · F · J · K로 연주하세요.</p></div>';
-    field=stageField($('canvas'));
+    field=stageField($('canvas'),expedition);
     redraw(0);cover('음원을 준비하고 있어요.');
   }
   function cover(text,action,label){
@@ -65,7 +108,8 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   function record(kind,lane,t){
     if(!run||!play)return;
     const time=Math.round(Math.max(0,Math.min(play.chart.end+499,Math.max(log.at(-1)?.t||0,t))));
-    const event={kind,lane,t:time};log.push(event);applyInput(play,event);
+    const event={kind,lane,t:time},previous=play.last;log.push(event);applyInput(play,event);
+    if(expedition&&kind==='down'&&play.last!==previous&&play.last?.lane===lane&&play.last.judge!=='Miss')cafeSound({type:'rhythmHit'});
   }
   function redraw(ms){
     if(!field||!play)return;
@@ -93,6 +137,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     raf=requestAnimationFrame(frame);
   }
   function interrupted(why){
+    stopPreview();
     if(!['playing','countdown','starting','loading'].includes(phase))return;
     const wasPlaying=phase==='playing';
     if(wasPlaying)record('break',-1,Math.max(0,audibleTime(media,performance.now(),context)-options.input));
@@ -158,6 +203,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   }
   function begin(){
     if(phase!=='select')return;
+    stopPreview();stopCalibration?.();stopCalibration=null;
     const r=send({type:'rhythm.begin',songId:track.id,difficulty});
     if(!r.ok){message(r.reason);return;}
     run=r.performanceSessionId;playedUntil=0;log=[];play=createPlay(chartFor(track.id,difficulty));
@@ -186,14 +232,21 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   host.addEventListener('click',e=>{
     const el=e.target.closest('button');if(!el)return;
     const action=el.dataset.rhythm;
-    if(el.dataset.song){track=PERFORMANCE_TRACKS.find(t=>t.id===el.dataset.song);select();}
-    else if(el.dataset.level){difficulty=el.dataset.level;select();}
+    if(el.dataset.song){track=PERFORMANCE_TRACKS.find(t=>t.id===el.dataset.song);select();if(expedition)$('[data-song][aria-pressed=true]').focus({preventScroll:true});}
+    else if(el.dataset.level){difficulty=el.dataset.level;select();if(expedition)$('[data-level][aria-pressed=true]').focus({preventScroll:true});}
+    else if(action==='preview')void preview();
+    else if(action==='guide'){
+      const guide=$('.visit-lesson'),toggle=$('.rh-cover [data-rhythm=guide]');
+      guide.hidden=!guide.hidden;toggle.setAttribute('aria-expanded',String(!guide.hidden));
+      if(guide.hidden)toggle.focus();else guide.querySelector('button').focus();
+    }
     else if(action==='start')begin();
     else if(action==='calibrate'&&phase==='select'&&!host.querySelector('.rh-calibration')){
+      stopPreview();
       if(!window.AudioContext){message('이 기기에서는 입력 보정 슬라이더로 맞춰 주세요.');return;}
       const box=document.createElement('section');box.className='rh-calibration';
       el.after(box);
-      void startCalibration(box,{volume:options.volume/100,apply:value=>{
+      void startCalibration(box,{volume:activityVolume('music',options.volume/100),apply:value=>{
         options.input=value;
         host.querySelector('[data-option=input]').value=value;
         host.querySelector('[data-for=input]').textContent=value+' ms';
@@ -214,7 +267,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   host.addEventListener('input',e=>{
     const k=e.target.dataset.option;if(!Object.hasOwn(config,k))return;
     options[k]=Math.max(config[k][0],Math.min(config[k][1],Number(e.target.value)));
-    media.volume=options.volume/100;
+    media.volume=activityVolume('music',options.volume/100);
     host.querySelector('[data-for="'+k+'"]').textContent=options[k]+(k==='volume'?'%':' ms');
     try{localStorage.setItem(settingsKey,JSON.stringify(options));}catch{}
   },{signal});
@@ -227,6 +280,9 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   host.addEventListener('pointercancel',e=>up('p'+e.pointerId,e,'cancel'),{signal});
   host.addEventListener('lostpointercapture',e=>up('p'+e.pointerId,e,'cancel'),{signal});
   document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&expedition&&phase==='select'&&!$('.visit-lesson').hidden){
+      e.preventDefault();e.stopImmediatePropagation();$('.rh-cover [data-rhythm=guide]').click();return;
+    }
     const lane=keys.indexOf(e.code);
     if(lane>=0&&phase==='playing'){e.preventDefault();if(!e.repeat)down(e.code,lane,e);}
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(['playing','countdown','starting','loading'].includes(phase))interrupted('연주를 멈췄어요.');else exit();}

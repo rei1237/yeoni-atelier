@@ -1,6 +1,11 @@
 import {btn} from './dom.js';
 import {uiIcon} from './moonlight-ui.js';
-export function activityBoard(){
+import {expeditionLink} from './expedition-link.js';
+export function activityBoard(visit=false){
+ if(visit)return '<nav class="activity-board visit-stops" aria-label="원정과 카페 게시판">'+
+  expeditionLink()+
+  btn({action:'activities.defense',label:uiIcon('book')+'<span>방어 의뢰</span>'})+
+  btn({action:'activities.performance',label:uiIcon('music')+'<span>공연</span>'})+'</nav>';
  return '<nav class="activity-board" aria-label="카페 의뢰판과 무대">'+
    btn({action:'activities.defense',label:uiIcon('book')+'<span>방어 의뢰판</span>'})+
    btn({action:'activities.performance',label:uiIcon('music')+'<span>공연 포스터</span>'})+'</nav>';

@@ -18,7 +18,7 @@ export function installDialogFocus() {
       if(!current)opener=document.activeElement;
       next.setAttribute('role','dialog');next.setAttribute('aria-modal','true');next.tabIndex=-1;
       next.setAttribute('aria-label',next.id==='novel'?'이야기':next.querySelector('h1,h2,h3')?.textContent.replace('✕','').trim()||'안내');
-      (focusables(next)[0]||next).focus({preventScroll:true});
+      (next.querySelector('.visit-guide [data-action="guide.next"]')||focusables(next)[0]||next).focus({preventScroll:true});
     } else if(opener?.isConnected && !opener.closest('[hidden]')) opener.focus({preventScroll:true});
     current=next;
   }
@@ -31,6 +31,8 @@ export function installDialogFocus() {
       else if(!e.shiftKey && (document.activeElement===last||!current.contains(document.activeElement))){e.preventDefault();first.focus();}
     }
     if(e.key==='Escape') {
+      const guide=current.querySelector('.visit-guide [data-action="guide.close"]');
+      if(guide){e.preventDefault();guide.click();return;}
       const close=current.querySelector('[data-action="confirm.no"], [data-action="lore.close"], [data-action="sheet.close"], [data-action="craft.cancel"], [data-action="world.card.close"], [data-action="world.travel.cancel"]');
       if(close){e.preventDefault();close.click();}
     }
