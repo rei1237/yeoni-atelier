@@ -127,3 +127,7 @@ Code Destiny 로컬 원본의 공개 프로필·라이트노벨 이미지·운�
 
 ## 2026-12-13 · 개발 전장
 사용자가 확인한 운명의 연대기 로컬 작업본 card-rpg-lobby-20261122-093405, HEAD 39ee033507의 public/images/card-rpg/battle/command-jewels.webp를 assets/ui/command-jewels.webp에 그대로 복사했다. 전술 명령과 목표 구분용이다. BattleScreen.tsx의 대상 선택·피격·이탈 순서, command-order.module.css의 2×2 보석 배치를 참고했다. 소스 코드, 결제·소환, 인간형 원화는 이식하지 않았다.
+
+## 2026-12-14 전투 시트와 서체
+- 운명의 연대기 로컬 작업본 D:/Development/codedestiny-worktrees/card-rpg-lobby-20261122-093405/public/images/card-rpg/battle에서 yeon-motion, neo-motion, ln-sequence, yun-sequence WebP를 읽어 tools/qa/pack-expedition.mjs로 80px 셀에 패킹했다. 타 저장소 쓰기 및 코드 반입 없음. 기존 카페 시작 이미지와 분리한다.
+- Pretendard Variable 1.3.9와 Google Fonts Noto Serif KR의 로컬 서브셋은 Atelier Sans와 Atelier Myeong으로 이름을 바꿨다. assets/fonts/OFL.txt 및 OFL-NotoSerifKR.txt 참조.

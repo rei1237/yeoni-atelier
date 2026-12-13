@@ -1,0 +1,7 @@
+@import url('type.css');
+body.expedition-visit :is(button,a,input,select,.sheet-title,.sheet-head,h1,h2,h3,p,.label){font-family:var(--body);font-variant-numeric:tabular-nums}
+body.expedition-visit :is(h1,h2,h3,.sheet-title){font-family:var(--display);font-weight:700}
+body.expedition-visit .expedition-link{width:min(94%,540px);border-radius:3px}
+body.expedition-visit .expedition-link img{object-fit:contain}
+body.expedition-visit button:focus-visible{outline:3px solid #e49c3e}
+body.expedition-visit #sheet-wrap{--accent:#903554;--paper:#fff7e8}

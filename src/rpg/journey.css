@@ -1,74 +1,97 @@
-.title,.journey,.preparation{background:url(../../assets/illustrated/backgrounds/title-landscape-hd.webp) center/cover}
-.title{display:flex;align-items:center;justify-content:center}
-.book{text-align:center;width:min(94%,520px);padding:clamp(18px,4vh,55px) 10px;color:var(--ink);background:radial-gradient(ellipse at center,#fffdf1 10%,#fff6eadd 67%,transparent 72%);position:relative}
-.book:before{position:absolute;inset:-20%;z-index:-1;content:'';background:radial-gradient(ellipse at center,#fff8ed 34%,#fff5e788 52%,transparent 71%)}
-.book small{font-size:clamp(16px,2vw,24px);color:var(--rose);letter-spacing:.28em;font-weight:bold}
-.book h1{font-size:clamp(36px,9vw,64px);margin:8px 0 0;text-shadow:0 2px white,0 0 14px #fff}
-.divider{display:block;width:70%;height:min(75px,10vh);object-fit:contain;margin:auto}
-#lab .book>button{display:flex;width:65%;min-height:52px;margin:8px auto;font-size:19px}
-.book div,.lineup>div,.smith,.scale,#place footer{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.journey{display:grid;grid-template-columns:1fr clamp(285px,26vw,440px);grid-template-rows:auto auto 1fr}
+.title{display:grid;place-items:center;background:linear-gradient(90deg,#27364e15,transparent,#27364e1c),url(../../assets/illustrated/backgrounds/title-landscape-hd.webp) center/cover}
+.book{width:min(94vw,570px);text-align:center;position:relative;padding-block:12px}
+.book:before{content:'';position:absolute;inset:-17% -13%;background:radial-gradient(ellipse,#fff9edfa 34%,#fff6eccc 52%,transparent 71%);z-index:-1}
+.crest{margin:0 auto 8px;width:53px;height:53px;border:1px solid #c88a55;border-radius:50%;display:grid;place-items:center;background:#70273f;color:#ffdd99;box-shadow:0 3px 13px #4931222b}
+.crest svg{width:32px;height:32px}
+.book small{font-size:clamp(16px,2vw,22px);color:#81213f;font-weight:700;letter-spacing:.26em}
+.book h1{font-size:clamp(37px,10.5vw,69px);text-shadow:0 3px 0 #fff7e6;color:#172f45;margin-top:6px}
+.divider{display:block;width:65%;height:min(65px,9vh);object-fit:contain;margin:auto}
+#lab .book>button{display:flex;margin:10px auto;width:min(78%,300px);font-size:20px;min-height:56px;font-family:var(--display)}
+#lab .book div:last-child{display:flex;justify-content:center}
+#lab .book div:last-child>*{background:#fffaefdf;font-size:15px;padding-inline:12px}
+.petals{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 35% 20%,#fff8d686,transparent 26%);animation:dawn 8s alternate infinite}
+.petals i{position:absolute;top:0;background:#ffd4d9;width:14px;height:8px;border-radius:90% 10%;box-shadow:1px 1px 4px #b85a8844;animation:fall linear infinite}
+@keyframes dawn{to{opacity:.65}}
+@keyframes fall{0%{transform:translate(60px,-14px) rotate(0)}52%{transform:translate(-40px,48vh) rotate(235deg) scale(.68)}100%{transform:translate(20px,103vh) rotate(590deg)}}
+.journey{display:grid;grid-template-columns:1fr clamp(294px,26vw,440px);grid-template-rows:auto auto 1fr;background:#354953}
 .journey header{grid-column:span 2}
-.journey nav{display:flex;background:#263951;border-bottom:2px solid #cba467;padding:4px}
-#lab .journey nav button,#lab.journey nav button{flex:1;background:none;color:#fff4df;border:0;box-shadow:none}
-#lab.journey nav button.on{color:#ffda98;background:linear-gradient(transparent,#f69f7344);box-shadow:inset 0 -2px #fed38d}
-.window{position:relative;overflow:hidden;background:radial-gradient(#8fbaac,#38778d)}
-.island{position:absolute;background:url(../../assets/ui/jaeseong-island-hd.webp) center/100% 100%;touch-action:none;cursor:grab;transform-origin:top left}
-.island svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#ffefbc;fill:none;stroke-dasharray:6 5;stroke-width:3;filter:drop-shadow(0 2px 2px #4c2636)}
+.journey nav,.preparation nav{display:flex;justify-content:center;background:var(--paper);box-shadow:var(--edge);z-index:3}
+#lab nav button{flex:1;background:transparent;position:relative;min-height:50px;border-radius:0}
+#lab nav button.on{color:var(--rose);box-shadow:inset 0 -3px var(--rose);background:#f5e7d5}
+.window{position:relative;overflow:hidden;background:#5e8d90}
+.island{position:absolute;touch-action:none;cursor:grab;transform-origin:top left}
+.island canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:reveal .4s}
 .point,.traveler{position:absolute;transform:translate(-50%,-50%) scale(var(--inverse));text-align:center}
-.traveler{pointer-events:none;transition:left .55s,top .55s;transform:translate(-50%,-125%);filter:drop-shadow(0 2px 3px #582e29)}
-.traveler img{width:43px;height:43px}
-#lab .point button{position:relative;color:#fff9db;background:linear-gradient(#2b6574,#162d4c);padding:5px 11px;font-size:15px;min-height:32px;box-shadow:0 3px 7px #3d2136aa,inset 0 0 0 1px #f1ce86;border-radius:18px}
-#lab .point .war{background:linear-gradient(#b74e69,#702040)}#lab .point button.on{background:#fff7d4;color:#752439;outline:3px solid #ffa856;box-shadow:0 0 16px 6px #ffeb88;text-shadow:none}
-.point{white-space:nowrap}.point i{font-style:normal;color:#ffe094}.point .on i{color:#9b354b}.scale{position:absolute;left:10px;bottom:9px}
-#place{grid-column:2;grid-row:2/4;display:flex;flex-direction:column;background:var(--paper);box-shadow:var(--edge);overflow:auto;z-index:1;padding:5px}
-.vista{width:100%;display:block;object-fit:cover}#place .vista{height:41%;min-height:112px;mask-image:linear-gradient(black 83%,transparent)}
-#place article{flex:auto;padding:5% 7%;position:relative}
-#place article:after,.lineup:before{content:'';display:block;height:42px;background:url(../../assets/illustrated/ui/botanical_divider.webp) center/contain no-repeat;margin:14px auto}
-#place small,.roster small{color:var(--rose);font-weight:bold;letter-spacing:.08em}
-#place h2{font-size:clamp(26px,2.5vw,40px);margin:12px auto}
-#place p{font-size:clamp(15px,1.25vw,20px);margin-bottom:16px;line-height:1.7}
-#place footer{padding:0 5% 6%}#place footer>*{flex:1;min-height:50px;font-size:18px}
-#lab .pair{width:100%;justify-content:start;font-size:15px;padding:5px}.pair .badge,.smith .badge{width:36px;height:36px}
+.traveler{pointer-events:none;transform:translate(-50%,-50%) translate(56px,-17px);filter:drop-shadow(0 3px 4px #39183485)}
+.traveler img{width:44px;height:44px}
+#lab .point button{background:transparent;flex-direction:column;gap:0;padding:0;filter:drop-shadow(1px 4px 6px #31212155);min-width:max-content}
+#lab .point button img{display:block;border:3px solid #fff0bd;border-radius:50%;width:clamp(72px,6vw,105px);height:auto;aspect-ratio:1;object-fit:cover}
+#lab .point span{margin-top:-12px;background:var(--navy);color:white;display:flex;gap:6px;align-items:center;padding:7px 17px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);white-space:nowrap}
+#lab .point .war span{background:#802e47}
+#lab .point .on span{background:#fff3cd;color:#712c3e}
+#lab .point .on img{outline:3px solid var(--rose)}
+.scale,#place footer,.lineup>div,.smith{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.scale{position:absolute;bottom:12px;left:12px}.scale span{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+#lab .scale button{background:#172d40;color:#fff5d6;padding:6px 12px}
+#place{grid-column:2;grid-row:2/4;background:var(--paper);display:flex;flex-direction:column;box-shadow:-5px 0 14px #22334a42;overflow:auto;z-index:3}
+.vista{width:100%;object-fit:cover;display:block}
+#place .vista{height:38%;min-height:110px;mask-image:linear-gradient(black 80%,transparent);animation:reveal .28s}
+#place article{padding:7%;flex:auto}
+#place h2{font-size:clamp(26px,2.3vw,40px);margin:8px auto 15px}
+#place small,.roster small{font-weight:700;color:var(--rose)}
+#place p{line-height:1.7;font-size:clamp(16px,1.22vw,20px);margin-bottom:16px}
+#place article:after{content:'';display:block;height:40px;background:url(../../assets/illustrated/ui/botanical_divider.webp) center/contain no-repeat;margin:10px auto}
+#place footer{padding:5%}#place footer>*{flex:1;min-height:52px;font-size:18px}
+#lab .pair{width:100%;background:none;justify-content:start;border-bottom:1px solid var(--line);padding:4px}
+#lab .pair:hover{background:var(--foam)}
+.pair .badge,.smith .badge{width:36px;height:36px}
 .tarot{float:left;width:34%;margin:10px 14px 6px 0}dialog footer{clear:both}
-.preparation{overflow:auto!important}
-.roster{display:grid;grid-template-columns:27% 44% 29%;align-items:center;width:min(98%,1600px);margin:2vh auto;min-height:80vh;background:#fff4da70;backdrop-filter:blur(10px);border:1px solid #bd975b;box-shadow:var(--edge);border-radius:10px}
-.roster article{align-self:stretch;display:flex;flex-direction:column;justify-content:end;position:relative;text-align:center}
-.leader{position:absolute;bottom:9%;width:100%;max-height:90%;object-fit:contain;object-position:center bottom}
-.roster article div{position:relative;background:var(--paper);margin:10px;padding:18px 6px;box-shadow:var(--edge)}
-.roster h2{font-size:clamp(24px,2.1vw,36px);margin:6px auto}
-.lineup{padding:2vh 1vw;background:var(--paper);text-align:center;box-shadow:var(--edge)}
-.lineup:before{height:32px;margin:0 auto}
-.lineup h3{margin:15px auto 6px;color:var(--rose)}
-.lineup p,.survey p{font-size:14px;margin:7px auto}
-.lineup>div{margin:6px auto}#lab .lineup button{padding:5px 10px;font-size:15px}
-.lineup .badge{width:34px;height:34px}
-#lab .lineup .primary{width:76%;font-size:19px;margin:10px}
-.survey{text-align:center;background:#243755e6;color:#fff0d6;padding:14px 5%;margin:10px}
-.survey>div{display:grid;grid-template-columns:repeat(var(--w),1fr);max-width:44vh;margin:auto}
-.survey i{font:normal 11px/1.25 sans-serif;display:grid;place-items:center;aspect-ratio:1;background:#658a70;color:#fff;border:1px solid #fff3}
-.survey i.foeTile{background:#ca4860}.survey i.allyTile{background:#0a789b}.survey i.startTile{background:#85dce3}
-@media(max-width:980px){
- .roster{grid-template-columns:32% 68%}.survey{grid-column:span 2}
- #lab.journey header button{padding:6px}
+.preparation{display:grid;grid-template-rows:auto 1fr auto;background:var(--paper)}
+.preparation nav{display:none}
+.roster{display:grid;grid-template-columns:29% 42% 29%;min-height:0}
+.roster>*,.scouts{overflow:auto}
+.detail{background:radial-gradient(ellipse at 45% 28%,#fff7d9,#f7ddcf 48%,#dfaba5);text-align:center;display:flex;flex-direction:column;padding:12px;align-items:center}
+.leader{min-height:140px;max-height:47%;width:100%;object-fit:contain;object-position:center bottom;flex:1;filter:drop-shadow(1px 5px 8px #5d263430)}
+.detail>div{padding:12px 6px;width:100%;background:#fffaf0e8}
+.detail hr{width:55%;border:none;border-top:1px solid var(--line);margin:8px auto}
+.detail h2{font-size:30px}.detail p{margin-top:4px;font-size:15px}
+.lineup{text-align:center;padding:clamp(14px,3vh,40px) 12px}
+.lineup h2{font-size:clamp(23px,2.1vw,36px)}
+.lineup h3{margin:2.5vh auto 6px;color:var(--rose)}
+.lineup p,.survey p{font-size:15px;line-height:1.5;margin:10px auto}
+.lineup>div{margin:9px auto}
+#lab .lineup button{padding:6px 10px;font-size:16px}
+.lineup .badge{width:32px;height:32px}
+.survey{display:flex;flex-direction:column;align-items:center;background:var(--navy);color:#fff4e0;padding:16px}
+.survey canvas{width:100%;max-height:68%;object-fit:contain;min-height:150px}
+.scouts{display:grid;width:100%;min-height:78px}
+.scouts span{padding:5px 8px;border-bottom:1px solid #ffffff26;font-size:14px;text-align:center}
+.preparation>footer{text-align:center;padding:9px;background:#f6ead7}
+#lab.preparation>footer button{width:clamp(240px,40vw,550px);font-size:19px}
+@media(max-width:1000px),(max-height:600px){
+ .preparation{grid-template-rows:auto auto 1fr auto}
+ .preparation nav{display:flex}
+ .roster{display:block;overflow:auto}
+ .roster>[class]{display:none}
+ .roster[data-tab="lineup"] .lineup{display:block}
+ .roster[data-tab="detail"] .detail,.roster[data-tab="survey"] .survey{display:flex;min-height:100%}
+ .leader{max-height:33vh}.survey canvas{max-height:46vh}
+ .survey .scouts{overflow:visible}
 }
 @media(orientation:portrait),(max-width:700px){
  .title{background-image:url(../../assets/illustrated/backgrounds/title.webp)}
  .journey{grid-template-columns:100%;grid-template-rows:auto auto 1fr auto}
- .journey header{grid-column:auto}#lab.journey header button{font-size:13px;padding:4px;gap:2px}
- .journey header .gem{width:20px;height:20px}
- #lab.journey nav button{font-size:14px;padding:4px}
- #place{grid-column:auto;grid-row:auto;display:grid;grid-template-columns:33% 67%;max-height:36vh}
+ .journey header{grid-column:auto}#lab.journey header button{font-size:14px;padding:4px 5px}
+ .journey header svg{display:none}#lab.journey nav button{font-size:14px;padding:4px}
+ #place{grid-column:auto;grid-row:auto;display:grid;grid-template-columns:32% 68%;max-height:35vh}
  #place .vista{height:100%;min-height:90px;mask-image:linear-gradient(90deg,black 75%,transparent)}
- #place article{padding:8px}#place article:after{display:none}#place small,#place strong{font-size:12px}
- #place h2{font-size:20px;margin:1px auto}#place p{font-size:14px;line-height:1.4;margin:4px auto}
- #place footer{grid-column:span 2;padding:4px}#place footer>*{font-size:16px;min-height:44px}
- .roster{display:block;margin:5px auto}.roster article{min-height:120px;align-items:end}
- .leader{bottom:0;left:0;width:29%;max-height:110%}.roster article div{width:68%;padding:10px 4px;margin:4px;font-size:13px}
- .lineup:before{display:none}.lineup .badge{width:25px;height:25px}#lab .lineup button{padding:4px;font-size:14px}
- .pair .badge{width:26px;height:26px}#lab .pair{font-size:13px}
+ #place article{padding:7px}#place article:after{display:none}#place small,#place strong{font-size:13px}
+ #place h2{font-size:20px;margin:1px auto}#place p{font-size:14px;line-height:1.4;margin:3px auto}
+ #place footer{grid-column:span 2;padding:5px}#place footer>*{font-size:16px;min-height:44px}
+ .lineup{padding:10px 4px}.lineup .badge{width:24px;height:24px}#lab .lineup button{padding:5px;gap:3px}
+ #lab .pair{font-size:14px;gap:2px}.pair .badge{width:27px;height:27px}
 }
 @media(orientation:landscape) and (max-height:540px){
- #place .vista{height:24%;min-height:64px}#place article{padding:5px 12px}#place h2{font-size:21px;margin:3px auto}#place p{line-height:1.35;margin:3px auto;font-size:14px}
- #place article:after{display:none}#place footer{padding:4px}
+ #place .vista{min-height:64px;height:24%}#place article{padding:5px 12px}#place h2{font-size:21px;margin:3px auto}#place p{line-height:1.35;margin:3px auto;font-size:14px}
+ #place article:after{display:none}#place footer{padding:4px}.divider{height:10vh}.crest{display:none}
 }

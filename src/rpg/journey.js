@@ -1,3 +1,7 @@
+import {drawRegion} from './region.js';
+import {glyph} from './glyph.js';
+import {landscape} from './landscape.js';
+import {meals} from '../data/field-meals.js';
 import {data,make,save,key,sync,update,settings,pref,today} from './save4.js';
 import {fields,ids,heroes,difficulties} from './fields.js';
 import {actors,pos,units} from './board.js';
@@ -22,10 +26,10 @@ const sites={
  forest:['검은 숲','사냥으로 전투 훈련을 쌓으세요. 처치한 적 다섯마다 광석이 하나씩 모여요.'],
  ruins:['망각의 유적','방어전 기록으로 부대의 방어력을 높여요.']
 };
-const scenes={home:'tutorial-branches',farm:'tutorial-farm',mill:'music-v2',camp:'tutorial-bonds',forge:'armory',lookout:'fortune-yeoni-v2',forest:'tutorial-hunt',ruins:'tutorial-trail',garden:'world-v2',hill:'tutorial-farm',river:'tutorial-trail',marsh:'world-v2',hunt:'tutorial-hunt',mine:'armory',keep:'tutorial-branches',eclipse:'fortune'};
+const scenes={home:'tutorial-branches',farm:'tutorial-farm',mill:'music-v2',camp:'tutorial-bonds',forge:'armory',lookout:'fortune-yeoni-v2',forest:'tutorial-hunt',ruins:'tutorial-trail',garden:'world-v2',hill:'tutorial-expand',river:'tutorial-delivery',marsh:'tutorial-shelter',hunt:'hunt',mine:'tutorial-armory',keep:'tutorial-worldcast',eclipse:'fortune'};
 const zones=groups.flat(),region=id=>Math.floor(zones.indexOf(id)/4);
 const name=id=>fields[id]?.[0]||sites[id][0];
-const coords=[[28,63],[14,77],[45,56],[17,47],[61,74],[42,83],[82,75],[71,54],[15,28],[36,14],[29,34],[51,32],[72,18],[56,10],[90,28],[87,47]];
+const coords=[[26,47],[44,74],[64,50],[75,21],[25,30],[35,68],[58,47],[77,69],[21,58],[40,29],[56,66],[78,37],[25,69],[35,32],[61,55],[78,24]];
 const img=(file,cls='')=>'<img alt="" class="'+cls+'" src="assets/'+file+'.webp">';
 const form=k=>k==='yun'?'yun':actors[k][1];
 const badge=k=>img('illustrated/badges/'+form(k),'badge');
@@ -50,7 +54,8 @@ function pop(title,body){
 }
 const head=(op,label,title,extra='')=>'<header>'+button(op,'‹ '+label)+'<h1>'+title+'</h1>'+extra+'</header>';
 function title(){
- page('title','<div class="book"><small>연이의 아틀리에</small><h1>내일을 훔친 달</h1>'+img('illustrated/ui/botanical_divider','divider')+
+ const petals=Array.from({length:15},(_,i)=>'<i style="left:'+i*7+'%;animation-duration:'+(7+i%6)+'s;animation-delay:-'+(i*3.6)+'s"></i>').join('');
+ page('title','<div class="petals" aria-hidden="true">'+petals+'</div><div class="book"><div class="crest">'+glyph('moon')+'</div><small>연이의 아틀리에</small><h1>내일을 훔친 달</h1>'+img('illustrated/ui/botanical_divider','divider')+
  (resume?button('resume',name(resume)+' · '+active.round+'턴 이어하기','primary'):'')+
  button('map',Object.keys(data.career.wins).length||resume?'원정 지도':'모험 시작',resume?'':'primary')+
  '<div>'+button('log','원정 기록')+button('settings','환경 설정')+'<a href="/?dev=1">카페로</a></div></div>');
@@ -65,18 +70,22 @@ function info(){
 }
 let scale=1,tx=0,ty=0;
 function map(){
- page('journey',head('title','타이틀','원정 지도',button('support',skill('aura')+'부대')+button('forge',skill('paw')+'공방')+button('camp',skill('orbit')+'인연'))+
- '<nav>'+regions.map((t,i)=>button('region:'+i,t)).join('')+'</nav><div class="window"><div class="island"><svg viewBox="0 0 1000 666">'+
- [[1,0,2,4,5,1],[0,3,8,10,9,11,2],[4,6,7,4],[7,15,14,12,13,11,7],[11,10]].map(route=>'<polyline points="'+route.map(i=>coords[i][0]*10+','+coords[i][1]*6.66).join(' ')+'"/>').join('')+'</svg>'+
- zones.map((id,i)=>'<div class="point" style="left:'+coords[i][0]+'%;top:'+coords[i][1]+'%">'+button('site:'+id,'<i>'+(data.career.wins[id]?'✓':fields[id]?'⚔':'✦')+'</i><span>'+name(id)+'</span>',fields[id]?'war':'')+'</div>').join('')+
- '<div class="traveler">'+badge('yeoni')+'</div></div><div class="scale">'+button('minus','−')+button('fit','전체')+button('plus','＋')+'</div></div><div id="place"></div>');
+ const zone=region(locationId),area=groups[zone],points=coords.slice(zone*4,zone*4+4);
+ page('journey',head('title','타이틀','원정 지도',button('support',glyph('flag')+'부대')+button('forge',glyph('forge')+'공방')+button('camp',glyph('heart')+'인연'))+
+ '<nav>'+regions.map((t,i)=>button('region:'+i,t)).join('')+'</nav><div class="window"><div class="island"><canvas></canvas>'+
+ area.map((id,i)=>'<div class="point" style="left:'+points[i][0]+'%;top:'+points[i][1]+'%">'+button('site:'+id,guide(id)+'<span>'+glyph(data.career.wins[id]?'confirm':fields[id]?'attack':'flag')+name(id)+'</span>',fields[id]?'war':'')+'</div>').join('')+
+ '<div class="traveler">'+badge('yeoni')+'</div></div><div class="scale">'+button('minus',glyph('out')+'<span>축소</span>')+button('fit','전체 지역')+button('plus',glyph('in')+'<span>확대</span>')+'</div></div><div id="place"></div>');
  const box=root.querySelector('.window'),paper=root.querySelector('.island');
+ drawRegion(paper.querySelector('canvas'),zone,points);
+ let at=area.indexOf(locationId),travel;
+ const memory=key+'.map'+zone;
+ const remember=()=>localStorage.setItem(memory,JSON.stringify([locationId,scale,tx,ty,box.clientWidth,box.clientHeight]));
  function apply(){
-  const {clientWidth:w,clientHeight:h}=box,W=Math.max(w,h*1.5,810)*scale,H=W/1.5;
+  const {clientWidth:w,clientHeight:h}=box,W=Math.max(w,h*1.5,650)*scale,H=W/1.5;
   tx=Math.max(Math.min(0,w-W),Math.min(Math.max(0,w-W),tx));
   ty=Math.max(Math.min(0,h-H),Math.min(Math.max(0,h-H),ty));
   if(w>W)tx=(w-W)/2;if(h>H)ty=(h-H)/2;
-  paper.style.cssText='width:'+W+'px;height:'+H+'px;transform:translate('+tx+'px,'+ty+'px);--inverse:'+Math.min(1,W/870);
+  paper.style.cssText='width:'+W+'px;height:'+H+'px;transform:translate('+tx+'px,'+ty+'px);--inverse:'+Math.min(1,W/830);
  }
  function center(){
   apply();
@@ -88,33 +97,66 @@ function map(){
   tx=(tx-box.clientWidth/2)*scale/prev+box.clientWidth/2;
   ty=(ty-box.clientHeight/2)*scale/prev+box.clientHeight/2;apply();
  }
- function pick(id){
+ function pick(id,restore=false){
+  if(region(id)!==zone){
+   locationId=id;scale=1;map();return;
+  }
   locationId=id;localStorage.setItem(key+'.location',id);
-  for(const b of root.querySelectorAll('[data-op]'))b.classList.toggle('on',['site:'+id,'region:'+region(id)].includes(b.dataset.op));
-  const [x,y]=coords[zones.indexOf(id)];
-  paper.querySelector('.traveler').style.cssText='left:'+x+'%;top:'+y+'%';
-  center();info();
+  for(const b of root.querySelectorAll('[data-op]'))b.classList.toggle('on',['site:'+id,'region:'+zone].includes(b.dataset.op));
+  const next=area.indexOf(id),el=paper.querySelector('.traveler');
+  const frame=([x,y])=>({left:x+'%',top:y+'%'});
+  travel?.cancel();
+  if(at!==next&&!pref.reduce){
+   const frames=[frame(points[at])];
+   for(let i=at;i!==next;){
+    const [x,y]=points[i];i+=Math.sign(next-at);const [u,v]=points[i];
+    frames.push(frame([(x+u)/2,(y+v)/2-3.7]),frame(points[i]));
+   }
+   travel=el.animate(frames,{duration:frames.length*120,easing:'ease-in-out'});
+  }
+  at=next;Object.assign(el.style,frame(points[at]));
+  info();
+  let state;
+  if(restore)try{state=JSON.parse(localStorage.getItem(memory))}catch{}
+  if(state?.[0]===id&&state[4]===box.clientWidth&&state[5]===box.clientHeight){
+   [,scale,tx,ty]=state;apply();
+  }else center();
+  remember();
  }
- ret={pick,zoom,center};
- gestures(paper,(a,b)=>{tx+=a;ty+=b;apply()},zoom,(x,y)=>{
+ ret={pick,zoom:f=>{zoom(f);remember()},center};
+ gestures(paper,(a,b)=>{tx+=a;ty+=b;apply();remember()},ret.zoom,(x,y)=>{
   const op=document.elementFromPoint(x,y)?.closest('button')?.dataset.op;
   if(op?.startsWith('site:'))pick(op.split(':')[1]);
  });
- pick(locationId);
+ pick(locationId,true);
 }
 window.addEventListener('resize',()=>{if(root.className==='journey')ret.center()});
+let tab='lineup';
 function prep(){
  const s=make(locationId,crew),id=crew.team[slot],u=s.units[id],field=fields[locationId];
+ const p=data.career,gear=p.gear[id],bonuses=equipment(gear);
+ const links=Object.entries(s.bonds).filter(([pair])=>pair.split('.').includes(id)).map(([pair,level])=>actors[pair.split('.').find(k=>k!==id)][0]+' Lv.'+level);
+ const enemies=units(s).filter(v=>v.enemy);
  page('preparation',head('map','지도','출전 준비',button('support','부대')+button('forge','공방')+button('camp','인연'))+
- '<div class="roster"><article>'+img('illustrated/portraits/'+form(id),'leader')+'<div><small>Lv. '+u.level+'　/　'+(['neo','yun'].includes(id)?'전투 기술':'마법')+'</small><h2>'+u.name+'</h2><b>'+u.finisher+'</b><p>HP '+u.hp+'　공격 '+u.atk+'　방어 '+u.def+'　이동 '+u.move+'</p></div></article>'+
- '<div class="lineup"><h2>'+field[1]+'</h2><p>적 전멸　·　'+units(s).filter(v=>v.enemy).length+'명　·　'+field[2]+' × '+field[3]+'</p><div>'+difficulties.map((t,i)=>button('diff:'+i,t,s.difficulty===i?'on':'')).join('')+'</div><h3>출전 순서</h3><p>한 명을 고르고 교대할 동료나 시작 칸을 누르세요.</p>'+
+ '<nav>'+[['lineup','편성'],['detail','능력과 장비'],['survey','전장과 적군']].map(([k,v])=>button('tab:'+k,v,k===tab?'on':'')).join('')+'</nav>'+
+ '<div class="roster" data-tab="'+tab+'"><article class="detail">'+img('illustrated/portraits/'+form(id),'leader')+'<div><small>Lv. '+u.level+'　 EXP '+u.xp+'/100</small><h2>'+u.name+'</h2><b>'+u.finisher+'　·　'+(['neo','yun'].includes(id)?'전투 기술':'마법')+'</b><p>HP '+u.hp+'　공격 '+u.atk+'　방어 '+u.def+'　이동 '+u.move+'</p><p>기량 '+u.skill+'　행운 '+u.luck+'　속도 '+u.speed+'</p><hr>'+
+ crafts[id].map((n,i)=>'<p>'+n+' +'+gear[i]+'</p>').join('')+'<small>장비 공격 +'+bonuses.atk+' · 방어 +'+bonuses.def+' · HP +'+bonuses.hp+'</small>'+
+ '<p>인연　'+(links.join(' · ')||'야영지에서 대화하기')+'</p></div></article>'+
+ '<div class="lineup"><div class="vanguard">'+img('illustrated/portraits/'+form(id),'')+'<div><b>'+u.name+'　Lv. '+u.level+'</b><p>'+u.finisher+' · HP '+u.hp+'</p></div></div><h2>'+field[1]+'</h2><p>적 전멸　·　'+units(s).filter(v=>v.enemy).length+'명　·　'+field[2]+' × '+field[3]+'</p><div>'+difficulties.map((t,i)=>button('diff:'+i,t,s.difficulty===i?'on':'')).join('')+'</div><h3>출전 순서</h3><p>한 명을 고르고 교대할 동료나 시작 칸을 누르세요.</p>'+
  '<div>'+crew.team.map((k,i)=>button('slot:'+i,badge(k)+actors[k][0]+' '+crew.starts[i],slot===i?'on':'')).join('')+'</div><div>'+heroes.map(k=>button('swap:'+k,badge(k)+actors[k][0]+(crew.team.includes(k)?'':' · 대기'),'',k===id)).join('')+'</div>'+
  '<h3>시작 위치</h3><div class="positions">'+s.setup.map(p=>button('pos:'+p,p,p===crew.starts[slot]?'on':'')).join('')+'</div>'+
- '<p>사용 가능한 도시락 '+s.recipes.length+'종 · 첫 행동 전에 선택</p>'+button('deploy','출전하기　›','primary')+'</div>'+
- '<div class="survey"><div style="--w:'+s.width+'">'+Object.entries(s.board).map(([p,t])=>{
- const w=units(s).find(v=>pos(v)===p);
- return '<i title="'+p+'" class="'+(w?w.enemy?'foeTile':'allyTile':s.setup.includes(p)?'startTile':'')+'">'+(w?w.enemy?'◆':crew.team.indexOf(w.id)+1:({'#':'╫',m:'✚','~':'≈',f:'♠',h:'▲',w:'∿',r:'♣',b:'═',g:'▣',x:'×'})[t]||'')+'</i>';
- }).join('')+'</div><p>◆ 적군　✚ 회복　♠ 수풀　╫ 울타리</p></div></div>');
+ '<p>도시락　'+(s.recipes.map(k=>meals[k].name).join(' · ')||'농장에서 수확해 준비하세요')+'</p><p>축복　'+(blessings[s.prep.blessing]||'선택 전')+'</p></div>'+
+ '<div class="survey"><canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>적군 '+enemies.length+'명 · 숫자는 아군 순서</p><div class="scouts">'+enemies.map(e=>'<span>'+e.name+'　HP '+e.hp+'　공격 '+e.atk+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');
+ const cv=root.querySelector('.survey canvas'),c=cv.getContext('2d');
+ cv.width=s.width*50;cv.height=s.height*50;
+ c.drawImage(landscape(s),0,0,cv.width,cv.height);
+ c.textAlign='center';c.textBaseline='middle';c.font='800 34px AtelierSans';
+ for(const v of units(s)){
+  const x=v.x*50+25,y=v.y*50+25;
+  c.beginPath();c.arc(x,y,23,0,Math.PI*2);
+  c.fillStyle=v.enemy?'#aa2641':'#116974';c.fill();c.strokeStyle='#fff6d4';c.lineWidth=3;c.stroke();
+  if(!v.enemy){c.fillStyle='white';c.fillText(crew.team.indexOf(v.id)+1,x,y)}
+ }
 }
 function support(){
  const p=data.career,lv=levels(p.points),bonus=benefits(p.points);
@@ -157,7 +199,9 @@ function act(op){
  case 'plus':ret.zoom(1.2);break;
  case 'minus':ret.zoom(1/1.2);break;
  case 'fit':scale=1;ret.center();pop('전체 지역',groups.map((g,i)=>'<article><h3>'+regions[i]+'</h3>'+g.map(id=>button('goto:'+id,name(id))).join('')+'</article>').join(''));break;
+ case 'tab':tab=a;prep();break;
  case 'prep':{
+  tab='lineup';
   const s=make(locationId),team=Object.keys(s.units).filter(k=>!s.units[k].enemy);
   crew={team,starts:team.map(k=>pos(s.units[k])),difficulty:0};slot=0;prep();break;
  }
@@ -194,5 +238,5 @@ root.onchange=e=>{
  const k=e.target.dataset.setting;
  if(k){pref[k]=e.target.checked;localStorage.setItem(key+'.'+k,pref[k]?'1':'0')}
 };
+await loadAssetImages(undefined,{keys:art});
 if(q.get('stage')==='world')map();else title();
-await loadAssetImages(undefined,{keys:art.filter(k=>/talking|river_night|portraits/.test(k))});

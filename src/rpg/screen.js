@@ -20,7 +20,7 @@ lab.innerHTML=`<header><a href="${world}" aria-label="원정 지도">${glyph('ma
 <div id="wings"></div><div id="notice" role="status"></div><div id="flash"></div></figure>
 <section><div id="party"></div><div id="hint" aria-live="polite"></div><div id="opts"></div></section><dialog id="modal"></dialog>`;
 const canvas=$('board'),modal=$('modal');
-await Promise.all([loadAssetImages(undefined,{keys:[...art,'portraits/yun']}),document.fonts.load('700 18px AtelierSans','전투')]);
+await Promise.all([loadAssetImages(undefined,{keys:[...art,'portraits/yun','expedition/neo','expedition/yeoni','expedition/luna','expedition/yun']}),document.fonts.load('700 18px AtelierSans','전투')]);
 try{sync()}catch(e){$('notice').textContent=e.message}
 let s=current(mode),view=s,busy=false,skip=false,ui={};
 const group=Object.keys(s.units).filter(k=>!s.units[k].enemy);
@@ -239,12 +239,14 @@ function report(e){
 }
 function result(){
  const won=s.result==='win';
+ const fresh=group.filter(id=>!s.initialProfile?.[id]?.rewardIds.includes([s.profileId,s.mapId,'first',id].join('/')));
+ const reward=fresh.length?fresh.map(id=>s.units[id].name).join(' · ')+' 첫 승리 경험치 +65':'첫 승리 보상 수령 완료';
  const ending={garden:'울타리에 파란 리본이 걸렸다. 매듭 안쪽엔 나루터까지 가는 뱃표가 두 장 있었다.',river:'수문 아래서 건진 승선 명부. 어제와 오늘 다음 칸에는 검은 발자국만 남았다.',hunt:'윤달이 비석에 내일 날짜를 새겼다. 마지막 획이 사라지기 전에, 영냥이가 그 위에 발을 얹었다.',eclipse:'새벽 여섯 시. 루나가 오븐을 열었다. 지워졌던 달력에 오늘이 돌아왔다.',hill:'박쥐들이 물어간 꽃잎을 모으니 나루의 물길이 그려졌다.',marsh:'갈대밭에서 바퀴 자국이 다시 이어진다. 이번엔 산으로 향한다.',mine:'마지막 등불 속에서 손톱만 한 검은 달이 굴러 나왔다.',keep:'성문 너머로 달이 보였다. 하늘이 아닌 우물 바닥에.'};
- pop('<h2>'+title+' · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2><p>'+difficulties[s.difficulty]+' · '+s.round+'턴</p><p>'+(won?ending[mode]:'다른 배치로 다시 도전해 보세요.')+'</p>'+
+ pop('<div class="outcome '+(won?'victory':'retreat')+'">'+glyph(won?'flag':'moon')+'<h2>'+title+' · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2></div><p>'+difficulties[s.difficulty]+' · '+s.round+'턴</p><p>'+(won?ending[mode]:'다른 배치로 다시 도전해 보세요.')+'</p>'+
  group.map(id=>{
   const u=s.units[id];return '<article>'+badge(u)+u.name+' Lv.'+u.level+' · EXP '+u.xp+' · 활동 +'+u.activity+
   s.levels.filter(e=>e.id===id).map(e=>'<p>'+report(e)+'</p>').join('')+'</article>';
- }).join('')+'<p>'+(won?'동료별 첫 승리 경험치 65 포함 · 성장 저장 완료':'이번 전투의 성장은 저장되지 않아요.')+'</p>',
+ }).join('')+'<p>'+(won?reward:'이번 전투의 성장은 저장되지 않아요.')+'</p>',
  (canRewind(s)?btn('rewind','↶ 되감기 '+(5-s.rewinds)):'')+btn('retry','재도전')+'<a class="primary" href="'+world+'">원정 지도</a>');
 }
 function panel(op){
@@ -284,6 +286,7 @@ async function send(cmd){
  }finally{
   busy=false;$('flash').innerHTML='';render();
   if(s.result)result();
+  else if(cmd.type==='retry'){home();render();encounterIntro(mode)}
   else if(s.pendingLink||ui.cursor)canvas.focus({preventScroll:true});
  }
 }

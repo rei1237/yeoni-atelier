@@ -1,7 +1,7 @@
 import {sheet} from './motion.js';
 import {coord,xy,pos,tile,cost,at,units} from './board.js';
 import {imageFor} from '../render/assets.js';
-export const art=['crops/tea-2','crops/dew-2','crops/rice-2','objects/hunt_obsidian','tiles/hunt_rabbit','actors/yun@yun_garden','portraits/yun@yun_garden','talking/yun','tiles/hunt_ruins','objects/moon_lamp','backgrounds/farm_ground','buildings/cafe_blossom','talking/cheongtokki','enemies/blue_rabbit','tiles/hunt_heukwol','enemies/heukwol_fragment','backgrounds/cafe_room','objects/basic_table','objects/lotus_pot','objects/garden_bench','objects/bamboo','buildings/cafe_original','talking/yeoni_pig','talking/neo_cat','talking/luna','ui/command-jewels','actors/neo_cat_attack','enemies/shade_bat','enemies/shade_hand','backgrounds/river_night','tiles/hunt_garden','actors/yeoni_pig','actors/neo_cat','actors/luna',
+export const art=['actors/cheongtokki','crops/tea-2','crops/dew-2','crops/rice-2','objects/hunt_obsidian','tiles/hunt_rabbit','actors/yun@yun_garden','portraits/yun@yun_garden','talking/yun','tiles/hunt_ruins','objects/moon_lamp','backgrounds/farm_ground','buildings/cafe_blossom','talking/cheongtokki','enemies/blue_rabbit','tiles/hunt_heukwol','enemies/heukwol_fragment','backgrounds/cafe_room','objects/basic_table','objects/lotus_pot','objects/garden_bench','objects/bamboo','buildings/cafe_original','talking/yeoni_pig','talking/neo_cat','talking/luna','ui/command-jewels','actors/neo_cat_attack','enemies/shade_bat','enemies/shade_hand','backgrounds/river_night','tiles/hunt_garden','actors/yeoni_pig','actors/neo_cat','actors/luna',
  'portraits/yeoni_pig','portraits/luna','portraits/neo_cat','enemies/clock','enemies/shade_blob'];
 export const cam={x:0,y:0,zoom:1};
 export const focus=p=>{[cam.x,cam.y]=center(p)};
@@ -126,17 +126,32 @@ export function draw(canvas,s,ui,fx={}){
   c.shadowColor=u.enemy?'#ef647d':'#b5fff1';c.shadowBlur=8;
   if(u.acted&&!moving)c.globalAlpha=.68;
   if(ui.preview&&u.id===ui.id&&ui.preview.p!==pos(u))c.globalAlpha=.32;
-  if(fx.cast===u.id||fx.hurt===u.id){
-   const atlas=sheet(u),i=Math.min(7,Math.floor(fx.t*8));
+  const sequence=!u.enemy&&imageFor('expedition/'+u.id);
+  const victory=fx.victory&&!u.enemy,evading=fx.evade===u.id;
+  if(evading)c.translate(29*Math.sin(fx.t*Math.PI),-16*Math.sin(fx.t*Math.PI));
+  if(victory)c.translate(0,-18*Math.abs(Math.sin(fx.t*Math.PI*2)));
+  if(fx.cast===u.id||fx.hurt===u.id||victory||evading){
+   const i=Math.min(7,Math.floor(fx.t*8));
    const row=fx.cast===u.id?fx.dir:(fx.down?8:4)+u.facing;
    if(fx.cast===u.id){
     const t=[0,-.06,-.1,0,.18,.2,.08,0][i];
     c.translate((fx.b[0]-fx.a[0])*t,(fx.b[1]-fx.a[1])*t);
    }
-   if(atlas)c.drawImage(atlas,i*128,row*128,128,128,-62,-72,124,124);
+   const facing=fx.cast===u.id?fx.dir:u.facing;
+   if(sequence&&(victory||evading||fx.special||facing===1||facing===2||fx.hurt===u.id)){
+    const pose=victory?1:evading?2:fx.down?8:fx.hurt===u.id?5:fx.special?6:fx.skill==='attack'?2:3;
+    if(facing===1)c.scale(-1,1);
+    c.drawImage(sequence,i*80,pose*80,80,80,-58,-71,116,116);
+   }else{
+    const atlas=sheet(u);
+    if(atlas)c.drawImage(atlas,i*128,row*128,128,128,-62,-72,124,124);
+   }
   }else if(img){
    const dir=moving?fx.dir:u.facing;
-   if(moving||u.enemy){
+   if(u.form==='blue_rabbit'&&imageFor('actors/cheongtokki')){
+    const rabbit=imageFor('actors/cheongtokki'),n=rabbit.width/4;
+    c.drawImage(rabbit,(moving?fx.frame:0)*n,dir*n,n,n,-51,-60,102,102);
+   }else if(moving||u.enemy){
     c.drawImage(sheet(u),moving?fx.frame*128:0,((moving?12:16)+dir)*128,128,128,-65,-75,130,130);
    }else{
     const frame=img.width/4;
@@ -159,6 +174,22 @@ export function draw(canvas,s,ui,fx={}){
   c.shadowColor=c.strokeStyle;c.shadowBlur=12;
   c.beginPath();c.moveTo(...a);c.quadraticCurveTo((a[0]+x)/2,(a[1]+y)/2-25,x,y);c.stroke();
   c.beginPath();c.arc(x,y,10+20*t,t*4,5+t*4);c.stroke();c.restore();
+ }
+ if(fx.special&&fx.b){
+  const [x,y]=fx.b,r=fx.t*85;
+  c.save();c.translate(x,y);c.globalAlpha=Math.sin(Math.PI*fx.t);
+  const color={neo:'#93eaff',yeoni:'#ff9aad',luna:'#fff4b6',yun:'#ffcb6a'}[fx.cast];
+  c.shadowColor=color;c.shadowBlur=10;c.strokeStyle='#fffdf3';c.lineWidth=4;c.fillStyle=color;
+  for(let j=0;j<12;j++){
+   c.rotate(Math.PI/6);
+   c.beginPath();
+   if(fx.cast==='yeoni')c.ellipse(r,-5,19,7,.25,0,7);
+   if(fx.cast==='luna')c.arc(r,0,j%2?8:4,0,7);
+   if(fx.cast==='yun'){c.moveTo(0,0);c.lineTo(r*.42,6);c.lineTo(r*.58,-3);c.lineTo(r*1.3,0)}
+   if(fx.cast==='neo'&&j%4===0)c.arc(-32,8,r+5,0,1.9);
+   c.fill();c.stroke();
+  }
+  c.restore();
  }
  if(fx.pulse?.length){
   const r=Math.sin(fx.t*Math.PI);

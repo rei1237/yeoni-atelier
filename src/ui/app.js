@@ -118,6 +118,11 @@ const savedSpeed=()=>{try{const v=Number(storage.getItem(SPEED_KEY));return [1,2
 function setPlaySpeed(v){ui.playSpeed=[1,2,3].includes(v)?v:1;try{storage.setItem(SPEED_KEY,String(ui.playSpeed));}catch{}}
 const ui = { huntMap:true, playSpeed:savedSpeed(), camera:{zoom:1,x:0,y:0}, dev: DEV, hostDemo:HOST_DEMO, speed: 1, sheet: null, confirm: null, selectedSlot: null, recruitEvent: null, combo: [], discovery: null, ending: null, storageOk, hasSave: hasSave(storage, SAVE_KEY) };
 ui.expeditionVisit=SAVE_KEY===SAVE_KEYS.dev?expeditionVisit(location.search):null;
+if(ui.expeditionVisit){
+ const sheet=document.createElement('link');sheet.rel='stylesheet';
+ sheet.href='src/rpg/visit.css';document.head.append(sheet);
+ document.body.classList.add('expedition-visit');
+}
 ui.localRoom=LOCAL_GAMES.find(g=>g.id===LOCAL_ROOM);
 ui.canFullscreen=!!document.fullscreenEnabled&&typeof document.documentElement.requestFullscreen==='function';
 document.addEventListener('fullscreenchange',()=>{ui.fullscreen=!!document.fullscreenElement;if(!ui.fullscreen)ui.huntFullscreen=false;render(true);});

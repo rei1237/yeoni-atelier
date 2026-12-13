@@ -99,7 +99,7 @@ dialog button{margin-right:3px}
  #wings aside div,#wings .red div{clip-path:none;padding:6px 10px;font-size:14px}
  #wings h2{font-size:17px}#wings strong{font-size:16px}#wings span{font-size:14px}
  #factors{bottom:0;max-width:100%;width:100%;font-size:14px;padding:4px;line-height:21px}
- .face,.foe{width:100%;height:14vh}.foe{width:14vh}
+ .face,.foe{width:100%;height:14vh}.face{width:min(100%,16vh);object-position:center 38%}.foe{width:14vh}
  .numbers span{font-size:14px}.numbers b{font-size:19px}
  .dueling #opts button{flex-direction:row!important}
 }
@@ -112,8 +112,26 @@ dialog button{margin-right:3px}
  #hint{font-size:14px}#lab #opts button{padding:4px;gap:2px}#opts .gem,#opts .glyph{width:20px;height:20px}
  #wings aside div,#wings .red div{padding:5px 10px;clip-path:none;line-height:1.3}
  #wings h2{font-size:17px}#wings aside{width:172px}
- .foe,.face{width:30vh;height:28vh;margin:auto}#mini{width:89px}
+ .foe,.face{width:26vh;height:28vh;margin:auto}#mini{width:89px}
  .lens{right:5px;top:5px}.numbers b{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){#lab,#lab *{animation:none!important;transition:none!important}}
-
+#lab .point button.on{background:none}
+.vanguard{display:none!important}
+@media(max-width:1000px),(max-height:600px){
+ .lineup .vanguard{display:flex!important;align-items:center;background:linear-gradient(100deg,transparent,#f1ddca,transparent);margin:0 auto 10px}
+ .vanguard img{height:clamp(70px,13vh,135px);width:100px;object-fit:cover;object-position:50% 36%}
+ .vanguard b{font-size:18px;font-family:var(--display)}
+}
+#flash[data-hero]:not(:empty){animation:cut .23s both;overflow:hidden;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);padding:15px 5%}
+#flash[data-hero=neo]{background:linear-gradient(110deg,#0e2132,#235c77)}
+#flash[data-hero=luna]{background:linear-gradient(110deg,#342352,#685094)}
+#flash[data-hero=yun]{background:linear-gradient(110deg,#552b2d,#9a4925)}
+#flash[data-hero] b{margin-top:14px}
+@keyframes cut{from{opacity:.2;translate:-12vw 0}}
+#novel .nv-name{font:700 17px/1.4 var(--display)}
+#novel .nv-text{font:550 clamp(16px,1.4vw,21px)/1.65 var(--body);letter-spacing:-.02em}
+.outcome{display:flex;align-items:center;gap:12px;background:var(--navy);color:#ffe6b6;padding:16px}
+.outcome h2{color:inherit;border:0;padding:0}
+.outcome.victory{background:linear-gradient(110deg,#183c49,#105c5c)}
+#lab dialog article:has(.badge){font-size:17px;line-height:1.7}

@@ -19,7 +19,7 @@ for(const [width,height] of viewports){
  p.on('dialog',async d=>{errors.push(d.message());console.log(d.message());await d.dismiss()});
  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
  const click=op=>p.locator('[data-op="'+op+'"]').first().click();
- const save=async label=>{await p.waitForTimeout(440);await shot(p,width+'-'+label)};
+ const save=async label=>{await p.waitForTimeout(440);await p.evaluate(()=>document.fonts.ready);await shot(p,width+'-'+label)};
  await p.goto(origin+'/lab.html?dev=1&stage=title');
  await p.waitForSelector('[data-op="map"]');
  await save('title');await click('map');await save('world');
@@ -69,6 +69,13 @@ for(const [width,height] of viewports){
   }
   await click('confirm');
   if(width===1366&&c.revision===0)await p.waitForTimeout(1900);
+  if(width===1366&&c.revision===2){
+   await p.locator('#flash[data-hero=luna]').waitFor();
+   assert.match(await p.locator('#flash').innerText(),/월광심판/);
+   await p.waitForTimeout(300);await shot(p,'finisher');
+   await p.waitForFunction(()=>!document.querySelector('#flash[data-hero]'));
+   await p.waitForTimeout(520);
+  }
   if(await p.locator('[data-op="skip"]').count())await click('skip').catch(()=>{});
   await p.waitForFunction(()=>!document.querySelector('[data-op="skip"]'));
   s=step(s,c).state;

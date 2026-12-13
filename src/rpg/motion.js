@@ -15,8 +15,8 @@ export function sheet(u){
   const attack=row<4,down=row>=8&&row<12,hurt=row>=4&&row<8,walk=row>=12&&row<16,dir=row%4,t=i/7;
   const neo=attack&&u.id==='neo'&&imageFor('actors/neo_cat_attack');
   const img=neo||src,w=img.width/4,h=img.height/(u.enemy?3:4);
-  const sy=u.enemy?(attack&&u.id!=='bell'?2:walk?1:0):dir;
-  const sx=attack?[0,0,1,1,2,2,3,3][i]:walk?i%4:!hurt&&!down&&u.enemy?Math.floor(i/2):0;
+  const sy=u.enemy?((attack&&u.id!=='bell'||down&&u.form==='blue_rabbit')?2:walk?1:0):dir;
+  const sx=down&&u.form==='blue_rabbit'?Math.floor(i/2):attack?[0,0,1,1,2,2,3,3][i]:walk?i%4:!hurt&&!down&&u.enemy?Math.floor(i/2):0;
   const scale=neo?1:.99;
   c.save();c.translate(i*160,row*160);c.beginPath();c.rect(0,0,160,160);c.clip();
   c.save();c.translate(80,139);
@@ -37,18 +37,18 @@ export function sheet(u){
     c.rotate(forward*(u.id==='bell'?.16:.09));
     c.scale(forward,1);
    }
-   if(dir===3&&u.id==='hand') {c.translate(0,-106);c.scale(1,-1)}
-   if(side&&u.id==='hand'){c.translate(0,-58);c.rotate(Math.PI/2);c.translate(0,58)}
-   if(walk&&(u.id==='bat'||u.id==='bell'))c.translate(0,-6*Math.sin(t*2*Math.PI));
+   if(dir===3&&u.form==='shade_hand') {c.translate(0,-106);c.scale(1,-1)}
+   if(side&&u.form==='shade_hand'){c.translate(0,-58);c.rotate(Math.PI/2);c.translate(0,58)}
+   if(walk&&(u.form==='shade_bat'||u.id==='bell'))c.translate(0,-6*Math.sin(t*2*Math.PI));
   }
   c.drawImage(img,sx*w,sy*h,w,h,-dw/2,-dh+6,dw,dh);
-  if(u.enemy&&dir===3&&u.id!=='hand'){
+  if(u.enemy&&dir===3&&u.form!=='shade_hand'){
    // 원본의 날개와 귀 외곽은 보존하고, 뒤를 볼 때 얼굴 자리에 등과 장식을 그린다.
    c.globalCompositeOperation='source-atop';
    const gradient=c.createRadialGradient(-12,-71,4,0,-36,62);
-   const colors=u.form==='blue_rabbit'?['#89a5cf','#4b648a','#203856']:u.id==='eclipse'?['#542f90','#331855','#160b2e']:u.id==='bat'?['#51428a','#302550','#1e1d41']:u.id==='bell'?['#a98550','#403048','#222340']:['#eee4ff','#ae95e4','#6546a2'];
+   const colors=u.form==='blue_rabbit'?['#89a5cf','#4b648a','#203856']:u.id==='eclipse'?['#542f90','#331855','#160b2e']:u.form==='shade_bat'?['#51428a','#302550','#1e1d41']:u.id==='bell'?['#a98550','#403048','#222340']:['#eee4ff','#ae95e4','#6546a2'];
    colors.forEach((col,j)=>gradient.addColorStop(j*.5,col));c.fillStyle=gradient;
-   c.beginPath();c.ellipse(0,-45,u.id==='bat'?34:u.id==='bell'?25:66,u.id==='bat'?34:60,0,0,7);c.fill();
+   c.beginPath();c.ellipse(0,-45,u.form==='shade_bat'?34:u.id==='bell'?25:66,u.form==='shade_bat'?34:60,0,0,7);c.fill();
    c.strokeStyle=u.id==='bell'?'#d6ac6d':'#ecdfff88';c.lineWidth=2;
    c.beginPath();c.arc(0,-54,u.id==='bell'?16:10,Math.PI,Math.PI*1.55);c.stroke();
   }

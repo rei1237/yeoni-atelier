@@ -62,6 +62,17 @@ if(totalBytes>=20_000_000)errors.push('런타임 에셋 20MB 전송 예산 초�
 let shipping=null;
 try{shipping=new Set(execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z','--','assets/'],{cwd:fileURLToPath(root),encoding:'utf8'}).split('\0').filter(Boolean));}catch{}
 for(const path of paths)if(shipping&&!shipping.has(path))errors.push(path+': 런타임 파일이 배포 대상에서 제외됨');
+// 일반 런타임에는 올라가지 않는 원정 전용 시트. 기존 20MB 및 전체 52MB 상한은 유지한다.
+let labBytes=0;
+for(const id of manifest.expedition||[]){
+ const [g,k]=id.split('/'),def=ASSETS[g]?.[k];
+ if(!def||g!=='expedition'||manifest.ready.includes(id))throw Error('원정 등록 오류 '+id);
+ const b=await readFile(new URL(def.path,root));labBytes+=b.length;
+ if(b.toString('ascii',8,16)!=='WEBPVP8X'||!(b[20]&16)||b.readUIntLE(24,3)!==639||b.readUIntLE(27,3)!==799||
+    !document.includes('| '+id+' | 640×800 | 완료 |')||!prompts.some(p=>p.id===id&&p.sourceFile)||
+    (shipping&&!shipping.has(def.path)))errors.push('원정 시트 확인 필요 '+id);
+}
+console.log('개발 원정 전용 '+manifest.expedition.length+'개 · '+labBytes+'바이트');
 let localBytes=0,localFiles=0;
 let folderBytes=0,folderFiles=0;
 async function checkFolder(relative) {

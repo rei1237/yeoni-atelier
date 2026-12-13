@@ -18,4 +18,3 @@ const paths={
  forge:'M3 19 13 9l3 3L6 22zm6-14 4-3 9 9-3 4z'
 };
 export const glyph=id=>paths[id]?'<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[id]+'"/></svg>':'';
-

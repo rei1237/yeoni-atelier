@@ -24,7 +24,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   }
   draw(start);
  });
- let enemy=false;
+ let enemy=false,special=false,moveName='attack';
  const bursts=new Set();
  for(const e of events){
   if(skip())break;
@@ -40,9 +40,11 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
     u.facing=direction(a,b);Object.assign(u,xy(p));
    }
   }else if(e.kind==='action'){
+   special=!!e.rank;moveName=e.action;
    if(e.rank){
+    flash.dataset.hero=u.id;
     tone(true,pref);flash.innerHTML=face(u)+'<b>'+ultimate(u,e.action)+'</b><span>'+e.line+'</span>';
-    await play(990);flash.innerHTML='';
+    await play(1050);flash.innerHTML='';delete flash.dataset.hero;
    }
    if(e.action==='bridge')view.boardChanges.bridge=true;
    if(e.action==='bind')v.bound=view.round;
@@ -50,7 +52,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    if(!['attack','cut','break','wait'].includes(e.action)){
     const a=center(pos(u)),b=center(v?pos(v):e.to);
     if(u.id!==v?.id)u.facing=direction(a,b);
-    await play(365,t=>({cast:u.id,dir:direction(a,b),t,a,b,skill:e.action}));
+    await play(special?690:410,t=>({special,cast:u.id,dir:direction(a,b),t,a,b,skill:e.action}));
    }
   }else if(e.kind==='hit'||e.kind==='miss'){
    const a=center(pos(u)),b=center(e.p);
@@ -59,12 +61,13 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
     bursts.add(e.id);
     const pulse=events.filter(w=>w.id===e.id&&['hit','miss'].includes(w.kind)).map(w=>w.p);
     await play(540,t=>({cast:u.id,dir:0,t,a,b:a,skill:'attack',pulse}));
-   }else if(!area)await play(355,t=>({cast:u.id,dir:direction(a,b),t,a,b,skill:'attack'}));
+   }else if(!area)await play(special?650:370,t=>({special,cast:u.id,dir:direction(a,b),t,a,b,skill:moveName}));
    if(v){
     tone(false,pref);const down=v.hp===e.amount;
+    if(special&&!enemy)await play(78,()=>({special,cast:u.id,dir:direction(a,b),a,b,t:.62,skill:moveName}));
     await play(520,t=>({hurt:v.id,down,t,p:e.p,text:'−'+e.amount}));
     v.hp-=e.amount;
-   }else if(!area||e.dodge)await play(210,()=>({p:e.p,text:e.dodge?'회피':'빗나감'}));
+   }else if(!area||e.dodge)await play(310,t=>({p:e.p,t,evade:e.dodge?Object.values(view.units).find(w=>w.hp&&pos(w)===e.p)?.id:null,text:e.dodge?'회피':'빗나감'}));
   }else if(e.kind==='heal'||e.kind==='shield'){
    if(e.kind==='heal')v.hp+=e.amount;
    await play(460,()=>({p:e.p,text:'+'+e.amount}));
@@ -75,10 +78,12 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    view.objective.ground=null;view.objective.holder=u.id;
    await play(360,()=>({p:e.p,text:'획득'}));
   }else if(e.kind==='enemy'){
-   enemy=true;flash.innerHTML='<b>적 차례</b>';await play(350);flash.innerHTML='';
+   enemy=true;special=false;moveName='attack';flash.innerHTML='<b>적 차례</b>';await play(350);flash.innerHTML='';
   }else if(e.kind==='level'){
    flash.innerHTML=face(u)+'<b>레벨 상승</b><span>'+report(e)+'</span>';
    await play(1280);flash.innerHTML='';
+  }else if(e.kind==='result'&&e.result==='win'){
+   await play(840,t=>({victory:true,t}));
   }else if(e.kind==='talk'){
    flash.innerHTML=face(u)+'<b>'+u.name+' · '+view.units[e.other].name+'</b><span>'+e.a+'<br>'+e.b+'</span>';
    await play(2200);flash.innerHTML='';

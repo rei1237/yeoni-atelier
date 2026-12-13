@@ -1,4 +1,8 @@
 [
+  {"id":"expedition/yeoni","sourceFile":"public/images/card-rpg/battle/yeon-motion.webp","prompt":"운명의 연대기 자체 원화 재사용. 전투용 8열 10행 WebP로 패킹."},
+  {"id":"expedition/neo","sourceFile":"public/images/card-rpg/battle/neo-motion.webp","prompt":"운명의 연대기 자체 원화 재사용. 전투용 8열 10행 WebP로 패킹."},
+  {"id":"expedition/luna","sourceFile":"public/images/card-rpg/battle/ln-sequence.webp","prompt":"운명의 연대기 자체 원화 재사용. 전투용 8열 10행 WebP로 패킹."},
+  {"id":"expedition/yun","sourceFile":"public/images/card-rpg/battle/yun-sequence.webp","prompt":"운명의 연대기 자체 원화 재사용. 전투용 8열 10행 WebP로 패킹."},
   {"id":"ui/command-jewels","sourceFile":"public/images/card-rpg/battle/command-jewels.webp","prompt":"운명의 연대기 명령 보석 원본 재사용. docs/REUSE.md 참조."},
   {
     "id": "actors/neo@honey_velvet",
