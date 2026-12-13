@@ -1,23 +1,14 @@
 import {ultimate} from './actions.js';
 import {pos,xy} from './board.js';
 import {center} from './paint.js';
-let audio;
-function tone(high,pref){
- if(pref.mute||!window.AudioContext)return;
- try{
-  audio||=new AudioContext();
-  const osc=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
-  osc.frequency.value=high?660:230;osc.frequency.exponentialRampToValueAtTime(high?990:108,t+.15);
-  g.gain.value=.04;g.gain.exponentialRampToValueAtTime(.001,t+.2);
-  osc.connect(g).connect(audio.destination);osc.start();osc.stop(t+.21);
- }catch{}
-}
+import {battleCue,cue} from './score.js';
 const direction=([x,y],[a,b])=>Math.abs(a-x)>Math.abs(b-y)?a<x?1:2:b<y?3:0;
-export async function animate(view,events,{paint,hint,flash,face,report,pref,skip}){
+const timing={neo:305,yeoni:428,luna:384,yun:472,bat:300};
+export async function animate(view,events,{paint,hint,flash,face,report,pref,skip,enemyTurn}){
  const play=(ms,frame=()=>({}))=>new Promise(resolve=>{
   const start=performance.now();
   function draw(now){
-   const t=Math.min(1,(now-start)/(ms*(pref.fast?.32:1)));
+   const t=Math.max(0,Math.min(1,(now-start)/(ms*(pref.fast?.32:1))));
    if(skip()||document.hidden)return resolve();
    paint(frame(t));
    if(t===1)resolve();else requestAnimationFrame(draw);
@@ -29,12 +20,15 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
  for(const e of events){
   if(skip())break;
   const u=view.units[e.id],v=view.units[e.target];
+  if(!['move','hit','miss'].includes(e.kind))battleCue(e);
   hint((enemy?'적 행동 중 · ':'')+report(e).replaceAll(/<[^>]*>/g,' '));
   if(e.kind==='rewind'){
-   tone(true,pref);flash.innerHTML=face(u||{id:"neo",form:"neo_cat"})+'<b>달빛 되감기</b><span>“자, 한 수 전으로.” · 남은 횟수 '+e.left+'</span>';
+   flash.innerHTML=face(u||{id:"neo",form:"neo_cat"})+'<b>달빛 되감기</b><span>자, 한 수 전으로. · 남은 횟수 '+e.left+'</span>';
    await play(850);flash.innerHTML='';
   }else if(e.kind==='move'){
    for(const p of e.path){
+    if(skip())break;
+    battleCue(e);
     const a=center(pos(u)),b=center(p);
     await play(125,t=>({move:u.id,dir:direction(a,b),frame:Math.min(3,Math.floor(t*4)),point:a.map((x,i)=>x+(b[i]-x)*t)}));
     u.facing=direction(a,b);Object.assign(u,xy(p));
@@ -43,34 +37,54 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    special=!!e.rank;moveName=e.action;
    if(e.rank){
     flash.dataset.hero=u.id;
-    tone(true,pref);flash.innerHTML=face(u)+'<b>'+ultimate(u,e.action)+'</b><span>'+e.line+'</span>';
+    flash.innerHTML=face(u)+'<b>'+ultimate(u,e.action)+'</b><span>'+e.line+'</span>';
     await play(1050);flash.innerHTML='';delete flash.dataset.hero;
    }
    if(e.action==='bridge')view.boardChanges.bridge=true;
    if(e.action==='bind')v.bound=view.round;
    if(e.action==='pass')view.objective.holder=v.id;
+   if(e.action==='wait'){
+    u.guard=true;
+    await play(350,t=>({guard:u.id,p:pos(u),t,text:'방어 +2'}));
+   }
    if(!['attack','cut','break','wait'].includes(e.action)){
     const a=center(pos(u)),b=center(v?pos(v):e.to);
     if(u.id!==v?.id)u.facing=direction(a,b);
-    await play(special?690:410,t=>({special,cast:u.id,dir:direction(a,b),t,a,b,skill:e.action}));
+    await play(special?690:410,t=>({special,cast:u.id,dir:u.facing,t,a,b,skill:e.action}));
    }
   }else if(e.kind==='hit'||e.kind==='miss'){
    const a=center(pos(u)),b=center(e.p);
    const area=['bell','eclipse'].includes(e.id);
+   const windup=(timing[e.id]||365)*(special?1.43:1);
+   u.facing=direction(a,b);
+   const cast={special,cast:u.id,dir:u.facing,a,b,skill:moveName};
    if(area&&!bursts.has(e.id)){
     bursts.add(e.id);
     const pulse=events.filter(w=>w.id===e.id&&['hit','miss'].includes(w.kind)).map(w=>w.p);
+    cue('windup');
     await play(540,t=>({cast:u.id,dir:0,t,a,b:a,skill:'attack',pulse}));
-   }else if(!area)await play(special?650:370,t=>({special,cast:u.id,dir:direction(a,b),t,a,b,skill:moveName}));
+   }else if(!area){
+    if(enemy)cue('windup');
+    await play(windup*.6,t=>({...cast,t:t*.6}));
+   }
+   if(skip())break;
+   if(v||!area||e.dodge)battleCue(e);
+   const follow=t=>!area&&t<.5?{...cast,castT:.6+t*.8}:{};
    if(v){
-    tone(false,pref);const down=v.hp===e.amount;
-    if(special&&!enemy)await play(78,()=>({special,cast:u.id,dir:direction(a,b),a,b,t:.62,skill:moveName}));
-    await play(520,t=>({hurt:v.id,down,t,p:e.p,text:'−'+e.amount}));
+    const down=v.hp===e.amount,block=e.amount===0;
+    const range=Math.max(1,Math.hypot(b[0]-a[0],b[1]-a[1]));
+    const recoil=[(b[0]-a[0])/range,(b[1]-a[1])/range];
+    const impact=t=>({...follow(t),special,guard:block?v.id:null,hurt:block?null:v.id,down,recoil,t,p:e.p,text:block?'방어':'−'+e.amount,
+     shake:pref.quiet||block?0:(special?4:2.2)*Math.sin(36*t)*Math.max(0,1-4*t)});
+    if(!area&&!block)await play(special?72:34,()=>impact(0));
+    if(block)cue('guard');
+    if(down&&v.enemy)cue('vanish');
+    await play(down?520:390,impact);
     v.hp-=e.amount;
-   }else if(!area||e.dodge)await play(310,t=>({p:e.p,t,evade:e.dodge?Object.values(view.units).find(w=>w.hp&&pos(w)===e.p)?.id:null,text:e.dodge?'회피':'빗나감'}));
+   }else if(!area||e.dodge)await play(310,t=>({...follow(t),p:e.p,t,evade:e.dodge?Object.values(view.units).find(w=>w.hp&&pos(w)===e.p)?.id:null,text:e.dodge?'회피':'빗나감'}));
   }else if(e.kind==='heal'||e.kind==='shield'){
    if(e.kind==='heal')v.hp+=e.amount;
-   await play(460,()=>({p:e.p,text:'+'+e.amount}));
+   await play(460,t=>({guard:e.kind==='shield'?v.id:null,p:e.p,text:'+'+e.amount,t}));
   }else if(e.kind==='gate'){
    view.objective.ground=null;view.boardChanges.gate=true;
    await play(480,()=>({text:'수문 개방',p:view.gate}));
@@ -78,12 +92,15 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    view.objective.ground=null;view.objective.holder=u.id;
    await play(360,()=>({p:e.p,text:'획득'}));
   }else if(e.kind==='enemy'){
-   enemy=true;special=false;moveName='attack';flash.innerHTML='<b>적 차례</b>';await play(350);flash.innerHTML='';
+   enemy=true;special=false;moveName='attack';enemyTurn();flash.innerHTML='<b>적 차례</b>';await play(350);flash.innerHTML='';
   }else if(e.kind==='level'){
    flash.innerHTML=face(u)+'<b>레벨 상승</b><span>'+report(e)+'</span>';
    await play(1280);flash.innerHTML='';
   }else if(e.kind==='result'&&e.result==='win'){
    await play(840,t=>({victory:true,t}));
+  }else if(e.kind==='result'&&e.result==='wiped'){
+   flash.innerHTML=face({id:'neo',form:'neo_cat'})+'<b>아직 늦지 않았다.</b><span>'+(view.rewinds<5?'한 수 전으로 돌아가자.':'다시 대열을 갖춰라.')+'</span>';
+   await play(800);flash.innerHTML='';
   }else if(e.kind==='talk'){
    flash.innerHTML=face(u)+'<b>'+u.name+' · '+view.units[e.other].name+'</b><span>'+e.a+'<br>'+e.b+'</span>';
    await play(2200);flash.innerHTML='';

@@ -3,13 +3,11 @@ import {playNovel} from '../ui/novel.js';
 
 // 카페 외전 훈련용 대화다. 원작 회차와 경영 장부에 쓰지 않는다.
 const cafe=[
- ['rab','어머, 연이 씨. 오늘은 제가 전 좌석을 예약했답니다.'],
- ['yeoni_pig','진짜? 테이블 다섯 개를 다?'],
- ['luna','연이 언니, 손님들이 의자를 먹고 있어!'],
- ['rab','제가 보낸 아이들이 식성이 좀 좋죠? 문 닫는 동안에도 이자는 붙어요.'],
- ['yeoni_pig','(어쩐지 예약자 이름이 전부 ‘공복’이더라.)'],
- ['neo_cat','종이 울리면 놈들이 날뛴다. 내가 끊겠다.'],
- ['yeoni_pig','루나, 손님들 뒷문으로 부탁해. 저 녀석들은 꽃등 아래로 유인할게!']
+ ['luna','연이 언니! 저기 꽃등 밑에 달력 조각이 있어!','surprised'],
+ ['yeoni_pig','첫 손님이 다시 오기로 한 날이야. 꿀악, 저걸 왜 씹어!','surprised'],
+ ['rab','어머, 제가 보낸 아이들이 식성이 좀 좋죠?'],
+ ['neo_cat','종이 울리면 놈들이 움직인다. 편지는 내게 맡겨라.','serious'],
+ ['yeoni_pig','구기지 마, 영냥아. 내일 그 손님한테 답장 써야 돼.','smile']
 ];
 const river=[
  ['luna','방금 파란 토끼가 열쇠를 물고 강을 건넜어!'],
@@ -28,8 +26,8 @@ const hunt=[
 ];
 const eclipse=[
  ['rab','연이 씨, 제 장부 좀 봐 주세요. 내일 받을 돈이 전부 사라졌어요.'],
- ['yeoni_pig','와, 오늘 들은 얘기 중에 제일… 잠깐. 달력도 내일이 없잖아?'],
- ['neo_cat','흑월이다. 저 검은 손이 지나간 자리에선 내일이 사라진다. 이대로면 세상 전체가 지워진다.'],
+ ['yeoni_pig','와, 오늘 들은 얘기 중에 제일… 잠깐, 우리 달력처럼?','surprised'],
+ ['neo_cat','흑월이다. 저 검은 손이 지나간 자리에선 내일이 사라진다.','serious'],
  ['luna','그런데 이건 남았어. 내일 아침에 빵 한 개만 남겨 달라는 쪽지.'],
  ['yeoni_pig','이거 네 글씨잖아, 청토끼.'],
  ['rab','…건포도는 빼 달라고도 썼는데요.'],
@@ -44,7 +42,7 @@ export function encounterIntro(mode){
  keep:[['luna','경비병들이 남긴 편지야. “내일 교대하러 올게.”'],['neo_cat','잉크가 바랬군. 몇 년이나 기다린 거지?'],['yeoni_pig','교대하러 왔어. 이제 우리가 성문을 맡을게.']]
  }[mode];
  const scenes={garden:'world-v2',hill:'tutorial-farm',marsh:'tutorial-trail',mine:'armory',hunt:'tutorial-hunt',keep:'tutorial-branches'};
- const beats=script.map(([s,t])=>({s,t,...(s==='neo_cat'||s==='yeoni_pig'?{l:s+':normal'}:{r:s+':normal'}),bg:mode==='garden'?'cafe_room':'river_night'}));
+ const beats=script.map(([s,t,mood='normal'])=>({s,t,...(s==='neo_cat'||s==='yeoni_pig'?{l:s+':'+mood}:{r:s+':'+mood}),bg:mode==='garden'?'cafe_room':'river_night'}));
  const lab=document.getElementById('lab');lab.inert=true;
  const done=()=>{lab.inert=false;document.getElementById('board').focus({preventScroll:true})};
  playNovel(beats,{duo:true,onEnd:done,onCancel:done});

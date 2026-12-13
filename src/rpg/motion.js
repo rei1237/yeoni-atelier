@@ -1,25 +1,49 @@
 import {drawFoe,foePose} from './foes.js';
 import {imageFor} from '../render/assets.js';
-// 원화는 손대지 않고 전투에 들어올 때 필요한 시트만 메모리에 굽는다.
-// 128px 셀 8열, 공격·피격·소멸·보행·대기 순으로 각 4방향(앞·좌·우·뒤).
+// 공격·피격·소멸·보행·대기 순으로 각 4방향(앞·좌·우·뒤).
+// 플레이 중엔 사용한 행만 굽는다. 검수용 전신 시트는 캐시하지 않는다.
 const cache=new Map();
 export const frameSize=128;
+export const motionBytes=()=>[...cache.values()].reduce((total,row)=>total+row.width*row.height*4,0);
+export function motionRow(u,row){
+ const key=u.form+':'+row;
+ if(cache.has(key)){
+  const data=cache.get(key);
+  cache.delete(key);cache.set(key,data);return data;
+ }
+ const data=makeRow(u,row,row>=16?1:row>=12?4:8);
+ if(!data)return null;
+ cache.set(key,data);
+ while(motionBytes()>12*1024*1024){
+  const oldest=cache.keys().next().value;
+  cache.get(oldest).width=0;cache.delete(oldest);
+ }
+ return data;
+}
 export function sheet(u){
- if(cache.has(u.form))return cache.get(u.form);
+ const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=2560;
+ const c=atlas.getContext('2d');
+ for(let row=0;row<20;row++){
+  const strip=makeRow(u,row,8);if(!strip)return null;
+  c.drawImage(strip,0,row*frameSize);strip.width=0;
+ }
+ return atlas;
+}
+function makeRow(u,row,columns){
  const src=imageFor((u.enemy?'enemies/':'actors/')+u.form);
  if(!src)return null;
  const atlas=document.createElement('canvas');
- atlas.width=1024;atlas.height=2560;
+ atlas.width=frameSize*columns;atlas.height=frameSize;
  const c=atlas.getContext('2d');
  c.scale(.8,.8);
- for(let row=0;row<20;row++)for(let i=0;i<8;i++){
+ for(let i=0;i<columns;i++){
   const attack=row<4,down=row>=8&&row<12,hurt=row>=4&&row<8,walk=row>=12&&row<16,dir=row%4,t=i/7;
   const neo=attack&&u.id==='neo'&&imageFor('actors/neo_cat_attack');
   const img=neo||src,w=img.width/4,h=img.height/(u.enemy?3:4);
   const sy=u.enemy?(attack&&u.id!=='bell'?2:walk?1:0):dir;
   const sx=attack?Math.floor(i/2):walk?i%4:!hurt&&!down&&u.enemy?Math.floor(i/2):0;
   const scale=neo?1:.99;
-  c.save();c.translate(i*160,row*160);c.beginPath();c.rect(0,0,160,160);c.clip();
+  c.save();c.translate(i*160,0);c.beginPath();c.rect(0,0,160,160);c.clip();
   c.save();c.translate(80,139);
   const drawn=u.enemy&&(dir!==0||down||u.form==='blue_rabbit');
   if(drawn){
@@ -39,6 +63,14 @@ export function sheet(u){
    c.drawImage(img,sx*w,sy*h,w,h,-dw/2,-dh+6,dw,dh);
   }
   c.restore();
+  if(u.enemy){
+   // 기존 정면 일러스트와 측면·후면의 광원, 바닥 반사광을 맞춘다.
+   const light=c.createLinearGradient(34,12,114,147);
+   light.addColorStop(0,'#fff1d896');light.addColorStop(.42,'#dcd8ff08');
+   light.addColorStop(.8,'#3a184959');light.addColorStop(1,'#f19cba80');
+   c.globalCompositeOperation='source-atop';c.fillStyle=light;c.fillRect(0,0,160,160);
+   c.globalCompositeOperation='source-over';
+  }
   if(attack&&u.id!=='neo'&&i>0&&i<7){
    // 방향에 맞춰 꽃매듭·별가루·먹빛 궤적을 시트에 합친다.
    c.save();c.translate(80,83);
@@ -90,5 +122,5 @@ export function sheet(u){
   }
   c.restore();
  }
- cache.set(u.form,atlas);return atlas;
+ return atlas;
 }

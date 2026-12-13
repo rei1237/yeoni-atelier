@@ -1,0 +1,68 @@
+/* 전장 띠는 전술 지도 밖에 두고 안내를 닫으면 그만큼 캔버스에 돌려준다. */
+#lab.battle #coach:not([hidden]){
+ display:flex;align-items:center;gap:10px;grid-column:1/-1;justify-content:center;
+ font:600 clamp(14px,1.2vw,18px)/1.4 var(--body);
+ background:#172a3e;color:#fff8e6;border-block:1px solid #ccac6b;
+ padding:0 8px;letter-spacing:-.025em;
+}
+#coach b{font-family:var(--display);color:#ffda93;margin-right:6px}
+#coach img{width:49px;height:48px;object-fit:cover;object-position:50% 30%}
+#lab.battle #coach button{background:transparent;padding:2px 8px;border-left:1px solid #d3ae6c80;
+ border-radius:0;font-size:14px;color:#ffe0ad;flex:none}
+#lab.battle :is(#opts,#party) button.next-step{
+ box-shadow:inset 0 0 0 2px #b77b2f,inset 0 0 0 4px #fbe6b3;
+}
+#lab.battle #party button.next-step{background-color:#feecc8;color:#662f42}
+#lab.battle #opts button.next-step.primary{clip-path:none}
+#lab.battle #opts button:focus-visible,#lab.battle #party button:focus-visible{outline:3px solid #ff9900;outline-offset:-3px}
+#lab.battle #board{-webkit-touch-callout:none;user-select:none}
+#lab.battle .lens button{min-height:44px}
+#lab.battle #mini{min-width:132px}
+#lab.battle section{padding-bottom:max(7px,env(safe-area-inset-bottom))}
+#lab.battle header{padding-top:max(4px,env(safe-area-inset-top))}
+#lab.battle .lens{right:max(5px,env(safe-area-inset-right))}
+@media(orientation:portrait),(max-width:680px){
+ #lab.battle #coach:not([hidden]){gap:4px;padding-inline:3px;font-size:14px}
+ #lab.battle #coach img{width:35px;height:43px}
+ #lab.battle #coach span{flex:1}
+ #lab.battle #coach button{font-size:13px;padding-inline:5px}
+ #lab.battle #mini{min-width:0;width:72px}
+ #lab.battle .lens{padding:2px}
+ #lab.battle .lens div{position:absolute;right:0;top:100%;background:#152739e3}
+ #lab.battle .lens button{min-width:44px}
+ #lab.battle #opts:has(button:nth-child(5)){display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ #lab.battle #opts:has(button:nth-child(5)) button{padding-inline:2px;min-width:0;font-size:14px}
+ #lab.battle #opts:has(button:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(orientation:portrait) and (max-height:670px){
+ #lab.battle #coach img{display:none}
+ #lab.battle #party .badge{width:32px;height:32px}
+ #lab.battle #party button{gap:1px;font-size:14px}
+ #lab.battle #hint{line-height:1.25}
+ #lab.battle #opts button{gap:1px;font-size:14px}
+ #lab.battle #opts :is(.gem,.glyph){height:16px}
+ #lab.battle .lens #mini{width:55px}
+ #lab.battle #wings aside div{line-height:1.23;padding:4px 6px}
+ #lab.battle #wings aside :is(.face,.foe){height:10vh;width:10vh}
+ #lab.battle #coach:not([hidden]){font-size:13px;line-height:1.23}
+}
+#lab.battle #coach span{text-wrap:balance}
+#lab.battle .lens{min-width:0}
+#lab.battle #lensToggle{display:none}
+@media(orientation:portrait),(max-width:680px),(max-height:540px){
+ #lab.battle #lensToggle{display:inline-flex;min-width:44px}
+ #lab.battle .lens.folded{background:transparent;border:0;padding:0;box-shadow:none}
+ #lab.battle .lens.folded #mini,#lab.battle .lens.folded div{display:none}
+ #lab.battle .lens.folded #lensToggle{background:#142639db}
+ #lab.battle .lens:not(.folded) #lensToggle{position:absolute;right:100%;top:-1px;background:#142639db}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #lab.battle #party{left:max(4px,env(safe-area-inset-left))}
+ #lab.battle #coach:not([hidden]){font-size:14px}
+ #lab.battle #coach img{height:42px}
+ #lab.battle #mini{min-width:0;width:84px}
+ #lab.battle .lens div{margin-left:-48px;background:#152739e3}
+ #lab.battle #party button{min-height:44px}
+ #lab.battle #opts button{font-size:14px}
+ #lab.battle.dueling #wings aside :is(.face,.foe){height:20vh;width:20vh}
+}
