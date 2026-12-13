@@ -265,7 +265,7 @@ function report(e){
   case 'xp':return w.name+' +'+e.amount+' EXP';
   case 'level':return w.name+' Lv.'+e.level+'<br>'+statNames.map((k,i)=>e.after[i]>e.before[i]?'<em>'+k+' '+e.before[i]+' → '+e.after[i]+'</em>':'').filter(Boolean).join(' · ')+'<br>'+(e.level>=3?'습득 · ':'Lv.3 예정 · ')+passive[w.id];
   case 'hit':case 'heal':case 'shield':return w.name+' → '+target+' '+(e.kind==='hit'?'−':e.kind==='shield'?'보호막 ':'+')+e.amount;
-  case 'miss':return w.name+' '+e.p+' 빗나감';
+  case 'miss':return w.name+' '+e.p+(e.dodge?' · 수풀 회피':' 빗나감');
   case 'gate':return w.name+' · 수문 개방';
   case 'take':case 'drop':return w.name+' · 열쇠 '+(e.kind==='drop'?'낙하':'획득');
   case 'move':return w.name+' '+e.path.join(' → ');

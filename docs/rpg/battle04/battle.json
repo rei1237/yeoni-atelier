@@ -1,0 +1,53 @@
+{
+  "measurements": [
+    {
+      "width": 390,
+      "height": 844,
+      "cold": 262144,
+      "warm": 1900544
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "cold": 196608,
+      "warm": 1835008
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "cold": 131072,
+      "warm": 1769472
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "cold": 196608,
+      "warm": 1835008
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "cold": 262144,
+      "warm": 1900544
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "cold": 262144,
+      "warm": 1900544
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "cold": 262144,
+      "warm": 1900544
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "cold": 196608,
+      "warm": 1900544
+    }
+  ],
+  "failures": []
+}
