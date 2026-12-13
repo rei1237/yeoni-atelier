@@ -1,0 +1,88 @@
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {createGame} from '../../src/game/state.js';
+import {serialize,deserialize,SAVE_KEYS} from '../../src/core/save.js';
+import {GUIDES} from '../../src/ui/tutorials.js';
+import {dispatch} from '../../src/game/engine.js';
+import {pendingStory} from '../../src/game/calendar.js';
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
+const origin=process.env.ATELIER_ORIGIN||'http://127.0.0.1:5281', dir=process.env.ATELIER_QA_DIR||'tmp/art04';
+await mkdir(dir,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
+const errors=[],results=[];
+const state=createGame({dev:true,seed:613});
+state.ledger.story.prologue=true;
+state.tutorials=Object.fromEntries(Object.keys(GUIDES).map(id=>[id,true]));
+state.day=12;state.stats.shiftsCompleted=2;
+for(let i=0;i<30&&pendingStory(state);i++)dispatch(state,{type:'story.seen',id:pendingStory(state)});
+const fixture=serialize(deserialize(serialize(state)).state);
+async function sample(width,height){
+ let p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000,reducedMotion:'reduce'});
+ p.setDefaultTimeout(9000);
+ p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(origin+'/lab.html?dev=1&stage=title');
+ const shot=async name=>{
+  await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})))});
+  await p.screenshot({path:dir+'/'+width+'-'+name+'.png'});
+ };
+ if(width===1366){
+  const data=await p.evaluate(async()=>{
+   const {sheet}=await import('/src/rpg/motion.js'),{loadAssetImages}=await import('/src/render/assets.js');
+   const {spawnUnits}=await import('/src/rpg/board.js');
+   const {bell,left,bat,hand}=spawnUnits(true);
+   const units=[left,bat,hand,bell,spawnUnits(false,true).eclipse,spawnUnits().right];
+   await loadAssetImages(undefined,{keys:[...units.map(u=>'enemies/'+u.form),'actors/cheongtokki']});
+   const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+   canvas.width=1280;canvas.height=768;
+   c.fillStyle='#b5c5cb';c.fillRect(0,0,1280,768);
+   units.forEach((u,y)=>{
+    const atlas=sheet(u);
+    const ac=atlas.getContext('2d');
+    const sample=(row,i)=>ac.getImageData(i*128,row*128,128,128).data;
+    const visible=data=>data.some((v,j)=>j%4===3&&v>10);
+    for(let row=0;row<20;row++){
+     const start=sample(row,0),mid=sample(row,3);
+     if(!visible(start)||!visible(mid))throw Error(u.form+' 비어 있는 동작 '+row);
+     if(row>=8&&row<12&&visible(sample(row,7)))throw Error(u.form+' 소멸 잔상');
+     if(row<16&&start.every((v,j)=>v===mid[j]))throw Error(u.form+' 동작 정지 '+row);
+    }
+    for(const [x,[row,i]] of [[16,0],[17,0],[18,0],[19,0],[13,1],[3,4],[2,4],[5,2],[9,3],[11,5]].entries())
+     c.drawImage(atlas,i*128,row*128,128,128,x*128,y*128,128,128);
+   });
+   return canvas.toDataURL().split(',')[1];
+  });
+  await writeFile(dir+'/poses.png',Buffer.from(data,'base64'));
+ }
+ if(process.argv.includes('--poses')){await p.close();return}
+ for(const [id,sel] of Object.entries({performance:'[data-rhythm="start"]',defense:'[data-tac="prepare"]',hunt:'.hunt-home',farm:'.farm-playfield',fortune:'.fortune-cover',host:'.staffing-list',home:'.cafe-commandbar'})){
+  await p.close();
+  p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000,reducedMotion:'reduce'});
+  p.setDefaultTimeout(12000);
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.addInitScript(({key,fixture})=>localStorage.setItem(key,fixture),{key:SAVE_KEYS.dev,fixture});
+  await p.goto(origin+'/?dev=1&visit='+id);
+  await p.locator('#boot-screen').waitFor({state:'hidden'});
+  await p.locator(sel).first().waitFor();
+  await shot(id);
+  results.push([width,id,await p.evaluate(()=>[document.documentElement.scrollWidth,...[...document.querySelectorAll('.expedition-link,[data-rhythm=start],[data-tac=prepare]')].map(el=>[el.innerText,...['x','y','width','height'].map(k=>Math.round(el.getBoundingClientRect()[k]))])])]);
+  if(id==='performance'){
+   await p.locator('[data-level]').last().tap();
+   await p.locator('[data-song]').last().tap();
+   await shot('track');
+  }else if(id==='defense'){
+   await p.locator(sel).tap();
+   await p.locator('[data-tac=launch]').waitFor();
+   await shot('deploy');
+  }
+ }
+ await p.close();
+}
+try{
+ const cases=process.argv.includes('--poses')?[[1366,768]]:[[1366,768],[844,390],[360,740],[390,844],[430,932],[1920,1080]];
+ while(cases.length)await Promise.all(cases.splice(0,2).map(args=>sample(...args)));
+ assert.deepEqual(errors,[]);
+}finally{
+ await writeFile(dir+'/layout.json',JSON.stringify({results,errors},null,1));
+ await browser.close();
+}

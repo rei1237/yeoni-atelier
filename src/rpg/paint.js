@@ -118,11 +118,13 @@ export function draw(canvas,s,ui,fx={}){
   const moving=fx.move===u.id, [x,y]=moving?fx.point:center(pos(u));
   const img=imageFor((u.enemy?'enemies/':'actors/')+u.form);
   c.save();c.translate(x,y);
+  if(fx.down&&fx.hurt===u.id)c.globalAlpha=1-fx.t;
   c.lineWidth=4;c.strokeStyle=u.enemy?'#ff8284':'#92fcfb';c.beginPath();c.ellipse(0,27,43,14,0,0,7);c.stroke();c.fillStyle='#09172caf';c.beginPath();c.ellipse(0,28,39,12,0,0,7);c.fill();
   if(u.id==='eclipse'){
    c.shadowColor='#bd6aff';c.shadowBlur=22;c.strokeStyle='#f1c0ff';c.lineWidth=2;
    c.beginPath();c.arc(0,-8,51,0,7);c.stroke();c.scale(1.19,1.19);
   }
+  c.globalAlpha=1;
   c.shadowColor=u.enemy?'#ef647d':'#b5fff1';c.shadowBlur=8;
   if(u.acted&&!moving)c.globalAlpha=.68;
   if(ui.preview&&u.id===ui.id&&ui.preview.p!==pos(u))c.globalAlpha=.32;
@@ -148,10 +150,7 @@ export function draw(canvas,s,ui,fx={}){
    }
   }else if(img){
    const dir=moving?fx.dir:u.facing;
-   if(u.form==='blue_rabbit'&&imageFor('actors/cheongtokki')){
-    const rabbit=imageFor('actors/cheongtokki'),n=rabbit.width/4;
-    c.drawImage(rabbit,(moving?fx.frame:0)*n,dir*n,n,n,-51,-60,102,102);
-   }else if(moving||u.enemy){
+   if(moving||u.enemy){
     c.drawImage(sheet(u),moving?fx.frame*128:0,((moving?12:16)+dir)*128,128,128,-65,-75,130,130);
    }else{
     const frame=img.width/4;
@@ -159,6 +158,7 @@ export function draw(canvas,s,ui,fx={}){
    }
   }else{c.restore();label(u.name,x,y);continue}
   c.restore();
+  if(fx.down&&fx.hurt===u.id)continue;
   c.fillStyle='#0d1931';c.fillRect(x-38,y+33,76,12);
   c.fillStyle=u.enemy?'#ff8f89':'#85efc7';c.fillRect(x-35,y+36,70*u.hp/u.maxHp,6);
   if(s.objective.holder===u.id)label('열쇠',x-23,y-28,'#ffd785',20);
