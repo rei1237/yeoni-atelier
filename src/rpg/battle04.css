@@ -47,6 +47,32 @@
  #lab.battle #coach:not([hidden]){font-size:13px;line-height:1.23}
 }
 #lab.battle #coach span{text-wrap:balance}
+#lab.battle #modal:has(.outcome){padding:0;max-height:94dvh;overscroll-behavior:contain}
+#modal .outcome h2{font-size:clamp(18px,3vw,24px)}
+#modal .epilogue,#modal .growth-list,#modal .prize{margin:12px clamp(12px,3vw,24px);line-height:1.55}
+#modal .epilogue{font-family:var(--display);font-weight:600}
+#modal .prize{color:var(--rose);font-weight:700}
+#modal .growth{display:grid;grid-template-columns:auto 1fr auto 13px;align-items:center;gap:8px;min-height:62px}
+#modal .growth-list>:is(details,div){border-block-end:1px solid var(--line)}
+#modal .growth-list p{font-size:15px;background:#f3e5cf;padding:8px;color:#432e38}
+#modal .growth-list em{font-style:normal}
+#modal summary.growth{cursor:pointer}
+#modal summary.growth:after{content:'⌄';color:var(--rose);font-size:18px}
+#modal details[open] summary.growth:after{transform:rotate(180deg)}
+#modal .growth .badge{margin:0}
+#modal .growth b{font-size:14px;color:#1a6260}
+#modal .xp{display:block;background:#d9ceba;height:6px}
+#modal .xp i{display:block;background:#287b70;height:100%}
+#lab.battle #modal .prize+footer{position:sticky;bottom:0;padding:8px 10px;background:#faeed8;border-top:1px solid var(--line);margin:0}
+#lab.battle #modal .prize+footer :is(a,button){flex:auto;padding-inline:12px}
+@media(max-width:440px){
+ #modal .growth{gap:5px;line-height:1.25}
+ #modal .growth small{font-size:12px}
+ #modal .growth .badge{width:34px;height:38px}
+ #modal .growth .xp{margin-top:4px}
+ #lab.battle #modal .prize+footer :is(a,button){padding-inline:6px;font-size:14px}
+ #lab.battle #modal .prize+footer a.primary{width:100%}
+}
 #lab.battle .lens{min-width:0}
 #lab.battle #lensToggle{display:none}
 @media(orientation:portrait),(max-width:680px),(max-height:540px){
@@ -57,6 +83,11 @@
  #lab.battle .lens:not(.folded) #lensToggle{position:absolute;right:100%;top:-1px;background:#142639db}
 }
 @media(orientation:landscape) and (max-height:540px){
+ #lab.battle #modal:has(.outcome){width:min(94vw,770px)}
+ #modal .outcome{padding:8px 14px}
+ #modal .epilogue,#modal .growth-list,#modal .prize{margin:5px 14px;font-size:15px}
+ #modal .growth{min-height:46px}
+ #modal .growth .badge{width:35px;height:35px}
  #lab.battle #party{left:max(4px,env(safe-area-inset-left))}
  #lab.battle #coach:not([hidden]){font-size:14px}
  #lab.battle #coach img{height:42px}

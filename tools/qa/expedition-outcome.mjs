@@ -18,7 +18,9 @@ try{
  await p.locator('[data-nv=end]').click();
  for(let i=0;i<10;i++){await click('end');await click('do:end')}
  assert.match(await p.locator('dialog').innerText(),/패배/);await shot(p,'defeat');
- await p.locator('dialog [data-op=retry]').click();await p.locator('[data-nv=end]').click();
+ await p.locator('dialog [data-op=retry]').click();
+ assert.equal(await p.locator('#novel').isVisible(),false);
+ await click('menu');await click('intro');await p.locator('[data-nv=end]').click();
  assert.match(await p.locator('#turn').innerText(),/1 턴/);
  await p.locator('header a').click();
  for(let i=0;i<4;i++){

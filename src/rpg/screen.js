@@ -272,17 +272,25 @@ function report(e){
   default:return '';
  }
 }
+function growthRow(id){
+ const u=s.units[id],levels=s.levels.filter(e=>e.id===id);
+ const head=badge(u)+'<span><strong>'+u.name+'　Lv.'+u.level+'</strong> <small>활동 +'+u.activity+'</small>'+
+  '<span class="xp"><i style="width:'+u.xp+'%"></i></span></span><b>EXP '+u.xp+'</b>';
+ if(!levels.length)return '<div class="growth">'+head+'</div>';
+ return '<details><summary class="growth">'+head+'</summary>'+
+  levels.map(e=>'<p>'+report(e)+'</p>').join('')+'</details>';
+}
 function result(){
  const won=s.result==='win';
  const fresh=group.filter(id=>!s.initialProfile?.[id]?.rewardIds.includes([s.profileId,s.mapId,'first',id].join('/')));
  const reward=fresh.length?fresh.map(id=>s.units[id].name).join(' · ')+' 첫 승리 경험치 +65':'첫 승리 보상 수령 완료';
  const ending={garden:'울타리에 파란 리본이 걸렸다. 매듭 안쪽엔 나루터까지 가는 뱃표가 두 장 있었다.',river:'수문 아래서 건진 승선 명부. 어제와 오늘 다음 칸에는 검은 발자국만 남았다.',hunt:'윤달이 비석에 내일 날짜를 새겼다. 마지막 획이 사라지기 전에, 영냥이가 그 위에 발을 얹었다.',eclipse:'새벽 여섯 시. 루나가 오븐을 열었다. 지워졌던 달력에 오늘이 돌아왔다.',hill:'박쥐들이 물어간 꽃잎을 모으니 나루의 물길이 그려졌다.',marsh:'갈대밭에서 바퀴 자국이 다시 이어진다. 이번엔 산으로 향한다.',mine:'마지막 등불 속에서 손톱만 한 검은 달이 굴러 나왔다.',keep:'성문 너머로 달이 보였다. 하늘이 아닌 우물 바닥에.'};
- pop('<div class="outcome '+(won?'victory':'retreat')+'">'+glyph(won?'flag':'moon')+'<h2>'+title+' · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2></div><p>'+difficulties[s.difficulty]+' · '+s.round+'턴</p><p>'+(won?ending[mode]:'다른 배치로 다시 도전해 보세요.')+'</p>'+
- group.map(id=>{
-  const u=s.units[id];return '<article>'+badge(u)+u.name+' Lv.'+u.level+' · EXP '+u.xp+' · 활동 +'+u.activity+
-  s.levels.filter(e=>e.id===id).map(e=>'<p>'+report(e)+'</p>').join('')+'</article>';
- }).join('')+'<p>'+(won?reward:'이번 전투의 성장은 저장되지 않아요.')+'</p>',
- (canRewind(s)?btn('rewind','↶ 되감기 '+(5-s.rewinds)):'')+btn('retry','재도전')+
+ const next=canRewind(s)?'직전의 한 수를 되돌리거나 같은 배치로 다시 도전할 수 있어요.':'부대를 다시 꾸리려면 원정 지도로 돌아가세요.';
+ pop('<div class="outcome '+(won?'victory':'retreat')+'">'+glyph(won?'flag':'moon')+'<h2>'+title+' · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2></div>'+
+ '<p class="epilogue"><b>'+difficulties[s.difficulty]+' · '+s.round+'턴</b>　'+(won?ending[mode]:next)+'</p>'+
+ '<div class="growth-list">'+group.map(growthRow).join('')+'</div>'+
+ '<p class="prize">'+(won?reward:'이번 전투의 성장은 저장되지 않아요.')+'</p>',
+ (canRewind(s)?btn('rewind','되감기 '+(5-s.rewinds)):'')+btn('retry','재도전')+
  '<a href="'+world+'">원정 지도</a>'+(won?'<a class="primary" href="./?dev=1&visit=home&story=return">카페로 귀환하기</a>':''));
 }
 function panel(op){
@@ -308,10 +316,17 @@ async function send(cmd){
  if(cmd.type==='retry')cmd.prep=s.prep;
  const old=s,r=dispatch(s,{...cmd,revision:s.revision});
  if(!r.ok){cue('bad');return}
+ // 보관하지 못한 승리나 보상은 화면에서도 확정하지 않는다.
+ try{save(r.state)}catch(e){
+  cue('bad');
+  return pop('<h2>원정 기록을 저장하지 못했어요.</h2><p>'+e.message+'</p><p>마지막에 저장한 수까지 남아 있어요.</p>',
+   btn('close','닫기')+btn('reload','기록 다시 열기','primary'));
+ }
  busy=true;skip=false;modal.close();resetUI();s=r.state;
- try{save(s)}catch(e){$('notice').textContent=e.message}
  if(coaching&&(s.result||r.events.some(e=>e.kind==='enemy')))stopLesson();
  $('coach').hidden=true;
+ const pausedControls=[...lab.querySelectorAll('header button:enabled,.lens button:enabled')];
+ for(const b of pausedControls)b.disabled=true;
  $('wings').innerHTML='';lab.classList.remove('dueling');
  $('opts').innerHTML=btn('skip','연출 건너뛰기','primary');
  $('party').querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -324,10 +339,11 @@ async function send(cmd){
    enemyTurn:()=>{$('clock').textContent='적 차례 · '+units(s).filter(w=>w.enemy).length+'명 남음'}
   });
  }finally{
+  for(const b of pausedControls)b.disabled=false;
   scoreScene(mode,s.result);
   busy=false;$('flash').innerHTML='';render();
   if(s.result)result();
-  else if(cmd.type==='retry'){home();render();encounterIntro(mode)}
+  else if(cmd.type==='retry'){home();render();canvas.focus({preventScroll:true})}
   else if(s.pendingLink||ui.cursor)canvas.focus({preventScroll:true});
  }
 }
@@ -335,6 +351,7 @@ function handle(op){
  if(op==='skip'){skip=true;return}
  if(busy)return;
  const [k,arg]=op.split(':');
+ if(k==='reload')return location.reload();
  if(k==='lens'){
   const folded=lab.querySelector('.lens').classList.toggle('folded');
   $('lensToggle').setAttribute('aria-expanded',String(!folded));return;
@@ -441,4 +458,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)skip=true;e
 modal.addEventListener('close',scheduleFlow);
 home();resetUI();render();
 if(s.result)result();
-else if(!s.commandLog.length)encounterIntro(mode);
+else if(!s.commandLog.length){
+ const seen=key+'.intro.'+mode;
+ if(localStorage.getItem(seen)!=='1')encounterIntro(mode,()=>{
+  try{localStorage.setItem(seen,'1')}catch{}
+ });
+}
