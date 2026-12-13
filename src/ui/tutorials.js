@@ -86,8 +86,8 @@ export function tutorialSheet(ui) {
    <div class="visit-instruction" aria-live="polite">
     <small>아틀리에 수첩　${step+1} / ${g.steps.length}</small>
     <p data-key="page-${step}">${esc(lines[step])}</p>
-    <footer>${step?btn({action:'guide.back',label:'이전'}):''}
-    ${btn({action:'guide.next',cls:'primary',label:step<g.steps.length-1?'다음':id==='opening'?'영업 시작하기':id==='restock'?'배달 열기':'직접 해보기'})}</footer>
+    <footer>${btn({action:'guide.next',cls:'primary',label:step<g.steps.length-1?'다음':id==='opening'?'영업 시작하기':id==='restock'?'배달 열기':'직접 해보기'})}
+    ${step?btn({action:'guide.back',label:'이전'}):''}</footer>
    </div>
   </section>`;
  }

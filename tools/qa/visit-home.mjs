@@ -45,7 +45,11 @@ async function check(id,width,height){
   await p.locator('#boot-screen').waitFor({state:'hidden'});
   if(id==='guide'){
    await p.locator('.visit-guide').waitFor();await shot('guide');
-   await tap(act('guide.next'));await tap(act('guide.next'));
+   // 페이지를 넘길 때 이전 버튼이 생겨도 Enter의 대상이 달라지면 안 된다.
+   await p.keyboard.press('Enter');
+   assert.equal(await p.evaluate(()=>document.activeElement.dataset.action),'guide.next');
+   assert.ok((await p.locator('.visit-instruction small').innerText()).includes('2 / 2'));
+   await p.keyboard.press('Enter');
    await tap('.cafe-opening '+act('shift.start'));await shot('opening');
    for(let i=0;i<3;i++)await tap(act('guide.next'));
    await p.locator('.visit-order '+act('order.quick')).waitFor({timeout:30000});

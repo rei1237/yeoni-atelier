@@ -196,7 +196,7 @@ body.expedition-visit[data-mode] #sheet{
 .expedition-visit #sheet .visit-guide img{image-rendering:auto}
 .expedition-visit #sheet .visit-instruction small{font:700 13px var(--body);color:var(--visit-red)}
 .expedition-visit #sheet .visit-instruction p{font:700 16px/1.7 var(--display);word-break:keep-all;min-height:5.1em}
-.expedition-visit #sheet .visit-guide footer{display:flex;justify-content:end;gap:8px}
+.expedition-visit #sheet .visit-guide footer{display:flex;flex-direction:row-reverse;gap:8px}
 .expedition-visit #sheet .visit-guide footer button{padding-inline:20px}
 .expedition-visit #sheet .visit-guide footer .primary{flex:1}
 .expedition-visit #sheet .visit-mystery{display:grid;place-content:center;min-height:72px;color:#a98e68;font:700 44px var(--display)}
