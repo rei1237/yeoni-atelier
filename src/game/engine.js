@@ -219,7 +219,11 @@ function normalize(r) {
   return out;
 }
 
+// 독립 개발 전장은 진입 시에만 규칙을 등록한다. 경영 저장에는 등록할 수 없다.
+let labStep;
+export function registerLab(step) { labStep = step; }
 export function dispatch(state, cmd) {
+  if (state?.mapId === 'LAB-01' && state.profileId === 'dev-lab' && labStep) return labStep(state, cmd);
   const { result, events } = withEvents(() => normalize(route(state, cmd)));
   return { ...result, events };
 }

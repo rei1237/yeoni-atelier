@@ -10,3 +10,6 @@ Kit (1) / Yeoni-RPG-V3.md 기준 sourceHash 7b686d55d4f60c191050421464386e1bcd7b
 - npm start의 5280 격리 포트가 외부에서 응답하지 않아 동일한 tools/serve.mjs를 5281에서 실행. PowerShell에서 $env:PORT='5281' 후 npm start. http://127.0.0.1:5281/lab.html?dev=1
 
 - tools/qa/lab-cafe.mjs --before 및 변경 후 실행. 일반·개발 카페/농장/사냥 진입, 일반 LAB 요청 0, 개발 3회 왕복과 저장 원문 동일, 593개 재통과. 최초 농장 바로가기 선택자 실패는 실제 섬 경유로 수정. LAB 빈 셸의 404는 favicon 확인 예정. 다음 01.
+
+## 01 · 75693a9 이후
+- src/game/engine.js 개발 명령 라우팅, src/rpg의 board·battle·intents·growth·actions, tests/rpg.test.mjs. LAB 규칙 v1. 등록된 전용 상태 → 복사본 검증 → 아군 → 연계 → 적 → 지형 → 다음 라운드. 저장은 시드·초기 프로필·revision·명령만 재생. 전원 대기 패배·불법 입력·경로 재생 3개 및 npm test 통과. 다음 02에서 기술과 실전 재생 검증. 화면은 03.

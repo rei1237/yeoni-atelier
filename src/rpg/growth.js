@@ -1,0 +1,62 @@
+import {randInt} from '../core/rng.js';
+import {actors,allies} from './board.js';
+export const stats=['maxHp','atk','def','skill','speed','luck'];
+export const statNames=['체력','공격','방어','기량','속도','행운'];
+export const passive={yeoni:'첫 개통 때 인접 동료 방어 +1',neo:'끊기 후 한 칸 이동',luna:'첫 회복량 +2'};
+export function initGrowth(s){
+ s.initialProfile=structuredClone(s.profile);s.ledger={};s.levels=[];
+ for(const u of allies(s)){
+  const row=s.profile?.[u.id]||{actorId:u.id,form:u.form,growthSeed:s.seed,growthIndex:0,
+   level:1,xp:0,statGains:Array(6).fill(0),growthCounters:Array(6).fill(0),learnedPassives:[],rewardIds:[]};
+  Object.assign(u,structuredClone(row),{bonus:[],activity:0,roundXP:{},usedHeal:false});
+  stats.forEach((k,i)=>u[k]+=u.statGains[i]);u.hp=u.maxHp;
+ }
+}
+function draw(u,i){
+ let seed=u.growthSeed;
+ for(const ch of [u.actorId,u.level,stats[i]].join('/'))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
+ return randInt({seed},0,99);
+}
+export function gain(s,u,xp,events){
+ if(u.level>=30||!xp)return;
+ u.xp+=xp;
+ events.push({kind:'xp',id:u.id,amount:xp});
+ while(u.xp>=100&&u.level<30){
+  u.xp-=100;u.level++;u.growthIndex++;
+  const rates=actors[u.id][11],before=stats.map(k=>u[k]);
+  const hits=rates.map((rate,i)=>draw(u,i)<rate||u.bonus.includes(i));
+  if(!hits.some(Boolean))hits[rates.indexOf(Math.max(...rates))]=true;
+  u.bonus=[];
+  hits.forEach((hit,i)=>{
+   if(hit){
+    const n=i?1:2;
+    u.growthCounters[i]++;u.statGains[i]+=n;u[stats[i]]+=n;
+    if(!i&&u.hp)u.hp+=n;
+   }
+   if(u.growthIndex%5===0&&u.growthIndex*rates[i]-100*u.growthCounters[i]>200)u.bonus.push(i);
+  });
+  if(u.level===3)u.learnedPassives.push(passive[u.id]);
+  const level={kind:'level',id:u.id,level:u.level,before,after:stats.map(k=>u[k])};
+  s.levels.push(level);events.push(level);
+ }
+ if(u.level===30)u.xp=0;
+}
+export function activity(s,u,base,kill,events){
+ if(s.objective.holder===u.id&&!s.ledger['hour/'+u.id]){
+  s.ledger['hour/'+u.id]=true;base=Math.max(18,base);
+ }
+ const prev=u.roundXP[s.round]||0;
+ const xp=Math.min(30-prev,75-u.activity,Math.floor((base+(kill?10:0))*(u.level+2<= (s.recommended||1)?1.5:1)));
+ u.activity+=xp;u.roundXP[s.round]=prev+xp;gain(s,u,xp,events);
+}
+export function settle(s,events){
+ if(s.result!=='win')return;
+ s.profile=structuredClone(s.profile||{});
+ for(const u of Object.values(s.units).filter(v=>!v.enemy)){
+  const key=[s.profileId,s.mapId,'first',u.id].join('/');
+  if(u.rewardIds.includes(key))continue;
+  u.rewardIds.push(key);gain(s,u,65,events);
+  const fields=['actorId','form','growthSeed','growthIndex','level','xp','statGains','growthCounters','learnedPassives','rewardIds'];
+  s.profile[u.id]=Object.fromEntries(fields.map(k=>[k,structuredClone(u[k])]));
+ }
+}

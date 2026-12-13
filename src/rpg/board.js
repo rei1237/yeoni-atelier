@@ -1,0 +1,66 @@
+// LAB-01 전용 TEMP. 행·열 좌표는 내부에서 0부터 센다.
+export const actors = {
+ yeoni:['연이','yeoni_pig','D8',18,6,2,3,2,7,6,8,[75,45,35,65,45,65],'연화결'],
+ neo:['영냥이','neo_cat','C8',15,8,1,4,1,9,9,5,[60,65,25,70,65,35],'달빛 한 줄'],
+ luna:['루나','luna','E8',14,4,1,3,2,6,6,10,[60,30,25,60,50,80],'한 입 남겨 둔 빵'],
+ bell:['종지기','clock','D4',16,7,2,0,1,4,2,2],
+ left:['왼쪽 잉크','shade_blob','C3',9,5,1,2,2,4,5,3],
+ right:['오른쪽 잉크','shade_blob','E3',9,5,1,2,2,4,5,3]
+};
+export const LAB=['.......','.......','.h...h.','..r.r..','~b~x~b~','.......','.......','.......','.......'];
+export const coord=(x,y)=>x>=0&&x<7&&y>=0&&y<9?'ABCDEFG'[x]+(y+1):null;
+export const xy=p=>({x:p.charCodeAt(0)-65,y:Number(p[1])-1});
+export const pos=u=>coord(u.x,u.y);
+export const dist=(p,q)=>Math.abs(p.charCodeAt(0)-q.charCodeAt(0))+Math.abs(p[1]-q[1]);
+export const neighbors=p=>{
+ const {x,y}=xy(p);
+ return [coord(x,y-1),coord(x-1,y),coord(x+1,y),coord(x,y+1)].filter(Boolean);
+};
+export const units= s=>Object.values(s.units).filter(u=>u.hp>0);
+export const allies=s=>units(s).filter(u=>!u.enemy);
+export const at=(s,p)=>units(s).find(u=>pos(u)===p);
+export const tide=r=>r<2||r>5?null:r%2?'F5':'B5';
+export const tile=(s,p)=>s.boardChanges.bridge&&p==='D5'?'v':s.board[p];
+export function cost(s,p){
+ const t=tile(s,p);
+ if(!t||t==='~'||t==='x')return Infinity;
+ return tide(s.round)===p?3:t==='h'||t==='r'?2:1;
+}
+export function parseBoard(rows,spawn){
+ if(rows.length!==9||rows.some(row=>!/^([.hr~bx]){7}$/.test(row)))throw Error('잘못된 지형');
+ const board=Object.fromEntries(rows.join('').split('').map((t,i)=>[coord(i%7,Math.floor(i/7)),t]));
+ const open=p=>board[p]&&!'~x'.includes(board[p]);
+ const cells=spawn.map(pos);
+ if(new Set(cells).size!==cells.length||new Set(spawn.map(u=>u.actorId)).size!==cells.length||
+    !cells.every(open)||!open('D8'))throw Error('배치 오류');
+ const seen=new Set(['D8']);
+ for(const p of seen)for(const q of neighbors(p))if(open(q))seen.add(q);
+ if(!seen.has('D2'))throw Error('목표 도달 불가');
+ return board;
+}
+export function spawnUnits(){
+ return Object.fromEntries(Object.entries(actors).map(([id,[name,form,p,maxHp,atk,def,move,range,skill,speed,luck,rates,finisher]])=>
+ [id,{id,actorId:id,name,form,...xy(p),hp:maxHp,maxHp,atk,def,move,range,skill,speed,luck,
+  enemy:!rates,finisher:finisher||'',acted:false,guard:false,bound:0,shield:0,miss:0,rest:0,cool:0,aura:0}]));
+}
+// 같은 비용은 먼저 삽입된 경로를 보존한다. 아군을 지나갈 수 있지만 멈출 수는 없다.
+export function reachable(s,u){
+ const start=pos(u),queue=[{p:start,cost:0,path:[]}],pass={},stops={};
+ while(queue.length){
+  queue.sort((a,b)=>a.cost-b.cost);
+  const item=queue.shift(),{p,path}=item;
+  if(pass[p])continue;
+  pass[p]=item;
+  if(start===p||!at(s,p))stops[p]=item;
+  for(const q of neighbors(p)){
+   const other=at(s,q),n=item.cost+cost(s,q);
+   if(n<=u.move&&!pass[q]&&(!other||other.enemy===u.enemy))queue.push({p:q,cost:n,path:[...path,q]});
+  }
+ }
+ return {pass,stops};
+}
+export const vacant=(s,p)=>neighbors(p).filter(q=>isFinite(cost(s,q))&&!at(s,q));
+export const reach=(s,u,p=pos(u))=>u.range+Number(u.range>=2&&tile(s,p)==='h');
+export function damage(s,u,v,from=pos(u),to=pos(v)){
+ return Math.max(1,u.atk-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
+}
