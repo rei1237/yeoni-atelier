@@ -223,7 +223,7 @@ function normalize(r) {
 let labStep;
 export function registerLab(step) { labStep = step; }
 export function dispatch(state, cmd) {
-  if ((state?.mapId === 'LAB-01' || state?.mapId === 'GARDEN' || state?.mapId === 'ECLIPSE' || state?.mapId === 'HUNT') && state.profileId === 'dev-lab' && labStep) return labStep(state, cmd);
+  if ((state?.rulesVersion === 4 && state?.mapId?.startsWith('EXP/') || state?.mapId === 'LAB-01' || state?.mapId === 'GARDEN' || state?.mapId === 'ECLIPSE' || state?.mapId === 'HUNT') && state.profileId === 'dev-lab' && labStep) return labStep(state, cmd);
   const { result, events } = withEvents(() => normalize(route(state, cmd)));
   return { ...result, events };
 }

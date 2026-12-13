@@ -1,10 +1,10 @@
 // LAB-01 전용 TEMP. 행·열 좌표는 내부에서 0부터 센다.
 import {support} from './bonds.js';
 export const actors = {
- yeoni:['연이','yeoni_pig','D8',18,6,2,3,2,7,6,8,[75,45,35,65,45,65],'연화결'],
- neo:['영냥이','neo_cat','C8',15,8,1,4,1,9,9,5,[60,65,25,70,65,35],'달빛 한 줄'],
- luna:['루나','luna','E8',14,4,1,3,2,6,6,10,[60,30,25,60,50,80],'한 입 남겨 둔 빵'],
- yun:['윤달','yun@yun_garden','D8',19,7,3,3,1,8,5,6,[80,55,50,60,30,45],'일점파쇄'],
+ yeoni:['연이','yeoni_pig','D8',18,6,2,3,2,7,6,8,[75,45,35,65,45,65],'홍련개화'],
+ neo:['영냥이','neo_cat','C8',15,8,1,4,1,9,9,5,[60,65,25,70,65,35],'월영참'],
+ luna:['루나','luna','E8',14,4,1,3,2,6,6,10,[60,30,25,60,50,80],'월광의 가호'],
+ yun:['윤달','yun@yun_garden','D8',19,7,3,3,1,8,5,6,[80,55,50,60,30,45],'천공쇄격'],
  bell:['종지기','clock','D4',16,7,2,0,1,4,2,2],
  left:['왼쪽 잉크','shade_blob','C3',9,5,1,2,2,4,5,3],
  right:['오른쪽 잉크','shade_blob','E3',9,5,1,2,2,4,5,3]
@@ -13,10 +13,10 @@ export const HUNT=['..#.#..','.h...h.','...m...','.f...f.','.#.w.#.','..f.f..','
 export const ECLIPSE=['.......','.......','.h...h.','.......','..r.r..','w.....w','.m...m.','.......','.......'];
 export const GARDEN=['#######','.h...h.','..r.r..','.......','.~...~.','..r.r..','mh...hm','.......','.......'];
 export const LAB=['.......','.......','.h...h.','..r.r..','~b~x~b~','m.....m','.......','.......','.......'];
-export const coord=(x,y)=>x>=0&&x<7&&y>=0&&y<9?'ABCDEFG'[x]+(y+1):null;
-export const xy=p=>({x:p.charCodeAt(0)-65,y:Number(p[1])-1});
+export const coord=(x,y)=>x>=0&&x<26&&y>=0&&y<99?'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[x]+(y+1):null;
+export const xy=p=>({x:p.charCodeAt(0)-65,y:Number(p.slice(1))-1});
 export const pos=u=>coord(u.x,u.y);
-export const dist=(p,q)=>Math.abs(p.charCodeAt(0)-q.charCodeAt(0))+Math.abs(p[1]-q[1]);
+export const dist=(p,q)=>Math.abs(p.charCodeAt(0)-q.charCodeAt(0))+Math.abs(p.slice(1)-q.slice(1));
 export const neighbors=p=>{
  const {x,y}=xy(p);
  return [coord(x,y-1),coord(x-1,y),coord(x+1,y),coord(x,y+1)].filter(Boolean);
@@ -25,11 +25,11 @@ export const units= s=>Object.values(s.units).filter(u=>u.hp>0);
 export const allies=s=>units(s).filter(u=>!u.enemy);
 export const at=(s,p)=>units(s).find(u=>pos(u)===p);
 export const tide=r=>r<2||r>5?null:r%2?'F5':'B5';
-export const tile=(s,p)=>s.boardChanges.bridge&&p==='D5'?'v':s.board[p];
+export const tile=(s,p)=>s.boardChanges.bridge&&p===(s.field?s.bridge:'D5')?'v':s.boardChanges.gate&&p===s.gate?'b':s.board[p];
 export function cost(s,p){
  const t=tile(s,p);
- if(!t||t==='#'||t==='~'||t==='x')return Infinity;
- return t==='w'||!s.clear&&tide(s.round)===p?3:'hrf'.includes(t)?2:1;
+ if(!t||t==='#'||t==='~'||t==='x'||t==='g')return Infinity;
+ return t==='w'||s.field==='river'&&t==='b'&&p!==s.gate&&s.round%2===Number(p[0]==='C')||!s.clear&&tide(s.round)===p?3:'hrf'.includes(t)?2:1;
 }
 export function parseBoard(rows,spawn){
  if(rows.length!==9||rows.some(row=>!/^([.hr~bx#fmw]){7}$/.test(row)))throw Error('잘못된 지형');
@@ -81,6 +81,6 @@ export const vacant=(s,p)=>neighbors(p).filter(q=>isFinite(cost(s,q))&&!at(s,q))
 export const reach=(s,u,p=pos(u))=>u.range+Number(u.range>=2&&tile(s,p)==='h');
 export function damage(s,u,v,from=pos(u),to=pos(v)){
  if(tile(s,to)==='f'&&dist(from,to)>=2)return 0;
- return Math.max(1,u.atk+Number(support(s,u,from)>0)-Number(support(s,v,to)>=2)+Number(tile(s,to)==='w')-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
+ return Math.max(1,u.atk+Number(support(s,u,from)>0)+Number(support(s,u,from)>=5)-Number(support(s,v,to)>=2)-Number(support(s,v,to)>=4)+Number(tile(s,to)==='w')-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
 }
-export const direction=(a,b)=>Math.abs(a[1]-b[1])>=Math.abs(a.charCodeAt(0)-b.charCodeAt(0))?(a[1]<b[1]?0:3):(a[0]<b[0]?2:1);
+export const direction=(a,b)=>Math.abs(a.slice(1)-b.slice(1))>=Math.abs(a.charCodeAt(0)-b.charCodeAt(0))?(Number(a.slice(1))<Number(b.slice(1))?0:3):(a[0]<b[0]?2:1);

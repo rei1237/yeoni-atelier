@@ -18,12 +18,13 @@ export function exchange(s,events){
  const round=events.some(e=>e.kind==='round');
  const keys=s.boss?[s.units.eclipse.hp<=19&&'half',round&&s.round%2===0&&'pulse',action==='cut'&&'silence']:
   s.hunt?[action==='break'&&'split',round&&s.round>=3&&'ruin',round&&'cover']:
-  s.clear?[action==='cut'&&'bell',round&&'chair']:
+  s.field==='river'?[action==='bridge'&&'bridge',events.some(e=>e.kind==='gate')&&'key']:
+  s.field&&s.field!=='garden'?[]:s.clear?[action==='cut'&&'bell',round&&'chair']:
   [action==='bridge'&&'bridge',events.some(e=>e.kind==='take')&&'key',action==='pass'&&'toss'];
  for(const k of keys){
   if(!k||s.ledger['talk/'+k])continue;
   const [id,a,other,b]=lines[k];
-  if(!s.units[id].hp||!s.units[other].hp)continue;
+  if(!s.units[id]?.hp||!s.units[other]?.hp)continue;
   s.ledger['talk/'+k]=true;
   events.push({kind:'talk',id,a,other,b});break;
  }

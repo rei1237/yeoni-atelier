@@ -1,5 +1,7 @@
 import {randInt} from '../core/rng.js';
 import {units,allies,pos,dist,damage,reach,vacant,direction} from './board.js';
+import {support} from './bonds.js';
+export const ultimate=(unit,action)=>unit.id==='luna'?({attack:'월광심판',pull:'은월의 인도'}[action]||unit.finisher):unit.finisher;
 import {activity} from './growth.js';
 export const names={attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
 const clamp=(min,max,n)=>Math.min(max,Math.max(min,n));
@@ -14,16 +16,16 @@ export function odds(s,u,v,base,heal=false){
  const skillRate=base?clamp(3,35,5+u.skill+Math.floor(u.luck/2)-resist+(bond?3:0)):0;
  const bonus=clamp(3,25,3+Math.floor(u.luck/2)+Math.min(9,u.miss*3)+(bond?2:0));
  // 회심과 필살은 한 번만 판정하며 휴식 중에는 둘 다 쉬어 간다.
- const F=u.rest>=s.round?0:skillRate+bonus;
+ const F=u.rest>=s.round?0:Math.min(75,skillRate+bonus+(u.crit||0)+(s.field&&support(s,u)>=3?3:0));
  const amount=[base,2*base].map(n=>heal?Math.min(v.maxHp-v.hp,n):n);
  return {F,N:100-F,amount:base?amount:null};
 }
 export const grade=({F},r)=>Number(r<100*F);
 const lines={
- yun:{attack:'한 치도 어긋나지 않게.',break:'이음새가 보이는군. 여기다!'},
- yeoni:{attack:'꿀악! 이번엔 내 차례야!',bridge:'자, 꽃길로 건너가자!',bind:'거기, 딱 한 발만 멈춰 봐!'},
- neo:{attack:'빈틈이 보인다.',cut:'여기서 멈춰라.'},
- luna:{attack:'나도 한몫할게!',heal:'널 위해 한 입 남겨 뒀어!',pull:'내 손 잡아, 이쪽이야!'}
+ yun:{attack:'그 방어, 부숴 주지.',break:'이음새가 보이는군. 여기다!'},
+ yeoni:{attack:'피어나라, 붉은 연꽃이여!',bridge:'꽃길아, 강을 이어 줘!',bind:'붉은 연꽃이여, 저 발을 붙들어!'},
+ neo:{attack:'이미 승부는 끝났다.',cut:'그림자까지 베어 주마.'},
+ luna:{attack:'어둠을 밝혀 줘, 달빛이여!',heal:'달빛이여, 모두를 지켜 줘!',pull:'내 목소리를 따라와!'}
 };
 export function actions(s,u){
  const list=[];
@@ -32,7 +34,8 @@ export function actions(s,u){
   list.push({action,target:v?.id??null,to,chance});
  }
  add('wait');
- if(!s.clear&&u.id==='yeoni'&&!s.boardChanges.bridge&&dist(pos(u),'D5')<=3)add('bridge',null,'D5');
+ const bridge=s.field?s.bridge:!s.clear?'D5':null;
+ if(bridge&&u.id==='yeoni'&&!s.boardChanges.bridge&&dist(pos(u),bridge)<=3)add('bridge',null,bridge);
  for(const v of units(s)){
   const d=dist(pos(u),pos(v));
   if(v.enemy){

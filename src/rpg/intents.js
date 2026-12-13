@@ -1,23 +1,56 @@
-import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy} from './board.js';
+import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy,cost} from './board.js';
 
+// 4방향 가중 거리. 강을 건너는 우회 경로도 추적하고 같은 칸은 먼저 온 적에게 양보한다.
+function distances(s,goal,u){
+ const costs={[goal]:0},queue=[goal];
+ while(queue.length){
+  queue.sort((a,b)=>costs[a]-costs[b]);
+  const p=queue.shift();
+  for(const q of neighbors(p)){
+   if(!isFinite(cost(s,q)))continue;
+   const d=costs[p]+cost(s,p);
+   if(d<(costs[q]??Infinity)){costs[q]=d;queue.push(q)}
+  }
+ }
+ return costs;
+}
 export function plan(s){
  s.intents=[];
  for(const id of Object.keys(s.units).filter(id=>s.units[id].enemy)){
   const u=s.units[id];
   if(!u.hp)continue;
   if(id==='eclipse'){
-   const enrage=u.hp<=19;
+   const enrage=u.hp<=u.maxHp/2;
    const shape=s.round%2?'cross':'hunt';
    const cells=shape==='cross'?Object.keys(s.board).filter(p=>{
     const d=dist(pos(u),p);
     return d>0&&d<=3&&(p[0]===pos(u)[0]||p[1]===pos(u)[1]);
    }):allies(s).map(pos);
+   if(s.field&&shape==='hunt')for(const p of cells.slice())if(s.difficulty===2)cells.push(...neighbors(p));
    if(enrage)cells.push(...neighbors(pos(u)));
    s.intents.push({id,path:[],cells:[...new Set(cells)],reason:(shape==='cross'?'십자 파동':'동료가 있던 칸 추적')+(enrage?' · 인접 칸 추가':'')});
    continue;
   }
   if(id==='bell'){
    if(s.round%2)s.intents.push({id,path:[],cells:neighbors(pos(u)),reason:'홀수 라운드 울림'});
+   continue;
+  }
+  if(s.field){
+   const party=allies(s);
+   const score=v=>dist(pos(v),pos(u))+(u.role==='flank'?v.hp/v.maxHp*7:0);
+   const target=party.sort((a,b)=>score(a)-score(b)||a.id.localeCompare(b.id))[0];
+   const goal=pos(target);
+   if(u.role==='guard'&&s.round<4&&dist(goal,pos(u))>6){
+    s.intents.push({id,path:[],cells:[],reason:'거점 경계'});continue;
+   }
+   const reserved=new Set(s.intents.map(i=>i.path.at(-1)).filter(Boolean));
+   const options=Object.values(reachable(s,u).stops).filter(a=>!reserved.has(a.p));
+   const range=({p})=>dist(p,goal)<=reach(s,u,p)&&damage(s,u,target,p,goal)>0;
+   const order=(a,b)=>a.cost-b.cost||a.p.localeCompare(b.p);
+   const strike=options.filter(range).sort(order)[0];
+   const d=strike?{}:distances(s,goal,u);
+   const best=strike||options.sort((a,b)=>d[a.p]-d[b.p]||order(a,b))[0];
+   s.intents.push({id,path:best?.path||[],cells:strike?[goal]:[],goal,reason:(u.role==='flank'?'측면 · ':u.role==='guard'?'수비 · ':'')+target.name+(strike?' 조준':' 추적')});
    continue;
   }
   const carrier=s.objective.holder;
