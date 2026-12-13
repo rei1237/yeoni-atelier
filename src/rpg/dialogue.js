@@ -1,0 +1,30 @@
+// 사건을 한 번씩만 기록한다. 메뉴에서 다시 읽을 수 있고 입력을 막지 않는다.
+const lines={
+ bell:['neo','끊었다. 이제 조용하겠군.','luna','…울타리 씹는 소리 들려?'],
+ chair:['luna','언니, 저 녀석 의자 다리까지 먹었어!','yeoni','계산서에 의자 하나 추가할게.'],
+ bridge:['yeoni','내 덩굴 밟고 가. 튼튼해!','neo','그 말, 왜 눈을 감고 하지?'],
+ key:['neo','열쇠에 빵 부스러기가 묻었다.','luna','어쩐지 한 개가 모자라더라.'],
+ toss:['luna','언니, 열쇠는 누구한테 있어?','yeoni','방금 넘겼어. 손 조심해!'],
+ cover:['neo','네 쪽으로 몰겠다. 준비됐나?','yun','자네가 밟은 게 내 발이란 건 아나?'],
+ split:['yun','저놈 갑옷에 금을 냈네.','luna','틈이 보여! 이번엔 내 차례야.'],
+ ruin:['neo','돌에 새긴 날짜까지 사라졌군.','yun','내일 납품할 물건이 산더미인데.'],
+ pulse:['neo','방금 있던 자리를 노린다. 흩어져!','luna','알았어. 빵 바구니도 옮길게!'],
+ half:['yeoni','달력에 숫자가 하나 돌아왔어!','luna','내일이야? 오븐부터 켜야겠다!'],
+ silence:['neo','파동을 끊었다. 지금이다.','yeoni','내일 문 열려면 서둘러야겠네!']
+};
+export function exchange(s,events){
+ if(s.result||s.pendingLink)return;
+ const action=events.find(e=>e.kind==='action')?.action;
+ const round=events.some(e=>e.kind==='round');
+ const keys=s.boss?[s.units.eclipse.hp<=19&&'half',round&&s.round%2===0&&'pulse',action==='cut'&&'silence']:
+  s.hunt?[action==='break'&&'split',round&&s.round>=3&&'ruin',round&&'cover']:
+  s.clear?[action==='cut'&&'bell',round&&'chair']:
+  [action==='bridge'&&'bridge',events.some(e=>e.kind==='take')&&'key',action==='pass'&&'toss'];
+ for(const k of keys){
+  if(!k||s.ledger['talk/'+k])continue;
+  const [id,a,other,b]=lines[k];
+  if(!s.units[id].hp||!s.units[other].hp)continue;
+  s.ledger['talk/'+k]=true;
+  events.push({kind:'talk',id,a,other,b});break;
+ }
+}

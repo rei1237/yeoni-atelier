@@ -1,14 +1,19 @@
-import {spawnUnits,parseBoard,ECLIPSE,GARDEN,LAB,pos,at,xy,reachable,allies,damage,tide,direction} from './board.js';
+import {meals} from '../data/field-meals.js';
+import {ranks} from './bonds.js';
+import {provision} from './provisions.js';
+import {exchange} from './dialogue.js';
+import {HUNT,tile,spawnUnits,parseBoard,ECLIPSE,GARDEN,LAB,pos,at,xy,reachable,allies,damage,tide,direction} from './board.js';
 import {plan,refresh} from './intents.js';
 import {initGrowth,settle,activity} from './growth.js';
 import {actions,perform} from './actions.js';
 
 export const rulesVersion=3,mapId='LAB-01';
-export function start(seed=613,profile=null,revision=0,mode=false){
- const boss=mode==='eclipse',clear=!!mode;
- const units=spawnUnits(clear,boss);
- const s={rulesVersion,mapId:boss?'ECLIPSE':clear?'GARDEN':mapId,clear,boss,limit:boss?6:clear?7:5,seed,rng:{seed,count:0},profileId:'dev-lab',profile,units,
-  board:parseBoard(boss?ECLIPSE:clear?GARDEN:LAB,Object.values(units)),boardChanges:{bridge:false},round:1,phase:'prepare',
+export function start(seed=613,profile=null,revision=0,mode=false,prep={}){
+ const hunt=mode==='hunt',boss=mode==='eclipse',clear=!!mode;
+ const units=spawnUnits(clear,boss,hunt);
+ const recipes=Object.keys(meals).filter(id=>Array.isArray(prep.recipes)&&prep.recipes.includes(id));
+ const s={rulesVersion,rewinds:0,hunt,recipes,bonds:ranks(prep.bonds),packed:null,ate:false,mapId:hunt?'HUNT':boss?'ECLIPSE':clear?'GARDEN':mapId,clear,boss,limit:boss?6:clear?7:5,seed,rng:{seed,count:0},profileId:'dev-lab',profile,units,
+  board:parseBoard(hunt?HUNT:boss?ECLIPSE:clear?GARDEN:LAB,Object.values(units)),boardChanges:{bridge:false},round:1,phase:'prepare',
   revision,initialRevision:revision,commandLog:[],objective:{ground:clear?null:'D2',holder:null,trail:['D2']},
   pendingLink:null,linkUsed:false,result:null,history:[]};
  initGrowth(s);
@@ -35,7 +40,9 @@ function enemyPhase(s,events){
    u.facing=direction(pos(u),p);
    const v=at(s,p);
    if(!v||v.enemy){events.push({kind:'miss',id:u.id,p});continue}
-   const raw=damage(s,u,v),amount=Math.min(v.hp,Math.max(0,raw-v.shield));
+   const raw=damage(s,u,v);
+   if(!raw){events.push({kind:'miss',id:u.id,p,dodge:true});continue}
+   const amount=Math.min(v.hp,Math.max(0,raw-v.shield));
    v.shield=Math.max(0,v.shield-raw);v.hp-=amount;
    events.push({kind:'hit',id:u.id,target:v.id,amount,p});
    if(!v.hp&&s.objective.holder===v.id){
@@ -47,6 +54,11 @@ function enemyPhase(s,events){
  }
  s.phase='terrain';s.round++;s.linkUsed=false;
  for(const u of Object.values(s.units)){
+  if(u.extraMove){u.move-=u.extraMove;u.extraMove=0}
+  if(!u.enemy&&u.hp&&u.hp<u.maxHp&&tile(s,pos(u))==='m'){
+   const amount=Math.min(3,u.maxHp-u.hp);u.hp+=amount;
+   events.push({kind:'heal',id:u.id,target:u.id,p:pos(u),amount,terrain:true});
+  }
   u.bound=0;u.acted=false;u.guard=false;u.shield=0;u.aura=0;
  }
  s.phase='player';plan(s);events.push({kind:'round',round:s.round,tide:s.clear?null:tide(s.round)});
@@ -73,6 +85,8 @@ function apply(s,c,events,roll){
    activity(s,u,0,false,events);
    if(win)finish(s,'win',events);
   }
+ }else if(c.type==='pack'||c.type==='eat'){
+  if(!provision(s,c,events))return false;
  }else if(c.type==='end'){
   for(const u of allies(s))if(!u.acted)u.guard=u.acted=true;
  }else if(c.type==='turn'){
@@ -95,7 +109,7 @@ function apply(s,c,events,roll){
  }else return false;
  if(!s.result&&s.clear&&!Object.values(s.units).some(u=>u.enemy&&u.hp))finish(s,'win',events);
  if(s.phase==='player'&&!allies(s).some(v=>!v.acted))enemyPhase(s,events);
- if(!s.result)refresh(s);
+ if(!s.result)refresh(s);else s.intents=[];
  return true;
 }
 // UI 미리보기과 실제 도착은 같은 경로와 획득 검사를 쓴다. RNG를 진행하지 않는다.
@@ -108,26 +122,50 @@ export function preview(s,id,p){
  const win=arrive(copy,v,route.path,[]);refresh(copy);
  return {...route,state:copy,win,actions:win?[{action:'return',target:null,to:null}]:actions(copy,v)};
 }
+function activeCommands(s){
+ const stack=[];
+ for(const cmd of s.commandLog){
+  if(cmd.type==='rewind')stack.pop();else stack.push(cmd);
+ }
+ return stack;
+}
+export function canRewind(s){
+ return s.rewinds<5&&!['win','quit'].includes(s.result)&&['turn','end','link','eat'].includes(activeCommands(s).at(-1)?.type);
+}
+// 소모 횟수와 revision은 보존하고 유효한 결정만 같은 시드로 다시 적용한다.
+function rewind(state,cmd,roll){
+ const stack=activeCommands(state);
+ stack.pop();
+ let s=start(state.seed,state.initialProfile,state.initialRevision,state.hunt?'hunt':state.boss?'eclipse':state.clear,state);
+ for(const c of stack)s=step(s,{...c,revision:s.revision},roll).state;
+ s.rewinds=state.rewinds+1;s.revision=state.revision+1;
+ s.commandLog=[...structuredClone(state.commandLog),structuredClone(cmd)];
+ const events=[{kind:'rewind',id:'neo',left:5-s.rewinds}];
+ s.history.push({round:s.round,events});
+ return {ok:true,state:s,events};
+}
 export function step(state,cmd,roll){
  const fail={ok:false,state,events:[]};
  if(!cmd||cmd.revision!==state.revision)return fail;
+ if(cmd.type==='rewind')return canRewind(state)?rewind(state,cmd,roll):fail;
  if(cmd.type==='retry'&&state.phase==='result')
-  return {ok:true,state:start(Number.isSafeInteger(cmd.seed)?cmd.seed:state.seed,state.profile,state.revision+1,state.boss?'eclipse':state.clear),events:[]};
+  return {ok:true,state:start(Number.isSafeInteger(cmd.seed)?cmd.seed:state.seed,state.profile,state.revision+1,state.hunt?'hunt':state.boss?'eclipse':state.clear,cmd.prep||state),events:[]};
  if(!['player','link'].includes(state.phase))return fail;
  const s=structuredClone(state),events=[];
  if(!apply(s,cmd,events,roll))return fail;
+ exchange(s,events);
  s.commandLog.push(structuredClone(cmd));s.revision++;
  s.history.push({round:state.round,events});
  return {ok:true,state:s,events};
 }
 export function record(s){
  const {seed,initialRevision,commandLog}=s;
- return {seed,rulesVersion,mapId:s.mapId,initialRevision,profile:s.initialProfile,commandLog};
+ return {...(s.recipes.length||Object.keys(s.bonds).length?{prep:{recipes:s.recipes,bonds:s.bonds}}:{}),seed,rulesVersion,mapId:s.mapId,initialRevision,profile:s.initialProfile,commandLog};
 }
 export function replay(data,roll){
- if(data?.rulesVersion!==rulesVersion||![mapId,'GARDEN','ECLIPSE'].includes(data.mapId)||!Number.isSafeInteger(data.seed)||
-    !Number.isSafeInteger(data.initialRevision)||!Array.isArray(data.commandLog)||data.commandLog.length>35)throw Error('전투 저장 오류');
- let s=start(data.seed,data.profile,data.initialRevision,data.mapId==='ECLIPSE'?'eclipse':data.mapId==='GARDEN');
+ if(data?.rulesVersion!==rulesVersion||![mapId,'GARDEN','HUNT','ECLIPSE'].includes(data.mapId)||!Number.isSafeInteger(data.seed)||
+    !Number.isSafeInteger(data.initialRevision)||!Array.isArray(data.commandLog)||data.commandLog.length>40)throw Error('전투 저장 오류');
+ let s=start(data.seed,data.profile,data.initialRevision,data.mapId==='HUNT'?'hunt':data.mapId==='ECLIPSE'?'eclipse':data.mapId==='GARDEN',data.prep);
  for(const c of data.commandLog){
   const r=step(s,c,roll);
   if(!r.ok||c.type==='retry')throw Error('전투 명령 오류');

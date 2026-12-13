@@ -1010,6 +1010,11 @@ render(true);
 installDialogFocus();
 
 // 개발 모드에서만 콘솔 확인용 핸들 노출(일반 플레이에는 없음)
+if(DEV&&!LOCAL_ROOM&&ui.hasSave&&new URLSearchParams(location.search).get('visit')==='farm'){
+  ACTIONS['game.continue']().then(()=>{
+    if(state?.mode==='prep'&&!state.activity&&!novelActive()&&!state.paused){navigateScreen('world');requestTravel('farm');render(true);}
+  });
+}
 if (DEV) window.__yeoni = { get state() { return state; }, ui, audioStatus };
 if (DEV && new URLSearchParams(location.search).get('qa') === 'actors') import('./qa-actors.js').then(m => m.mountActorQA());
 if (SEAT_PREVIEW) {

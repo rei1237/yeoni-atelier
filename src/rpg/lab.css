@@ -176,3 +176,78 @@ dialog em{display:inline-block;white-space:nowrap}
 .black-moon{position:absolute;width:min(34vw,22vh);aspect-ratio:1;left:50%;top:7vh;transform:translateX(-50%);background-size:400% 300%;filter:drop-shadow(0 0 15px #bf75fc)}
 @media(orientation:landscape){.black-moon{left:72%}}
 
+#lab nav{grid-template-columns:auto 1fr auto auto;gap:2px}
+#lab #time button{color:#ffe2ac;min-width:44px;padding:0 4px;font-size:15px}
+#lab nav h1{font-size:clamp(14px,4.3vw,20px)}
+#lab .dish{width:100%;font-size:13px;margin-top:5px}
+.duel{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3px;color:#fff7df;background:linear-gradient(105deg,#184360,#101929 48%,#251a30 54%,#873744);padding:3px 5px;border-radius:5px;font-size:13px}
+.duel>div{display:flex;align-items:center;gap:2px;line-height:1.24}
+.duel>div>div{flex:1}
+.duel>div:last-child{text-align:right}
+.duel .foe,.duel img.face{width:clamp(40px,12vw,60px);aspect-ratio:1;height:auto;background-size:400% 300%;object-fit:contain;filter:drop-shadow(0 0 4px #ffdd9833)}
+#lab .duel small{display:block;color:white;font-size:12px;white-space:nowrap}
+.duel strong{font:italic bold 16px Georgia;color:#e9bd79}
+.duel div>div i{display:block;height:6px;margin-top:3px;background:linear-gradient(to right,var(--bar,#63e4fb) var(--hp),#ffe4a9 var(--hp) var(--old),#0d1023 var(--old))}
+.duel>div:last-child{--bar:#ff757f}
+@media(max-width:410px){#lab nav h1:before,#lab nav h1:after{display:none}#lab nav .plain{padding:3px}#lab #hint{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){#lab figure,.duel{animation:arrive .38s ease-out both}@keyframes arrive{from{opacity:.2;transform:translateY(6px) scale(.985)}}}
+
+#world{height:100dvh;max-width:650px;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding:6px 9px;background:radial-gradient(ellipse,#454567,#0f162c);color:#ffeac0}
+#world header,#world .journey{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#world h1,#world h2{font:700 20px Georgia,serif;margin:0;letter-spacing:1px}
+#world button,#world a{background:#202b46;border:1px solid #ba975d;color:#ffeac0;padding:6px 12px;font:bold 14px sans-serif;min-height:44px;cursor:pointer;text-decoration:none;display:grid;place-items:center;border-radius:5px}
+#world #land{width:min(100%,calc((100dvh - 265px)*.839));aspect-ratio:780/930;max-height:100%;justify-self:center;align-self:center;position:relative;border:2px solid #d2ab70;box-shadow:0 0 0 3px #443348,0 0 20px #080e25}
+#world canvas{width:100%;height:100%;position:absolute;inset:0}
+#land:after{content:"";position:absolute;inset:4px;border:1px solid #ffedbd80;pointer-events:none;box-shadow:0 0 20px #0b254d66 inset}
+#world [data-place]{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;min-width:44px;z-index:1}
+#nodes i{display:block;aspect-ratio:1;width:clamp(31px,9vw,47px);background-color:#19364a;border:2px solid #ffe4a2;border-radius:50%;box-shadow:0 0 0 2px #473234,0 5px 7px #17203188}
+#nodes span{white-space:nowrap;background:#131f36ec;padding:3px 6px;color:#ffebbd;font:700 clamp(11px,3vw,14px) serif;border-radius:3px}
+#nodes [aria-pressed=true] span{color:#3f2226;background:#ffdf90}
+#nodes [aria-pressed=true] i{box-shadow:0 0 0 4px #9a374c,0 0 0 6px gold,0 0 22px gold}
+#traveler{position:absolute;transform:translate(-50%,-48px) rotate(45deg);border:2px solid #fff3cf;z-index:3;width:13px;height:13px;background:#9d2038;pointer-events:none}
+.lake{position:absolute;top:47%;left:51%;transform:translate(-50%);font:bold 12px serif;text-shadow:0 1px 4px black}
+#world aside{background:linear-gradient(120deg,#fff7dc,#ead4ad);color:#36263a;padding:10px 14px 5px;border:3px double #ad834a;box-shadow:0 0 18px #0d142a}
+#chapter small{font-weight:bold;color:#88424a}
+#chapter p{margin:5px 0 9px;font-size:14px;word-break:keep-all}
+.journey>*{flex:1}
+#world .journey>:last-child{background:#843750;color:white}
+#world #info{font:bold 12px sans-serif;margin:7px 0;text-align:center}
+#world dialog{background:#18243e;color:#fff2c9;max-width:min(420px,92%);max-height:90dvh;border:2px solid #dfc994}
+#world dialog button{width:100%;margin-top:6px}
+@media(orientation:landscape){
+ #world{max-width:1250px;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);grid-template-rows:auto 1fr;gap:12px;align-items:center}
+ #world #land{grid-column:1;grid-row:1/3;width:min(100%,calc((100dvh - 16px)*.839))}
+ #world aside{grid-column:2;align-self:center}
+ #chapter p{font-size:16px}
+ #nodes i{width:clamp(26px,6vh,48px)}
+ #nodes span{font-size:clamp(10px,2.6vh,15px)}
+}
+@media(max-height:700px){#chapter p{font-size:12px}#world h1,#world h2{font-size:17px}#traveler{transform:translate(-50%,-36px) rotate(45deg)}}
+#party .duel{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);text-align:center}
+#party .duel img.face,#party .duel .foe{width:clamp(42px,14vw,60px);height:clamp(42px,14vw,60px);flex:none}
+@media(max-width:375px){#party .duel img.face,#party .duel .foe{width:40px;height:44px}}
+#novel .nv-choice-panel{position:absolute;bottom:74px;left:50%;transform:translateX(-50%);width:min(92%,580px);max-height:calc(100dvh - 96px);overflow-y:auto;z-index:4;padding:16px;background:#191e36fa;border:1px solid #d8b279;border-radius:12px;color:#fff4e5}
+#novel.choosing .nv-box{visibility:hidden}
+#novel .nv-choices button{display:flex;align-items:center;gap:14px;border:1px solid #b79969;border-radius:8px;background:#feeabc;color:#391d28;font-size:17px;font-weight:bold;width:100%}
+#novel .nv-choice-face{width:52px;height:64px}
+#novel .nv-pt.l,#novel .nv-pt.r{height:auto;width:min(56vw,calc((100dvh - var(--nv-box-height,110px) - 75px)*.8));bottom:0}
+#novel .nv-pt.l{left:max(-5%,calc(50% - 48vh))}
+#novel .nv-pt.r{right:max(-5%,calc(50% - 48vh))}
+#novel .nv-pt.dim{filter:brightness(.63) saturate(.8);transform:scale(.91);transform-origin:bottom}
+@media(prefers-reduced-motion:no-preference){#land,#chapter{animation:arrive .4s ease-out both}}
+
+#world .location{display:none}
+#world aside{overflow:hidden}
+@media(orientation:landscape) and (min-height:540px){
+ #world .location{display:flex;justify-content:center;align-items:end;gap:2%;height:clamp(150px,30vh,340px);margin:-10px -14px 15px;position:relative;background-position:center;background-size:cover;overflow:hidden;border-bottom:3px double #916244}
+ #world .location img{width:31%;height:91%;object-fit:contain;object-position:center bottom;filter:drop-shadow(3px 4px 9px #0c162d9c)}
+ #world .location img:nth-child(2){height:104%}
+ #world .location img.luna{margin-bottom:-min(3vw,42px)}
+ #world #chapter h2{font-size:25px;margin-top:6px}
+ #world #chapter p{line-height:1.7;margin:12px 0}
+ #world .journey>*{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){#world .location img{animation:arrive .32s ease-out both}}
+#party .duel .foe{filter:drop-shadow(0 2px 5px #211331)}
+#lab #time button{touch-action:manipulation}
+@media(orientation:landscape) and (max-height:420px){#lab #hint{font-size:13px}#lab #party .duel img.face,#lab #party .duel .foe{height:40px;width:40px}}

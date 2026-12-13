@@ -11,7 +11,7 @@ let active=null;
 export const novelActive=()=>!!active;
 export const novelPlaying=novelActive;
 export const focusedPortrait=(slots,speaker)=>speaker?(Object.values(slots).find(slot=>slot?.split(':')[0].split('@')[0]===speaker)||speaker+':normal'):null;
-export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel}={}){
+export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false}={}){
  if(active)active.close(false);
  const beats=input.slice(),root=document.getElementById('novel');
  root.hidden=false;root.classList.add('focus-speaker');document.documentElement.classList.add("novel-open");
@@ -31,9 +31,11 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel}={}){
   root.dataset.castCount=speaker?1:0;root.dataset.speaker=speaker||'';
   const focus=focusedPortrait(slots,speaker);
   for(const k of ['l','c','r']){
-   const cv=pts[k],slot=k==='c'?focus:null,speaking=!!slot;
-   const shown=speaking&&panel.hidden&&!beats[idx]?.chapter;
-   cv.classList.toggle('show',shown);cv.classList.toggle('speaking',shown);cv.classList.remove('dim');
+   const paired=duo&&slots.l&&slots.r;
+   const cv=pts[k],slot=paired?(k==='c'?null:slots[k]):k==='c'?focus:null,speaking=!!slot&&slot===focus;
+   cv.classList.toggle('dim',!!paired&&!speaking);
+   const shown=!!slot&&panel.hidden&&!beats[idx]?.chapter;
+   cv.classList.toggle('show',shown);cv.classList.toggle('speaking',shown&&speaking);
    if(!shown)continue;
    const [key,expression='normal']=slot.split(':');cv.dataset.character=key;
    cv.classList.toggle('shadow',expression==='shadow');box.dataset.speakerSlot='c';

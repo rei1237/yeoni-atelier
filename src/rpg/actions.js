@@ -1,7 +1,7 @@
 import {randInt} from '../core/rng.js';
 import {units,allies,pos,dist,damage,reach,vacant,direction} from './board.js';
 import {activity} from './growth.js';
-export const names={attack:'공격',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
+export const names={attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
 const clamp=(min,max,n)=>Math.min(max,Math.max(min,n));
 const near=(u,v)=>dist(pos(u),pos(v))===1;
 function closest(s,u,filter=()=>true){
@@ -20,6 +20,7 @@ export function odds(s,u,v,base,heal=false){
 }
 export const grade=({F},r)=>Number(r<100*F);
 const lines={
+ yun:{attack:'한 치도 어긋나지 않게.',break:'이음새가 보이는군. 여기다!'},
  yeoni:{attack:'꿀악! 이번엔 내 차례야!',bridge:'자, 꽃길로 건너가자!',bind:'거기, 딱 한 발만 멈춰 봐!'},
  neo:{attack:'빈틈이 보인다.',cut:'여기서 멈춰라.'},
  luna:{attack:'나도 한몫할게!',heal:'널 위해 한 입 남겨 뒀어!',pull:'내 손 잡아, 이쪽이야!'}
@@ -35,7 +36,8 @@ export function actions(s,u){
  for(const v of units(s)){
   const d=dist(pos(u),pos(v));
   if(v.enemy){
-   if(d<=reach(s,u))add('attack',v,null,damage(s,u,v));
+   if(u.id==='yun'&&d===1&&u.cool<s.round&&!v.bound)add('break',v,null,Math.max(1,damage(s,u,v)-1));
+   if(d<=reach(s,u)&&damage(s,u,v))add('attack',v,null,damage(s,u,v));
    if(u.id==='yeoni'&&d<=3&&!v.bound)add('bind',v);
    if(u.id==='neo'&&d===1&&['bell','eclipse'].includes(v.id)&&u.cool<s.round&&s.intents.some(i=>i.id===v.id))add('cut',v,null,damage(s,u,v));
   }else{
@@ -67,11 +69,14 @@ export function perform(s,u,a,events,arrive,roll){
   if(amount)events.push({kind:'heal',id,target:w.id,amount,p:pos(w)});
  }
  switch(action){
-  case 'attack':case 'cut':{
+  case 'break':case 'attack':case 'cut':{
    const amount=Math.min(v.hp,chance.amount[rank]);
    v.hp-=amount;kill=!v.hp;base=12;
    events.push({kind:'hit',id,target,amount,p:pos(v)});
-   if(action==='cut'){
+   if(action==='break'){
+    u.cool=s.round+1;v.bound=s.round;base=16;
+    v.def=Math.max(0,v.def-(u.level>=3?2:1));
+   }else if(action==='cut'){
     u.cool=s.round+1;s.intents=s.intents.filter(i=>i.id!==target);base=16;link=u.level>=3;
    }else link=!!v.bound&&id!=='yeoni';
    break;

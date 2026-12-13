@@ -10,6 +10,7 @@
 <div id="novel" class="novel" hidden></div>
 <script type="module">
  if(new URLSearchParams(location.search).get('dev')!=='1')location.replace('/');
+ else if(new URLSearchParams(location.search).get('stage')==='world')await import('./src/rpg/world.js');
  else await import('./src/rpg/screen.js');
 </script>
 </html>

@@ -9,7 +9,7 @@ const cafe=[
  ['rab','제가 보낸 아이들이 식성이 좀 좋죠? 문 닫는 동안에도 이자는 붙어요.'],
  ['yeoni_pig','(어쩐지 예약자 이름이 전부 ‘공복’이더라.)'],
  ['neo_cat','종이 울리면 놈들이 날뛴다. 내가 끊겠다.'],
- ['yeoni_pig','루나, 손님들 뒷문으로 부탁해. 저 다섯은 내가 직접 배웅할게!']
+ ['yeoni_pig','루나, 손님들 뒷문으로 부탁해. 저 다섯은 마당으로 유인할게!']
 ];
 const river=[
  ['luna','방금 파란 토끼가 열쇠를 물고 강을 건넜어!'],
@@ -17,6 +17,14 @@ const river=[
  ['yeoni_pig','우리 가게 열쇠에 네 이빨 자국 나면 새로 사 줘야 돼.'],
  ['neo_cat','저기다. 꽃밭 한가운데. 돌다리가 잠기면 가운데에 덩굴을 걸어라.'],
  ['luna','열쇠를 든 친구가 지치면 나한테 넘겨 줘. 입구까지 같이 뛰자!']
+];
+const hunt=[
+ ['neo_cat','세 번째다. 저 비석을 봐.'],
+ ['yun','같은 자리를 돈 건가? 그럼 내 표시가 있어야 하는데.'],
+ ['luna','아까 윤달이 새긴 건 내일 날짜였지? 글자만 쏙 파였어!'],
+ ['yun','…저 손, 숫자를 쥐고 있군.'],
+ ['neo_cat','늪은 피해라. 수풀에 숨으면 멀리서 우릴 못 맞힌다.'],
+ ['yun','내가 갑옷을 깨지. 그 틈에 자네가 들어가게.']
 ];
 const eclipse=[
  ['rab','연이 씨, 제 장부 좀 봐 주세요. 내일 받을 돈이 전부 사라졌어요.'],
@@ -29,11 +37,11 @@ const eclipse=[
  ['neo_cat','십자 빛이 닿는 칸을 피해라. 다음 파동은 우리가 서 있던 자리를 친다.']
 ];
 export function encounterIntro(mode){
- const script=mode==='eclipse'?eclipse:mode?cafe:river;
- const beats=script.map(([s,t])=>({s,t,c:s+':normal',bg:mode===true?'cafe_room':'river_night'}));
+ const script=mode==='hunt'?hunt:mode==='eclipse'?eclipse:mode?cafe:river;
+ const beats=script.map(([s,t])=>({s,t,...(s==='neo_cat'||s==='yeoni_pig'?{l:s+':normal'}:{r:s+':normal'}),bg:mode===true?'cafe_room':'river_night'}));
  const lab=document.getElementById('lab');lab.inert=true;
  const done=()=>{lab.inert=false;document.getElementById('board').focus({preventScroll:true})};
- playNovel(beats,{onEnd:done,onCancel:done});
+ playNovel(beats,{duo:true,onEnd:done,onCancel:done});
  if(mode==='eclipse'){
   const eye=document.createElement('i');
   eye.className='black-moon';

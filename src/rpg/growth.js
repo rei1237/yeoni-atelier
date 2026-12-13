@@ -2,7 +2,7 @@ import {randInt} from '../core/rng.js';
 import {actors,allies} from './board.js';
 export const stats=['maxHp','atk','def','skill','speed','luck'];
 export const statNames=['체력','공격','방어','기량','속도','행운'];
-export const passive={yeoni:'첫 개통 때 인접 동료 방어 +1',neo:'끊기 후 한 칸 이동',luna:'첫 회복량 +2'};
+export const passive={yun:'갑옷 깨기로 방어 2 감소',yeoni:'첫 개통 때 인접 동료 방어 +1',neo:'끊기 후 한 칸 이동',luna:'첫 회복량 +2'};
 export function initGrowth(s){
  s.initialProfile=structuredClone(s.profile);s.ledger={};s.levels=[];
  for(const u of allies(s)){

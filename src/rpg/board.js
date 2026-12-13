@@ -1,15 +1,18 @@
 // LAB-01 전용 TEMP. 행·열 좌표는 내부에서 0부터 센다.
+import {support} from './bonds.js';
 export const actors = {
  yeoni:['연이','yeoni_pig','D8',18,6,2,3,2,7,6,8,[75,45,35,65,45,65],'연화결'],
  neo:['영냥이','neo_cat','C8',15,8,1,4,1,9,9,5,[60,65,25,70,65,35],'달빛 한 줄'],
  luna:['루나','luna','E8',14,4,1,3,2,6,6,10,[60,30,25,60,50,80],'한 입 남겨 둔 빵'],
+ yun:['윤달','yun@yun_garden','D8',19,7,3,3,1,8,5,6,[80,55,50,60,30,45],'일점파쇄'],
  bell:['종지기','clock','D4',16,7,2,0,1,4,2,2],
  left:['왼쪽 잉크','shade_blob','C3',9,5,1,2,2,4,5,3],
  right:['오른쪽 잉크','shade_blob','E3',9,5,1,2,2,4,5,3]
 };
-export const ECLIPSE=['.......','.......','.h...h.','.......','..r.r..','.......','.......','.......','.......'];
-export const GARDEN=['#######','.h...h.','..r.r..','.......','.~...~.','..r.r..','.h...h.','.......','.......'];
-export const LAB=['.......','.......','.h...h.','..r.r..','~b~x~b~','.......','.......','.......','.......'];
+export const HUNT=['..#.#..','.h...h.','...m...','.f...f.','.#.w.#.','..f.f..','..m.m..','.......','.......'];
+export const ECLIPSE=['.......','.......','.h...h.','.......','..r.r..','w.....w','.m...m.','.......','.......'];
+export const GARDEN=['#######','.h...h.','..r.r..','.......','.~...~.','..r.r..','mh...hm','.......','.......'];
+export const LAB=['.......','.......','.h...h.','..r.r..','~b~x~b~','m.....m','.......','.......','.......'];
 export const coord=(x,y)=>x>=0&&x<7&&y>=0&&y<9?'ABCDEFG'[x]+(y+1):null;
 export const xy=p=>({x:p.charCodeAt(0)-65,y:Number(p[1])-1});
 export const pos=u=>coord(u.x,u.y);
@@ -26,10 +29,10 @@ export const tile=(s,p)=>s.boardChanges.bridge&&p==='D5'?'v':s.board[p];
 export function cost(s,p){
  const t=tile(s,p);
  if(!t||t==='#'||t==='~'||t==='x')return Infinity;
- return !s.clear&&tide(s.round)===p?3:t==='h'||t==='r'?2:1;
+ return t==='w'||!s.clear&&tide(s.round)===p?3:'hrf'.includes(t)?2:1;
 }
 export function parseBoard(rows,spawn){
- if(rows.length!==9||rows.some(row=>!/^([.hr~bx#]){7}$/.test(row)))throw Error('잘못된 지형');
+ if(rows.length!==9||rows.some(row=>!/^([.hr~bx#fmw]){7}$/.test(row)))throw Error('잘못된 지형');
  const board=Object.fromEntries(rows.join('').split('').map((t,i)=>[coord(i%7,Math.floor(i/7)),t]));
  const open=p=>board[p]&&!'~x#'.includes(board[p]);
  const cells=spawn.map(pos);
@@ -40,16 +43,20 @@ export function parseBoard(rows,spawn){
  if(!seen.has('D2'))throw Error('목표 도달 불가');
  return board;
 }
-export function spawnUnits(clear=false,boss=false){
- const cast=boss?{
+export function spawnUnits(clear=false,boss=false,hunt=false){
+ const {yun,...regular}=actors;
+ const cast=hunt?{neo:actors.neo,yun,luna:actors.luna,bell:actors.bell,
+  left:['왼쪽 잉크','shade_blob','B3',9,5,1,2,2,4,5,3],right:['오른쪽 잉크','shade_blob','F3',9,5,1,2,2,4,5,3],
+  hand:['먹빛 손','shade_hand','D2',14,7,2,2,1,4,5,3]
+ }:boss?{
   yeoni:actors.yeoni,neo:actors.neo,luna:actors.luna,
   eclipse:['흑월','heukwol_fragment','D4',38,8,2,0,8,7,5,5],
   west:['서쪽 검은 손','shade_hand','B4',10,6,1,2,1,4,5,3],
   east:['동쪽 검은 손','shade_hand','F4',10,6,1,2,1,4,5,3]
- }:clear?{...actors,
+ }:clear?{...regular,
   bat:['그늘박쥐','shade_bat','B4',7,5,1,3,1,4,5,3],
   hand:['먹빛 손','shade_hand','F4',11,6,2,2,1,4,5,3]
- }:{...actors,right:['열쇠 도둑','blue_rabbit',...actors.right.slice(2)]};
+ }:{...regular,right:['열쇠 도둑','blue_rabbit',...actors.right.slice(2)]};
  return Object.fromEntries(Object.entries(cast).map(([id,[name,form,p,maxHp,atk,def,move,range,skill,speed,luck,rates,finisher]])=>
  [id,{id,actorId:id,name,form,...xy(p),hp:maxHp,maxHp,atk,def,move,range,skill,speed,luck,
   facing:0,enemy:!rates,finisher:finisher||'',acted:false,guard:false,bound:0,shield:0,miss:0,rest:0,cool:0,aura:0}]));
@@ -73,6 +80,7 @@ export function reachable(s,u){
 export const vacant=(s,p)=>neighbors(p).filter(q=>isFinite(cost(s,q))&&!at(s,q));
 export const reach=(s,u,p=pos(u))=>u.range+Number(u.range>=2&&tile(s,p)==='h');
 export function damage(s,u,v,from=pos(u),to=pos(v)){
- return Math.max(1,u.atk-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
+ if(tile(s,to)==='f'&&dist(from,to)>=2)return 0;
+ return Math.max(1,u.atk+Number(support(s,u,from)>0)-Number(support(s,v,to)>=2)+Number(tile(s,to)==='w')-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
 }
 export const direction=(a,b)=>Math.abs(a[1]-b[1])>=Math.abs(a.charCodeAt(0)-b.charCodeAt(0))?(a[1]<b[1]?0:3):(a[0]<b[0]?2:1);

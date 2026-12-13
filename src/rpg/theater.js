@@ -29,7 +29,10 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   if(skip())break;
   const u=view.units[e.id],v=view.units[e.target];
   hint((enemy?'적 행동 중 · ':'')+report(e).replaceAll(/<[^>]*>/g,' '));
-  if(e.kind==='move'){
+  if(e.kind==='rewind'){
+   tone(true,pref);flash.innerHTML=face(u)+'<b>달빛 되감기</b><span>“자, 한 수 전으로.” · 남은 횟수 '+e.left+'</span>';
+   await play(850);flash.innerHTML='';
+  }else if(e.kind==='move'){
    for(const p of e.path){
     const a=center(pos(u)),b=center(p);
     await play(125,t=>({move:u.id,dir:direction(a,b),frame:Math.min(3,Math.floor(t*4)),point:a.map((x,i)=>x+(b[i]-x)*t)}));
@@ -43,19 +46,24 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    if(e.action==='bridge')view.boardChanges.bridge=true;
    if(e.action==='bind')v.bound=view.round;
    if(e.action==='pass')view.objective.holder=v.id;
-   if(!['attack','cut','wait'].includes(e.action)){
+   if(!['attack','cut','break','wait'].includes(e.action)){
     const a=center(pos(u)),b=center(v?pos(v):e.to);
     if(u.id!==v?.id)u.facing=direction(a,b);
     await play(365,t=>({cast:u.id,dir:direction(a,b),t,a,b,skill:e.action}));
    }
   }else if(e.kind==='hit'||e.kind==='miss'){
    const a=center(pos(u)),b=center(e.p);
-   await play(355,t=>({cast:u.id,dir:direction(a,b),t,a,b,skill:'attack'}));
+   const area=['bell','eclipse'].includes(e.id);
+   if(area&&!bursts.has(e.id)){
+    bursts.add(e.id);
+    const pulse=events.filter(w=>w.id===e.id&&['hit','miss'].includes(w.kind)).map(w=>w.p);
+    await play(540,t=>({cast:u.id,dir:0,t,a,b:a,skill:'attack',pulse}));
+   }else if(!area)await play(355,t=>({cast:u.id,dir:direction(a,b),t,a,b,skill:'attack'}));
    if(v){
     tone(false,pref);const down=v.hp===e.amount;
     await play(520,t=>({hurt:v.id,down,t,p:e.p,text:'−'+e.amount}));
     v.hp-=e.amount;
-   }else if(!area)await play(210,()=>({p:e.p,text:'빗나감'}));
+   }else if(!area||e.dodge)await play(210,()=>({p:e.p,text:e.dodge?'회피':'빗나감'}));
   }else if(e.kind==='heal'||e.kind==='shield'){
    if(e.kind==='heal')v.hp+=e.amount;
    await play(460,()=>({p:e.p,text:'+'+e.amount}));

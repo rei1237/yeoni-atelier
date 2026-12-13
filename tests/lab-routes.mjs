@@ -5,3 +5,5 @@ export const side='neo B5,yeoni B7,luna F6,neo B2,yeoni B6,luna D7,neo D2,yeoni 
 export const solo='neo B5,end,neo B2,end,neo D2,end,neo B3,end,neo B4,end'.split(',');
 export const link='yeoni D6 bridge - D5,neo D5 cut bell,luna E6,yeoni D7 bind bell,neo D5 attack bell'.split(',');
 export const garden='yeoni D6 attack bell,neo D5 cut bell,luna E6,neo D5 attack bell,yeoni C6 attack left,luna E6 attack right,yeoni C6 attack left,neo D4 attack bat,luna E6 attack right,neo D4 attack hand,yeoni D5 attack hand'.split(',');
+export const hunt='neo C6,yun D6,luna E6,yun C5 break left,neo C4 attack bell,luna E6 attack right,neo C4 cut bell,luna E6 attack right,yun C3 attack hand,neo D4 attack hand,yun C3 attack hand'.split(',');
+export const huntNormal='neo C6,yun D6,luna E6,neo C5 attack left,yun E5 break right,luna E6 attack right,link,neo C5 attack left,yun E4 attack bell,luna E5 attack bell,neo C4 attack bell,yun E4 attack bell,luna D4 attack hand,neo C4 attack hand,yun D3 attack hand,luna D4 attack hand'.split(',');
