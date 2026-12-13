@@ -4994,68 +4994,6 @@ export const ASSET_UPDATES = {
         "skin": "#ffe6da",
         "hair": "#332344"
       }
-    },
-    "yeoni_farm": {
-      "kind": "actor",
-      "label": "yeoni_idle",
-      "path": "assets/illustrated/actors/yeoni_farm.webp",
-      "dimensions": [
-        512,
-        512
-      ],
-      "frame": {
-        "w": 128,
-        "h": 128
-      },
-      "anchor": {
-        "x": 64,
-        "y": 122
-      },
-      "columns": 4,
-      "directionRows": 0,
-      "directions": [
-        "down"
-      ],
-      "stateRows": {
-        "plant": 0,
-        "water": 1,
-        "tend": 2,
-        "harvest": 3,
-        "idle": 0
-      },
-      "states": {
-        "plant": {
-          "frames": 4,
-          "fps": 5,
-          "loop": false
-        },
-        "water": {
-          "frames": 4,
-          "fps": 5,
-          "loop": false
-        },
-        "tend": {
-          "frames": 4,
-          "fps": 5,
-          "loop": false
-        },
-        "harvest": {
-          "frames": 4,
-          "fps": 5,
-          "loop": false
-        },
-        "idle": {
-          "frames": 4,
-          "fps": 5,
-          "loop": false
-        }
-      },
-      "fallback": {
-        "shape": "person",
-        "body": "#51486b",
-        "skin": "#ffe6da",
-        "hair": "#332344"
-      }
     }
   },
   "enemies": {
