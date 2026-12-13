@@ -1,0 +1,138 @@
+import {imageFor} from '../render/assets.js';
+import {tile,xy} from './board.js';
+
+// 밑그림과 별도로 매 전장의 지형 판정 칸에 맞춰 고정된 세부 묘사를 그린다.
+const palette={
+ garden:['#9ebe62','#f5dfa2','#ffb3c5','garden'],
+ hill:['#c5b75c','#ffe9b9','#ffecad','garden'],
+ river:['#5fa497','#e7dbaf','#ffbfd9','garden'],
+ marsh:['#56867c','#a0c695','#d2c5ff','garden'],
+ mine:['#645b66','#d8a678','#fbd498','ruins'],
+ hunt:['#456758','#c4b383','#9afaff','garden'],
+ keep:['#897b78','#d8ba94','#ffbf80','rabbit'],
+ eclipse:['#403953','#8b62b5','#de95ff','heukwol']
+};
+let last,layer;
+export function landscape(s){
+ const key=[s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
+ if(key===last)return layer;
+ last=key;
+ const [base,path,flower,texture]=palette[s.field];
+ const dark=['hunt','mine','keep','eclipse'].includes(s.field);
+ layer=document.createElement('canvas');
+ const W=layer.width=s.width*100,H=layer.height=s.height*100,c=layer.getContext('2d');
+ let seed=Object.keys(palette).indexOf(s.field)+123;
+ const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ function oval(x,y,w,h,fill,angle=0){
+  c.fillStyle=fill;c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);c.fill();
+ }
+ const stroke=(color,w)=>{c.strokeStyle=color;c.lineWidth=w;c.stroke()};
+ function ring(r,color,w){c.beginPath();c.arc(0,0,r,0,Math.PI*2);stroke(color,w)}
+ function art(k,x,y,w,h,cut=1){
+  const img=imageFor(k);if(!img)return;
+  c.drawImage(img,0,0,img.width,img.height*cut,x-w/2,y-h/2,w,h);
+ }
+ c.fillStyle=base;c.fillRect(0,0,W,H);
+ c.save();c.globalAlpha=dark?.61:.38;c.globalCompositeOperation=dark?'source-over':'soft-light';
+ for(let x=0;x<W;x+=600)for(let y=0;y<H;y+=600)art('tiles/hunt_'+texture,x+300,y+300,600,600);
+ c.restore();
+ // 겹색으로 굴곡진 흙길과 돌 틈을 연결한다.
+ const road=y=>W*(.49+Math.sin(y/H*6.28+seed0)*.12);
+ const seed0=rnd()*5;
+ for(let j=0;j<6;j++){
+  c.beginPath();for(let y=-40;y<H+40;y+=14)c.lineTo(road(y)+rnd()*12,y);
+  stroke(path+'20',240-j*28);
+ }
+ for(let i=0;i<W*H/130;i++){
+  const x=rnd()*W,y=rnd()*H,q=rnd();
+  if(Math.abs(x-road(y))<85+rnd()*32){
+   oval(x,y,1+q*6,1+q*3,q>.5?'#53382924':'#fff9d756',rnd());
+   continue;
+  }
+  if(q<.08)oval(x,y,10+rnd()*60,12+rnd()*26,q<.04?'#142d3810':'#fff8bb11',rnd()*3);
+  else if(q<.17)oval(x,y,1.6+rnd()*4,1.6,flower+'d0',rnd()*3);
+  else for(let j=0;j<3;j++)oval(x+j*2,y,1,2+q*4,j===0?'#0b413033':'#fffbc339',(j-1)*.45);
+ }
+ function canopy(x,y,r,blossom=false){
+  oval(x+2,y+7,r*1.08,r*.76,'#142e3a44');
+  const colors=blossom?['#995072','#cf7193','#efa2b3','#ffd6d5','#fff6df']:dark?['#182f40','#23504e','#39776d','#66a483','#afc87f']:['#153f43','#27664c','#489052','#85b54f','#c0d96e'];
+  for(let i=0;i<5;i++){
+   for(let j=0;j<33;j++){
+    const a=rnd()*6.28,k=Math.sqrt(rnd())*r*(1-i*.13);
+    oval(x+Math.cos(a)*k-i,y+Math.sin(a)*k*.67-i*r*.09,r*(.24-i*.035),r*(.17-i*.022),colors[i],a);
+   }
+  }
+  for(let j=0;j<14;j++)oval(x+rnd()*r*1.5-r*.8,y+rnd()*r-r*.85,2.4,1.6,blossom?'#fffbe6':flower,rnd()*6);
+ }
+ function fence(){
+  oval(0,19,49,19,'#2e272c55');
+  const stone=s.field==='keep'||s.field==='mine';
+  for(const [x,y,w,h] of [[-50,-10,100,11],[-50,8,100,10],...[-41,-13,15,39].map(x=>[x,-27,12,58])]){
+   const g=c.createLinearGradient(x,y,x+(w>h?0:w),y+(w>h?h:0));
+   (stone?['#c8b69d','#837b79','#474454']:['#ffdb94','#b16d3c','#623b31']).forEach((v,i)=>g.addColorStop(i/2,v));
+   c.fillStyle=g;c.beginPath();c.roundRect(x,y,w,h,2);c.fill();stroke('#4d3433',2);
+   if(w<h){oval(x+6,y,6,3,'#f8d699');oval(x+6,-6,2,2,'#492f38');oval(x+6,12,2,2,'#492f38')}
+  }
+  for(let j=0;j<22;j++)oval(-48+rnd()*96,21+rnd()*10,2,7,j%2?'#668242':'#afc468',rnd()*2-1);
+  for(let i=0;i<8;i++)oval(-43+rnd()*82,18+rnd()*8,3,2,flower);
+ }
+ function shrine(){
+  const g=c.createRadialGradient(0,0,0,0,0,50);
+  g.addColorStop(0,'#e7fff4');g.addColorStop(.5,'#30cdbd');g.addColorStop(1,'#156c79bb');
+  oval(0,0,46,46,g);ring(45,'#fff3b9',2.8);ring(39,'#dcfff4',1.5);
+  for(let j=0;j<8;j++){
+   c.rotate(Math.PI/4);c.beginPath();c.moveTo(0,-38);c.quadraticCurveTo(18,-24,0,-17);c.quadraticCurveTo(-18,-24,0,-38);stroke('#fff6c3',1.6);
+  }
+  c.fillStyle='#185e65';c.fillRect(-4,-14,8,28);c.fillRect(-14,-4,28,8);
+ }
+ function water(t){
+  const g=c.createLinearGradient(0,-50,0,50);
+  ['#62745a','#7bd6cb','#2b849b','#43a9ae','#a5e9d2','#697852'].forEach((v,i)=>g.addColorStop([0,.08,.34,.79,.94,1][i],v));
+  c.fillStyle=g;c.fillRect(-50,-50,100,100);
+  for(let i=0;i<48;i++)oval(rnd()*90-45,rnd()*96-48,rnd()*7,.8,'#cffffca8');
+  if(t==='~'){
+   for(let i=0;i<6;i++)oval(-41+rnd()*78,-42+rnd()*76,8+rnd()*6,7,i%2?'#529674':'#85b76a');
+   if(rnd()>.4)art('crops/dew-2',0,-9,43,36,.72);
+  }else if(t==='g'||t==='x'){if(t==='g')fence()}
+  else{
+   for(let j=0;j<6;j++){
+    c.fillStyle=t==='v'?'#638542':j%2?'#d7c6aa':'#bfb199';
+    c.beginPath();c.roundRect(-36,-50+j*16.7,72,16,3);c.fill();stroke('#685949',1.4);
+   }
+   for(const x of [-35,35]){
+    c.fillStyle=t==='v'?'#426f36':'#74503b';c.fillRect(x-4,-50,8,100);
+    for(let i=-40;i<=40;i+=20)oval(x,i,6,5,t==='v'?'#ffb9ba':'#d7995b');
+   }
+  }
+ }
+ for(const [p] of Object.entries(s.board)){
+  const {x,y}=xy(p),t=tile(s,p);
+  c.save();c.translate(x*100+50,y*100+50);
+  if(t==='#')fence();
+  if(t==='m')shrine();
+  if('~bvxg'.includes(t))water(t);
+  if(t==='w'){
+   oval(0,3,48,41,'#423236aa');
+   for(let j=0;j<26;j++)oval(-35+rnd()*70,-33+rnd()*66,9+rnd()*6,4,j%4?'#644859':'#c99a8f');
+   art('crops/rice-2',-23,6,40,63,.78);
+  }
+  if(t==='h'){
+   oval(1,27,45,13,'#22384970');
+   c.filter=s.field==='eclipse'?'none':'saturate(.38) sepia(.4) brightness(1.5)';
+   art('objects/hunt_obsidian',0,-2,101,96);
+   c.filter='none';
+  }
+  if(t==='r'||t==='f'){
+   canopy(15,6,30);canopy(-18,11,26);
+   if(t==='f')art('objects/bamboo',0,-7,94,88,.73);
+   else art('crops/tea-2',-6,2,88,74,.79);
+  }
+  if((x===0||x===s.width-1||y===0||y===s.height-1)&&t==='.'&&rnd()>.45)canopy(x===0?-27:27,5,40,!dark&&rnd()>.5);
+  c.restore();
+ }
+ for(let i=0;i<Math.max(s.width,s.height);i++){
+  c.beginPath();c.moveTo(i*100+.5,0);c.lineTo(i*100+.5,H);c.moveTo(0,i*100+.5);c.lineTo(W,i*100+.5);
+  stroke('#172b442e',2.5);stroke('#fff8d782',1.35);
+ }
+ return layer;
+}

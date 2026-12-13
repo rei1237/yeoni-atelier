@@ -1,0 +1,10 @@
+@font-face{font-family:AtelierSans;src:url(../../assets/fonts/AtelierSans.woff2) format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:AtelierMyeong;src:url(../../assets/fonts/AtelierMyeong.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{
+ --ink:#1e3044;--muted:#535d69;--navy:#14273c;--rose:#963b55;--aqua:#146365;
+ --gold:#ca995e;--line:#a179493f;--paper:#fff9ec;--foam:#f8eedb;
+ --edge:0 6px 18px #2b19212b;--pad:clamp(12px,2vw,32px);--label:14px;--command:16px;
+ --body:AtelierSans,sans-serif;--display:AtelierMyeong,serif;
+}
+.glyph{width:22px;height:22px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+

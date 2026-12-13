@@ -1,3 +1,4 @@
+import {glyph} from './glyph.js';
 import {encounterIntro} from './intro.js';
 import {dispatch} from '../game/engine.js';
 import {loadAssetImages} from '../render/assets.js';
@@ -12,22 +13,21 @@ import {fields,difficulties} from './fields.js';
 import {gestures} from './gestures.js';
 const mode=new URLSearchParams(location.search).get('stage'),title=fields[mode][1];
 const $=id=>document.getElementById(id),lab=$('lab'),world='lab.html?dev=1&stage=world&at='+mode;
-lab.className='battle';document.title=title+' · 연이의 아틀리에';
-lab.innerHTML=`<header><a href="${world}">‹ 지도</a><h1>${title}</h1><div id="time"></div><button data-op="menu">메뉴 ☰</button></header>
+lab.className='battle';lab.dataset.field=mode;document.title=title+' · 연이의 아틀리에';
+lab.innerHTML=`<header><a href="${world}" aria-label="원정 지도">${glyph('map')}</a><h1>${title}</h1><div class="mission"><strong id="turn"></strong><div id="clock"></div></div><div id="time"></div><button data-op="menu" aria-label="전장 메뉴">${glyph('menu')}</button></header>
 <figure><canvas id="board" tabindex="0" aria-label="전장"></canvas>
-<div class="mission"><strong id="turn"></strong><div id="clock"></div></div>
-<div class="lens"><canvas id="mini" aria-label="전장 축소도"></canvas><div><button data-op="out">−</button><button data-op="center">◎</button><button data-op="in">＋</button></div></div>
+<div class="lens"><canvas id="mini" aria-label="전장 축소도"></canvas><div><button data-op="out" aria-label="축소">${glyph('out')}</button><button data-op="center" aria-label="아군 중심">${glyph('center')}</button><button data-op="in" aria-label="확대">${glyph('in')}</button></div></div>
 <div id="wings"></div><div id="notice" role="status"></div><div id="flash"></div></figure>
 <section><div id="party"></div><div id="hint" aria-live="polite"></div><div id="opts"></div></section><dialog id="modal"></dialog>`;
 const canvas=$('board'),modal=$('modal');
-await loadAssetImages(undefined,{keys:[...art,'portraits/yun']});
+await Promise.all([loadAssetImages(undefined,{keys:[...art,'portraits/yun']}),document.fonts.load('700 18px AtelierSans','전투')]);
 try{sync()}catch(e){$('notice').textContent=e.message}
 let s=current(mode),view=s,busy=false,skip=false,ui={};
 const group=Object.keys(s.units).filter(k=>!s.units[k].enemy);
 const icons={attack:'bolt',skills:'crescent',cut:'crescent',heal:'heal',pull:'orbit',break:'paw',bridge:'aura',bind:'aura',meal:'hat',forecast:'tarot',end:'bell',stay:'paw',stats:'luck',wait:'orbit'};
 const btn=(op,label,cls='',disabled=false)=>{
- const icon=icons[op.replace('act:','')];
- return '<button data-op="'+op+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+(icon?'<img alt="" class="gem" src="assets/illustrated/skills/'+icon+'.webp">':'')+label+'</button>';
+ const which=op.replace('act:',''),icon=icons[which];
+ return '<button data-op="'+op+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+(glyph(which)||(icon?'<img alt="" class="gem" src="assets/illustrated/skills/'+icon+'.webp">':''))+label+'</button>';
 };
 const artId=u=>u.id==='yun'?'yun':u.form;
 const face=u=>u.enemy?'<i class="foe" style="background-image:url(assets/illustrated/enemies/'+u.form+(u.form==='heukwol_fragment'?'':'_hd')+'.webp)"></i>':'<img alt="" class="face" src="assets/illustrated/portraits/'+artId(u)+'.webp">';
@@ -75,22 +75,29 @@ function mealPanel(close){
  }
 }
 function wing(u,n,role,desc){
- return '<aside class="'+(u.enemy?'red':'blue')+'">'+face(u)+'<div><small>'+role+'</small><h2>'+u.name+'</h2><strong>HP '+u.hp+' → '+n+'</strong><i class="meter" style="--hp:'+100*n/u.maxHp+'%;--old:'+100*u.hp/u.maxHp+'%"></i><span>'+desc+'</span></div></aside>';
+ return '<aside class="'+(u.enemy?'red':'blue')+'">'+face(u)+'<div><small>'+role+'</small><h2>'+u.name+'</h2><strong>HP '+u.hp+(n===u.hp?' / '+u.maxHp:' → '+n)+'</strong><i class="meter" style="--hp:'+100*n/u.maxHp+'%;--old:'+100*u.hp/u.maxHp+'%"></i><span>'+desc+'</span></div></aside>';
 }
 function duel(a,pv,after){
  const actor=pv.state.units[ui.id],target=pv.state.units[a.target],left=after.units[actor.id],right=after.units[target.id];
- const threat=after.intents.find(i=>i.id===target.id)?.hits.find(h=>h.p===pv.p);
+ const intent=after.intents.find(i=>i.id===target.id);
+ const threat=intent?.hits.find(h=>h.p===pv.p);
  const incoming=after.intents.flatMap(i=>i.hits).filter(h=>h.p===pv.p).reduce((n,h)=>n+(h.amount||0),0);
  const loss=Math.max(0,incoming-left.shield);
- $('wings').innerHTML=wing(actor,Math.max(0,left.hp-loss),'선공  /  '+names[a.action],'명중 100% · 필살 '+a.chance.F+'%')+
-  wing(target,right.hp,'적 차례  /  '+(right.hp?threat?'조준':'범위 밖':'격파'),threat?'명중 '+(threat.amount?'100%':'0%')+' · 피해 '+threat.amount:'반격 없음');
  const bonus=support(pv.state,actor);
+ const status=u=>[u.bound?'속박':'',u.guard?'방어':'',u.shield?'보호막 '+u.shield:'',u.aura?'가호':''].filter(Boolean).join(' ');
+ const ground=u=>tileName[tile(pv.state,pos(u))];
+ const planned=threat?'명중 '+(threat.amount?'100%':'0%')+' · 피해 '+threat.amount:!right.hp?'행동 불가':intent?.hits.length?'다른 칸 조준':intent?.route.length?'이동 '+intent.route.length+'칸':'대기';
+ $('wings').innerHTML=wing(actor,Math.max(0,left.hp-loss),'선공　'+names[a.action],'명중 100%　필살 '+a.chance.F+'%')+
+  wing(target,right.hp,'적 차례　'+(!right.hp?'격파':threat?'공격':intent?.route.at(-1)||'제자리'),planned);
+ const details=[ground(actor),bonus?'인연 '+bonus:'',status(actor),'상대 '+ground(target),status(right),
+  target.bound&&a.action==='attack'&&!s.linkUsed&&vacant(pv.state,pv.p).length?'연계 이동 가능':''].filter(Boolean);
+ $('wings').insertAdjacentHTML('beforeend','<div id="factors">'+details.join(' · ')+'</div>');
  if(ui.framed!==a){
   ui.framed=a;
   const [x,y]=center(pv.p),[tx,ty]=center(pos(target));
-  cam.x=(x+tx)/2;cam.y=(y+ty)/2+(innerHeight>innerWidth?canvas.clientHeight/cam.size*14:0);
+  cam.x=(x+tx)/2;cam.y=(y+ty)/2+(innerHeight>innerWidth?canvas.clientHeight/cam.size*16:0);
  }
- return '<b>'+actor.name+'　'+names[a.action]+'　→　'+target.name+'</b><br>일반 −'+a.chance.amount[0]+(a.chance.F?'　'+ultimate(actor,a.action)+' −'+a.chance.amount[1]:' · 필살 휴식')+(bonus?'　♥ '+bonus:'')+'<br>일반 기준 · 적 전체 예상 피해 '+loss;
+ return '<div class="numbers"><span>일반 피해<b>'+a.chance.amount[0]+'</b></span><span>'+ultimate(actor,a.action)+'<b>'+(a.chance.F?a.chance.amount[1]:'휴식')+'</b></span><span>받을 피해<b>'+loss+'</b></span></div>';
 }
 const skillList=u=>u.id==='yeoni'?(!s.bridge?['bind']:['bridge','bind']):u.id==='neo'?['cut']:u.id==='yun'?['break']:['heal','pull'];
 const skillName=u=>['neo','yun'].includes(u.id)?'전투 기술':'마법';
@@ -102,7 +109,7 @@ function render(){
  $('turn').textContent=s.round+' 턴';
  $('clock').textContent='적 전멸  ·  '+units(s).filter(w=>w.enemy).length+'명 남음';
  $('wings').innerHTML='';
- $('time').innerHTML=btn('rewind','↶ '+(5-s.rewinds),'plain',!canRewind(s));
+ $('time').innerHTML=btn('rewind',''+(5-s.rewinds),'plain',!canRewind(s));
  $('time').firstChild.title='영냥이의 달빛 되감기 · 남은 횟수 '+(5-s.rewinds);
  $('party').innerHTML=group.map(id=>{
   const w=s.units[id];
@@ -167,7 +174,7 @@ function render(){
  }
  $('hint').innerHTML=hint;$('opts').innerHTML=opts;
  lab.classList.toggle('dueling',!!$('wings').innerHTML);
- if(!$('wings').innerHTML&&(u||ui.inspect)&&innerWidth>=1060){
+ if(!$('wings').innerHTML&&(u||ui.inspect)&&innerWidth>=1060&&innerHeight>560){
   const w=u||s.units[ui.inspect];
   $('wings').innerHTML=wing(w,w.hp,w.enemy?'적군':skillName(w),w.enemy?'공격 '+w.atk+' · 방어 '+w.def:w.finisher);
  }
