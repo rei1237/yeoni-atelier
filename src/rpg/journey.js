@@ -53,12 +53,36 @@ function pop(title,body){
  if(!m.open)m.showModal();
 }
 const head=(op,label,title,extra='')=>'<header>'+button(op,'‹ '+label)+'<h1>'+title+'</h1>'+extra+'</header>';
+// 대화용 투명 4칸 시트로 눈 깜빡임과 표정을 연출한다.
+const seal=`<svg class="moon-seal" viewBox="0 0 240 86" fill="none" stroke="currentColor" aria-hidden="true">
+ <path d="M1 54Q65 54 90 68M239 54Q175 54 150 68M50 51Q77 52 98 69M190 51Q163 52 142 69"/>
+ <circle cx="120" cy="44" r="37" stroke-dasharray="1 4"/>
+ <path d="M132 15A30 30 0 1 0 149 53A25 25 0 1 1 132 15Z" fill="currentColor"/>
+ <path d="M133 20Q135 36 149 37Q135 39 133 54Q131 39 117 37Q131 36 133 20M85 40L89 44L85 48L81 44ZM155 11L157 17L163 19L157 21L155 27L153 21L147 19L153 17Z" fill="currentColor"/>
+ <path d="M96 75Q120 85 144 75M120 81L116 77L120 73L124 77Z"/>
+ </svg>`;
 function title(){
- const petals=Array.from({length:15},(_,i)=>'<i style="left:'+i*7+'%;animation-duration:'+(7+i%6)+'s;animation-delay:-'+(i*3.6)+'s"></i>').join('');
- page('title','<div class="petals" aria-hidden="true">'+petals+'</div><div class="book"><div class="crest">'+glyph('moon')+'</div><small>연이의 아틀리에</small><h1>내일을 훔친 달</h1>'+img('illustrated/ui/botanical_divider','divider')+
- (resume?button('resume',name(resume)+' · '+active.round+'턴 이어하기','primary'):'')+
- button('map',Object.keys(data.career.wins).length||resume?'원정 지도':'모험 시작',resume?'':'primary')+
- '<div>'+button('log','원정 기록')+button('settings','환경 설정')+'<a href="/?dev=1">카페로</a></div></div>');
+ const dust=Array.from({length:16},(_,i)=>
+  `<i style="--x:${(i*37)%100}%;--y:${(i*47)%84}%;--delay:-${i*1.37}s;--drift:${i%2?-1:1}"></i>`).join('');
+ page('title',`
+  <div class="river-view" aria-hidden="true"></div>
+  <div class="night-cast" role="img" aria-label="달빛이 비치는 강가에서 원정 일지를 펼친 꽃돼지 연이와 영냥이">
+   <div class="lead pig"><i></i></div><div class="lead cat"><i></i></div>
+   <div class="desk"></div>
+   ${img('illustrated/objects/moon_lamp','reading-light')}
+   ${img('illustrated/ui/debt_ledger','journal')}
+   ${img('illustrated/icons/yeoni_moon_latte','latte')}
+   <div class="page-light"></div>
+   <div class="wish"><i></i></div>
+  </div>
+  <div class="drift" aria-hidden="true">${dust}</div>
+  <div class="inscription">${seal}<p>연이의 아틀리에</p><h1>내일을 훔친 달</h1></div>
+  <div class="title-actions">
+   ${resume?button('resume',name(resume)+' · '+active.round+'턴 이어하기','primary'):''}
+   ${button('map',Object.keys(data.career.wins).length||resume?'원정 지도':'모험 시작',resume?'':'primary')}
+   <div class="title-links">${button('log',glyph('guide')+'원정 기록')}${button('settings',glyph('menu')+'환경 설정')}<a href="/?dev=1">${glyph('meal')}카페로</a></div>
+  </div>`);
+ root.classList.toggle('still',pref.reduce);
 }
 function info(){
  const id=locationId,f=fields[id],wins=data.career.wins[id];
@@ -68,8 +92,10 @@ function info(){
  (id==='hunt'?visit('hunt','자유 사냥'):'')+
  ({farm:visit('farm','농장으로'),mill:visit('performance','공연하기'),forest:visit('hunt','사냥하기'),ruins:visit('defense','방어전')}[id]||button(f?'prep':id,f?'출전 준비':'들어가기','primary'))+'</footer>';
 }
-let scale=1,tx=0,ty=0;
+let scale=1,tx=0,ty=0,fieldArt;
 function map(){
+ // 타이틀에서 전투용 시트를 기다리지 않는다. 지도에 처음 들어올 때만 미리 읽는다.
+ fieldArt??=loadAssetImages(undefined,{keys:art});
  const zone=region(locationId),area=groups[zone],points=coords.slice(zone*4,zone*4+4);
  page('journey',head('title','타이틀','원정 지도',button('support',glyph('flag')+'부대')+button('forge',glyph('forge')+'공방')+button('camp',glyph('heart')+'인연'))+
  '<nav>'+regions.map((t,i)=>button('region:'+i,t)).join('')+'</nav><div class="window"><div class="island"><canvas></canvas>'+
@@ -147,7 +173,11 @@ function prep(){
  '<h3>시작 위치</h3><div class="positions">'+s.setup.map(p=>button('pos:'+p,p,p===crew.starts[slot]?'on':'')).join('')+'</div>'+
  '<p>도시락　'+(s.recipes.map(k=>meals[k].name).join(' · ')||'농장에서 수확해 준비하세요')+'</p><p>축복　'+(blessings[s.prep.blessing]||'선택 전')+'</p></div>'+
  '<div class="survey"><canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>적군 '+enemies.length+'명 · 숫자는 아군 순서</p><div class="scouts">'+enemies.map(e=>'<span>'+e.name+'　HP '+e.hp+'　공격 '+e.atk+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');
- const cv=root.querySelector('.survey canvas'),c=cv.getContext('2d');
+ const cv=root.querySelector('.survey canvas');
+ fieldArt.then(()=>{if(cv.isConnected)drawSurvey(cv,s)});
+}
+function drawSurvey(cv,s){
+ const c=cv.getContext('2d');
  cv.width=s.width*50;cv.height=s.height*50;
  c.drawImage(landscape(s),0,0,cv.width,cv.height);
  c.textAlign='center';c.textBaseline='middle';c.font='800 34px AtelierSans';
@@ -236,7 +266,7 @@ root.onclick=e=>{
 };
 root.onchange=e=>{
  const k=e.target.dataset.setting;
+ if(k==='reduce'&&root.classList.contains('title'))root.classList.toggle('still',e.target.checked);
  if(k){pref[k]=e.target.checked;localStorage.setItem(key+'.'+k,pref[k]?'1':'0')}
 };
-await loadAssetImages(undefined,{keys:art});
 if(q.get('stage')==='world')map();else title();

@@ -37,7 +37,11 @@ try{
  assert.equal((await data()).run.commandLog.at(-1).type,'rewind');
  await op('end');await m('do:end');await p.waitForFunction(()=>!document.querySelector('[data-op="skip"]'));
  await shot(p,'river');
- await p.goto(url+'title');await op('resume');await p.locator('#board').waitFor();
+ await p.goto(url+'title');await p.locator('[data-op=resume]').waitFor();
+ await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode()))});
+ await shot(p,'resume-title');await op('resume');await p.locator('#board').waitFor();
+ await p.locator('#turn').filter({hasText:/턴/}).waitFor();
+ await shot(p,'resumed');
  assert.equal(await p.locator('#turn').textContent(),'2 턴');
  assert.equal(await p.evaluate(async()=>localStorage.getItem((await import('/src/core/save.js')).SAVE_KEYS.dev)),initial);
  assert.deepEqual(errors,[]);console.log('지원, 장비, 축복, 인연, 출전 교체, 영냥이 미출전 되감기, 재개, 장부 보존 통과');

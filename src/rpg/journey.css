@@ -1,18 +1,4 @@
-.title{display:grid;place-items:center;background:linear-gradient(90deg,#27364e15,transparent,#27364e1c),url(../../assets/illustrated/backgrounds/title-landscape-hd.webp) center/cover}
-.book{width:min(94vw,570px);text-align:center;position:relative;padding-block:12px}
-.book:before{content:'';position:absolute;inset:-17% -13%;background:radial-gradient(ellipse,#fff9edfa 34%,#fff6eccc 52%,transparent 71%);z-index:-1}
-.crest{margin:0 auto 8px;width:53px;height:53px;border:1px solid #c88a55;border-radius:50%;display:grid;place-items:center;background:#70273f;color:#ffdd99;box-shadow:0 3px 13px #4931222b}
-.crest svg{width:32px;height:32px}
-.book small{font-size:clamp(16px,2vw,22px);color:#81213f;font-weight:700;letter-spacing:.26em}
-.book h1{font-size:clamp(37px,10.5vw,69px);text-shadow:0 3px 0 #fff7e6;color:#172f45;margin-top:6px}
-.divider{display:block;width:65%;height:min(65px,9vh);object-fit:contain;margin:auto}
-#lab .book>button{display:flex;margin:10px auto;width:min(78%,300px);font-size:20px;min-height:56px;font-family:var(--display)}
-#lab .book div:last-child{display:flex;justify-content:center}
-#lab .book div:last-child>*{background:#fffaefdf;font-size:15px;padding-inline:12px}
-.petals{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 35% 20%,#fff8d686,transparent 26%);animation:dawn 8s alternate infinite}
-.petals i{position:absolute;top:0;background:#ffd4d9;width:14px;height:8px;border-radius:90% 10%;box-shadow:1px 1px 4px #b85a8844;animation:fall linear infinite}
-@keyframes dawn{to{opacity:.65}}
-@keyframes fall{0%{transform:translate(60px,-14px) rotate(0)}52%{transform:translate(-40px,48vh) rotate(235deg) scale(.68)}100%{transform:translate(20px,103vh) rotate(590deg)}}
+@import url('title.css');
 .journey{display:grid;grid-template-columns:1fr clamp(294px,26vw,440px);grid-template-rows:auto auto 1fr;background:#354953}
 .journey header{grid-column:span 2}
 .journey nav,.preparation nav{display:flex;justify-content:center;background:var(--paper);box-shadow:var(--edge);z-index:3}
@@ -79,7 +65,6 @@
  .survey .scouts{overflow:visible}
 }
 @media(orientation:portrait),(max-width:700px){
- .title{background-image:url(../../assets/illustrated/backgrounds/title.webp)}
  .journey{grid-template-columns:100%;grid-template-rows:auto auto 1fr auto}
  .journey header{grid-column:auto}#lab.journey header button{font-size:14px;padding:4px 5px}
  .journey header svg{display:none}#lab.journey nav button{font-size:14px;padding:4px}
@@ -93,7 +78,7 @@
 }
 @media(orientation:landscape) and (max-height:540px){
  #place .vista{min-height:64px;height:24%}#place article{padding:5px 12px}#place h2{font-size:21px;margin:3px auto}#place p{line-height:1.35;margin:3px auto;font-size:14px}
- #place article:after{display:none}#place footer{padding:4px}.divider{height:10vh}.crest{display:none}
+ #place article:after{display:none}#place footer{padding:4px}
 }
 #lab .lineup button .position{font-size:14px;opacity:.9}
 #lab .lineup button:has(.position){gap:4px}

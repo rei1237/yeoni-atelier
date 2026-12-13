@@ -122,3 +122,8 @@ node tools/qa/lab-cafe.mjs
 - 화면별 원칙은 [만자천홍](https://www.nintendo.com/kr/games/switch2/aacsa/gamesystem/index.html)의 이동과 명령 분리, [조조전 공략 화면](https://azurea.tistory.com/394)의 지형 파악, [유니콘 오버로드](https://unicornoverlord.atlus.com/)의 부대 정보와 전황 구분을 참고했다. 풍화설월과 페르소나는 인연·메뉴, [옥토패스 트래블러](https://www.square-enix-games.com/en_US/games/octopath-traveler-ii)는 공간감, [용과 같이](https://ryu-ga-gotoku.com/zero-directorscut/)와 [Vampire Survivors](https://store.steampowered.com/app/1794680/Vampire%20Survivors/)는 활동별 선택과 성장 정보에 참고했다. 운명의 연대기 원본은 docs/REUSE.md 기록을 본다.
 - 기존 tmp/before14, 대표 전투 tmp/sample14, 최종 tmp/after14. 캡처는 로컬에만 있다. 앞 절에 있는 Chrome 환경과 동일하게 ATELIER_QA_DIR을 tmp/after14로 설정한다. 기존 5개 스크립트에 node tools/qa/expedition-outcome.mjs를 추가한다. npm test 637/637과 node tools/check-assets.mjs, node tools/expedition.mjs 16/16 통과. 일반 공격 예측과 실피해, 부팅 시 원정 전용 시트 제외를 회귀 검사한다.
 - 1366×768에서 첫 전투 4턴 12행동 승리와 월광심판, 전원 대기 10턴 전멸과 재도전, 4권역 전환을 확인했다. 360×740, 390×844, 844×390, 1366×768, 1920×1080 모두 제목·지도·편성·전장·공격 예측을 캡처했다. 세로 능력·적 정보 탭, 연화 나루 수문과 덩굴, 흑월 적 차례, 미편성 되감기·인연·공방·재개, 7개 부가 활동과 일반 모드 차단 통과. Chrome 자동 조작 결과이며 물리 기기 및 사용자 관찰 평가는 별도다.
+
+## 04 후속 · 2026-12-14
+
+- [적군·부가 활동·타이틀 전후 및 검사 결과](review04/README.md). 시작 caa05f4, 적군 610750c, 농장 정리 8d2268d, 부가 화면 71eaea2. 꽃돼지 연이와 영냥이의 타이틀은 `lab.html?dev=1&stage=title`에서 확인한다. 일반 카페와 원정 v4 저장 형식, 동료 형태와 전투 수치를 유지했다. 05 이후 본편, 공개 배포와 유료 호출은 범위 밖이다.
+- 기존 PowerShell 환경에서 `node tools/qa/expedition-poses.mjs`와 `node tools/qa/expedition-title.mjs`를 추가 실행한다. npm test 638/638, node tools/check-assets.mjs 574/574와 원정 4종, node tools/expedition.mjs 16/16 승리. Chrome에서 flow, river, support, outcome, visits, lab-cafe 통과. 에셋 51,037,803바이트, 카페 런타임 19,915,550바이트. 배포 전에는 실물 기기에서 장시간 동작과 터치 영역, 메모리를 확인한다.
