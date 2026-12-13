@@ -143,11 +143,11 @@ test('성장 이월, 결손 보정, 최대 레벨, 이탈자와 경험치 상한
  assert.ok(yeoni.bonus.includes(0));gain(s,yeoni,100,[]);assert.equal(yeoni.hp,0);
  gain(s,yeoni,5000,[]);assert.equal(yeoni.level,30);assert.equal(yeoni.xp,0);
 });
-import {garden} from './lab-routes.mjs';
+import {garden,boss,bossNormal} from './lab-routes.mjs';
 import {project} from '../src/rpg/battle.js';
 import {registerLab,dispatch} from '../src/game/engine.js';
 
-test('기본 정원은 마지막 적을 쓰러뜨린 시점에만 승리, 중복 입력은 거부',()=>{
+test('기본 카페 방어전은 마지막 적을 쓰러뜨린 시점에만 승리, 중복 입력은 거부',()=>{
  registerLab(step);
  const {s}=run(garden,613,false,false,true);
  assert.equal(s.result,'win');assert.equal(s.round,4);assert.deepEqual(s,replay(record(s)));
@@ -199,4 +199,31 @@ test('같은 레벨의 성장과 연출 순서는 독립적이다',()=>{
  gain(b,b.units.luna,400,[]);gain(b,b.units.neo,100,[]);gain(b,b.units.neo,800,[]);
  assert.deepEqual(a.units.neo.statGains,b.units.neo.statGains);
  assert.deepEqual(a.rng,b.rng);
+});
+test('흑월의 십자 예고는 제압 가능하고 추적은 위치를 고정하며 체력 절반에 인접 칸이 추가된다',()=>{
+ const s=start(613,null,0,'eclipse');
+ const pulse=s=>s.intents.find(i=>i.id==='eclipse');
+ assert.equal(pulse(s).hits.length,12);
+ assert.equal(pulse(run(boss.slice(0,1),613,false,false,'eclipse').s),undefined);
+ const r=run(boss.slice(0,3),613,false,false,'eclipse').s;
+ assert.deepEqual(pulse(r).cells.sort(),['D5','D6','E6']);
+ const moved=step(r,command(r,'neo','C6','attack','west')).state;
+ assert.deepEqual(pulse(moved).cells,pulse(r).cells);
+ moved.units.eclipse.hp=19;plan(moved);
+ assert.ok(['D3','C4','E4','D5'].every(p=>pulse(moved).cells.includes(p)));
+ assert.equal(pulse(moved).cells.length,new Set(pulse(moved).cells).size);
+ moved.round=moved.limit;plan(moved);assert.equal(moved.intents.length,0);
+});
+test('전멸 두 전장은 필살 없이도 깨고 흑월 재도전과 리플레이가 같은 전장에 남는다',()=>{
+ for(const [lines,mode,turn] of [[bossNormal,'eclipse',6],[[...garden,'luna E6 attack right','neo D4 attack hand'],true,5]]){
+  const {s}=run(lines,613,true,false,mode);
+  assert.equal(s.result,'win');assert.equal(s.round,turn);
+  assert.deepEqual(replay(record(s),()=>9999),s);
+  const retry=step(s,{revision:s.revision,type:'retry'}).state;
+  assert.equal(retry.mapId,s.mapId);
+  assert.equal(retry.result,null);
+ }
+ const {s}=run(boss,613,false,false,'eclipse');
+ assert.equal(s.result,'win');assert.equal(s.round,5);
+ assert.deepEqual(replay(record(s)),s);
 });

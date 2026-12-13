@@ -1,13 +1,14 @@
-import {spawnUnits,parseBoard,GARDEN,LAB,pos,at,xy,reachable,allies,damage,tide} from './board.js';
+import {spawnUnits,parseBoard,ECLIPSE,GARDEN,LAB,pos,at,xy,reachable,allies,damage,tide,direction} from './board.js';
 import {plan,refresh} from './intents.js';
 import {initGrowth,settle,activity} from './growth.js';
 import {actions,perform} from './actions.js';
 
 export const rulesVersion=3,mapId='LAB-01';
-export function start(seed=613,profile=null,revision=0,clear=false){
- const units=spawnUnits(clear);
- const s={rulesVersion,mapId:clear?'GARDEN':mapId,clear,limit:clear?7:5,seed,rng:{seed,count:0},profileId:'dev-lab',profile,units,
-  board:parseBoard(clear?GARDEN:LAB,Object.values(units)),boardChanges:{bridge:false},round:1,phase:'prepare',
+export function start(seed=613,profile=null,revision=0,mode=false){
+ const boss=mode==='eclipse',clear=!!mode;
+ const units=spawnUnits(clear,boss);
+ const s={rulesVersion,mapId:boss?'ECLIPSE':clear?'GARDEN':mapId,clear,boss,limit:boss?6:clear?7:5,seed,rng:{seed,count:0},profileId:'dev-lab',profile,units,
+  board:parseBoard(boss?ECLIPSE:clear?GARDEN:LAB,Object.values(units)),boardChanges:{bridge:false},round:1,phase:'prepare',
   revision,initialRevision:revision,commandLog:[],objective:{ground:clear?null:'D2',holder:null,trail:['D2']},
   pendingLink:null,linkUsed:false,result:null,history:[]};
  initGrowth(s);
@@ -28,9 +29,10 @@ function enemyPhase(s,events){
  for(const i of s.intents){
   const u=s.units[i.id];
   if(i.route.length){
-   events.push({kind:'move',id:u.id,path:i.route});Object.assign(u,xy(i.route.at(-1)));
+   events.push({kind:'move',id:u.id,path:i.route});u.facing=direction(i.route.at(-2)||pos(u),i.route.at(-1));Object.assign(u,xy(i.route.at(-1)));
   }
   for(const {p} of i.hits){
+   u.facing=direction(pos(u),p);
    const v=at(s,p);
    if(!v||v.enemy){events.push({kind:'miss',id:u.id,p});continue}
    const raw=damage(s,u,v),amount=Math.min(v.hp,Math.max(0,raw-v.shield));
@@ -51,7 +53,7 @@ function enemyPhase(s,events){
 }
 export function arrive(s,u,path,events){
  if(path.length){
-  events.push({kind:'move',id:u.id,path});Object.assign(u,xy(path.at(-1)));
+  events.push({kind:'move',id:u.id,path});u.facing=direction(path.at(-2)||pos(u),path.at(-1));Object.assign(u,xy(path.at(-1)));
   if(s.objective.holder===u.id)s.objective.trail.push(...path);
  }
  const p=pos(u),o=s.objective;
@@ -110,7 +112,7 @@ export function step(state,cmd,roll){
  const fail={ok:false,state,events:[]};
  if(!cmd||cmd.revision!==state.revision)return fail;
  if(cmd.type==='retry'&&state.phase==='result')
-  return {ok:true,state:start(Number.isSafeInteger(cmd.seed)?cmd.seed:state.seed,state.profile,state.revision+1,state.clear),events:[]};
+  return {ok:true,state:start(Number.isSafeInteger(cmd.seed)?cmd.seed:state.seed,state.profile,state.revision+1,state.boss?'eclipse':state.clear),events:[]};
  if(!['player','link'].includes(state.phase))return fail;
  const s=structuredClone(state),events=[];
  if(!apply(s,cmd,events,roll))return fail;
@@ -123,9 +125,9 @@ export function record(s){
  return {seed,rulesVersion,mapId:s.mapId,initialRevision,profile:s.initialProfile,commandLog};
 }
 export function replay(data,roll){
- if(data?.rulesVersion!==rulesVersion||![mapId,'GARDEN'].includes(data.mapId)||!Number.isSafeInteger(data.seed)||
+ if(data?.rulesVersion!==rulesVersion||![mapId,'GARDEN','ECLIPSE'].includes(data.mapId)||!Number.isSafeInteger(data.seed)||
     !Number.isSafeInteger(data.initialRevision)||!Array.isArray(data.commandLog)||data.commandLog.length>35)throw Error('전투 저장 오류');
- let s=start(data.seed,data.profile,data.initialRevision,data.mapId==='GARDEN');
+ let s=start(data.seed,data.profile,data.initialRevision,data.mapId==='ECLIPSE'?'eclipse':data.mapId==='GARDEN');
  for(const c of data.commandLog){
   const r=step(s,c,roll);
   if(!r.ok||c.type==='retry')throw Error('전투 명령 오류');

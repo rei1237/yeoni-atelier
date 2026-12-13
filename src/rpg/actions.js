@@ -1,5 +1,5 @@
 import {randInt} from '../core/rng.js';
-import {units,allies,pos,dist,damage,reach,vacant} from './board.js';
+import {units,allies,pos,dist,damage,reach,vacant,direction} from './board.js';
 import {activity} from './growth.js';
 export const names={attack:'공격',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
 const clamp=(min,max,n)=>Math.min(max,Math.max(min,n));
@@ -21,7 +21,7 @@ export function odds(s,u,v,base,heal=false){
 export const grade=({F},r)=>Number(r<100*F);
 const lines={
  yeoni:{attack:'꿀악! 이번엔 내 차례야!',bridge:'자, 꽃길로 건너가자!',bind:'거기, 딱 한 발만 멈춰 봐!'},
- neo:{attack:'빈틈이 보인다.',cut:'이 종은 여기서 멎는다.'},
+ neo:{attack:'빈틈이 보인다.',cut:'여기서 멈춰라.'},
  luna:{attack:'나도 한몫할게!',heal:'널 위해 한 입 남겨 뒀어!',pull:'내 손 잡아, 이쪽이야!'}
 };
 export function actions(s,u){
@@ -37,7 +37,7 @@ export function actions(s,u){
   if(v.enemy){
    if(d<=reach(s,u))add('attack',v,null,damage(s,u,v));
    if(u.id==='yeoni'&&d<=3&&!v.bound)add('bind',v);
-   if(u.id==='neo'&&d===1&&v.id==='bell'&&u.cool<s.round&&s.intents.some(i=>i.id==='bell'))add('cut',v,null,damage(s,u,v));
+   if(u.id==='neo'&&d===1&&['bell','eclipse'].includes(v.id)&&u.cool<s.round&&s.intents.some(i=>i.id===v.id))add('cut',v,null,damage(s,u,v));
   }else{
    if(d===1&&s.objective.holder===u.id)add('pass',v);
    if(u.id==='luna'&&d<=2){
@@ -57,6 +57,8 @@ export function perform(s,u,a,events,arrive,roll){
   if(rank===1){u.miss=0;u.rest=s.round+1}
   else if(chance.F)u.miss++;
  }
+ const look=v?pos(v):to;
+ if(look&&look!==pos(u))u.facing=direction(pos(u),look);
  const special=rank===1;
  events.push({kind:'action',id,action,target,to,chance,rank,line:special?lines[id][action]:''});
  function heal(w,n){
@@ -70,7 +72,7 @@ export function perform(s,u,a,events,arrive,roll){
    v.hp-=amount;kill=!v.hp;base=12;
    events.push({kind:'hit',id,target,amount,p:pos(v)});
    if(action==='cut'){
-    u.cool=s.round+1;s.intents=s.intents.filter(i=>i.id!=='bell');base=16;link=u.level>=3;
+    u.cool=s.round+1;s.intents=s.intents.filter(i=>i.id!==target);base=16;link=u.level>=3;
    }else link=!!v.bound&&id!=='yeoni';
    break;
   }

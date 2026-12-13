@@ -12,18 +12,14 @@ import {writeFile} from 'node:fs/promises';
 try{
  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});watch(p);
  await p.goto(origin+'/lab.html?dev=1');
- await p.locator('#party button').first().waitFor({timeout:10000});
+ await p.locator('#party button').first().waitFor({state:'attached',timeout:10000});
  const pngs=await p.evaluate(async()=>{
   const {start}=await import('/src/rpg/battle.js'),{sheet}=await import('/src/rpg/motion.js');
   const seen=new Set(),out={};
-  for(const u of Object.values(start(613,null,0,true).units)){
+  for(const u of [true,false,'eclipse'].flatMap(mode=>Object.values(start(613,null,0,mode).units))){
    if(seen.has(u.form))continue;
    seen.add(u.form);const src=sheet(u);
-   const c=document.createElement('canvas');c.width=1280;c.height=480;
-   const g=c.getContext('2d');
-   g.drawImage(src,0,0,1280,160,0,0,1280,160);
-   g.drawImage(src,0,640,1280,320,0,160,1280,320);
-   out[u.form]=c.toDataURL('image/webp',.92).split(',')[1];
+   out[u.form]=src.toDataURL('image/webp',.92).split(',')[1];
   }
   return out;
  });

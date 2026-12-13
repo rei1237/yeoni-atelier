@@ -5,6 +5,17 @@ export function plan(s){
  for(const id of Object.keys(s.units).filter(id=>s.units[id].enemy)){
   const u=s.units[id];
   if(!u.hp)continue;
+  if(id==='eclipse'){
+   const enrage=u.hp<=19;
+   const shape=s.round%2?'cross':'hunt';
+   const cells=shape==='cross'?Object.keys(s.board).filter(p=>{
+    const d=dist(pos(u),p);
+    return d>0&&d<=3&&(p[0]===pos(u)[0]||p[1]===pos(u)[1]);
+   }):allies(s).map(pos);
+   if(enrage)cells.push(...neighbors(pos(u)));
+   s.intents.push({id,path:[],cells:[...new Set(cells)],reason:(shape==='cross'?'십자 파동':'동료가 있던 칸 추적')+(enrage?' · 인접 칸 추가':'')});
+   continue;
+  }
   if(id==='bell'){
    if(s.round%2)s.intents.push({id,path:[],cells:neighbors(pos(u)),reason:'홀수 라운드 울림'});
    continue;

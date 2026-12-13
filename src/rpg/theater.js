@@ -24,6 +24,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   draw(start);
  });
  let enemy=false;
+ const bursts=new Set();
  for(const e of events){
   if(skip())break;
   const u=view.units[e.id],v=view.units[e.target];
@@ -32,7 +33,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    for(const p of e.path){
     const a=center(pos(u)),b=center(p);
     await play(125,t=>({move:u.id,dir:direction(a,b),frame:Math.min(3,Math.floor(t*4)),point:a.map((x,i)=>x+(b[i]-x)*t)}));
-    Object.assign(u,xy(p));
+    u.facing=direction(a,b);Object.assign(u,xy(p));
    }
   }else if(e.kind==='action'){
    if(e.rank){
@@ -44,6 +45,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    if(e.action==='pass')view.objective.holder=v.id;
    if(!['attack','cut','wait'].includes(e.action)){
     const a=center(pos(u)),b=center(v?pos(v):e.to);
+    if(u.id!==v?.id)u.facing=direction(a,b);
     await play(365,t=>({cast:u.id,dir:direction(a,b),t,a,b,skill:e.action}));
    }
   }else if(e.kind==='hit'||e.kind==='miss'){
@@ -51,9 +53,9 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    await play(355,t=>({cast:u.id,dir:direction(a,b),t,a,b,skill:'attack'}));
    if(v){
     tone(false,pref);const down=v.hp===e.amount;
-    await play(490,t=>({hurt:v.id,down,t,p:e.p,text:'−'+e.amount}));
+    await play(520,t=>({hurt:v.id,down,t,p:e.p,text:'−'+e.amount}));
     v.hp-=e.amount;
-   }else await play(210,()=>({p:e.p,text:'빗나감'}));
+   }else if(!area)await play(210,()=>({p:e.p,text:'빗나감'}));
   }else if(e.kind==='heal'||e.kind==='shield'){
    if(e.kind==='heal')v.hp+=e.amount;
    await play(460,()=>({p:e.p,text:'+'+e.amount}));

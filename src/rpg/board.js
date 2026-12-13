@@ -7,7 +7,8 @@ export const actors = {
  left:['왼쪽 잉크','shade_blob','C3',9,5,1,2,2,4,5,3],
  right:['오른쪽 잉크','shade_blob','E3',9,5,1,2,2,4,5,3]
 };
-export const GARDEN=['.......','.h...h.','..r.r..','.......','.~...~.','..r.r..','.h...h.','.......','.......'];
+export const ECLIPSE=['.......','.......','.h...h.','.......','..r.r..','.......','.......','.......','.......'];
+export const GARDEN=['#######','.h...h.','..r.r..','.......','.~...~.','..r.r..','.h...h.','.......','.......'];
 export const LAB=['.......','.......','.h...h.','..r.r..','~b~x~b~','.......','.......','.......','.......'];
 export const coord=(x,y)=>x>=0&&x<7&&y>=0&&y<9?'ABCDEFG'[x]+(y+1):null;
 export const xy=p=>({x:p.charCodeAt(0)-65,y:Number(p[1])-1});
@@ -24,13 +25,13 @@ export const tide=r=>r<2||r>5?null:r%2?'F5':'B5';
 export const tile=(s,p)=>s.boardChanges.bridge&&p==='D5'?'v':s.board[p];
 export function cost(s,p){
  const t=tile(s,p);
- if(!t||t==='~'||t==='x')return Infinity;
+ if(!t||t==='#'||t==='~'||t==='x')return Infinity;
  return !s.clear&&tide(s.round)===p?3:t==='h'||t==='r'?2:1;
 }
 export function parseBoard(rows,spawn){
- if(rows.length!==9||rows.some(row=>!/^([.hr~bx]){7}$/.test(row)))throw Error('잘못된 지형');
+ if(rows.length!==9||rows.some(row=>!/^([.hr~bx#]){7}$/.test(row)))throw Error('잘못된 지형');
  const board=Object.fromEntries(rows.join('').split('').map((t,i)=>[coord(i%7,Math.floor(i/7)),t]));
- const open=p=>board[p]&&!'~x'.includes(board[p]);
+ const open=p=>board[p]&&!'~x#'.includes(board[p]);
  const cells=spawn.map(pos);
  if(new Set(cells).size!==cells.length||new Set(spawn.map(u=>u.actorId)).size!==cells.length||
     !cells.every(open)||!open('D8'))throw Error('배치 오류');
@@ -39,14 +40,19 @@ export function parseBoard(rows,spawn){
  if(!seen.has('D2'))throw Error('목표 도달 불가');
  return board;
 }
-export function spawnUnits(clear=false){
- const cast=clear?{...actors,
+export function spawnUnits(clear=false,boss=false){
+ const cast=boss?{
+  yeoni:actors.yeoni,neo:actors.neo,luna:actors.luna,
+  eclipse:['흑월','heukwol_fragment','D4',38,8,2,0,8,7,5,5],
+  west:['서쪽 검은 손','shade_hand','B4',10,6,1,2,1,4,5,3],
+  east:['동쪽 검은 손','shade_hand','F4',10,6,1,2,1,4,5,3]
+ }:clear?{...actors,
   bat:['그늘박쥐','shade_bat','B4',7,5,1,3,1,4,5,3],
   hand:['먹빛 손','shade_hand','F4',11,6,2,2,1,4,5,3]
- }:actors;
+ }:{...actors,right:['열쇠 도둑','blue_rabbit',...actors.right.slice(2)]};
  return Object.fromEntries(Object.entries(cast).map(([id,[name,form,p,maxHp,atk,def,move,range,skill,speed,luck,rates,finisher]])=>
  [id,{id,actorId:id,name,form,...xy(p),hp:maxHp,maxHp,atk,def,move,range,skill,speed,luck,
-  enemy:!rates,finisher:finisher||'',acted:false,guard:false,bound:0,shield:0,miss:0,rest:0,cool:0,aura:0}]));
+  facing:0,enemy:!rates,finisher:finisher||'',acted:false,guard:false,bound:0,shield:0,miss:0,rest:0,cool:0,aura:0}]));
 }
 // 같은 비용은 먼저 삽입된 경로를 보존한다. 아군을 지나갈 수 있지만 멈출 수는 없다.
 export function reachable(s,u){
@@ -69,3 +75,4 @@ export const reach=(s,u,p=pos(u))=>u.range+Number(u.range>=2&&tile(s,p)==='h');
 export function damage(s,u,v,from=pos(u),to=pos(v)){
  return Math.max(1,u.atk-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
 }
+export const direction=(a,b)=>Math.abs(a[1]-b[1])>=Math.abs(a.charCodeAt(0)-b.charCodeAt(0))?(a[1]<b[1]?0:3):(a[0]<b[0]?2:1);
