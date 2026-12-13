@@ -31,7 +31,7 @@ export function actions(s,u){
   list.push({action,target:v?.id??null,to,chance});
  }
  add('wait');
- if(u.id==='yeoni'&&!s.boardChanges.bridge&&dist(pos(u),'D5')<=3)add('bridge',null,'D5');
+ if(!s.clear&&u.id==='yeoni'&&!s.boardChanges.bridge&&dist(pos(u),'D5')<=3)add('bridge',null,'D5');
  for(const v of units(s)){
   const d=dist(pos(u),pos(v));
   if(v.enemy){

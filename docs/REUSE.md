@@ -124,3 +124,6 @@ Code Destiny 로컬 원본의 공개 프로필·라이트노벨 이미지·운�
 
 ## 2026-11-14 인간형 단체 표지 예외
 사용자 요청에 따라 인간형 앨범 표지의 밤비만 새 갈색 머리 디자인으로 수정했다. 해당 6곡은 게임 내부 `assets/illustrated/ui/dest1nova_human_v2.webp`를 사용한다. 원본과 생성본은 `docs/art-source/bambi-group-20261114/`에 보존한다. 동물형 표지와 음원 URL, 트랙 ID, 스트리밍·결제 정책은 유지하며 외부 사이트에는 쓰지 않았다. 이전의 표지 전체 원격 사용 설명에서 이 6곡만 예외다.
+
+## 2026-12-13 · 개발 전장
+사용자가 확인한 운명의 연대기 로컬 작업본 card-rpg-lobby-20261122-093405, HEAD 39ee033507의 public/images/card-rpg/battle/command-jewels.webp를 assets/ui/command-jewels.webp에 그대로 복사했다. 전술 명령과 목표 구분용이다. BattleScreen.tsx의 대상 선택·피격·이탈 순서, command-order.module.css의 2×2 보석 배치를 참고했다. 소스 코드, 결제·소환, 인간형 원화는 이식하지 않았다.

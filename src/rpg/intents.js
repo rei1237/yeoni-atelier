@@ -2,7 +2,7 @@ import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy} from './board.js
 
 export function plan(s){
  s.intents=[];
- for(const id of ['bell','left','right']){
+ for(const id of Object.keys(s.units).filter(id=>s.units[id].enemy)){
   const u=s.units[id];
   if(!u.hp)continue;
   if(id==='bell'){
@@ -23,6 +23,7 @@ export function plan(s){
 }
 // 예고한 칸과 경로는 고정하고 장애물과 방어 효과만 다시 계산한다.
 export function refresh(s){
+ if(s.round===s.limit){s.intents=[];return}
  s.intents=s.intents.filter(i=>s.units[i.id].hp>0);
  const shadow={...s,units:structuredClone(s.units)};
  for(const intent of s.intents){

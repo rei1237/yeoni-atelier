@@ -1,4 +1,5 @@
 [
+  {"id":"ui/command-jewels","sourceFile":"public/images/card-rpg/battle/command-jewels.webp","prompt":"운명의 연대기 명령 보석 원본 재사용. docs/REUSE.md 참조."},
   {
     "id": "actors/neo@honey_velvet",
     "tool": "image_gen built-in",

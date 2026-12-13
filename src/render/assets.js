@@ -128,6 +128,7 @@ const LEGACY_ASSETS = {
   ui: {
     game_flying:{kind:"ui",path:"assets/ui/game-flying.webp",dimensions:[480,270],opaque:true},
     game_killer:{kind:"ui",path:"assets/ui/game-killer.webp",dimensions:[480,270],opaque:true},
+    'command-jewels':{kind:'ui',label:'전술 명령 보석',path:'assets/ui/command-jewels.webp',dimensions:[224,224]},
     game_room:{kind:"ui",label:"연이와 네오의 게임방",path:"assets/ui/game-room.webp",dimensions:[640,360],opaque:true},
     ...Object.fromEntries(['spring','summer','autumn','winter'].map(season => [`town-map-${season}`, { kind:'ui', label:`${season} 마을`, path:`assets/ui/town-map-${season}.webp`, dimensions:[720,600], opaque:true }])),
     ...Object.fromEntries([

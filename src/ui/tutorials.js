@@ -3,6 +3,13 @@ import { ASSETS, responsiveAssetPath } from '../render/assets.js';
 import {firstDayStep} from '../game/first-day.js';
 import {shortIngredients} from '../game/delivery.js';
 export const GUIDES = Object.freeze({
+ lab:{title:'카페 방어전 · 전술 훈련',image:'backgrounds/river_night',steps:[
+ '달빛 정원에서는 일곱 턴 안에 적 다섯을 모두 물리치세요. 각 동료는 한 턴에 한 번 이동하고 행동해요. 강 건너기에서는 금빛 시계에서 멈춰 한 시간을 들고, 다섯 번째 턴 안에 D8로 돌아오세요. D8에 동료가 있으면 자리를 비우거나 옆에서 전달하세요.',
+ '연이는 강에 덩굴길을 놓거나 적을 묶어요. 묶여도 사거리 안이면 공격해요. 다른 동료가 묶인 적을 공격하면 팀이 턴마다 한 번, 빈칸으로 한 칸 더 움직여요.',
+ '영냥이는 종지기 옆에서 홀수 턴의 울림을 끊어요. 루나는 아군을 회복하거나 두 칸 떨어진 동료를 한 칸 당겨요.',
+ '갈대와 언덕은 이동 비용 2예요. 갈대는 원거리 피해를 2 줄이고 언덕은 원거리 공격 사거리를 1 늘려요. 밀물 때 돌다리에 들어가면 이동력 3을 써요.',
+ '필살은 공격·회복량을 두 배로 올려요. 연이의 덩굴은 아군 보호막, 루나의 당기기는 회복도 줘요. 동료가 옆에 있으면 발동 확률이 올라가요. 첫 승리 때만 성장을 저장해요.'
+ ]},
  terrace:{title:'카페 밖의 공연 테라스',image:'backgrounds/host_opening',steps:['영업 준비 때 별도 테라스를 지어요. 무대와 객석은 기존 정원 옆에 생기며, 테라스를 확장할수록 관람석이 늘어요.','카페의 공연 포스터에서 언제든 곡과 난이도를 골라요. 음악에 맞춰 노트를 누르면 결과 화면에서 정확도와 최고 기록을 확인할 수 있어요.','월간 콘서트는 멤버가 합류하고 테라스를 준비한 뒤 열려요. 영업 준비 중 이달의 콘서트를 선택하면 기존 월간 행사 조건과 보상이 적용돼요.']},
  localroom:{title:'게임방의 아틀리에 체험',image:'ui/game_room',steps:['고른 콘텐츠를 바로 즐길 수 있도록 준비한 카페예요. 공연 포스터에서 곡을, 방어 의뢰판에서 전장을 고를 수 있어요.','체험마다 진행을 따로 저장해요. 게임방에서 같은 항목을 열고 이어하기를 누르면 돌아올 수 있어요. 영업 준비 때 외부 꾸미기에서 방어 기물을 옮길 수 있어요.']},
  defense:{title:'청토끼 용역을 막아요',image:'ui/game_killer',steps:['빚을 갚기 시작하자 청토끼가 카페 앞에 용역을 보냈어요. 세 갈래 길 끝의 입구를 다섯 번 내주면 방어가 끝나요.','외부 꾸미기에서 고른 기물은 빗금 칸을 자동으로 지켜요. 빈 길은 지원 버튼으로 막아요. 지원은 세 길이 함께 쓰며 2초 뒤 다시 쓸 수 있어요.']},
@@ -42,7 +49,7 @@ export const GUIDES = Object.freeze({
  decorate:{title:'내 첫 공간 꾸미기',image:'tutorial_decorate',steps:['카페의 꾸미기 하나로 가구 구매·배치, 정원·외부, 공간 확장을 모두 해요. 아래 보유 가구 카드를 고르면 선택돼요.','바닥을 누르면 놓일 자리가 반투명하게 보여요. 추천 자리는 통로를 막지 않는 가까운 칸을 찾아 줘요. 회전으로 방향을 바꿔요.','여기에 놓기로 확정하고, 마지막에 배치 적용을 눌러야 카페에 반영돼요. 되돌리기는 확정한 배치를 한 단계씩 되돌려요.','산 가구는 바로 보관함에 들어와요. 배치를 취소해도 환불되지 않고 보관함에 남아요. 정원·외부에서는 대문에서 입구까지 길을 남겨 주세요.']},
 });
 // 새 조작 화면은 반드시 이 표와 GUIDES에 함께 등록한다.
-export const FEATURE_GUIDES=Object.freeze({terrace:'terrace',localroom:'localroom',worldcast:'worldcast',audio:'music',delivery:'delivery',kitchen:'recipe',craft:'cook',foodgift:'personal',farm:'farm',hunt:'hunt',armory:'armory',outfits:'outfits',companions:'bonds',table:'serve',shop:'shop',staffing:'staffing',branches:'branches',debt:'finance',quests:'quests',kfp:'kfp',trail:'trail',fortune:'fortune'});
+export const FEATURE_GUIDES=Object.freeze({lab:"lab",terrace:'terrace',localroom:'localroom',worldcast:'worldcast',audio:'music',delivery:'delivery',kitchen:'recipe',craft:'cook',foodgift:'personal',farm:'farm',hunt:'hunt',armory:'armory',outfits:'outfits',companions:'bonds',table:'serve',shop:'shop',staffing:'staffing',branches:'branches',debt:'finance',quests:'quests',kfp:'kfp',trail:'trail',fortune:'fortune'});
 export function guideForContext(s,ui){
  if(!s)return null;
  if(ui.sheet?.kind==='tutorial')return null;
@@ -70,5 +77,5 @@ export function tutorialSheet(ui) {
  const id=GUIDES[ui.guideId]?ui.guideId:'cook',g=GUIDES[id],step=Math.min(ui.guideStep||0,g.steps.length-1);
  const [group,key]=g.image.includes('/')?g.image.split('/'):['guides',g.image];
  const picture=ASSETS[group]?.[key]?.path;
- return `<h2><span class="guide-title">${ui.guideReturn?'처음 만나는 '+g.title:'튜토리얼'}</span>${btn({action:'guide.close',cls:'close ghost',label:'✕',title:'안내 닫기'})}</h2>${ui.guideReturn?'':`<label class="guide-selector">다시 볼 기능<select id="guide-selector">${Object.entries(GUIDES).map(([key,x])=>`<option value="${key}" ${key===id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label>`}<div class="guide-picture">${picture?`<img class="pixel-icon" src="${esc(responsiveAssetPath(picture))}" alt="" loading="eager">`: ''}</div><p class="eyebrow">${step+1} / ${g.steps.length}</p><h3>${esc(g.title)}</h3><p class="guide-instruction">${esc(g.steps[step])}</p><div class="row">${step?btn({action:'guide.back',label:'이전'}):''}${btn({action:'guide.next',cls:'primary grow',label:step===g.steps.length-1?'시작하기':'다음'})}</div><p class="small muted">기타 → 튜토리얼에서 언제든 다시 볼 수 있어요.</p>`;
+ return `<h2><span class="guide-title">${ui.guideReturn?'처음 만나는 '+g.title:'튜토리얼'}</span>${btn({action:'guide.close',cls:'close ghost',label:'✕',title:'안내 닫기'})}</h2>${ui.guideReturn?'':`<label class="guide-selector">다시 볼 기능<select id="guide-selector">${Object.entries(GUIDES).filter(([k])=>k!=="lab"||ui.dev).map(([key,x])=>`<option value="${key}" ${key===id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label>`}<div class="guide-picture">${picture?`<img class="pixel-icon" src="${esc(responsiveAssetPath(picture))}" alt="" loading="eager">`: ''}</div><p class="eyebrow">${step+1} / ${g.steps.length}</p><h3>${esc(g.title)}</h3><p class="guide-instruction">${esc(g.steps[step])}</p><div class="row">${step?btn({action:'guide.back',label:'이전'}):''}${btn({action:'guide.next',cls:'primary grow',label:step===g.steps.length-1?'시작하기':'다음'})}</div><p class="small muted">기타 → 튜토리얼에서 언제든 다시 볼 수 있어요.</p>`;
 }

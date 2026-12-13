@@ -37,6 +37,17 @@ for(const dev of [false,true]){
  try{
  await p.locator('[data-action="activities.defense"]').first().waitFor();
  await shot(p,dev?'dev':'cafe');
+ if(!process.argv.includes('--before')){
+  await tap('[data-action="activities.defense"]');
+  await p.locator('[data-tac="prepare"]').waitFor();
+  assert.equal(await p.locator(lab).count(),Number(dev));
+  await shot(p,'lobby-'+dev);
+  if(dev){
+   const [child]=await Promise.all([p.waitForEvent('popup'),tap(lab)]);
+   await child.locator('#board').waitFor();await child.close();
+  }
+  await tap('[data-tac="exit"]');
+ }
  const visit=async id=>{
  await tap('[data-sheet="town"]');
  await tap('[data-action="world.select"][data-id="'+id+'"]');

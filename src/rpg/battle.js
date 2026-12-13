@@ -1,14 +1,14 @@
-import {spawnUnits,parseBoard,LAB,pos,at,xy,reachable,allies,damage,tide} from './board.js';
+import {spawnUnits,parseBoard,GARDEN,LAB,pos,at,xy,reachable,allies,damage,tide} from './board.js';
 import {plan,refresh} from './intents.js';
 import {initGrowth,settle,activity} from './growth.js';
 import {actions,perform} from './actions.js';
 
-export const rulesVersion=2,mapId='LAB-01';
-export function start(seed=613,profile=null,revision=0){
- const units=spawnUnits();
- const s={rulesVersion,mapId,seed,rng:{seed,count:0},profileId:'dev-lab',profile,units,
-  board:parseBoard(LAB,Object.values(units)),boardChanges:{bridge:false},round:1,phase:'prepare',
-  revision,initialRevision:revision,commandLog:[],objective:{ground:'D2',holder:null,trail:['D2']},
+export const rulesVersion=3,mapId='LAB-01';
+export function start(seed=613,profile=null,revision=0,clear=false){
+ const units=spawnUnits(clear);
+ const s={rulesVersion,mapId:clear?'GARDEN':mapId,clear,limit:clear?7:5,seed,rng:{seed,count:0},profileId:'dev-lab',profile,units,
+  board:parseBoard(clear?GARDEN:LAB,Object.values(units)),boardChanges:{bridge:false},round:1,phase:'prepare',
+  revision,initialRevision:revision,commandLog:[],objective:{ground:clear?null:'D2',holder:null,trail:['D2']},
   pendingLink:null,linkUsed:false,result:null,history:[]};
  initGrowth(s);
  s.phase='player';plan(s);return s;
@@ -22,7 +22,7 @@ function finish(s,result,events){
  settle(s,events);events.push({kind:'result',result});
 }
 function enemyPhase(s,events){
- if(s.round===5)return finish(s,'timeout',events);
+ if(s.round===s.limit)return finish(s,'timeout',events);
  s.phase='enemy';refresh(s);
  events.push({kind:'enemy'});
  for(const i of s.intents){
@@ -47,7 +47,7 @@ function enemyPhase(s,events){
  for(const u of Object.values(s.units)){
   u.bound=0;u.acted=false;u.guard=false;u.shield=0;u.aura=0;
  }
- s.phase='player';plan(s);events.push({kind:'round',round:s.round,tide:tide(s.round)});
+ s.phase='player';plan(s);events.push({kind:'round',round:s.round,tide:s.clear?null:tide(s.round)});
 }
 export function arrive(s,u,path,events){
  if(path.length){
@@ -91,6 +91,7 @@ function apply(s,c,events,roll){
    if(holder&&pos(holder)==='D8')finish(s,'win',events);
   }
  }else return false;
+ if(!s.result&&s.clear&&!Object.values(s.units).some(u=>u.enemy&&u.hp))finish(s,'win',events);
  if(s.phase==='player'&&!allies(s).some(v=>!v.acted))enemyPhase(s,events);
  if(!s.result)refresh(s);
  return true;
@@ -109,7 +110,7 @@ export function step(state,cmd,roll){
  const fail={ok:false,state,events:[]};
  if(!cmd||cmd.revision!==state.revision)return fail;
  if(cmd.type==='retry'&&state.phase==='result')
-  return {ok:true,state:start(state.seed,state.profile,state.revision+1),events:[]};
+  return {ok:true,state:start(Number.isSafeInteger(cmd.seed)?cmd.seed:state.seed,state.profile,state.revision+1,state.clear),events:[]};
  if(!['player','link'].includes(state.phase))return fail;
  const s=structuredClone(state),events=[];
  if(!apply(s,cmd,events,roll))return fail;
@@ -119,16 +120,24 @@ export function step(state,cmd,roll){
 }
 export function record(s){
  const {seed,initialRevision,commandLog}=s;
- return {seed,rulesVersion,mapId,initialRevision,profile:s.initialProfile,commandLog};
+ return {seed,rulesVersion,mapId:s.mapId,initialRevision,profile:s.initialProfile,commandLog};
 }
 export function replay(data,roll){
- if(data?.rulesVersion!==rulesVersion||data.mapId!==mapId||!Number.isSafeInteger(data.seed)||
-    !Number.isSafeInteger(data.initialRevision)||!Array.isArray(data.commandLog)||data.commandLog.length>25)throw Error('전투 저장 오류');
- let s=start(data.seed,data.profile,data.initialRevision);
+ if(data?.rulesVersion!==rulesVersion||![mapId,'GARDEN'].includes(data.mapId)||!Number.isSafeInteger(data.seed)||
+    !Number.isSafeInteger(data.initialRevision)||!Array.isArray(data.commandLog)||data.commandLog.length>35)throw Error('전투 저장 오류');
+ let s=start(data.seed,data.profile,data.initialRevision,data.mapId==='GARDEN');
  for(const c of data.commandLog){
   const r=step(s,c,roll);
   if(!r.ok||c.type==='retry')throw Error('전투 명령 오류');
   s=r.state;
  }
+ return s;
+}
+// 일반 결과에서 실제로 남는 위험을 복제본에서만 미리 본다.
+export function project(preview,id,a){
+ const s=structuredClone(preview.state),u=s.units[id];
+ perform(s,u,a,[],arrive,()=>9999);
+ refresh(s);
+ if(s.clear&&!Object.values(s.units).some(v=>v.enemy&&v.hp)||s.objective.holder&&pos(s.units[s.objective.holder])==='D8')s.intents=[];
  return s;
 }

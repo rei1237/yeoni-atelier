@@ -2,8 +2,8 @@ import {command,start,step} from '../src/rpg/battle.js';
 import {pos,units,tide} from '../src/rpg/board.js';
 import {names} from '../src/rpg/actions.js';
 import {pathToFileURL} from 'node:url';
-export function run(lines,seed=613,normal=false,verbose=false){
- let s=start(seed),log=[];
+export function run(lines,seed=613,normal=false,verbose=false,clear=false){
+ let s=start(seed,null,0,clear),log=[];
  const describe=()=>units(s).map(u=>u.id+' '+pos(u)+'('+u.hp+')').join(' ')+' | '+(s.objective.holder||s.objective.ground);
  for(const line of lines){
   if(!line)continue;
@@ -19,5 +19,5 @@ export function run(lines,seed=613,normal=false,verbose=false){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const args=process.argv.slice(2);
- run(args[0].split(','),Number(args[1]||613),args.includes('--normal'),true);
+ run(args[0].split(','),Number(args[1]||613),args.includes('--normal'),true,args.includes('--garden'));
 }

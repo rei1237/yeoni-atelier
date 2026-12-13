@@ -17,3 +17,7 @@ Kit (1) / Yeoni-RPG-V3.md 기준 sourceHash 7b686d55d4f60c191050421464386e1bcd7b
 ## 02 · ccb1f2e 이후
 - src/rpg/actions.js, battle.js, tools/lab.mjs, tests/lab-routes.mjs, tests/rpg.test.mjs. 손계산·승패·전달·이탈·연계·휴식·성장 검증. node --test tests/rpg.test.mjs 15/15, npm test 608/608. 처음 연계 실험에서 D5 양옆은 강, D6은 연이가 막아 이동 후보가 없었다. 연이를 D7로 빼고 묶도록 변경. 회복 테스트의 잘못된 null 대상도 수정.
 - 2026-12-13 사용자 결정으로 규칙 v2. 회심과 필살을 하나로 통합해 유효 공격·회복은 두 확률의 합으로 한 번만 판정, 2배 효과와 한 라운드 휴식. 영냥이 단독 첫 제압 19%, 일반 81%. 이전 분리 경계 500/1400/8100 확인 후 1900/8100으로 재검증. 비수치 지원은 원래 필살 확률만 적용. 각 행동 전용 대사. 다음 03 화면.
+
+## 03 · 30705e8 이후 1차 화면
+- 2026-12-13 사용자 결정으로 기본 적 전멸 전장 GARDEN과 특수 귀환 전장을 분리했다. 두 경로 각각 독립 프로필. lab.html, src/rpg/{screen,paint,motion,theater}.js 및 lab.css. 규칙 v3. 사냥터 적 4종과 연이·영냥이·루나, 운명의 연대기 명령 보석 재사용. src/ui/tutorials.js 안내, assets/manifest.json, src/render/assets.js, docs/ASSETS.md, REUSE.md, art-prompts.json 반영.
+- 첫 검사에서 아이콘 크기 오류(216→224), 제압 미리보기 위험 잔존, 재도전 선택자 중복, 3레벨 회복 기대값 오류(기본 6+2를 두 배) 해결. npm test 613/613, 자산 575/575, tools/qa/lab-browser.mjs Chrome 4개 화면 모두 승리·패배·복구, lab-cafe.mjs 일반 및 개발 모드 회귀 통과. 다음 사용자가 요청한 전투 전 대화·목표 명확화·방향 시트를 거쳐 04 재검증.

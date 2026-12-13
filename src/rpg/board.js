@@ -7,6 +7,7 @@ export const actors = {
  left:['왼쪽 잉크','shade_blob','C3',9,5,1,2,2,4,5,3],
  right:['오른쪽 잉크','shade_blob','E3',9,5,1,2,2,4,5,3]
 };
+export const GARDEN=['.......','.h...h.','..r.r..','.......','.~...~.','..r.r..','.h...h.','.......','.......'];
 export const LAB=['.......','.......','.h...h.','..r.r..','~b~x~b~','.......','.......','.......','.......'];
 export const coord=(x,y)=>x>=0&&x<7&&y>=0&&y<9?'ABCDEFG'[x]+(y+1):null;
 export const xy=p=>({x:p.charCodeAt(0)-65,y:Number(p[1])-1});
@@ -24,7 +25,7 @@ export const tile=(s,p)=>s.boardChanges.bridge&&p==='D5'?'v':s.board[p];
 export function cost(s,p){
  const t=tile(s,p);
  if(!t||t==='~'||t==='x')return Infinity;
- return tide(s.round)===p?3:t==='h'||t==='r'?2:1;
+ return !s.clear&&tide(s.round)===p?3:t==='h'||t==='r'?2:1;
 }
 export function parseBoard(rows,spawn){
  if(rows.length!==9||rows.some(row=>!/^([.hr~bx]){7}$/.test(row)))throw Error('잘못된 지형');
@@ -38,8 +39,12 @@ export function parseBoard(rows,spawn){
  if(!seen.has('D2'))throw Error('목표 도달 불가');
  return board;
 }
-export function spawnUnits(){
- return Object.fromEntries(Object.entries(actors).map(([id,[name,form,p,maxHp,atk,def,move,range,skill,speed,luck,rates,finisher]])=>
+export function spawnUnits(clear=false){
+ const cast=clear?{...actors,
+  bat:['그늘박쥐','shade_bat','B4',7,5,1,3,1,4,5,3],
+  hand:['먹빛 손','shade_hand','F4',11,6,2,2,1,4,5,3]
+ }:actors;
+ return Object.fromEntries(Object.entries(cast).map(([id,[name,form,p,maxHp,atk,def,move,range,skill,speed,luck,rates,finisher]])=>
  [id,{id,actorId:id,name,form,...xy(p),hp:maxHp,maxHp,atk,def,move,range,skill,speed,luck,
   enemy:!rates,finisher:finisher||'',acted:false,guard:false,bound:0,shield:0,miss:0,rest:0,cool:0,aura:0}]));
 }

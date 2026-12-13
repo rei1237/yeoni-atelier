@@ -143,3 +143,60 @@ test('성장 이월, 결손 보정, 최대 레벨, 이탈자와 경험치 상한
  assert.ok(yeoni.bonus.includes(0));gain(s,yeoni,100,[]);assert.equal(yeoni.hp,0);
  gain(s,yeoni,5000,[]);assert.equal(yeoni.level,30);assert.equal(yeoni.xp,0);
 });
+import {garden} from './lab-routes.mjs';
+import {project} from '../src/rpg/battle.js';
+import {registerLab,dispatch} from '../src/game/engine.js';
+
+test('기본 정원은 마지막 적을 쓰러뜨린 시점에만 승리, 중복 입력은 거부',()=>{
+ registerLab(step);
+ const {s}=run(garden,613,false,false,true);
+ assert.equal(s.result,'win');assert.equal(s.round,4);assert.deepEqual(s,replay(record(s)));
+ assert.equal(Object.values(s.units).filter(w=>w.hp&&w.enemy).length,0);
+ assert.equal(dispatch(s,{type:'turn',revision:s.revision}).ok,false);
+ const initial=start(613,null,0,true);
+ assert.equal(dispatch(initial,s.commandLog[0]).ok,true);
+ assert.ok(!preview(initial,'yeoni','D6').actions.some(a=>a.action==='bridge'));
+ assert.equal(run(Array(7).fill('end'),613,false,false,true).s.result!=='win',true);
+ const normal=run(garden.slice(0,8),613,true,false,true).s;
+ assert.equal(normal.result,null);
+});
+test('끊기·대기 미리보기는 행동 뒤 위험만 바꾸고 취소하면 원본과 난수를 유지한다',()=>{
+ const s=start(613,null,0,true),before=structuredClone(s);
+ const p=preview(s,'neo','D5');
+ const after=project(p,'neo',p.actions.find(a=>a.action==='cut'));
+ assert.ok(!after.intents.some(i=>i.id==='bell'));
+ assert.equal(p.state.intents[0].hits.find(h=>h.p==='D5').amount,6);
+ assert.equal(project(p,'neo',p.actions.find(a=>a.action==='wait')).intents[0].hits.find(h=>h.p==='D5').amount,4);
+ assert.deepEqual(s,before);
+});
+test('세 동료 필살 대사와 전용 효과, Lv.3, 종료 시 임시 성장 폐기',()=>{
+ const s=start();for(const u of [s.units.yeoni,s.units.luna,s.units.neo])gain(s,u,200,[]);
+ const flower=act(s,'yeoni','D8','bridge',null,'D5',()=>0);
+ assert.equal(flower.units.neo.aura,1);assert.equal(flower.units.luna.aura,1);
+ assert.equal(flower.units.luna.shield,3);
+ const cat=act(flower,'neo','D5','cut','bell',null,()=>0);
+ assert.equal(cat.phase,'link');
+ const b=step(cat,{type:'link',to:null,revision:cat.revision}).state;
+ b.units.luna.hp=1;
+ const bread=act(b,'luna','E8','heal','luna',null,()=>0);
+ assert.equal(bread.units.luna.hp,Math.min(17,b.units.luna.maxHp));
+ const lines=bread.history.flatMap(h=>h.events).filter(e=>e.kind==='action'&&e.rank);
+ assert.equal(lines.length,3);assert.ok(lines.every(e=>e.line));
+ assert.equal(bread.units.luna.shield,0);
+ const lost=step(bread,{type:'quit',revision:bread.revision}).state;
+ const retry=step(lost,{type:'retry',revision:lost.revision}).state;
+ assert.equal(retry.units.yeoni.level,1);
+});
+test('영냥이의 제압 휴식 중 필살은 막히고 3턴에는 다시 선택된다',()=>{
+ let s=run(center.slice(0,3),613,true).s;
+ assert.equal(preview(s,'neo','D5').actions.some(a=>a.action==='cut'),false);
+ s=step(s,{type:'end',revision:s.revision}).state;
+ assert.ok(preview(s,'neo','D5').actions.some(a=>a.action==='cut'));
+});
+test('같은 레벨의 성장과 연출 순서는 독립적이다',()=>{
+ const a=start(245),b=start(245);
+ gain(a,a.units.neo,900,[]);
+ gain(b,b.units.luna,400,[]);gain(b,b.units.neo,100,[]);gain(b,b.units.neo,800,[]);
+ assert.deepEqual(a.units.neo.statGains,b.units.neo.statGains);
+ assert.deepEqual(a.rng,b.rng);
+});

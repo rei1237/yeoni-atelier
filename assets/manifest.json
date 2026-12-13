@@ -1,5 +1,6 @@
 {
   "ready": [
+    "ui/command-jewels",
     "actors/neo@honey_velvet",
     "portraits/neo@honey_velvet",
     "wardrobe/neo@honey_velvet",

@@ -1,0 +1,70 @@
+import {pos,xy} from './board.js';
+import {center} from './paint.js';
+let audio;
+function tone(high,pref){
+ if(pref.mute||!window.AudioContext)return;
+ try{
+  audio||=new AudioContext();
+  const osc=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  osc.frequency.value=high?660:230;osc.frequency.exponentialRampToValueAtTime(high?990:108,t+.15);
+  g.gain.value=.04;g.gain.exponentialRampToValueAtTime(.001,t+.2);
+  osc.connect(g).connect(audio.destination);osc.start();osc.stop(t+.21);
+ }catch{}
+}
+const direction=([x,y],[a,b])=>Math.abs(a-x)>Math.abs(b-y)?a<x?1:2:b<y?3:0;
+export async function animate(view,events,{paint,hint,flash,face,report,pref,skip}){
+ const play=(ms,frame=()=>({}))=>new Promise(resolve=>{
+  const start=performance.now();
+  function draw(now){
+   const t=Math.min(1,(now-start)/(ms*(pref.fast?.32:1)));
+   if(skip()||document.hidden)return resolve();
+   paint(frame(t));
+   if(t===1)resolve();else requestAnimationFrame(draw);
+  }
+  draw(start);
+ });
+ let enemy=false;
+ for(const e of events){
+  if(skip())break;
+  const u=view.units[e.id],v=view.units[e.target];
+  hint((enemy?'적 행동 중 · ':'')+report(e).replaceAll(/<[^>]*>/g,' '));
+  if(e.kind==='move'){
+   for(const p of e.path){
+    const a=center(pos(u)),b=center(p);
+    await play(125,t=>({move:u.id,dir:direction(a,b),frame:Math.min(3,Math.floor(t*4)),point:a.map((x,i)=>x+(b[i]-x)*t)}));
+    Object.assign(u,xy(p));
+   }
+  }else if(e.kind==='action'){
+   if(e.rank){
+    tone(true,pref);flash.innerHTML=face(u)+'<b>'+u.finisher+'</b><span>'+e.line+'</span>';
+    await play(990);flash.innerHTML='';
+   }
+   if(e.action==='bridge')view.boardChanges.bridge=true;
+   if(e.action==='bind')v.bound=view.round;
+   if(e.action==='pass')view.objective.holder=v.id;
+   if(!['attack','cut','wait'].includes(e.action)){
+    const a=center(pos(u)),b=center(v?pos(v):e.to);
+    await play(365,t=>({cast:u.id,dir:direction(a,b),t,a,b,skill:e.action}));
+   }
+  }else if(e.kind==='hit'||e.kind==='miss'){
+   const a=center(pos(u)),b=center(e.p);
+   await play(355,t=>({cast:u.id,dir:direction(a,b),t,a,b,skill:'attack'}));
+   if(v){
+    tone(false,pref);const down=v.hp===e.amount;
+    await play(490,t=>({hurt:v.id,down,t,p:e.p,text:'−'+e.amount}));
+    v.hp-=e.amount;
+   }else await play(210,()=>({p:e.p,text:'빗나감'}));
+  }else if(e.kind==='heal'||e.kind==='shield'){
+   if(e.kind==='heal')v.hp+=e.amount;
+   await play(460,()=>({p:e.p,text:'+'+e.amount}));
+  }else if(e.kind==='take'){
+   view.objective.ground=null;view.objective.holder=u.id;
+   await play(360,()=>({p:e.p,text:'획득'}));
+  }else if(e.kind==='enemy'){
+   enemy=true;flash.innerHTML='<b>적 차례</b>';await play(350);flash.innerHTML='';
+  }else if(e.kind==='level'){
+   flash.innerHTML=face(u)+'<b>레벨 상승</b><span>'+report(e)+'</span>';
+   await play(1280);flash.innerHTML='';
+  }else if(e.kind==='link')await play(200);
+ }
+}
