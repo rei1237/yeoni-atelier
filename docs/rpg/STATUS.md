@@ -21,3 +21,76 @@ Kit (1) / Yeoni-RPG-V3.md 기준 sourceHash 7b686d55d4f60c191050421464386e1bcd7b
 ## 03 · 30705e8 이후 1차 화면
 - 2026-12-13 사용자 결정으로 기본 적 전멸 전장 GARDEN과 특수 귀환 전장을 분리했다. 두 경로 각각 독립 프로필. lab.html, src/rpg/{screen,paint,motion,theater}.js 및 lab.css. 규칙 v3. 사냥터 적 4종과 연이·영냥이·루나, 운명의 연대기 명령 보석 재사용. src/ui/tutorials.js 안내, assets/manifest.json, src/render/assets.js, docs/ASSETS.md, REUSE.md, art-prompts.json 반영.
 - 첫 검사에서 아이콘 크기 오류(216→224), 제압 미리보기 위험 잔존, 재도전 선택자 중복, 3레벨 회복 기대값 오류(기본 6+2를 두 배) 해결. npm test 613/613, 자산 575/575, tools/qa/lab-browser.mjs Chrome 4개 화면 모두 승리·패배·복구, lab-cafe.mjs 일반 및 개발 모드 회귀 통과. 다음 사용자가 요청한 전투 전 대화·목표 명확화·방향 시트를 거쳐 04 재검증.
+
+## 03 추가 · a81b06f 이후, 2026-12-13
+
+- 사용자가 전략 RPG를 중심에 놓고 카페를 선택 활동으로 변경했다. [원정 지도로 시작](http://127.0.0.1:5281/lab.html?dev=1&stage=world). 다른 경로는 개발 타이틀의 원정 지도, 방어 의뢰, 달빛 사냥터의 이벤트 전투, 농장의 원정 지도다. 웹 일반 모드는 기존 카페를 유지한다.
+- lab.html과 src/rpg/world.js, atlas.js, camp.js, bonds.js, dialogue.js, intro.js로 지점 8곳과 외전 사건 4개, 야영지 5쌍 × 2개 대화를 연결했다. 아군 4명 중 전장별 3명이 출전한다. 각 전투 기술·마법과 명령은 actions.js, 화면은 screen.js, lab.css, paint.js, motion.js, theater.js, 두 인물 소설 창은 src/ui/novel.js의 선택 옵션이다.
+- src/rpg/{board,battle,intents,growth,provisions}.js, src/data/field-meals.js, src/game/engine.js에서 전투 규칙과 출전 스냅숏 처리. src/ui/{sheets,tactics,hunt-prep,farm,app,tutorials}.js 진입·안내. 개발 농장 수확 내역만 조회한다. 일반 저장과 카페 영업의 시간·보상, 전투 외 결제·인증·API·DB 변경 없음.
+- 원정 인연은 yeoni-atelier.dev-lab.bonds.v1, 전장별 저장은 yeoni-atelier.dev-lab.v3. 뒤에 garden, river, hunt, eclipse 사용. 레벨과 첫 승리는 각 전장 안에서 독립이다. 도시락과 인연은 출전 시 고정, 다시 도전할 때 갱신한다. 중간에 농장이나 야영지를 다녀와도 이미 진행한 수는 바뀌지 않는다. 자동 전투 재생에 임의의 현재 재고를 섞지 않는다.
+- 독립 검토에서 적이 빈칸을 때릴 때 area 변수가 정의되지 않은 문제를 재현했다. 광역 공격은 한 번에 표시하고 동작을 켠 채 흑월 첫 턴 대기 → 적 파동 → 되감기 순서로 재검증했다. 여섯 번째 되감기 거부 시 예외, 대화 버튼이 배경 뒤에 숨는 문제, 농장 직행 시 섬 화면 전환 누락, 소형 화면 양 진영 HP 겹침, 브라우저 전환 오류도 수정했다.
+
+## 04 · 플레이 및 결과
+
+저장소 루트에서 PowerShell로 실행한다. 로컬 서버를 끈 상태라면 아래 명령으로 다시 연다.
+
+```powershell
+$env:PORT='5281'
+npm start
+```
+
+- [지도](http://127.0.0.1:5281/lab.html?dev=1&stage=world)에서 마커를 선택한 뒤 출전한다. 야영지 대화 마지막에 약속을 선택해야 인연이 오른다. 농장은 개발 카페 영업 준비에서 해당 장소가 열린 경우 이용한다. 새 카페라면 타이틀에서 시작하고 농장 해금까지 진행한다.
+- 첫 행동 예시. 꽃등 마을에서 영냥이를 선택해 종지기 바로 아래 D5에 둔다. 전투 기술 → 끊기 → 예상 HP와 필살 확인 → 확정. 연이가 적을 묶고 다른 동료가 공격하면 턴당 한 번 추가 이동한다. 적을 누르면 경로와 조준 칸을 확인한다. 메뉴에서 좌표를 켤 수 있다. ↶ 표시는 되감기 잔여 5회다.
+- 변경 전 593/593과 자산 574/574. 최종 npm test 620/620, node tools/check-assets.mjs 575/575. 빌드 없는 ES 모듈. tests/rpg.test.mjs와 tests/expedition.test.mjs, tests/lab-routes.mjs, tools/lab.mjs, tools/qa/lab-*.mjs 참고.
+- [네 화면 결과](screens/browser.json) · Chrome 터치 에뮬레이션 360×740, 390×844, 844×390와 데스크톱 규격 1366×768. 도입·명령·전달·취소·승리·시간 초과·재시도·회전·저장 복구 확인. 390에서 연출, 360에서 키보드와 연계 확인. 별도 농장 검사는 실제 심기와 돌보기 뒤 결산의 advanceFarm을 호출해 1순을 진행하고 직접 수확 → 냉차 → 이동력 5 → 재접속을 검사했다. 영업 600초 전체를 직접 기다린 검사는 아니다.
+- [전투 로그](routes.json)는 공략별 initial을 replay에 전달하면 재현된다. steps에 각 명령 전후 위치·HP, 열쇠, 대상, 공격·예고, 밀물 기록. [분포](balance.json)는 기본 세 명의 레벨 1→10 성장 1,000개 시드, 5레벨 뒤 보정 412건, 돌다리 승리 1,000회, 불법 명령을 섞은 무작위 100시드에서 유효 명령 1,929개와 재생 확인. 패배를 포함한 모든 고정 경로에서 종료 레벨 격차는 1 이하. 성공률은 사람 승률을 뜻하지 않는다.
+
+| 전장 | 시드 613 | 필살 없이 | 판단 |
+|---|---|---|---|
+| 꽃등 마을 | 4턴 | 5턴 | 홀수 턴 울림을 끊고 양쪽 적을 나눠 맡는다. |
+| 연화 나루 중앙 | 4턴 | 4턴 | 덩굴길을 열고 마지막에 두 번 연달아 넘긴다. |
+| 연화 나루 우회 | 5턴 | 5턴 | D5 미개통. 먼저 왼쪽 다리를 건너 운반자를 바꾼다. |
+| 사냥터 | 4턴 | 5턴 | 윤달이 방어를 낮춘 뒤 연계한다. 수풀로 원거리 공격을 흘린다. |
+| 흑월 | 5턴 | 6턴 | 파동과 추적을 번갈아 처리하고 손까지 쓰러뜨린다. |
+| 영냥이 단독, 전원 대기 | 각각 5턴 시간 초과 | — | 회복 없이도 협력하면 중앙과 우회 모두 성공한다. |
+
+### 연화 나루 공략 두 가지
+
+| 턴 | 중앙 | 돌다리 |
+|---|---|---|
+| 1 | 연이 D6 덩굴길 D5, 영냥이 D5 끊기, 루나 E6 | 영냥이 B5, 연이 B7, 루나 F6 |
+| 2 | 연이 D6과 영냥이 D5 종지기 공격, 루나 D8 | 영냥이 B2, 연이 B6, 루나 D7 |
+| 3 | 영냥이 D2 열쇠 획득, 연이 D6, 루나 D8 | 영냥이 D2, 연이 B4 왼쪽 잉크 공격, 루나 D7 |
+| 4 | 영냥이 D5에서 연이에게, 연이 D7에서 입구의 루나에게 전달 | 영냥이 B3에서 연이에게 전달, 연이 B5, 루나 D7 |
+| 5 | 승리 완료 | 연이 C7에서 루나에게 전달, 루나 D8 귀환 |
+
+초기 흑월 늪을 B6·F6에 놓자 같은 로그 2턴의 첫 공격부터 두 손이 C4·E4로 이동해 기존 우회 공격이 닿지 않았다. HP·공격력은 고정하고 늪을 A6·G6으로 옮겨 두 공략을 다시 확인했다. 사냥터는 D5의 늪을 유지해 중앙 돌진과 수풀 진입 비용을 다르게 했다.
+
+### 재검사
+
+```powershell
+npm test
+node tools/check-assets.mjs
+node tools/qa/lab-balance.mjs
+# 별도 Playwright 설치가 필요하다. 외부 설치본이면 PLAYWRIGHT_PATH와 CHROME_PATH를 환경에 맞춘다.
+$env:ATELIER_QA_DIR='tmp/ready'
+node tools/qa/lab-browser.mjs
+node tools/qa/lab-world.mjs
+node tools/qa/lab-cafe.mjs
+node tools/qa/lab-farm.mjs
+$env:ATELIER_QA_DIR='docs/rpg/sheets'
+node tools/qa/lab-sheets.mjs
+```
+
+[원정 지도](screens/world.png) · [가로 지도](screens/continent.png) · [전투 예측](screens/360x740-garden-risk.png) · [수확](screens/harvest.png) · [스프라이트](sheets) · [변경 전 카페](screens/before-cafe.png)
+
+### 남은 확인
+
+- PC Chrome에서 검증했다. 실제 휴대폰, Safari, 사람 플레이의 재미와 난이도는 미검증이다. 적 옆·후면은 원화 조합이며 완전한 별도 원화가 아니다. 사냥터 전투는 준비 화면과 지도에서 선택한다. 인연은 레벨 2까지, 출전 멤버는 고정이다.
+- 사람 테스트 목표는 도움 없이 20초 이내 첫 행동, 한 판 3~5분이다. 질문은 “어디서 진로를 바꿨나요?”, “다시 한다면 누구부터 움직일 건가요?”, “왜 졌는지 알 수 있었나요?”로 한다.
+
+| 참여자 | 처음 누른 곳 | 첫 실수 | 첫 행동 시간 | 첫 승리 시간 | 진로 변경 | 재도전 이유 | 패배 이해 |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+
+이전 상태 비교는 작업을 보존한 상태에서 local/atelier-tactical-rhythm-20261122 기준 eb4f559를 사용한다. 공개 배포·원격 반영 없음. 04에서 멈추며 05 이후는 별도 요청이 있어야 진행한다.

@@ -77,3 +77,7 @@ manifest.ready만 로드한다. asset-updates.js가 새 그림 경로·규격을
 
 ### 2026-11-14 농장 일손
 농장 farmAction 이벤트는 actor를 포함한다. UI farm-motion.js 큐는 성공 이벤트만 1800ms씩 재생하며 보상·저장 상태를 변경하지 않는다. 닫거나 재로드해도 보상 재지급 없이 원장 결과만 남는다.
+
+## 원정 지도 · 전술 외전
+
+개발판의 원정 지도는 [실행법과 자동 검증](rpg/STATUS.md), [플레이 설계](rpg/DESIGN.md), [인수인계](handoff/cafe-defense-2026-12-13.md)를 참고한다. 로컬 서버에서 /lab.html?dev=1&stage=world 로 진입한다. 일반 모드 진입과 별개다.

@@ -1,0 +1,7796 @@
+{
+ "garden": {
+  "initial": {
+   "seed": 613,
+   "rulesVersion": 3,
+   "mapId": "GARDEN",
+   "initialRevision": 0,
+   "profile": null,
+   "commandLog": [
+    {
+     "type": "turn",
+     "revision": 0,
+     "id": "yeoni",
+     "path": [
+      "D7",
+      "D6"
+     ],
+     "action": "attack",
+     "target": "bell",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 1,
+     "id": "neo",
+     "path": [
+      "C7",
+      "D7",
+      "D6",
+      "D5"
+     ],
+     "action": "cut",
+     "target": "bell",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 2,
+     "id": "luna",
+     "path": [
+      "E7",
+      "E6"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 3,
+     "id": "neo",
+     "path": [],
+     "action": "attack",
+     "target": "bell",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 4,
+     "id": "yeoni",
+     "path": [
+      "C6"
+     ],
+     "action": "attack",
+     "target": "left",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 5,
+     "id": "luna",
+     "path": [],
+     "action": "attack",
+     "target": "right",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 6,
+     "id": "yeoni",
+     "path": [],
+     "action": "attack",
+     "target": "left",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 7,
+     "id": "neo",
+     "path": [
+      "D4"
+     ],
+     "action": "attack",
+     "target": "bat",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 8,
+     "id": "luna",
+     "path": [],
+     "action": "attack",
+     "target": "right",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 9,
+     "id": "neo",
+     "path": [],
+     "action": "attack",
+     "target": "hand",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 10,
+     "id": "yeoni",
+     "path": [
+      "C5",
+      "D5"
+     ],
+     "action": "attack",
+     "target": "hand",
+     "to": null
+    }
+   ]
+  },
+  "steps": [
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C3(9) right E3(9) bat B4(7) hand F4(11) | null",
+    "line": "yeoni D6 attack bell",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C4",
+       "C5"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4",
+       "C5"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4",
+       "E5"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4",
+       "E5"
+      ],
+      "hits": []
+     },
+     {
+      "id": "bat",
+      "path": [
+       "C4",
+       "C5"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "hand",
+      "path": [
+       "E4",
+       "E5"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "D7",
+       "D6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "attack",
+      "target": "bell",
+      "to": null,
+      "chance": {
+       "F": 21,
+       "N": 79,
+       "amount": [
+        4,
+        8
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "yeoni",
+      "target": "bell",
+      "amount": 4,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 12
+     }
+    ],
+    "after": "yeoni D6(18) neo C8(15) luna E8(14) bell D4(12) left C3(9) right E3(9) bat B4(7) hand F4(11) | null"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D6(18) neo C8(15) luna E8(14) bell D4(12) left C3(9) right E3(9) bat B4(7) hand F4(11) | null",
+    "line": "neo D5 cut bell",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C4",
+       "C5"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4",
+       "C5"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4",
+       "E5"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4",
+       "E5"
+      ],
+      "hits": []
+     },
+     {
+      "id": "bat",
+      "path": [
+       "C4",
+       "C5"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "hand",
+      "path": [
+       "E4",
+       "E5"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C7",
+       "D7",
+       "D6",
+       "D5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "cut",
+      "target": "bell",
+      "to": null,
+      "chance": {
+       "F": 24,
+       "N": 76,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "bell",
+      "amount": 6,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 16
+     },
+     {
+      "kind": "talk",
+      "id": "neo",
+      "a": "끊었다. 이제 조용하겠군.",
+      "other": "luna",
+      "b": "…지금 탁자 씹는 소리 들려?"
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(15) luna E8(14) bell D4(6) left C3(9) right E3(9) bat B4(7) hand F4(11) | null"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D6(18) neo D5(15) luna E8(14) bell D4(6) left C3(9) right E3(9) bat B4(7) hand F4(11) | null",
+    "line": "luna E6",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [
+       "C4",
+       "C5"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4",
+       "C5"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4",
+       "E5"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4",
+       "E5"
+      ],
+      "hits": []
+     },
+     {
+      "id": "bat",
+      "path": [
+       "C4",
+       "C5"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "hand",
+      "path": [
+       "E4",
+       "E5"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "E7",
+       "E6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "move",
+      "id": "left",
+      "path": [
+       "C4",
+       "C5"
+      ]
+     },
+     {
+      "kind": "move",
+      "id": "right",
+      "path": [
+       "E4",
+       "E5"
+      ]
+     },
+     {
+      "kind": "move",
+      "id": "bat",
+      "path": [
+       "C4"
+      ]
+     },
+     {
+      "kind": "move",
+      "id": "hand",
+      "path": [
+       "E4"
+      ]
+     },
+     {
+      "kind": "round",
+      "round": 2,
+      "tide": null
+     },
+     {
+      "kind": "talk",
+      "id": "luna",
+      "a": "언니, 저 녀석 의자 다리까지 먹었어!",
+      "other": "yeoni",
+      "b": "그럼 계산도 네 발로 해 줘야지."
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(15) luna E6(14) bell D4(6) left C5(9) right E5(9) bat C4(7) hand E4(11) | null"
+   },
+   {
+    "round": 2,
+    "tide": null,
+    "before": "yeoni D6(18) neo D5(15) luna E6(14) bell D4(6) left C5(9) right E5(9) bat C4(7) hand E4(11) | null",
+    "line": "neo D5 attack bell",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "bat",
+      "path": [],
+      "cells": [],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [],
+      "hits": []
+     },
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "attack",
+      "target": "bell",
+      "to": null,
+      "chance": {
+       "F": 27,
+       "N": 73,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 1,
+      "line": "빈틈이 보인다."
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "bell",
+      "amount": 6,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 22
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(15) luna E6(14) left C5(9) right E5(9) bat C4(7) hand E4(11) | null"
+   },
+   {
+    "round": 2,
+    "tide": null,
+    "before": "yeoni D6(18) neo D5(15) luna E6(14) left C5(9) right E5(9) bat C4(7) hand E4(11) | null",
+    "line": "yeoni C6 attack left",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "bat",
+      "path": [],
+      "cells": [],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [],
+      "hits": []
+     },
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "C6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "attack",
+      "target": "left",
+      "to": null,
+      "chance": {
+       "F": 22,
+       "N": 78,
+       "amount": [
+        5,
+        10
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "yeoni",
+      "target": "left",
+      "amount": 5,
+      "p": "C5"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 12
+     }
+    ],
+    "after": "yeoni C6(18) neo D5(15) luna E6(14) left C5(4) right E5(9) bat C4(7) hand E4(11) | null"
+   },
+   {
+    "round": 2,
+    "tide": null,
+    "before": "yeoni C6(18) neo D5(15) luna E6(14) left C5(4) right E5(9) bat C4(7) hand E4(11) | null",
+    "line": "luna E6 attack right",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "bat",
+      "path": [],
+      "cells": [],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [],
+      "hits": []
+     },
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "attack",
+      "target": "right",
+      "to": null,
+      "chance": {
+       "F": 20,
+       "N": 80,
+       "amount": [
+        3,
+        6
+       ]
+      },
+      "rank": 1,
+      "line": "나도 한몫할게!"
+     },
+     {
+      "kind": "hit",
+      "id": "luna",
+      "target": "right",
+      "amount": 6,
+      "p": "E5"
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 12
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "hit",
+      "id": "left",
+      "target": "neo",
+      "amount": 4,
+      "p": "D5"
+     },
+     {
+      "kind": "hit",
+      "id": "right",
+      "target": "luna",
+      "amount": 4,
+      "p": "E6"
+     },
+     {
+      "kind": "round",
+      "round": 3,
+      "tide": null
+     }
+    ],
+    "after": "yeoni C6(18) neo D5(11) luna E6(10) left C5(4) right E5(3) bat C4(7) hand E4(11) | null"
+   },
+   {
+    "round": 3,
+    "tide": null,
+    "before": "yeoni C6(18) neo D5(11) luna E6(10) left C5(4) right E5(3) bat C4(7) hand E4(11) | null",
+    "line": "yeoni C6 attack left",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "bat",
+      "path": [
+       "D4"
+      ],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [
+       "D4"
+      ],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "attack",
+      "target": "left",
+      "to": null,
+      "chance": {
+       "F": 25,
+       "N": 75,
+       "amount": [
+        5,
+        10
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "yeoni",
+      "target": "left",
+      "amount": 4,
+      "p": "C5"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 22
+     }
+    ],
+    "after": "yeoni C6(18) neo D5(11) luna E6(10) right E5(3) bat C4(7) hand E4(11) | null"
+   },
+   {
+    "round": 3,
+    "tide": null,
+    "before": "yeoni C6(18) neo D5(11) luna E6(10) right E5(3) bat C4(7) hand E4(11) | null",
+    "line": "neo D4 attack bat",
+    "forecast": [
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "bat",
+      "path": [
+       "D4"
+      ],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [
+       "D4"
+      ],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "D4"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "attack",
+      "target": "bat",
+      "to": null,
+      "chance": {
+       "F": 0,
+       "N": 100,
+       "amount": [
+        7,
+        14
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "bat",
+      "amount": 7,
+      "p": "C4"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 22
+     }
+    ],
+    "after": "yeoni C6(18) neo D4(11) luna E6(10) right E5(3) hand E4(11) | null"
+   },
+   {
+    "round": 3,
+    "tide": null,
+    "before": "yeoni C6(18) neo D4(11) luna E6(10) right E5(3) hand E4(11) | null",
+    "line": "luna E6 attack right",
+    "forecast": [
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "attack",
+      "target": "right",
+      "to": null,
+      "chance": {
+       "F": 0,
+       "N": 100,
+       "amount": [
+        3,
+        6
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "luna",
+      "target": "right",
+      "amount": 3,
+      "p": "E5"
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 22
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "round",
+      "round": 4,
+      "tide": null
+     }
+    ],
+    "after": "yeoni C6(18) neo D4(11) luna E6(10) hand E4(11) | null"
+   },
+   {
+    "round": 4,
+    "tide": null,
+    "before": "yeoni C6(18) neo D4(11) luna E6(10) hand E4(11) | null",
+    "line": "neo D4 attack hand",
+    "forecast": [
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [
+       "D4"
+      ],
+      "goal": "D4",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D4",
+        "amount": 5,
+        "attack": 6
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "attack",
+      "target": "hand",
+      "to": null,
+      "chance": {
+       "F": 17,
+       "N": 83,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "hand",
+      "amount": 6,
+      "p": "E4"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 12
+     }
+    ],
+    "after": "yeoni C6(18) neo D4(11) luna E6(10) hand E4(5) | null"
+   },
+   {
+    "round": 4,
+    "tide": null,
+    "before": "yeoni C6(18) neo D4(11) luna E6(10) hand E4(5) | null",
+    "line": "yeoni D5 attack hand",
+    "forecast": [
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [
+       "D4"
+      ],
+      "goal": "D4",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D4",
+        "amount": 5,
+        "attack": 6
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "C5",
+       "D5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "attack",
+      "target": "hand",
+      "to": null,
+      "chance": {
+       "F": 33,
+       "N": 67,
+       "amount": [
+        4,
+        8
+       ]
+      },
+      "rank": 1,
+      "line": "꿀악! 이번엔 내 차례야!"
+     },
+     {
+      "kind": "hit",
+      "id": "yeoni",
+      "target": "hand",
+      "amount": 5,
+      "p": "E4"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 22
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 65
+     },
+     {
+      "kind": "level",
+      "id": "yeoni",
+      "level": 2,
+      "before": [
+       18,
+       6,
+       2,
+       7,
+       6,
+       8
+      ],
+      "after": [
+       20,
+       7,
+       2,
+       8,
+       6,
+       8
+      ]
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 65
+     },
+     {
+      "kind": "level",
+      "id": "neo",
+      "level": 2,
+      "before": [
+       15,
+       8,
+       1,
+       9,
+       9,
+       5
+      ],
+      "after": [
+       17,
+       8,
+       1,
+       10,
+       10,
+       6
+      ]
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 65
+     },
+     {
+      "kind": "result",
+      "result": "win"
+     }
+    ],
+    "after": "yeoni D5(20) neo D4(13) luna E6(10) | null"
+   }
+  ]
+ },
+ "boss": {
+  "initial": {
+   "seed": 613,
+   "rulesVersion": 3,
+   "mapId": "ECLIPSE",
+   "initialRevision": 0,
+   "profile": null,
+   "commandLog": [
+    {
+     "type": "turn",
+     "revision": 0,
+     "id": "neo",
+     "path": [
+      "C7",
+      "C6",
+      "D6",
+      "D5"
+     ],
+     "action": "cut",
+     "target": "eclipse",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 1,
+     "id": "yeoni",
+     "path": [
+      "D7",
+      "D6"
+     ],
+     "action": "attack",
+     "target": "eclipse",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 2,
+     "id": "luna",
+     "path": [
+      "E7",
+      "E6"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 3,
+     "id": "neo",
+     "path": [
+      "D6",
+      "C6"
+     ],
+     "action": "attack",
+     "target": "west",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 4,
+     "id": "yeoni",
+     "path": [
+      "D5",
+      "C5"
+     ],
+     "action": "attack",
+     "target": "eclipse",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 5,
+     "id": "luna",
+     "path": [
+      "E7",
+      "F7"
+     ],
+     "action": "attack",
+     "target": "east",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 6,
+     "id": "neo",
+     "path": [
+      "D6",
+      "E6"
+     ],
+     "action": "attack",
+     "target": "east",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 7,
+     "id": "yeoni",
+     "path": [],
+     "action": "attack",
+     "target": "eclipse",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 8,
+     "id": "luna",
+     "path": [
+      "F6",
+      "F5"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 9,
+     "id": "neo",
+     "path": [
+      "D6",
+      "D5"
+     ],
+     "action": "cut",
+     "target": "eclipse",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 10,
+     "id": "yeoni",
+     "path": [],
+     "action": "attack",
+     "target": "eclipse",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 11,
+     "id": "luna",
+     "path": [
+      "E5"
+     ],
+     "action": "attack",
+     "target": "eclipse",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 12,
+     "id": "neo",
+     "path": [],
+     "action": "attack",
+     "target": "eclipse",
+     "to": null
+    }
+   ]
+  },
+  "steps": [
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D8(18) neo C8(15) luna E8(14) eclipse D4(38) west B4(10) east F4(10) | null",
+    "line": "neo D5 cut eclipse",
+    "forecast": [
+     {
+      "id": "eclipse",
+      "path": [],
+      "cells": [
+       "D1",
+       "D2",
+       "D3",
+       "A4",
+       "B4",
+       "C4",
+       "E4",
+       "F4",
+       "G4",
+       "D5",
+       "D6",
+       "D7"
+      ],
+      "reason": "십자 파동",
+      "route": [],
+      "hits": [
+       {
+        "p": "D1",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "A4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "B4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "F4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "G4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D6",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D7",
+        "amount": null,
+        "attack": 8
+       }
+      ]
+     },
+     {
+      "id": "west",
+      "path": [
+       "B5",
+       "B6"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "B5",
+       "B6"
+      ],
+      "hits": []
+     },
+     {
+      "id": "east",
+      "path": [
+       "F5",
+       "F6"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "F5",
+       "F6"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C7",
+       "C6",
+       "D6",
+       "D5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "cut",
+      "target": "eclipse",
+      "to": null,
+      "chance": {
+       "F": 16,
+       "N": 84,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "eclipse",
+      "amount": 6,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 16
+     },
+     {
+      "kind": "talk",
+      "id": "neo",
+      "a": "파동을 끊었다. 지금이다.",
+      "other": "yeoni",
+      "b": "내일 문 열려면 서둘러야겠네!"
+     }
+    ],
+    "after": "yeoni D8(18) neo D5(15) luna E8(14) eclipse D4(32) west B4(10) east F4(10) | null"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D8(18) neo D5(15) luna E8(14) eclipse D4(32) west B4(10) east F4(10) | null",
+    "line": "yeoni D6 attack eclipse",
+    "forecast": [
+     {
+      "id": "west",
+      "path": [
+       "B5",
+       "B6"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "B5",
+       "B6"
+      ],
+      "hits": []
+     },
+     {
+      "id": "east",
+      "path": [
+       "F5",
+       "F6"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "F5",
+       "F6"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "D7",
+       "D6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "attack",
+      "target": "eclipse",
+      "to": null,
+      "chance": {
+       "F": 23,
+       "N": 77,
+       "amount": [
+        4,
+        8
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "yeoni",
+      "target": "eclipse",
+      "amount": 4,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 12
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(15) luna E8(14) eclipse D4(28) west B4(10) east F4(10) | null"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D6(18) neo D5(15) luna E8(14) eclipse D4(28) west B4(10) east F4(10) | null",
+    "line": "luna E6",
+    "forecast": [
+     {
+      "id": "west",
+      "path": [
+       "B5",
+       "B6"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "B5",
+       "B6"
+      ],
+      "hits": []
+     },
+     {
+      "id": "east",
+      "path": [
+       "F5",
+       "F6"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "F5",
+       "F6"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "E7",
+       "E6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "move",
+      "id": "west",
+      "path": [
+       "B5",
+       "B6"
+      ]
+     },
+     {
+      "kind": "move",
+      "id": "east",
+      "path": [
+       "F5",
+       "F6"
+      ]
+     },
+     {
+      "kind": "round",
+      "round": 2,
+      "tide": null
+     },
+     {
+      "kind": "talk",
+      "id": "neo",
+      "a": "방금 있던 자리를 노린다. 흩어져!",
+      "other": "luna",
+      "b": "알았어. 빵 바구니도 옮길게!"
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(15) luna E6(14) eclipse D4(28) west B6(10) east F6(10) | null"
+   },
+   {
+    "round": 2,
+    "tide": null,
+    "before": "yeoni D6(18) neo D5(15) luna E6(14) eclipse D4(28) west B6(10) east F6(10) | null",
+    "line": "neo C6 attack west",
+    "forecast": [
+     {
+      "id": "eclipse",
+      "path": [],
+      "cells": [
+       "D6",
+       "D5",
+       "E6"
+      ],
+      "reason": "동료가 있던 칸 추적",
+      "route": [],
+      "hits": [
+       {
+        "p": "D6",
+        "amount": 6,
+        "attack": 8
+       },
+       {
+        "p": "D5",
+        "amount": 7,
+        "attack": 8
+       },
+       {
+        "p": "E6",
+        "amount": 7,
+        "attack": 8
+       }
+      ]
+     },
+     {
+      "id": "west",
+      "path": [
+       "C6"
+      ],
+      "cells": [
+       "D6"
+      ],
+      "goal": "D6",
+      "reason": "가장 가까운 연이 조준",
+      "route": [
+       "C6"
+      ],
+      "hits": [
+       {
+        "p": "D6",
+        "amount": 4,
+        "attack": 6
+       }
+      ]
+     },
+     {
+      "id": "east",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 5,
+        "attack": 6
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "D6",
+       "C6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "attack",
+      "target": "west",
+      "to": null,
+      "chance": {
+       "F": 25,
+       "N": 75,
+       "amount": [
+        7,
+        14
+       ]
+      },
+      "rank": 1,
+      "line": "빈틈이 보인다."
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "west",
+      "amount": 10,
+      "p": "B6"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 22
+     }
+    ],
+    "after": "yeoni D6(18) neo C6(15) luna E6(14) eclipse D4(28) east F6(10) | null"
+   },
+   {
+    "round": 2,
+    "tide": null,
+    "before": "yeoni D6(18) neo C6(15) luna E6(14) eclipse D4(28) east F6(10) | null",
+    "line": "yeoni C5 attack eclipse",
+    "forecast": [
+     {
+      "id": "eclipse",
+      "path": [],
+      "cells": [
+       "D6",
+       "D5",
+       "E6"
+      ],
+      "reason": "동료가 있던 칸 추적",
+      "route": [],
+      "hits": [
+       {
+        "p": "D6",
+        "amount": 6,
+        "attack": 8
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "E6",
+        "amount": 7,
+        "attack": 8
+       }
+      ]
+     },
+     {
+      "id": "east",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 5,
+        "attack": 6
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "D5",
+       "C5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "attack",
+      "target": "eclipse",
+      "to": null,
+      "chance": {
+       "F": 26,
+       "N": 74,
+       "amount": [
+        4,
+        8
+       ]
+      },
+      "rank": 1,
+      "line": "꿀악! 이번엔 내 차례야!"
+     },
+     {
+      "kind": "hit",
+      "id": "yeoni",
+      "target": "eclipse",
+      "amount": 8,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 12
+     }
+    ],
+    "after": "yeoni C5(18) neo C6(15) luna E6(14) eclipse D4(20) east F6(10) | null"
+   },
+   {
+    "round": 2,
+    "tide": null,
+    "before": "yeoni C5(18) neo C6(15) luna E6(14) eclipse D4(20) east F6(10) | null",
+    "line": "luna F7 attack east",
+    "forecast": [
+     {
+      "id": "eclipse",
+      "path": [],
+      "cells": [
+       "D6",
+       "D5",
+       "E6"
+      ],
+      "reason": "동료가 있던 칸 추적",
+      "route": [],
+      "hits": [
+       {
+        "p": "D6",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "E6",
+        "amount": 7,
+        "attack": 8
+       }
+      ]
+     },
+     {
+      "id": "east",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 5,
+        "attack": 6
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "E7",
+       "F7"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "attack",
+      "target": "east",
+      "to": null,
+      "chance": {
+       "F": 20,
+       "N": 80,
+       "amount": [
+        3,
+        6
+       ]
+      },
+      "rank": 1,
+      "line": "나도 한몫할게!"
+     },
+     {
+      "kind": "hit",
+      "id": "luna",
+      "target": "east",
+      "amount": 6,
+      "p": "F6"
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 12
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "D6"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "D5"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "E6"
+     },
+     {
+      "kind": "miss",
+      "id": "east",
+      "p": "E6"
+     },
+     {
+      "kind": "round",
+      "round": 3,
+      "tide": null
+     }
+    ],
+    "after": "yeoni C5(18) neo C6(15) luna F7(14) eclipse D4(20) east F6(4) | null"
+   },
+   {
+    "round": 3,
+    "tide": null,
+    "before": "yeoni C5(18) neo C6(15) luna F7(14) eclipse D4(20) east F6(4) | null",
+    "line": "neo E6 attack east",
+    "forecast": [
+     {
+      "id": "eclipse",
+      "path": [],
+      "cells": [
+       "D1",
+       "D2",
+       "D3",
+       "A4",
+       "B4",
+       "C4",
+       "E4",
+       "F4",
+       "G4",
+       "D5",
+       "D6",
+       "D7"
+      ],
+      "reason": "십자 파동",
+      "route": [],
+      "hits": [
+       {
+        "p": "D1",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "A4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "B4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "F4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "G4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D6",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D7",
+        "amount": null,
+        "attack": 8
+       }
+      ]
+     },
+     {
+      "id": "east",
+      "path": [],
+      "cells": [
+       "F7"
+      ],
+      "goal": "F7",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "F7",
+        "amount": 5,
+        "attack": 6
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "D6",
+       "E6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "attack",
+      "target": "east",
+      "to": null,
+      "chance": {
+       "F": 0,
+       "N": 100,
+       "amount": [
+        7,
+        14
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "east",
+      "amount": 4,
+      "p": "F6"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 22
+     }
+    ],
+    "after": "yeoni C5(18) neo E6(15) luna F7(14) eclipse D4(20) | null"
+   },
+   {
+    "round": 3,
+    "tide": null,
+    "before": "yeoni C5(18) neo E6(15) luna F7(14) eclipse D4(20) | null",
+    "line": "yeoni C5 attack eclipse",
+    "forecast": [
+     {
+      "id": "eclipse",
+      "path": [],
+      "cells": [
+       "D1",
+       "D2",
+       "D3",
+       "A4",
+       "B4",
+       "C4",
+       "E4",
+       "F4",
+       "G4",
+       "D5",
+       "D6",
+       "D7"
+      ],
+      "reason": "십자 파동",
+      "route": [],
+      "hits": [
+       {
+        "p": "D1",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "A4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "B4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "F4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "G4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D6",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D7",
+        "amount": null,
+        "attack": 8
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "attack",
+      "target": "eclipse",
+      "to": null,
+      "chance": {
+       "F": 0,
+       "N": 100,
+       "amount": [
+        4,
+        8
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "yeoni",
+      "target": "eclipse",
+      "amount": 4,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 12
+     },
+     {
+      "kind": "talk",
+      "id": "yeoni",
+      "a": "달력에 숫자가 하나 돌아왔어!",
+      "other": "luna",
+      "b": "내일이야? 오븐부터 켜야겠다!"
+     }
+    ],
+    "after": "yeoni C5(18) neo E6(15) luna F7(14) eclipse D4(16) | null"
+   },
+   {
+    "round": 3,
+    "tide": null,
+    "before": "yeoni C5(18) neo E6(15) luna F7(14) eclipse D4(16) | null",
+    "line": "luna F5",
+    "forecast": [
+     {
+      "id": "eclipse",
+      "path": [],
+      "cells": [
+       "D1",
+       "D2",
+       "D3",
+       "A4",
+       "B4",
+       "C4",
+       "E4",
+       "F4",
+       "G4",
+       "D5",
+       "D6",
+       "D7"
+      ],
+      "reason": "십자 파동",
+      "route": [],
+      "hits": [
+       {
+        "p": "D1",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "A4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "B4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "F4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "G4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D6",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D7",
+        "amount": null,
+        "attack": 8
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "F6",
+       "F5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "D1"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "D2"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "D3"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "A4"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "B4"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "C4"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "E4"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "F4"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "G4"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "D5"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "D6"
+     },
+     {
+      "kind": "miss",
+      "id": "eclipse",
+      "p": "D7"
+     },
+     {
+      "kind": "round",
+      "round": 4,
+      "tide": null
+     }
+    ],
+    "after": "yeoni C5(18) neo E6(15) luna F5(14) eclipse D4(16) | null"
+   },
+   {
+    "round": 4,
+    "tide": null,
+    "before": "yeoni C5(18) neo E6(15) luna F5(14) eclipse D4(16) | null",
+    "line": "neo D5 cut eclipse",
+    "forecast": [
+     {
+      "id": "eclipse",
+      "path": [],
+      "cells": [
+       "C5",
+       "E6",
+       "F5",
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "동료가 있던 칸 추적 · 인접 칸 추가",
+      "route": [],
+      "hits": [
+       {
+        "p": "C5",
+        "amount": 4,
+        "attack": 8
+       },
+       {
+        "p": "E6",
+        "amount": 7,
+        "attack": 8
+       },
+       {
+        "p": "F5",
+        "amount": 7,
+        "attack": 8
+       },
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 8
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "D6",
+       "D5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "cut",
+      "target": "eclipse",
+      "to": null,
+      "chance": {
+       "F": 21,
+       "N": 79,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "eclipse",
+      "amount": 6,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 15
+     }
+    ],
+    "after": "yeoni C5(18) neo D5(15) luna F5(14) eclipse D4(10) | null"
+   },
+   {
+    "round": 4,
+    "tide": null,
+    "before": "yeoni C5(18) neo D5(15) luna F5(14) eclipse D4(10) | null",
+    "line": "yeoni C5 attack eclipse",
+    "forecast": [],
+    "events": [
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "attack",
+      "target": "eclipse",
+      "to": null,
+      "chance": {
+       "F": 23,
+       "N": 77,
+       "amount": [
+        4,
+        8
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "yeoni",
+      "target": "eclipse",
+      "amount": 4,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 12
+     }
+    ],
+    "after": "yeoni C5(18) neo D5(15) luna F5(14) eclipse D4(6) | null"
+   },
+   {
+    "round": 4,
+    "tide": null,
+    "before": "yeoni C5(18) neo D5(15) luna F5(14) eclipse D4(6) | null",
+    "line": "luna E5 attack eclipse",
+    "forecast": [],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "E5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "attack",
+      "target": "eclipse",
+      "to": null,
+      "chance": {
+       "F": 24,
+       "N": 76,
+       "amount": [
+        2,
+        4
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "luna",
+      "target": "eclipse",
+      "amount": 2,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 12
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "round",
+      "round": 5,
+      "tide": null
+     }
+    ],
+    "after": "yeoni C5(18) neo D5(15) luna E5(14) eclipse D4(4) | null"
+   },
+   {
+    "round": 5,
+    "tide": null,
+    "before": "yeoni C5(18) neo D5(15) luna E5(14) eclipse D4(4) | null",
+    "line": "neo D5 attack eclipse",
+    "forecast": [
+     {
+      "id": "eclipse",
+      "path": [],
+      "cells": [
+       "D1",
+       "D2",
+       "D3",
+       "A4",
+       "B4",
+       "C4",
+       "E4",
+       "F4",
+       "G4",
+       "D5",
+       "D6",
+       "D7"
+      ],
+      "reason": "십자 파동 · 인접 칸 추가",
+      "route": [],
+      "hits": [
+       {
+        "p": "D1",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "A4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "B4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "F4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "G4",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D5",
+        "amount": 7,
+        "attack": 8
+       },
+       {
+        "p": "D6",
+        "amount": null,
+        "attack": 8
+       },
+       {
+        "p": "D7",
+        "amount": null,
+        "attack": 8
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "attack",
+      "target": "eclipse",
+      "to": null,
+      "chance": {
+       "F": 24,
+       "N": 76,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "eclipse",
+      "amount": 4,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 65
+     },
+     {
+      "kind": "level",
+      "id": "yeoni",
+      "level": 2,
+      "before": [
+       18,
+       6,
+       2,
+       7,
+       6,
+       8
+      ],
+      "after": [
+       20,
+       7,
+       2,
+       8,
+       6,
+       8
+      ]
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 65
+     },
+     {
+      "kind": "level",
+      "id": "neo",
+      "level": 2,
+      "before": [
+       15,
+       8,
+       1,
+       9,
+       9,
+       5
+      ],
+      "after": [
+       17,
+       8,
+       1,
+       10,
+       10,
+       6
+      ]
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 65
+     },
+     {
+      "kind": "result",
+      "result": "win"
+     }
+    ],
+    "after": "yeoni C5(20) neo D5(17) luna E5(14) | null"
+   }
+  ]
+ },
+ "hunt": {
+  "initial": {
+   "seed": 613,
+   "rulesVersion": 3,
+   "mapId": "HUNT",
+   "initialRevision": 0,
+   "profile": null,
+   "commandLog": [
+    {
+     "type": "turn",
+     "revision": 0,
+     "id": "neo",
+     "path": [
+      "C7",
+      "C6"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 1,
+     "id": "yun",
+     "path": [
+      "D7",
+      "D6"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 2,
+     "id": "luna",
+     "path": [
+      "E7",
+      "E6"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 3,
+     "id": "yun",
+     "path": [
+      "C6",
+      "C5"
+     ],
+     "action": "break",
+     "target": "left",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 4,
+     "id": "neo",
+     "path": [
+      "C5",
+      "C4"
+     ],
+     "action": "attack",
+     "target": "bell",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 5,
+     "id": "luna",
+     "path": [],
+     "action": "attack",
+     "target": "right",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 6,
+     "id": "neo",
+     "path": [],
+     "action": "cut",
+     "target": "bell",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 7,
+     "id": "luna",
+     "path": [],
+     "action": "attack",
+     "target": "right",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 8,
+     "id": "yun",
+     "path": [
+      "C4",
+      "C3"
+     ],
+     "action": "attack",
+     "target": "hand",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 9,
+     "id": "neo",
+     "path": [
+      "D4"
+     ],
+     "action": "attack",
+     "target": "hand",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 10,
+     "id": "yun",
+     "path": [],
+     "action": "attack",
+     "target": "hand",
+     "to": null
+    }
+   ]
+  },
+  "steps": [
+   {
+    "round": 1,
+    "tide": null,
+    "before": "neo C8(15) yun D8(19) luna E8(14) bell D4(16) left B3(9) right F3(9) hand D2(14) | null",
+    "line": "neo C6",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C3",
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C3",
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E3",
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E3",
+       "E4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "hand",
+      "path": [
+       "D3"
+      ],
+      "cells": [],
+      "goal": "D8",
+      "reason": "가장 가까운 윤달 추적",
+      "route": [
+       "D3"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C7",
+       "C6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "neo C6(15) yun D8(19) luna E8(14) bell D4(16) left B3(9) right F3(9) hand D2(14) | null"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "neo C6(15) yun D8(19) luna E8(14) bell D4(16) left B3(9) right F3(9) hand D2(14) | null",
+    "line": "yun D6",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C3",
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C3",
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E3",
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E3",
+       "E4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "hand",
+      "path": [
+       "D3"
+      ],
+      "cells": [],
+      "goal": "D8",
+      "reason": "가장 가까운 윤달 추적",
+      "route": [
+       "D3"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yun",
+      "path": [
+       "D7",
+       "D6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yun",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "neo C6(15) yun D6(19) luna E8(14) bell D4(16) left B3(9) right F3(9) hand D2(14) | null"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "neo C6(15) yun D6(19) luna E8(14) bell D4(16) left B3(9) right F3(9) hand D2(14) | null",
+    "line": "luna E6",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C3",
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C3",
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E3",
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E3",
+       "E4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "hand",
+      "path": [
+       "D3"
+      ],
+      "cells": [],
+      "goal": "D8",
+      "reason": "가장 가까운 윤달 추적",
+      "route": [
+       "D3"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "E7",
+       "E6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D3"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "C4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "E4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D5"
+     },
+     {
+      "kind": "move",
+      "id": "left",
+      "path": [
+       "C3",
+       "C4"
+      ]
+     },
+     {
+      "kind": "move",
+      "id": "right",
+      "path": [
+       "E3",
+       "E4"
+      ]
+     },
+     {
+      "kind": "move",
+      "id": "hand",
+      "path": [
+       "D3"
+      ]
+     },
+     {
+      "kind": "round",
+      "round": 2,
+      "tide": null
+     },
+     {
+      "kind": "talk",
+      "id": "neo",
+      "a": "네 쪽으로 몰겠다. 준비됐나?",
+      "other": "yun",
+      "b": "자네가 밟은 게 내 발이란 건 아나?"
+     }
+    ],
+    "after": "neo C6(15) yun D6(19) luna E6(14) bell D4(16) left C4(9) right E4(9) hand D3(14) | null"
+   },
+   {
+    "round": 2,
+    "tide": null,
+    "before": "neo C6(15) yun D6(19) luna E6(14) bell D4(16) left C4(9) right E4(9) hand D3(14) | null",
+    "line": "yun C5 break left",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "C6"
+      ],
+      "goal": "C6",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "C6",
+        "amount": 0,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 0,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [],
+      "goal": "D6",
+      "reason": "가장 가까운 윤달 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yun",
+      "path": [
+       "C6",
+       "C5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yun",
+      "action": "break",
+      "target": "left",
+      "to": null,
+      "chance": {
+       "F": 23,
+       "N": 77,
+       "amount": [
+        5,
+        10
+       ]
+      },
+      "rank": 1,
+      "line": "이음새가 보이는군. 여기다!"
+     },
+     {
+      "kind": "hit",
+      "id": "yun",
+      "target": "left",
+      "amount": 9,
+      "p": "C4"
+     },
+     {
+      "kind": "xp",
+      "id": "yun",
+      "amount": 26
+     },
+     {
+      "kind": "talk",
+      "id": "yun",
+      "a": "저놈 갑옷에 금을 냈네.",
+      "other": "luna",
+      "b": "틈이 보여! 이번엔 내 차례야."
+     }
+    ],
+    "after": "neo C6(15) yun C5(19) luna E6(14) bell D4(16) right E4(9) hand D3(14) | null"
+   },
+   {
+    "round": 2,
+    "tide": null,
+    "before": "neo C6(15) yun C5(19) luna E6(14) bell D4(16) right E4(9) hand D3(14) | null",
+    "line": "neo C4 attack bell",
+    "forecast": [
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 0,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [],
+      "goal": "D6",
+      "reason": "가장 가까운 윤달 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C5",
+       "C4"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "attack",
+      "target": "bell",
+      "to": null,
+      "chance": {
+       "F": 24,
+       "N": 76,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "bell",
+      "amount": 6,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 12
+     }
+    ],
+    "after": "neo C4(15) yun C5(19) luna E6(14) bell D4(10) right E4(9) hand D3(14) | null"
+   },
+   {
+    "round": 2,
+    "tide": null,
+    "before": "neo C4(15) yun C5(19) luna E6(14) bell D4(10) right E4(9) hand D3(14) | null",
+    "line": "luna E6 attack right",
+    "forecast": [
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 0,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [],
+      "goal": "D6",
+      "reason": "가장 가까운 윤달 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "attack",
+      "target": "right",
+      "to": null,
+      "chance": {
+       "F": 20,
+       "N": 80,
+       "amount": [
+        3,
+        6
+       ]
+      },
+      "rank": 1,
+      "line": "나도 한몫할게!"
+     },
+     {
+      "kind": "hit",
+      "id": "luna",
+      "target": "right",
+      "amount": 6,
+      "p": "E4"
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 12
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "right",
+      "p": "E6",
+      "dodge": true
+     },
+     {
+      "kind": "round",
+      "round": 3,
+      "tide": null
+     },
+     {
+      "kind": "talk",
+      "id": "neo",
+      "a": "돌에 새긴 날짜까지 사라졌군.",
+      "other": "yun",
+      "b": "내일 납품할 물건이 산더미인데."
+     }
+    ],
+    "after": "neo C4(15) yun C5(19) luna E6(14) bell D4(10) right E4(3) hand D3(14) | null"
+   },
+   {
+    "round": 3,
+    "tide": null,
+    "before": "neo C4(15) yun C5(19) luna E6(14) bell D4(10) right E4(3) hand D3(14) | null",
+    "line": "neo C4 cut bell",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": 6,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 0,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "path": [
+       "C3"
+      ],
+      "cells": [
+       "C4"
+      ],
+      "goal": "C4",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [
+       "C3"
+      ],
+      "hits": [
+       {
+        "p": "C4",
+        "amount": 6,
+        "attack": 7
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "cut",
+      "target": "bell",
+      "to": null,
+      "chance": {
+       "F": 27,
+       "N": 73,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 1,
+      "line": "여기서 멈춰라."
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "bell",
+      "amount": 10,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 26
+     }
+    ],
+    "after": "neo C4(15) yun C5(19) luna E6(14) right E4(3) hand D3(14) | null"
+   },
+   {
+    "round": 3,
+    "tide": null,
+    "before": "neo C4(15) yun C5(19) luna E6(14) right E4(3) hand D3(14) | null",
+    "line": "luna E6 attack right",
+    "forecast": [
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 0,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "path": [
+       "C3"
+      ],
+      "cells": [
+       "C4"
+      ],
+      "goal": "C4",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [
+       "C3"
+      ],
+      "hits": [
+       {
+        "p": "C4",
+        "amount": 6,
+        "attack": 7
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "attack",
+      "target": "right",
+      "to": null,
+      "chance": {
+       "F": 0,
+       "N": 100,
+       "amount": [
+        3,
+        6
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "luna",
+      "target": "right",
+      "amount": 3,
+      "p": "E4"
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 22
+     }
+    ],
+    "after": "neo C4(15) yun C5(19) luna E6(14) hand D3(14) | null"
+   },
+   {
+    "round": 3,
+    "tide": null,
+    "before": "neo C4(15) yun C5(19) luna E6(14) hand D3(14) | null",
+    "line": "yun C3 attack hand",
+    "forecast": [
+     {
+      "id": "hand",
+      "path": [
+       "C3"
+      ],
+      "cells": [
+       "C4"
+      ],
+      "goal": "C4",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [
+       "C3"
+      ],
+      "hits": [
+       {
+        "p": "C4",
+        "amount": 6,
+        "attack": 7
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yun",
+      "path": [
+       "C4",
+       "C3"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yun",
+      "action": "attack",
+      "target": "hand",
+      "to": null,
+      "chance": {
+       "F": 0,
+       "N": 100,
+       "amount": [
+        5,
+        10
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "yun",
+      "target": "hand",
+      "amount": 5,
+      "p": "D3"
+     },
+     {
+      "kind": "xp",
+      "id": "yun",
+      "amount": 12
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "round",
+      "round": 4,
+      "tide": null
+     }
+    ],
+    "after": "neo C4(15) yun C3(19) luna E6(14) hand D3(9) | null"
+   },
+   {
+    "round": 4,
+    "tide": null,
+    "before": "neo C4(15) yun C3(19) luna E6(14) hand D3(9) | null",
+    "line": "neo D4 attack hand",
+    "forecast": [
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [
+       "C3"
+      ],
+      "goal": "C3",
+      "reason": "가장 가까운 윤달 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "C3",
+        "amount": 4,
+        "attack": 7
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "D4"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "attack",
+      "target": "hand",
+      "to": null,
+      "chance": {
+       "F": 0,
+       "N": 100,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "hand",
+      "amount": 6,
+      "p": "D3"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 12
+     }
+    ],
+    "after": "neo D4(15) yun C3(19) luna E6(14) hand D3(3) | null"
+   },
+   {
+    "round": 4,
+    "tide": null,
+    "before": "neo D4(15) yun C3(19) luna E6(14) hand D3(3) | null",
+    "line": "yun C3 attack hand",
+    "forecast": [
+     {
+      "id": "hand",
+      "path": [],
+      "cells": [
+       "C3"
+      ],
+      "goal": "C3",
+      "reason": "가장 가까운 윤달 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "C3",
+        "amount": 4,
+        "attack": 7
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "yun",
+      "action": "attack",
+      "target": "hand",
+      "to": null,
+      "chance": {
+       "F": 18,
+       "N": 82,
+       "amount": [
+        5,
+        10
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "yun",
+      "target": "hand",
+      "amount": 3,
+      "p": "D3"
+     },
+     {
+      "kind": "xp",
+      "id": "yun",
+      "amount": 22
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 65
+     },
+     {
+      "kind": "level",
+      "id": "neo",
+      "level": 2,
+      "before": [
+       15,
+       8,
+       1,
+       9,
+       9,
+       5
+      ],
+      "after": [
+       17,
+       8,
+       1,
+       10,
+       10,
+       6
+      ]
+     },
+     {
+      "kind": "xp",
+      "id": "yun",
+      "amount": 65
+     },
+     {
+      "kind": "level",
+      "id": "yun",
+      "level": 2,
+      "before": [
+       19,
+       7,
+       3,
+       8,
+       5,
+       6
+      ],
+      "after": [
+       21,
+       8,
+       4,
+       8,
+       5,
+       6
+      ]
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 65
+     },
+     {
+      "kind": "result",
+      "result": "win"
+     }
+    ],
+    "after": "neo D4(17) yun C3(21) luna E6(14) | null"
+   }
+  ]
+ },
+ "center": {
+  "initial": {
+   "seed": 613,
+   "rulesVersion": 3,
+   "mapId": "LAB-01",
+   "initialRevision": 0,
+   "profile": null,
+   "commandLog": [
+    {
+     "type": "turn",
+     "revision": 0,
+     "id": "yeoni",
+     "path": [
+      "D7",
+      "D6"
+     ],
+     "action": "bridge",
+     "target": null,
+     "to": "D5"
+    },
+    {
+     "type": "turn",
+     "revision": 1,
+     "id": "neo",
+     "path": [
+      "C7",
+      "C6",
+      "D6",
+      "D5"
+     ],
+     "action": "cut",
+     "target": "bell",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 2,
+     "id": "luna",
+     "path": [
+      "E7",
+      "E6"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 3,
+     "id": "yeoni",
+     "path": [],
+     "action": "attack",
+     "target": "bell",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 4,
+     "id": "neo",
+     "path": [],
+     "action": "attack",
+     "target": "bell",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 5,
+     "id": "luna",
+     "path": [
+      "D6",
+      "D7",
+      "D8"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 6,
+     "id": "neo",
+     "path": [
+      "D4",
+      "D3",
+      "D2"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 7,
+     "id": "yeoni",
+     "path": [],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 8,
+     "id": "luna",
+     "path": [],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 9,
+     "id": "neo",
+     "path": [
+      "D3",
+      "D4",
+      "D5"
+     ],
+     "action": "pass",
+     "target": "yeoni",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 10,
+     "id": "yeoni",
+     "path": [
+      "D7"
+     ],
+     "action": "pass",
+     "target": "luna",
+     "to": null
+    }
+   ]
+  },
+  "steps": [
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2",
+    "line": "yeoni D6 bridge - D5",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "D7",
+       "D6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "bridge",
+      "target": null,
+      "to": "D5",
+      "chance": {
+       "F": 7,
+       "N": 93,
+       "amount": null
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 16
+     },
+     {
+      "kind": "talk",
+      "id": "yeoni",
+      "a": "내 덩굴 밟고 가. 튼튼해!",
+      "other": "neo",
+      "b": "그 말, 왜 눈을 감고 하지?"
+     }
+    ],
+    "after": "yeoni D6(18) neo C8(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D6(18) neo C8(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2",
+    "line": "neo D5 cut bell",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C7",
+       "C6",
+       "D6",
+       "D5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "cut",
+      "target": "bell",
+      "to": null,
+      "chance": {
+       "F": 24,
+       "N": 76,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "bell",
+      "amount": 6,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 16
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(15) luna E8(14) bell D4(10) left C3(9) right E3(9) | D2"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D6(18) neo D5(15) luna E8(14) bell D4(10) left C3(9) right E3(9) | D2",
+    "line": "luna E6",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "E7",
+       "E6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "move",
+      "id": "left",
+      "path": [
+       "C4"
+      ]
+     },
+     {
+      "kind": "move",
+      "id": "right",
+      "path": [
+       "E4"
+      ]
+     },
+     {
+      "kind": "round",
+      "round": 2,
+      "tide": "B5"
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(15) luna E6(14) bell D4(10) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 2,
+    "tide": "B5",
+    "before": "yeoni D6(18) neo D5(15) luna E6(14) bell D4(10) left C4(9) right E4(9) | D2",
+    "line": "yeoni D6 attack bell",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "attack",
+      "target": "bell",
+      "to": null,
+      "chance": {
+       "F": 29,
+       "N": 71,
+       "amount": [
+        4,
+        8
+       ]
+      },
+      "rank": 1,
+      "line": "꿀악! 이번엔 내 차례야!"
+     },
+     {
+      "kind": "hit",
+      "id": "yeoni",
+      "target": "bell",
+      "amount": 8,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 12
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(15) luna E6(14) bell D4(2) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 2,
+    "tide": "B5",
+    "before": "yeoni D6(18) neo D5(15) luna E6(14) bell D4(2) left C4(9) right E4(9) | D2",
+    "line": "neo D5 attack bell",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "attack",
+      "target": "bell",
+      "to": null,
+      "chance": {
+       "F": 27,
+       "N": 73,
+       "amount": [
+        6,
+        12
+       ]
+      },
+      "rank": 1,
+      "line": "빈틈이 보인다."
+     },
+     {
+      "kind": "hit",
+      "id": "neo",
+      "target": "bell",
+      "amount": 2,
+      "p": "D4"
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 22
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(15) luna E6(14) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 2,
+    "tide": "B5",
+    "before": "yeoni D6(18) neo D5(15) luna E6(14) left C4(9) right E4(9) | D2",
+    "line": "luna D8",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "E6"
+      ],
+      "goal": "E6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "E6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "D6",
+       "D7",
+       "D8"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "hit",
+      "id": "left",
+      "target": "neo",
+      "amount": 4,
+      "p": "D5"
+     },
+     {
+      "kind": "miss",
+      "id": "right",
+      "p": "E6"
+     },
+     {
+      "kind": "round",
+      "round": 3,
+      "tide": "F5"
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(11) luna D8(14) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 3,
+    "tide": "F5",
+    "before": "yeoni D6(18) neo D5(11) luna D8(14) left C4(9) right E4(9) | D2",
+    "line": "neo D2",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "D4",
+       "D3",
+       "D2"
+      ]
+     },
+     {
+      "kind": "take",
+      "id": "neo",
+      "p": "D2"
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 18
+     },
+     {
+      "kind": "talk",
+      "id": "neo",
+      "a": "열쇠에 빵 부스러기가 묻었다.",
+      "other": "luna",
+      "b": "어쩐지 한 개가 모자라더라."
+     }
+    ],
+    "after": "yeoni D6(18) neo D2(11) luna D8(14) left C4(9) right E4(9) | neo"
+   },
+   {
+    "round": 3,
+    "tide": "F5",
+    "before": "yeoni D6(18) neo D2(11) luna D8(14) left C4(9) right E4(9) | neo",
+    "line": "yeoni D6",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "yeoni D6(18) neo D2(11) luna D8(14) left C4(9) right E4(9) | neo"
+   },
+   {
+    "round": 3,
+    "tide": "F5",
+    "before": "yeoni D6(18) neo D2(11) luna D8(14) left C4(9) right E4(9) | neo",
+    "line": "luna D8",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [
+       "D5"
+      ],
+      "goal": "D5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "left",
+      "p": "D5"
+     },
+     {
+      "kind": "miss",
+      "id": "right",
+      "p": "D5"
+     },
+     {
+      "kind": "round",
+      "round": 4,
+      "tide": "B5"
+     }
+    ],
+    "after": "yeoni D6(18) neo D2(11) luna D8(14) left C4(9) right E4(9) | neo"
+   },
+   {
+    "round": 4,
+    "tide": "B5",
+    "before": "yeoni D6(18) neo D2(11) luna D8(14) left C4(9) right E4(9) | neo",
+    "line": "neo D5 pass yeoni",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [
+       "C3"
+      ],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [
+       "C3"
+      ],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "E3"
+      ],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [
+       "E3"
+      ],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "D3",
+       "D4",
+       "D5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "pass",
+      "target": "yeoni",
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 18
+     },
+     {
+      "kind": "talk",
+      "id": "luna",
+      "a": "언니, 열쇠는 누구한테 있어?",
+      "other": "yeoni",
+      "b": "방금 넘겼어. 손 조심해!"
+     }
+    ],
+    "after": "yeoni D6(18) neo D5(11) luna D8(14) left C4(9) right E4(9) | yeoni"
+   },
+   {
+    "round": 4,
+    "tide": "B5",
+    "before": "yeoni D6(18) neo D5(11) luna D8(14) left C4(9) right E4(9) | yeoni",
+    "line": "yeoni D7 pass luna",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [
+       "C3"
+      ],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [
+       "C3"
+      ],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "E3"
+      ],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [
+       "E3"
+      ],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "D7"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "pass",
+      "target": "luna",
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 18
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 65
+     },
+     {
+      "kind": "level",
+      "id": "yeoni",
+      "level": 2,
+      "before": [
+       18,
+       6,
+       2,
+       7,
+       6,
+       8
+      ],
+      "after": [
+       20,
+       7,
+       2,
+       8,
+       6,
+       8
+      ]
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 65
+     },
+     {
+      "kind": "level",
+      "id": "neo",
+      "level": 2,
+      "before": [
+       15,
+       8,
+       1,
+       9,
+       9,
+       5
+      ],
+      "after": [
+       17,
+       8,
+       1,
+       10,
+       10,
+       6
+      ]
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 65
+     },
+     {
+      "kind": "result",
+      "result": "win"
+     }
+    ],
+    "after": "yeoni D7(20) neo D5(13) luna D8(14) left C4(9) right E4(9) | luna"
+   }
+  ]
+ },
+ "side": {
+  "initial": {
+   "seed": 613,
+   "rulesVersion": 3,
+   "mapId": "LAB-01",
+   "initialRevision": 0,
+   "profile": null,
+   "commandLog": [
+    {
+     "type": "turn",
+     "revision": 0,
+     "id": "neo",
+     "path": [
+      "C7",
+      "C6",
+      "B6",
+      "B5"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 1,
+     "id": "yeoni",
+     "path": [
+      "D7",
+      "C7",
+      "B7"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 2,
+     "id": "luna",
+     "path": [
+      "E7",
+      "E6",
+      "F6"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 3,
+     "id": "neo",
+     "path": [
+      "B4",
+      "B3",
+      "B2"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 4,
+     "id": "yeoni",
+     "path": [
+      "B6"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 5,
+     "id": "luna",
+     "path": [
+      "E6",
+      "D6",
+      "D7"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 6,
+     "id": "neo",
+     "path": [
+      "C2",
+      "D2"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 7,
+     "id": "yeoni",
+     "path": [
+      "B5",
+      "B4"
+     ],
+     "action": "attack",
+     "target": "left",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 8,
+     "id": "luna",
+     "path": [],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 9,
+     "id": "neo",
+     "path": [
+      "C2",
+      "B2",
+      "B3"
+     ],
+     "action": "pass",
+     "target": "yeoni",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 10,
+     "id": "yeoni",
+     "path": [
+      "B5"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 11,
+     "id": "luna",
+     "path": [],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 12,
+     "id": "yeoni",
+     "path": [
+      "B6",
+      "C6",
+      "C7"
+     ],
+     "action": "pass",
+     "target": "luna",
+     "to": null
+    },
+    {
+     "type": "turn",
+     "revision": 13,
+     "id": "luna",
+     "path": [
+      "D8"
+     ],
+     "action": "return",
+     "target": null,
+     "to": null
+    }
+   ]
+  },
+  "steps": [
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2",
+    "line": "neo B5",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C7",
+       "C6",
+       "B6",
+       "B5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "yeoni D8(18) neo B5(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D8(18) neo B5(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2",
+    "line": "yeoni B7",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "D7",
+       "C7",
+       "B7"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "yeoni B7(18) neo B5(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni B7(18) neo B5(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2",
+    "line": "luna F6",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "E7",
+       "E6",
+       "F6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D3"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "C4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "E4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D5"
+     },
+     {
+      "kind": "move",
+      "id": "left",
+      "path": [
+       "C4"
+      ]
+     },
+     {
+      "kind": "move",
+      "id": "right",
+      "path": [
+       "E4"
+      ]
+     },
+     {
+      "kind": "round",
+      "round": 2,
+      "tide": "B5"
+     }
+    ],
+    "after": "yeoni B7(18) neo B5(15) luna F6(14) bell D4(16) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 2,
+    "tide": "B5",
+    "before": "yeoni B7(18) neo B5(15) luna F6(14) bell D4(16) left C4(9) right E4(9) | D2",
+    "line": "neo B2",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "B5"
+      ],
+      "goal": "B5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "B5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "F4"
+      ],
+      "cells": [
+       "F6"
+      ],
+      "goal": "F6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [
+       "F4"
+      ],
+      "hits": [
+       {
+        "p": "F6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "B4",
+       "B3",
+       "B2"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "yeoni B7(18) neo B2(15) luna F6(14) bell D4(16) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 2,
+    "tide": "B5",
+    "before": "yeoni B7(18) neo B2(15) luna F6(14) bell D4(16) left C4(9) right E4(9) | D2",
+    "line": "yeoni B6",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "B5"
+      ],
+      "goal": "B5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "B5",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "F4"
+      ],
+      "cells": [
+       "F6"
+      ],
+      "goal": "F6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [
+       "F4"
+      ],
+      "hits": [
+       {
+        "p": "F6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "B6"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "yeoni B6(18) neo B2(15) luna F6(14) bell D4(16) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 2,
+    "tide": "B5",
+    "before": "yeoni B6(18) neo B2(15) luna F6(14) bell D4(16) left C4(9) right E4(9) | D2",
+    "line": "luna D7",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "B5"
+      ],
+      "goal": "B5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "B5",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "F4"
+      ],
+      "cells": [
+       "F6"
+      ],
+      "goal": "F6",
+      "reason": "가장 가까운 루나 조준",
+      "route": [
+       "F4"
+      ],
+      "hits": [
+       {
+        "p": "F6",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "E6",
+       "D6",
+       "D7"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "left",
+      "p": "B5"
+     },
+     {
+      "kind": "move",
+      "id": "right",
+      "path": [
+       "F4"
+      ]
+     },
+     {
+      "kind": "miss",
+      "id": "right",
+      "p": "F6"
+     },
+     {
+      "kind": "round",
+      "round": 3,
+      "tide": "F5"
+     }
+    ],
+    "after": "yeoni B6(18) neo B2(15) luna D7(14) bell D4(16) left C4(9) right F4(9) | D2"
+   },
+   {
+    "round": 3,
+    "tide": "F5",
+    "before": "yeoni B6(18) neo B2(15) luna D7(14) bell D4(16) left C4(9) right F4(9) | D2",
+    "line": "neo D2",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C3"
+      ],
+      "cells": [
+       "B2"
+      ],
+      "goal": "B2",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [
+       "C3"
+      ],
+      "hits": [
+       {
+        "p": "B2",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "D7",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C2",
+       "D2"
+      ]
+     },
+     {
+      "kind": "take",
+      "id": "neo",
+      "p": "D2"
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 18
+     },
+     {
+      "kind": "talk",
+      "id": "neo",
+      "a": "열쇠에 빵 부스러기가 묻었다.",
+      "other": "luna",
+      "b": "어쩐지 한 개가 모자라더라."
+     }
+    ],
+    "after": "yeoni B6(18) neo D2(15) luna D7(14) bell D4(16) left C4(9) right F4(9) | neo"
+   },
+   {
+    "round": 3,
+    "tide": "F5",
+    "before": "yeoni B6(18) neo D2(15) luna D7(14) bell D4(16) left C4(9) right F4(9) | neo",
+    "line": "yeoni B4 attack left",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C3"
+      ],
+      "cells": [
+       "B2"
+      ],
+      "goal": "B2",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [
+       "C3"
+      ],
+      "hits": [
+       {
+        "p": "B2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "D7",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "B5",
+       "B4"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "attack",
+      "target": "left",
+      "to": null,
+      "chance": {
+       "F": 19,
+       "N": 81,
+       "amount": [
+        5,
+        10
+       ]
+      },
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "hit",
+      "id": "yeoni",
+      "target": "left",
+      "amount": 5,
+      "p": "C4"
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 12
+     }
+    ],
+    "after": "yeoni B4(18) neo D2(15) luna D7(14) bell D4(16) left C4(4) right F4(9) | neo"
+   },
+   {
+    "round": 3,
+    "tide": "F5",
+    "before": "yeoni B4(18) neo D2(15) luna D7(14) bell D4(16) left C4(4) right F4(9) | neo",
+    "line": "luna D7",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C3"
+      ],
+      "cells": [
+       "B2"
+      ],
+      "goal": "B2",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [
+       "C3"
+      ],
+      "hits": [
+       {
+        "p": "B2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "D7",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D3"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "C4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "E4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D5"
+     },
+     {
+      "kind": "move",
+      "id": "left",
+      "path": [
+       "C3"
+      ]
+     },
+     {
+      "kind": "miss",
+      "id": "left",
+      "p": "B2"
+     },
+     {
+      "kind": "move",
+      "id": "right",
+      "path": [
+       "E4"
+      ]
+     },
+     {
+      "kind": "round",
+      "round": 4,
+      "tide": "B5"
+     }
+    ],
+    "after": "yeoni B4(18) neo D2(15) luna D7(14) bell D4(16) left C3(4) right E4(9) | neo"
+   },
+   {
+    "round": 4,
+    "tide": "B5",
+    "before": "yeoni B4(18) neo D2(15) luna D7(14) bell D4(16) left C3(4) right E4(9) | neo",
+    "line": "neo B3 pass yeoni",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "E3"
+      ],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [
+       "E3"
+      ],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C2",
+       "B2",
+       "B3"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "pass",
+      "target": "yeoni",
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 18
+     },
+     {
+      "kind": "talk",
+      "id": "luna",
+      "a": "언니, 열쇠는 누구한테 있어?",
+      "other": "yeoni",
+      "b": "방금 넘겼어. 손 조심해!"
+     }
+    ],
+    "after": "yeoni B4(18) neo B3(15) luna D7(14) bell D4(16) left C3(4) right E4(9) | yeoni"
+   },
+   {
+    "round": 4,
+    "tide": "B5",
+    "before": "yeoni B4(18) neo B3(15) luna D7(14) bell D4(16) left C3(4) right E4(9) | yeoni",
+    "line": "yeoni B5",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "E3"
+      ],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [
+       "E3"
+      ],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "B5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "yeoni B5(18) neo B3(15) luna D7(14) bell D4(16) left C3(4) right E4(9) | yeoni"
+   },
+   {
+    "round": 4,
+    "tide": "B5",
+    "before": "yeoni B5(18) neo B3(15) luna D7(14) bell D4(16) left C3(4) right E4(9) | yeoni",
+    "line": "luna D7",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "E3"
+      ],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [
+       "E3"
+      ],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "action",
+      "id": "luna",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "left",
+      "p": "D2"
+     },
+     {
+      "kind": "move",
+      "id": "right",
+      "path": [
+       "E3"
+      ]
+     },
+     {
+      "kind": "miss",
+      "id": "right",
+      "p": "D2"
+     },
+     {
+      "kind": "round",
+      "round": 5,
+      "tide": "F5"
+     }
+    ],
+    "after": "yeoni B5(18) neo B3(15) luna D7(14) bell D4(16) left C3(4) right E3(9) | yeoni"
+   },
+   {
+    "round": 5,
+    "tide": "F5",
+    "before": "yeoni B5(18) neo B3(15) luna D7(14) bell D4(16) left C3(4) right E3(9) | yeoni",
+    "line": "yeoni C7 pass luna",
+    "forecast": [],
+    "events": [
+     {
+      "kind": "move",
+      "id": "yeoni",
+      "path": [
+       "B6",
+       "C6",
+       "C7"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "yeoni",
+      "action": "pass",
+      "target": "luna",
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 18
+     }
+    ],
+    "after": "yeoni C7(18) neo B3(15) luna D7(14) bell D4(16) left C3(4) right E3(9) | luna"
+   },
+   {
+    "round": 5,
+    "tide": "F5",
+    "before": "yeoni C7(18) neo B3(15) luna D7(14) bell D4(16) left C3(4) right E3(9) | luna",
+    "line": "luna D8 return",
+    "forecast": [],
+    "events": [
+     {
+      "kind": "move",
+      "id": "luna",
+      "path": [
+       "D8"
+      ]
+     },
+     {
+      "kind": "xp",
+      "id": "yeoni",
+      "amount": 65
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 65
+     },
+     {
+      "kind": "xp",
+      "id": "luna",
+      "amount": 65
+     },
+     {
+      "kind": "result",
+      "result": "win"
+     }
+    ],
+    "after": "yeoni C7(18) neo B3(15) luna D8(14) bell D4(16) left C3(4) right E3(9) | luna"
+   }
+  ]
+ },
+ "solo": {
+  "initial": {
+   "seed": 613,
+   "rulesVersion": 3,
+   "mapId": "LAB-01",
+   "initialRevision": 0,
+   "profile": null,
+   "commandLog": [
+    {
+     "type": "turn",
+     "revision": 0,
+     "id": "neo",
+     "path": [
+      "C7",
+      "C6",
+      "B6",
+      "B5"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "end",
+     "revision": 1
+    },
+    {
+     "type": "turn",
+     "revision": 2,
+     "id": "neo",
+     "path": [
+      "B4",
+      "B3",
+      "B2"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "end",
+     "revision": 3
+    },
+    {
+     "type": "turn",
+     "revision": 4,
+     "id": "neo",
+     "path": [
+      "C2",
+      "D2"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "end",
+     "revision": 5
+    },
+    {
+     "type": "turn",
+     "revision": 6,
+     "id": "neo",
+     "path": [
+      "C2",
+      "B2",
+      "B3"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "end",
+     "revision": 7
+    },
+    {
+     "type": "turn",
+     "revision": 8,
+     "id": "neo",
+     "path": [
+      "B4"
+     ],
+     "action": "wait",
+     "target": null,
+     "to": null
+    },
+    {
+     "type": "end",
+     "revision": 9
+    }
+   ]
+  },
+  "steps": [
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2",
+    "line": "neo B5",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C7",
+       "C6",
+       "B6",
+       "B5"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "yeoni D8(18) neo B5(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2"
+   },
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D8(18) neo B5(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2",
+    "line": "end",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D3"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "C4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "E4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D5"
+     },
+     {
+      "kind": "move",
+      "id": "left",
+      "path": [
+       "C4"
+      ]
+     },
+     {
+      "kind": "move",
+      "id": "right",
+      "path": [
+       "E4"
+      ]
+     },
+     {
+      "kind": "round",
+      "round": 2,
+      "tide": "B5"
+     }
+    ],
+    "after": "yeoni D8(18) neo B5(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 2,
+    "tide": "B5",
+    "before": "yeoni D8(18) neo B5(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2",
+    "line": "neo B2",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "B5"
+      ],
+      "goal": "B5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "B5",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "B4",
+       "B3",
+       "B2"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "yeoni D8(18) neo B2(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 2,
+    "tide": "B5",
+    "before": "yeoni D8(18) neo B2(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2",
+    "line": "end",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "B5"
+      ],
+      "goal": "B5",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "B5",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "left",
+      "p": "B5"
+     },
+     {
+      "kind": "round",
+      "round": 3,
+      "tide": "F5"
+     }
+    ],
+    "after": "yeoni D8(18) neo B2(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 3,
+    "tide": "F5",
+    "before": "yeoni D8(18) neo B2(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2",
+    "line": "neo D2",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C3"
+      ],
+      "cells": [
+       "B2"
+      ],
+      "goal": "B2",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [
+       "C3"
+      ],
+      "hits": [
+       {
+        "p": "B2",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C2",
+       "D2"
+      ]
+     },
+     {
+      "kind": "take",
+      "id": "neo",
+      "p": "D2"
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     },
+     {
+      "kind": "xp",
+      "id": "neo",
+      "amount": 18
+     },
+     {
+      "kind": "talk",
+      "id": "neo",
+      "a": "열쇠에 빵 부스러기가 묻었다.",
+      "other": "luna",
+      "b": "어쩐지 한 개가 모자라더라."
+     }
+    ],
+    "after": "yeoni D8(18) neo D2(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | neo"
+   },
+   {
+    "round": 3,
+    "tide": "F5",
+    "before": "yeoni D8(18) neo D2(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | neo",
+    "line": "end",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C3"
+      ],
+      "cells": [
+       "B2"
+      ],
+      "goal": "B2",
+      "reason": "가장 가까운 영냥이 조준",
+      "route": [
+       "C3"
+      ],
+      "hits": [
+       {
+        "p": "B2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D3"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "C4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "E4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D5"
+     },
+     {
+      "kind": "move",
+      "id": "left",
+      "path": [
+       "C3"
+      ]
+     },
+     {
+      "kind": "miss",
+      "id": "left",
+      "p": "B2"
+     },
+     {
+      "kind": "round",
+      "round": 4,
+      "tide": "B5"
+     }
+    ],
+    "after": "yeoni D8(18) neo D2(15) luna E8(14) bell D4(16) left C3(9) right E4(9) | neo"
+   },
+   {
+    "round": 4,
+    "tide": "B5",
+    "before": "yeoni D8(18) neo D2(15) luna E8(14) bell D4(16) left C3(9) right E4(9) | neo",
+    "line": "neo B3",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "E3"
+      ],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [
+       "E3"
+      ],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": 4,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "C2",
+       "B2",
+       "B3"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "yeoni D8(18) neo B3(15) luna E8(14) bell D4(16) left C3(9) right E4(9) | neo"
+   },
+   {
+    "round": 4,
+    "tide": "B5",
+    "before": "yeoni D8(18) neo B3(15) luna E8(14) bell D4(16) left C3(9) right E4(9) | neo",
+    "line": "end",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "path": [
+       "E3"
+      ],
+      "cells": [
+       "D2"
+      ],
+      "goal": "D2",
+      "reason": "운반자 영냥이 조준",
+      "route": [
+       "E3"
+      ],
+      "hits": [
+       {
+        "p": "D2",
+        "amount": null,
+        "attack": 5
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "left",
+      "p": "D2"
+     },
+     {
+      "kind": "move",
+      "id": "right",
+      "path": [
+       "E3"
+      ]
+     },
+     {
+      "kind": "miss",
+      "id": "right",
+      "p": "D2"
+     },
+     {
+      "kind": "round",
+      "round": 5,
+      "tide": "F5"
+     }
+    ],
+    "after": "yeoni D8(18) neo B3(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | neo"
+   },
+   {
+    "round": 5,
+    "tide": "F5",
+    "before": "yeoni D8(18) neo B3(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | neo",
+    "line": "neo B4",
+    "forecast": [],
+    "events": [
+     {
+      "kind": "move",
+      "id": "neo",
+      "path": [
+       "B4"
+      ]
+     },
+     {
+      "kind": "action",
+      "id": "neo",
+      "action": "wait",
+      "target": null,
+      "to": null,
+      "chance": null,
+      "rank": 0,
+      "line": ""
+     }
+    ],
+    "after": "yeoni D8(18) neo B4(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | neo"
+   },
+   {
+    "round": 5,
+    "tide": "F5",
+    "before": "yeoni D8(18) neo B4(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | neo",
+    "line": "end",
+    "forecast": [],
+    "events": [
+     {
+      "kind": "result",
+      "result": "timeout"
+     }
+    ],
+    "after": "yeoni D8(18) neo B4(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | neo"
+   }
+  ]
+ },
+ "wait": {
+  "initial": {
+   "seed": 613,
+   "rulesVersion": 3,
+   "mapId": "LAB-01",
+   "initialRevision": 0,
+   "profile": null,
+   "commandLog": [
+    {
+     "type": "end",
+     "revision": 0
+    },
+    {
+     "type": "end",
+     "revision": 1
+    },
+    {
+     "type": "end",
+     "revision": 2
+    },
+    {
+     "type": "end",
+     "revision": 3
+    },
+    {
+     "type": "end",
+     "revision": 4
+    }
+   ]
+  },
+  "steps": [
+   {
+    "round": 1,
+    "tide": null,
+    "before": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C3(9) right E3(9) | D2",
+    "line": "end",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [
+       "C4"
+      ],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [
+       "C4"
+      ],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [
+       "E4"
+      ],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [
+       "E4"
+      ],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D3"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "C4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "E4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D5"
+     },
+     {
+      "kind": "move",
+      "id": "left",
+      "path": [
+       "C4"
+      ]
+     },
+     {
+      "kind": "move",
+      "id": "right",
+      "path": [
+       "E4"
+      ]
+     },
+     {
+      "kind": "round",
+      "round": 2,
+      "tide": "B5"
+     }
+    ],
+    "after": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 2,
+    "tide": "B5",
+    "before": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2",
+    "line": "end",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "round",
+      "round": 3,
+      "tide": "F5"
+     }
+    ],
+    "after": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 3,
+    "tide": "F5",
+    "before": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2",
+    "line": "end",
+    "forecast": [
+     {
+      "id": "bell",
+      "path": [],
+      "cells": [
+       "D3",
+       "C4",
+       "E4",
+       "D5"
+      ],
+      "reason": "홀수 라운드 울림",
+      "route": [],
+      "hits": [
+       {
+        "p": "D3",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "C4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "E4",
+        "amount": null,
+        "attack": 7
+       },
+       {
+        "p": "D5",
+        "amount": null,
+        "attack": 7
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "path": [],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D3"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "C4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "E4"
+     },
+     {
+      "kind": "miss",
+      "id": "bell",
+      "p": "D5"
+     },
+     {
+      "kind": "round",
+      "round": 4,
+      "tide": "B5"
+     }
+    ],
+    "after": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 4,
+    "tide": "B5",
+    "before": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2",
+    "line": "end",
+    "forecast": [
+     {
+      "id": "left",
+      "path": [],
+      "cells": [],
+      "goal": "C8",
+      "reason": "가장 가까운 영냥이 추적",
+      "route": [],
+      "hits": []
+     },
+     {
+      "id": "right",
+      "path": [],
+      "cells": [],
+      "goal": "E8",
+      "reason": "가장 가까운 루나 추적",
+      "route": [],
+      "hits": []
+     }
+    ],
+    "events": [
+     {
+      "kind": "enemy"
+     },
+     {
+      "kind": "round",
+      "round": 5,
+      "tide": "F5"
+     }
+    ],
+    "after": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2"
+   },
+   {
+    "round": 5,
+    "tide": "F5",
+    "before": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2",
+    "line": "end",
+    "forecast": [],
+    "events": [
+     {
+      "kind": "result",
+      "result": "timeout"
+     }
+    ],
+    "after": "yeoni D8(18) neo C8(15) luna E8(14) bell D4(16) left C4(9) right E4(9) | D2"
+   }
+  ]
+ }
+}

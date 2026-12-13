@@ -31,7 +31,7 @@ for(const dev of [false,true]){
  if(!dev)assert.equal(await p.locator(lab).count(),0);
  if(dev&&!process.argv.includes('--before')){
   const save=()=>p.evaluate(k=>localStorage.getItem(k),key),initial=await save();
-  for(let i=0;i<3;i++){await tap(lab);await p.waitForURL('**/lab.html*');await tap('[data-nv="end"]');await tap('[href="/?dev=1"]');await p.waitForURL(home);assert.equal(await save(),initial)}
+  for(let i=0;i<3;i++){await tap(lab);await p.waitForURL('**/lab.html*');await p.locator('#nodes button').first().waitFor();await tap('header [href="/?dev=1"]');await p.waitForURL(home);assert.equal(await save(),initial)}
  }
  await tap('[data-action="game.continue"]');
  try{

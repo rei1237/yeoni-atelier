@@ -16,7 +16,7 @@ try{
  const pngs=await p.evaluate(async()=>{
   const {start}=await import('/src/rpg/battle.js'),{sheet}=await import('/src/rpg/motion.js');
   const seen=new Set(),out={};
-  for(const u of [true,false,'eclipse'].flatMap(mode=>Object.values(start(613,null,0,mode).units))){
+  for(const u of [true,false,'eclipse','hunt'].flatMap(mode=>Object.values(start(613,null,0,mode).units))){
    if(seen.has(u.form))continue;
    seen.add(u.form);const src=sheet(u);
    out[u.form]=src.toDataURL('image/webp',.92).split(',')[1];

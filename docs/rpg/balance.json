@@ -1,0 +1,476 @@
+{
+ "seeds": 1000,
+ "corrected": 412,
+ "growth": {
+  "yeoni": {
+   "체력": {
+    "mean": 13.718,
+    "p10": 10,
+    "p90": 16
+   },
+   "공격": {
+    "mean": 4.141,
+    "p10": 2,
+    "p90": 6
+   },
+   "방어": {
+    "mean": 3.166,
+    "p10": 1,
+    "p90": 5
+   },
+   "기량": {
+    "mean": 5.916,
+    "p10": 4,
+    "p90": 8
+   },
+   "속도": {
+    "mean": 4.105,
+    "p10": 2,
+    "p90": 6
+   },
+   "행운": {
+    "mean": 5.859,
+    "p10": 4,
+    "p90": 8
+   }
+  },
+  "neo": {
+   "체력": {
+    "mean": 10.932,
+    "p10": 6,
+    "p90": 14
+   },
+   "공격": {
+    "mean": 5.771,
+    "p10": 4,
+    "p90": 8
+   },
+   "방어": {
+    "mean": 2.255,
+    "p10": 1,
+    "p90": 4
+   },
+   "기량": {
+    "mean": 6.395,
+    "p10": 5,
+    "p90": 8
+   },
+   "속도": {
+    "mean": 5.888,
+    "p10": 4,
+    "p90": 8
+   },
+   "행운": {
+    "mean": 3.164,
+    "p10": 1,
+    "p90": 5
+   }
+  },
+  "luna": {
+   "체력": {
+    "mean": 10.778,
+    "p10": 8,
+    "p90": 14
+   },
+   "공격": {
+    "mean": 2.796,
+    "p10": 1,
+    "p90": 5
+   },
+   "방어": {
+    "mean": 2.219,
+    "p10": 1,
+    "p90": 4
+   },
+   "기량": {
+    "mean": 5.371,
+    "p10": 4,
+    "p90": 7
+   },
+   "속도": {
+    "mean": 4.519,
+    "p10": 3,
+    "p90": 6
+   },
+   "행운": {
+    "mean": 7.247,
+    "p10": 6,
+    "p90": 9
+   }
+  }
+ },
+ "stats": {
+  "LAB-01/yeoni/attack": {
+   "count": 1000,
+   "expected": 190,
+   "actual": 188,
+   "percent": 18.8
+  },
+  "LAB-01/luna/pull": {
+   "count": 1000,
+   "expected": 80,
+   "actual": 77,
+   "percent": 7.7
+  },
+  "GARDEN/luna/heal": {
+   "count": 1000,
+   "expected": 290,
+   "actual": 304,
+   "percent": 30.4
+  },
+  "LAB-01/yeoni/bridge": {
+   "count": 1000,
+   "expected": 70,
+   "actual": 68,
+   "percent": 6.800000000000001
+  },
+  "LAB-01/neo/cut": {
+   "count": 1000,
+   "expected": 240,
+   "actual": 218,
+   "percent": 21.8
+  },
+  "LAB-01/yeoni/bind": {
+   "count": 1000,
+   "expected": 93.2,
+   "actual": 82,
+   "percent": 8.200000000000001
+  },
+  "GARDEN/yeoni/attack": {
+   "count": 1000,
+   "expected": 210,
+   "actual": 208,
+   "percent": 20.8
+  },
+  "GARDEN/neo/cut": {
+   "count": 1000,
+   "expected": 240,
+   "actual": 218,
+   "percent": 21.8
+  }
+ },
+ "sideXP": {
+  "yeoni": {
+   "mean": 96.88,
+   "p10": 95,
+   "p90": 105
+  },
+  "neo": {
+   "mean": 83,
+   "p10": 83,
+   "p90": 83
+  },
+  "luna": {
+   "mean": 83,
+   "p10": 83,
+   "p90": 83
+  }
+ },
+ "routes": {
+  "garden": {
+   "result": "win",
+   "round": 4,
+   "opened": false,
+   "gap": 1,
+   "xp": {
+    "yeoni": {
+     "hp": 20,
+     "level": 2,
+     "xp": 33,
+     "activity": 68,
+     "damage": 18,
+     "actions": [
+      "attack",
+      "attack",
+      "attack",
+      "attack"
+     ]
+    },
+    "neo": {
+     "hp": 13,
+     "level": 2,
+     "xp": 37,
+     "activity": 72,
+     "damage": 25,
+     "actions": [
+      "cut",
+      "attack",
+      "attack",
+      "attack"
+     ]
+    },
+    "luna": {
+     "hp": 10,
+     "level": 1,
+     "xp": 99,
+     "activity": 34,
+     "damage": 9,
+     "actions": [
+      "wait",
+      "attack",
+      "attack"
+     ]
+    }
+   }
+  },
+  "boss": {
+   "result": "win",
+   "round": 5,
+   "opened": false,
+   "gap": 1,
+   "xp": {
+    "yeoni": {
+     "hp": 20,
+     "level": 2,
+     "xp": 13,
+     "activity": 48,
+     "damage": 20,
+     "actions": [
+      "attack",
+      "attack",
+      "attack",
+      "attack"
+     ]
+    },
+    "neo": {
+     "hp": 17,
+     "level": 2,
+     "xp": 40,
+     "activity": 75,
+     "damage": 30,
+     "actions": [
+      "cut",
+      "attack",
+      "attack",
+      "cut",
+      "attack"
+     ]
+    },
+    "luna": {
+     "hp": 14,
+     "level": 1,
+     "xp": 89,
+     "activity": 24,
+     "damage": 8,
+     "actions": [
+      "wait",
+      "attack",
+      "wait",
+      "attack"
+     ]
+    }
+   }
+  },
+  "hunt": {
+   "result": "win",
+   "round": 4,
+   "opened": false,
+   "gap": 1,
+   "xp": {
+    "neo": {
+     "hp": 17,
+     "level": 2,
+     "xp": 15,
+     "activity": 50,
+     "damage": 22,
+     "actions": [
+      "wait",
+      "attack",
+      "cut",
+      "attack"
+     ]
+    },
+    "yun": {
+     "hp": 21,
+     "level": 2,
+     "xp": 25,
+     "activity": 60,
+     "damage": 17,
+     "actions": [
+      "wait",
+      "break",
+      "attack",
+      "attack"
+     ]
+    },
+    "luna": {
+     "hp": 14,
+     "level": 1,
+     "xp": 99,
+     "activity": 34,
+     "damage": 9,
+     "actions": [
+      "wait",
+      "attack",
+      "attack"
+     ]
+    }
+   }
+  },
+  "center": {
+   "result": "win",
+   "round": 4,
+   "opened": true,
+   "gap": 1,
+   "xp": {
+    "yeoni": {
+     "hp": 20,
+     "level": 2,
+     "xp": 11,
+     "activity": 46,
+     "damage": 8,
+     "actions": [
+      "bridge",
+      "attack",
+      "wait",
+      "pass"
+     ]
+    },
+    "neo": {
+     "hp": 13,
+     "level": 2,
+     "xp": 21,
+     "activity": 56,
+     "damage": 8,
+     "actions": [
+      "cut",
+      "attack",
+      "wait",
+      "pass"
+     ]
+    },
+    "luna": {
+     "hp": 14,
+     "level": 1,
+     "xp": 83,
+     "activity": 18,
+     "damage": 0,
+     "actions": [
+      "wait",
+      "wait",
+      "wait"
+     ]
+    }
+   }
+  },
+  "side": {
+   "result": "win",
+   "round": 5,
+   "opened": false,
+   "gap": 0,
+   "xp": {
+    "yeoni": {
+     "hp": 18,
+     "level": 1,
+     "xp": 95,
+     "activity": 30,
+     "damage": 5,
+     "actions": [
+      "wait",
+      "wait",
+      "attack",
+      "wait",
+      "pass"
+     ]
+    },
+    "neo": {
+     "hp": 15,
+     "level": 1,
+     "xp": 83,
+     "activity": 18,
+     "damage": 0,
+     "actions": [
+      "wait",
+      "wait",
+      "wait",
+      "pass"
+     ]
+    },
+    "luna": {
+     "hp": 14,
+     "level": 1,
+     "xp": 83,
+     "activity": 18,
+     "damage": 0,
+     "actions": [
+      "wait",
+      "wait",
+      "wait",
+      "wait"
+     ]
+    }
+   }
+  },
+  "solo": {
+   "result": "timeout",
+   "round": 5,
+   "opened": false,
+   "gap": 0,
+   "xp": {
+    "yeoni": {
+     "hp": 18,
+     "level": 1,
+     "xp": 0,
+     "activity": 0,
+     "damage": 0,
+     "actions": []
+    },
+    "neo": {
+     "hp": 15,
+     "level": 1,
+     "xp": 18,
+     "activity": 18,
+     "damage": 0,
+     "actions": [
+      "wait",
+      "wait",
+      "wait",
+      "wait",
+      "wait"
+     ]
+    },
+    "luna": {
+     "hp": 14,
+     "level": 1,
+     "xp": 0,
+     "activity": 0,
+     "damage": 0,
+     "actions": []
+    }
+   }
+  },
+  "wait": {
+   "result": "timeout",
+   "round": 5,
+   "opened": false,
+   "gap": 0,
+   "xp": {
+    "yeoni": {
+     "hp": 18,
+     "level": 1,
+     "xp": 0,
+     "activity": 0,
+     "damage": 0,
+     "actions": []
+    },
+    "neo": {
+     "hp": 15,
+     "level": 1,
+     "xp": 0,
+     "activity": 0,
+     "damage": 0,
+     "actions": []
+    },
+    "luna": {
+     "hp": 14,
+     "level": 1,
+     "xp": 0,
+     "activity": 0,
+     "damage": 0,
+     "actions": []
+    }
+   }
+  }
+ },
+ "checked": 1929
+}
