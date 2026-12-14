@@ -19,7 +19,7 @@ function fixture(unlocked){
  for(let i=0;i<30&&pendingStory(state);i++)dispatch(state,{type:'story.seen',id:pendingStory(state)});
  return serialize(deserialize(serialize(state)).state);
 }
-const expected={home:'.cafe-commandbar',farm:'.farm-playfield',hunt:'.hunt-home',fortune:'.fortune-cover',host:'.staffing-list',performance:'[data-rhythm="start"]',defense:'[data-tac="prepare"]'};
+const expected={home:'.cafe-commandbar',farm:'.farm-playfield',hunt:'.moon-lodge[data-screen="title"]',fortune:'.fortune-cover',host:'.staffing-list',performance:'[data-rhythm="start"]',defense:'[data-tac="prepare"]'};
 async function check(id,ready){
  const p=await browser.newPage({viewport:ready?{width:844,height:390}:{width:360,height:740},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  p.on('pageerror',e=>errors.push([id,e.message]));

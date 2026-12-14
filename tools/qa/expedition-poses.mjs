@@ -55,7 +55,7 @@ async function sample(width,height){
   await writeFile(dir+'/poses.png',Buffer.from(data,'base64'));
  }
  if(process.argv.includes('--poses')){await p.close();return}
- for(const [id,sel] of Object.entries({performance:'[data-rhythm="start"]',defense:'[data-tac="prepare"]',hunt:'.hunt-home',farm:'.farm-playfield',fortune:'.fortune-cover',host:'.staffing-list',home:'.cafe-commandbar'})){
+ for(const [id,sel] of Object.entries({performance:'[data-rhythm="start"]',defense:'[data-tac="prepare"]',hunt:'.moon-lodge[data-screen="title"]',farm:'.farm-playfield',fortune:'.fortune-cover',host:'.staffing-list',home:'.cafe-commandbar'})){
   await p.close();
   p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000,reducedMotion:'reduce'});
   p.setDefaultTimeout(12000);
@@ -92,10 +92,11 @@ async function sample(width,height){
    await p.locator('.rh-settings summary').tap();
   }else if(id==='hunt'){
    await p.locator('.hh-menu .primary').tap();
-   await p.locator('.hunter-select').waitFor();
+   await p.locator('.moon-lodge[data-screen="depart"] [data-action="hunt.depart"]').waitFor();
+   await p.locator('.hunter-select button[aria-pressed="true"] img').waitFor();
    await shot('depart');
    await p.locator('.hh-back').tap();
-   await p.locator('.hh-logo').waitFor();
+   await p.locator(sel+' .hh-logo').waitFor();
   }else if(id==='fortune'){
    const cards=p.locator('[data-action="fortune.flip"]'), slot=width%3;
    assert.equal(await cards.count(),3);
