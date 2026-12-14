@@ -1,0 +1,57 @@
+touch15/hand-cook
+1536 flower_cookie 조리 품질 완벽 · 음식 만족도 +6점
+1536 fortune_latte 조리 품질 완벽 · 음식 만족도 +6점
+390 flower_cookie 조리 품질 완벽 · 음식 만족도 +6점
+390 fortune_latte 조리 품질 완벽 · 음식 만족도 +6점
+844 flower_cookie 조리 품질 완벽 · 음식 만족도 +6점
+844 fortune_latte 조리 품질 완벽 · 음식 만족도 +6점
+
+latest15/cafe-first
+인간형 계산대 반응 · 4개 크기 · 첫 의뢰 준비와 출전 · 별도 영업 확인
+
+finish15/raid
+390 [ 0, '청토끼 날쌘발', 'aim' ]
+844 [ 0, '청토끼 날쌘발', 'aim' ]
+1366 [ 0, '청토끼 날쌘발', 'aim' ]
+320 [ 0, '청토끼 날쌘발', 'aim' ]
+
+hand15b/expedition-return
+0 neo attack
+1 yeoni attack
+2 luna attack
+3 neo attack
+4 luna attack
+5 yeoni attack
+6 neo attack
+7 yeoni attack
+8 luna attack
+9 neo attack
+10 yeoni attack
+11 luna attack
+첫 영업 저장본 → 4턴 승리 → 창가의 답장 → 카페 복귀·새로고침·일반 저장 보존 통과
+
+grand15/expedition-river
+river key / rewind / bridge / enemy / retreat / boss phase 2 ok
+
+grand15/expedition-clash
+1366 아군 타격 · 적 타격 · 성장 표시 확인
+390 아군 타격 · 적 타격 · 성장 표시 확인
+320 아군 타격 · 적 타격 · 성장 표시 확인
+844 아군 타격 · 적 타격 · 성장 표시 확인
+360 아군 타격 · 적 타격 · 성장 표시 확인
+430 아군 타격 · 적 타격 · 성장 표시 확인
+768 아군 타격 · 적 타격 · 성장 표시 확인
+1920 아군 타격 · 적 타격 · 성장 표시 확인
+실제 첫 공격·적 차례·성장·승리·화면 회전·저장 불변 확인
+
+board15/expedition-story
+52개 전장 174마디 · 화자/다시 읽기/건너뛰기/조작 복귀 · v4/편지 책갈피 보존 확인
+
+all-pay
+52 victories 51575000 G 99547 bytes, 0 pending after reload
+
+assets-finalcafe
+개발 원정 전용 10개 · 1571900바이트
+등록 에셋 574/574 · 런타임 19915550바이트 (19.92MB)
+로컬 보존 포함 755파일 · 51989957바이트
+배포 assets/ 전체 755파일 · 51989957바이트 (51.99MB)
