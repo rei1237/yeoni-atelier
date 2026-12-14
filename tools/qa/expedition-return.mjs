@@ -83,6 +83,7 @@ try{
     await shot('reply');await page.locator('[data-nv=inspect]').tap();reply=true;
    }else{
     if(m.index===4)await shot('letter-sent');
+    if(m.index===5)await shot('hinge');
     await box.tap();
    }
   }
@@ -113,6 +114,20 @@ try{
   assert.deepEqual(finish.stats,start.stats);
   assert.deepEqual((await read(expeditionKey)).profile,final.profile);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),SAVE_KEYS.normal),'keep-normal');
+  // 동일한 귀환 기록에서 곧장 두 번째 출전, 이어서 다른 격리 탭에서 다음 영업을 확인한다.
+  const home=await page.context().storageState();
+  await page.locator('[data-sheet="visit-door"]:visible').first().tap();
+  await page.locator('a[href*="at=road02"]').first().tap();
+  await page.waitForSelector('#place');assert.match(await page.locator('#place').innerText(),/휘어진 경첩/);
+  await shot('second-map');await op('prep');await op('deploy');
+  await page.waitForURL('**/*stage=road02');await page.locator('.nv-box').waitFor();await shot('second-start');
+  await page.locator('[data-nv=end]').tap();await page.locator('#turn').waitFor();
+  const morning=await browser.newPage({storageState:home,viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  await morning.goto('http://127.0.0.1:5281/?dev=1&visit=home');
+  await morning.locator('[data-action="shift.start"]:visible').first().tap();
+  await morning.waitForSelector('.window-note');
+  assert.match(await morning.locator('.window-note').innerText(),/연꽃 잔/);
+  await morning.screenshot({path:dir+'/390-morning.png'});
   assert.deepEqual(errors,[]);
   console.log('첫 영업 저장본 → '+expected.round+'턴 승리 → 창가의 답장 → 카페 복귀·새로고침·일반 저장 보존 통과');
  }catch(e){

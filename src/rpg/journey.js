@@ -1,7 +1,7 @@
 import {availableHeroes,readyToInvite,invitations,waiting,badgeId,jobOf} from './crew.js';
 import {guideCard,rememberGuide} from './guide.js';
 import {scoreScene,scoreControls,cue} from './score.js';
-import {readMark,destination} from './bookmark.js';
+import {readMark,destination,currentLetter,bread} from './bookmark.js';
 import {SAVE_KEYS} from '../core/save.js';
 import {drawRegion} from './region.js';
 import {glyph} from './glyph.js';
@@ -60,7 +60,13 @@ const resume=active&&!active.result?active.field:null;
 let locked=false;
 const cafe=localStorage.getItem(SAVE_KEYS.dev);
 const home='/?dev=1&visit=home';
-const bookmark=()=>readMark(localStorage);
+const letter=currentLetter(localStorage);
+const bookmark=()=>{
+ const m=readMark(localStorage);
+ return m?.owner?letter||(['night','cafe'].includes(m.part)&&m.owner===JSON.parse(cafe)?.meta?.createdAt?m:null):m;
+};
+const windowTrail=letter?.part==='journey'&&!data.career.wins.garden;
+const summary=id=>id==='garden'&&windowTrail?'빵 그림이 꽃등에 걸렸다. 내일 창가를 지키려면 그림자를 모두 물리치자.':episode(id).summary;
 function leave(url){
  if(locked)return;locked=true;root.setAttribute('aria-busy','true');location.assign(url);
 }
@@ -137,7 +143,7 @@ function title(){
 }
 function info(){
  const id=locationId,f=fields[id],wins=data.career.wins[id];
- document.querySelector('#place').innerHTML=guide(id)+'<article><small>'+regions[region(id)]+(f?' · '+routeNo(id)+'전':'')+'　/　'+(f?(wins?difficulties[wins-1]+' 승리':'전투'):'지원 거점')+'</small><h2>'+name(id)+'</h2><p>'+(f?f[5]:sites[id][1])+'</p>'+
+ document.querySelector('#place').innerHTML=guide(id)+'<article><small>'+regions[region(id)]+(f?' · '+routeNo(id)+'전':'')+'　/　'+(f?(wins?difficulties[wins-1]+' 승리':'전투'):'지원 거점')+'</small><h2>'+name(id)+'</h2><p>'+(f?summary(id):sites[id][1])+'</p>'+
  (f?'<strong>적 전멸　·　'+f[2]+' × '+f[3]+'</strong>':'')+'</article><footer>'+
  (id===resume?button('resume','이어하기','accent'):'')+
  (id==='hunt'?visit('hunt','자유 사냥'):'')+
@@ -168,6 +174,7 @@ function map(){
  '<div class="traveler">'+img('illustrated/portraits/yeoni_pig')+'</div></div><div class="scale">'+button('minus',glyph('out')+'<span>축소</span>')+button('fit','전체 지역')+button('route','이야기 '+fieldOrder.filter(id=>data.career.wins[id]).length+'/52')+button('plus',glyph('in')+'<span>확대</span>')+'</div></div><div id="place"></div>');
  root.querySelector('.window').insertAdjacentHTML('beforeend',guideCard('map'));
  const box=root.querySelector('.window'),paper=root.querySelector('.island');
+ if(windowTrail)paper.querySelector('[data-op="site:garden"]')?.insertAdjacentHTML('beforeend',bread);
  drawRegion(paper.querySelector('canvas'),zone,points);
  let at=area.indexOf(district(locationId)),travel;
  const memory=key+'.map'+zone;
@@ -348,7 +355,7 @@ function chapters(zone){
  }).join('');
  const count=entries.filter(id=>wins[id]).length;
  pop('원정 이야기 <small>'+count+' / '+entries.length+'</small>', '<div class="route-tabs">'+regions.map((t,i)=>button('chapter:'+i,t,i===page?'on':'')).join('')+'</div>'+
-  '<div class="route-spread">'+(highlighted?'<figure class="route-view">'+guide(highlighted)+'<figcaption><small>'+regions[page]+' · '+routeNo(highlighted)+'전</small><h3>'+episode(highlighted).title+'</h3><p>'+episode(highlighted).summary+'</p>'+
+  '<div class="route-spread">'+(highlighted?'<figure class="route-view">'+guide(highlighted)+'<figcaption><small>'+regions[page]+' · '+routeNo(highlighted)+'전</small><h3>'+episode(highlighted).title+'</h3><p>'+summary(highlighted)+'</p>'+
    (highlighted===resume?button('resume','이어하기','primary'):button('episode:'+highlighted,highlighted===front?'출전 준비':'다시 도전','primary'))+'</figcaption></figure>':
    '<p class="route-locked">'+regions[page]+'의 첫 이야기는 '+routeNo(fieldOrder[episode(entries[0]).number-2])+'전 승리 후 열려요.</p>')+
   '<div class="route-entries" tabindex="0" aria-label="'+regions[page]+' 전장 목록">'+rows+'</div></div>');

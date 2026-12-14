@@ -1,4 +1,5 @@
 import {attackRange} from './tactical-tiles.js';
+import {currentLetter} from './bookmark.js';
 import {encounterEnding} from './field-story.js';
 import {waiting,jobOf,badgeId,costumedBoss} from './crew.js';
 import {glyph} from './glyph.js';
@@ -336,7 +337,7 @@ function result(){
  const reward=fresh.length?fresh.map(id=>s.units[id].name).join(' · ')+' 첫 승리 경험치 +65':'첫 승리 보상 수령 완료';
  const next=canRewind(s)?'직전의 한 수를 되돌리거나 같은 배치로 다시 도전할 수 있어요.':'부대를 다시 꾸리려면 원정 지도로 돌아가세요.';
  pop('<div class="outcome '+(won?'victory':'retreat')+'">'+glyph(won?'flag':'moon')+'<h2>'+title+' · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2></div>'+
- '<p class="epilogue"><b>'+difficulties[s.difficulty]+' · '+s.round+'턴</b>　'+encounterEnding(mode,s.result,data.career,next)+'</p>'+
+ '<p class="epilogue"><b>'+difficulties[s.difficulty]+' · '+s.round+'턴</b>　'+encounterEnding(mode,s.result,data.career,next,currentLetter(localStorage))+'</p>'+
  '<div class="growth-list">'+group.map(growthRow).join('')+'</div>'+
  '<p class="prize">'+(won?reward+(mode==='river'?' · 청토끼가 출전 전에 정찰해 줘요.':''):'이번 전투의 성장은 저장되지 않아요.')+'</p>',
  (canRewind(s)?btn('rewind','되감기 '+(5-s.rewinds)):'')+btn('retry','재도전')+

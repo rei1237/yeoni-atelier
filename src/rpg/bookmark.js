@@ -25,3 +25,27 @@ export function destination(m,hasCafe,resume){
  if(m?.part==='arrival')return 'cafe';
  return 'world';
 }
+
+import {SAVE_KEYS} from '../core/save.js';
+export function currentLetter(store){
+ try{return windowLetter(store,JSON.parse(store.getItem(SAVE_KEYS.dev))?.meta)}catch{return null}
+}
+// 원정 직행과 다른 카페의 책갈피에는 손님과의 약속을 소급하지 않는다.
+export function windowLetter(store,meta){
+ const m=readMark(store);
+ return meta?.devData&&meta.createdAt&&m?.owner===meta.createdAt&&['journey','return','done'].includes(m.part)?m:null;
+}
+export function seatedPayment(state){
+ // 마감 정산도 paidAtCounter를 내보낸다. 영업 중 착석 손님의 실제 계산만 사용한다.
+ return state.mode==='shift'&&Object.values(state.visits).some(v=>v.paid&&v.tableNo>0&&v.bill>0);
+}
+export function windowText(part,index,m){
+ if(part==='night'&&!m?.paid)return ({
+  7:'빵 그림이 없어졌어. 내일은 어디다 적지?',
+  9:'내일 아침, 창가에서 차 한 잔 마셔도 될까요?',
+  10:'이름도 없네. 문틈에 이 편지만 두고 갔나 봐.',
+  12:'아직 답도 못 썼는데… 내일이 없으면 저 사람은 언제 와?'
+ })[index];
+ if(part==='return'&&index===4&&!m?.paid)return '내일 아침 창가를 비워 둘게요. 문을 열고 들어오시면 제가 먼저 인사할게요.';
+}
+export const bread='<svg class="bread-slip" aria-hidden="true" viewBox="0 0 52 40"><path d="M2 2H50V35L43 38L34 35L25 38L14 35L2 38Z" fill="#fff2ce" stroke="#b6753e"/><path d="M10 27C2 14 30 4 39 12Q49 22 35 26Q18 32 10 27Z" fill="#edb056" stroke="#a25425" stroke-width="2"/><path d="M14 16l6 7m1-11 6 8m2-10 6 7" fill="none" stroke="#fff1c3" stroke-width="3"/></svg>';

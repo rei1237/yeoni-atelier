@@ -4,6 +4,7 @@ import {SPOTS} from '../data/layout.js';
 import {bondName,bondOpen,placeLock} from '../game/unlocks.js';
 import {assetIcon} from './asset-html.js';
 import {btn,esc} from './dom.js';
+import {windowLetter,expeditionKey} from '../rpg/bookmark.js';
 import {expeditionLink} from './expedition-link.js';
 
 function pin(v,spot,action,args,label,door=false){
@@ -43,9 +44,15 @@ function walk(s,id,label,desc){
   label:`<b>${label}</b><small>${esc(lock||desc)}</small>`});
 }
 export function doorstep(s,neo){
+ const letter=windowLetter(globalThis.localStorage,s.meta);
+ let wins={};
+ try{wins=JSON.parse(localStorage.getItem(expeditionKey))?.career?.wins||{}}catch{}
+ const destination=letter?.part==='journey'&&!wins.garden?'garden':wins.garden&&!wins.road02?'road02':null;
+ const trail=destination==='garden'?'창가의 편지 · 꽃등 마을':destination==='road02'?'윤달과 휘어진 경첩':'';
  const intro=neo?'발자국이 둘이다. 사냥터로 갈지, 일지에 그려 둔 길로 갈지 골라라.':'다녀오면 우리 창가에 앉자. 거기서 달이 제일 잘 보여.';
  return `<div class="visit-book">
   <p>${assetIcon('portraits/'+(neo?'neo_cat':'yeoni'))}<span><b>${neo?'영냥이':'연이'}</b>${intro}</span></p>
+  ${trail?'<a class="expedition-link" href="lab.html?dev=1&amp;stage=world&amp;at='+destination+'">'+trail+' 〉</a>':''}
   ${expeditionLink()}
   <nav aria-label="원정 수첩">
    ${route('원정 일지','title','log')}${route('야영지 인연','world','camp')}

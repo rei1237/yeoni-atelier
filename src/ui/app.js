@@ -825,7 +825,7 @@ function handleEvents(events) {
   if (!events?.length) return;
   const stageTips = [];
   for (const ev of events) {
-    if(ui.expeditionVisit){cafeSound(ev);if(ev.type==='paidAtCounter')letter?.paid(state,toast);}
+    if(ui.expeditionVisit){cafeSound(ev);if(ev.type==='paidAtCounter')letter?.paid(state);}
     if(['served','cooked','takeawayDone'].includes(ev.type))sound('cook');
     const soundKind={huntAttack:ev.weapon,huntHit:'hit',huntHurt:'hurt',huntDeath:'death',huntGem:'gem',huntPickup:'moon',huntLevelUp:'level',huntChest:'chest',huntEvolve:'level',huntEnemyAttack:'aura',feverOn:'level'}[ev.type];if(soundKind)sound(soundKind);
     if(ev.type==='huntEvent'&&ev.warn)sound('boss');
@@ -851,7 +851,7 @@ function handleEvents(events) {
       case 'counterDemandDone': {const k=DEMAND_KINDS[ev.kind];sound('coin');toast(`${k.icon} ${k.done}${ev.tip?` · 팁 +${ev.tip}G`:''}`,'good',2400);break;}
       case 'takeawayDone': toast('포장 완료 · 손님이 계산대에서 받아 갔어요','good');break;
       case 'farmAction': ui.farmFeedback=ev.text;queueFarmMotion(ui,ev,performance.now());if(ui.sheet?.kind!=='farm')toast(ev.text,'good');break;
-      case 'shiftStart': ui.talk=newTalk(); sound('open'); startShiftMusic(); toast(`☀ ${dateLabel(state, ev.day)} 영업 시작 · 10:00`, 'good'); gagOnce('start', pickLine(GAG_SHIFT_START), 0); break;
+      case 'shiftStart': letter?.nextMorning(state);ui.talk=newTalk(); sound('open'); startShiftMusic(); toast(`☀ ${dateLabel(state, ev.day)} 영업 시작 · 10:00`, 'good'); gagOnce('start', pickLine(GAG_SHIFT_START), 0); break;
       case 'closingStart': sound('close'); toast('🌙 마감 30초 전 · 새 손님은 받지 않아요. 남은 주문은 끝나도 매출로 잡혀요', '', 3600); sayTalk(ui.talk??=newTalk(),state,'luna_sis','설거지랑 청소, 시작할게요. 괜찮아요, 남은 주문도 끝까지 챙길게요.',performance.now()); break;
       case 'served': floater(p?.x??cssW/2, (p?.y??cssH*.75) - 10, '주문 완료', '#b07a12'); if (state.stats.served % 4 === 0) gagOnce('kitchen', pickLine(GAG_KITCHEN), 45000); break;
       case 'nominationRequest': toast(`💌 ${ev.tableNo}번 손님이 ${personName(state, ev.nominee)} 지명 요청 — 테이블을 눌러 확인`, 'good', 3600); break;

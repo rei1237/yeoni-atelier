@@ -73,14 +73,15 @@ async function play([width,height],full){
   await p.evaluate(()=>{window.__yeoni.ui.speed=1});
   await shot('pickup');await action('serve');await shot('serve');
   await p.evaluate(()=>{window.__yeoni.ui.speed=10});
-  await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).paid||window.__yeoni.state.stats.served>0,bookmarkKey);
+  await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).paid,bookmarkKey);
+  await shot('promise');
   await p.evaluate(()=>{window.__yeoni.ui.speed=60});
   await loc('[data-action="settlement.close"]').waitFor({timeout:65000});await shot('settled');await action('settlement.close');
-  await loc(box).waitFor();await read('night',{5:'calendar',6:'anomaly',8:'letter'});
+  await loc(box).waitFor();await read('night',{5:'calendar',6:'anomaly',8:'letter',11:'ink',12:'promise-night'});
   await shot('departure');await tap('.departure button:last-child');await loc('[data-op=prep]').waitFor();
   assert.equal((await mark()).part,'journey');
   await shot('destination');await op('prep');await op('deploy');
-  await p.waitForURL('**/*stage=garden');await nv('end');await loc('#board').waitFor();await shot('first-battle');
+  await p.waitForURL('**/*stage=garden');await shot('field-arrival');await nv('end');await loc('#board').waitFor();await shot('first-battle');
   await p.context().storageState({path:dir+'/arrival.json'});
   console.log('첫 주문·결산·편지·출전 OK');
  }catch(e){await shot('letter-error');await dump();throw e}finally{await p.close()}

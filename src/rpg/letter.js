@@ -2,7 +2,7 @@ import {playNovel,novelActive} from '../ui/novel.js';
 import {imageFor,loadAssetImages} from '../render/assets.js';
 import {PROLOGUE} from '../story/prologue.js';
 import {scoreScene,cue} from './score.js';
-import {expeditionKey as key,readMark,writeMark,nextScene} from './bookmark.js';
+import {expeditionKey as key,readMark,writeMark,nextScene,windowText,bread,seatedPayment} from './bookmark.js';
 
 // 04 외전. 강가와 인수 장부는 기존 프롤로그에서 발췌한다.
 const pig='yeoni_pig',cat='neo_cat';
@@ -40,31 +40,31 @@ const chapters={
   line(pig,'(반으로 자른 빵에 큰 쪽이 내 접시에 있다.)','smile'),
   line(pig,'영냥아, 달력 좀 봐. 내가 빵 그림 그려 둔 칸 말이야.','normal',cat,{inspect:'calendar'}),
   line(cat,'잉크가 위로 흐른다. 창밖의 달까지.','normal',pig,{bg:'river_night',sound:'clock',eclipse:true}),
-  line(pig,'날짜가 사라졌어. 내일 칸만 쏙.','surprised',cat,{eclipse:true}),
+  line(pig,'내일도 오시랬는데… 날짜가 없으면 어떡해?','surprised',cat,{eclipse:true}),
   line(cat,'시계도 멎었다. 잠깐, 문 아래에 뭐가 있다.','normal',pig,{bg:'atelier_dark',sound:'door',inspect:'letter'}),
   line(pig,'내일도 여기서 따뜻한 차를 마실 수 있을까요?','letter',cat,{paper:true}),
-  line(pig,'여기 찻잔 자국 봐. 오늘 창가에 앉았던 손님이야.','letter',cat,{paper:true}),
+  line(pig,'창가에 남은 찻잔 자국이랑 똑같아. 아까 계산할 때 이걸 두고 가셨구나.','letter',cat,{paper:true}),
   line(cat,'문밖을 봐라. 저 그림자가 물고 가는 종이에 네 빵 그림이 있다.','normal',pig,{bg:'river_night'}),
   line(pig,'나 저 손님한테 내일 또 오라고 했어. 문 열어 놓겠다고.'),
   line(cat,'그럼 내일을 찾아와야겠군. 꽃등이 꺼지는 쪽으로 가자.'),
   line(pig,'루나야, 창가 자리는 비워 둬! 우리 금방 다녀올게.','smile')
  ],
  return:[
-  line('luna','연이 언니! 시계가 다시 가기 시작했어.','smile',pig,{bg:'atelier_lit',sound:'door'}),
+  line('luna','연이 언니! 시계가 다시 가기 시작했어.','smile',pig,{bg:'atelier_lit',sound:'tick'}),
   line('luna_sis','괜찮아요, 빵은 아직 따뜻해요. 두 분 자리도 비워 뒀어요.','smile',pig,{sound:'cup'}),
   line(cat,'네가 그린 빵은 돌아왔다. 날짜는 아직 반쪽이군.'),
   line(pig,'그럼 나머지 반쪽엔 답장을 쓸래.','smile',cat,{inspect:'reply'}),
-  line(pig,'내일도 창가에 앉으세요. 차가 식으면 한 번 더 데워 드릴게요.','letter',cat,{paper:true}),
-  line(cat,'나루 쪽 꽃등이 또 꺼졌다. 이번엔 빵부터 먹고 가라.'),
-  line(pig,'응. 이번엔 네가 큰 쪽 먹어.','smile')
+  line(pig,'내일도 창가에 앉으세요. 따뜻한 차와 함께 기다릴게요.','letter',cat,{paper:true}),
+  line(cat,'오븐은 껐다. 그런데 방금 누가 안에서 문을 두드렸지?','normal',pig,{sound:'knock'}),
+  line(pig,'경첩이 혼자 들썩여! 아침에 윤달 아저씨한테 보여 드리자.','smile')
  ]
 };
 const names={opening:'강가의 작은 창',night:'사라진 내일',return:'창가의 답장'};
 const actions={ledger:'장부 펼치기',calendar:'달력 살피기',letter:'편지 열기',reply:'답장 쓰기'};
 const icons={
  ledger:'<img src="assets/illustrated/ui/debt_ledger.webp" alt="">',
- calendar:'<span class="dates"><b>오늘</b><b>내일</b></span>',
- letter:'<span class="envelope"></span>',reply:'<span class="envelope"></span>'
+ calendar:'<span class="dates"><b>오늘</b><b>내일'+bread+'</b></span>',
+ letter:'<span class="envelope"><i class="cup-ring"></i></span>',reply:'<span class="envelope"><i class="cup-ring"></i></span>'
 };
 const mark=()=>readMark(localStorage);
 const save=m=>writeMark(localStorage,m);
@@ -73,10 +73,22 @@ export const arriving=()=>mark()?.part==='arrival'&&new URLSearchParams(location
 export function attach(state){
  return arriving()&&state.meta.devData&&save({owner:state.meta.createdAt,part:'cafe',index:0});
 }
-export function paid(state,toast){
+export function paid(state){
  const m=mark();
- if(m?.owner!==state.meta.createdAt||m.part!=='cafe'||m.paid)return;
- save({...m,paid:true});cue('letter');toast('창가 손님이 편지를 남겼어요. 마감 후 함께 열어 봐요.','good',3900);
+ if(m?.owner!==state.meta.createdAt||m.part!=='cafe'||m.paid||!seatedPayment(state))return;
+ if(!save({...m,paid:true}))return;
+ cue('letter');windowNote('루나', '연이 언니, 창가 손님이 내일도 저기 앉아도 되냬!');
+}
+function windowNote(who,text){
+ const note=document.createElement('aside');
+ note.className='window-note';note.setAttribute('role','status');
+ note.innerHTML='<i class="cup-ring"></i><b>'+who+'</b> '+text;
+ document.body.append(note);setTimeout(()=>note.remove(),4800);
+}
+export function nextMorning(state){
+ const m=mark();
+ if(!m||m.owner!==state.meta.createdAt||m.part!=='done'||m.morning)return;
+ if(save({...m,morning:true}))windowNote('루나','연이 언니, 창가에 연꽃 잔 놓았어. 답장 보고 오시면 바로 보일 거야!');
 }
 export function fieldBook(title){return bookFor(null,null,title)}
 function bookFor(part,m,field){
@@ -116,7 +128,7 @@ function bookFor(part,m,field){
    root.classList.toggle('ink-moon',!!b.eclipse);
    root.classList.toggle('inspecting',!!name);
    prop.innerHTML='<div class="chapter-name">'+(field||names[part])+'</div>'+
-    (name?'<button data-nv="inspect">'+icons[name]+'<strong>'+actions[name]+'</strong></button>':b.eclipse?'<i class="waxing"></i>':'');
+    (name?'<button data-nv="inspect">'+icons[name]+'<strong>'+actions[name]+'</strong></button>':b.eclipse?'<i class="waxing"></i>':part==='night'&&index===11?'<div class="ink-run">'+bread+'</div>':'');
    if(b.sound)cue(b.sound);
    if(!field)scoreScene(part==='night'?(index>=6?'anomaly':'prologue'):part==='return'?'return':'prologue');
   },
@@ -135,7 +147,10 @@ export function readChapter(part,done,m=null){
  let beats=chapters[part];
  // 강가에서 루나를 안아 준 뒤 장부와 영냥이의 대화에서도 같은 모습을 유지한다.
  if(part==='opening')beats=beats.map((b,i)=>i>=2&&b.l.startsWith(pig+':')?{...b,l:'yeoni:normal'}:b);
- if(part==='night'&&m&&!m.paid)beats=beats.map(b=>b.t.startsWith('여기 찻잔')?{...b,t:'누가 여기서 내일을 기다리고 있나 봐.'}:b);
+ if(part!=='opening'){
+  const context=m||mark();
+  beats=beats.map((b,i)=>({...b,t:windowText(part,i,context)??b.t}));
+ }
  playNovel(beats,{duo:true,book:bookFor(part,m),onEnd:done});
 }
 export function begin(){
@@ -170,7 +185,7 @@ export function interlude(state,refresh){
   save({...here,part:out?'journey':'done',index:0});
   if(!out){scoreScene('cafe');refresh();return}
   const dialog=document.createElement('dialog');dialog.className='skip-letter departure';
-  dialog.innerHTML='<h2>꽃등이 하나씩 꺼지고 있어</h2><p>결산을 마친 카페는 그대로 남아요. 원정 지도에서 꽃등 마을을 찾아보세요.</p><button>카페에 남기</button><button>꽃등 마을로</button>';
+  dialog.innerHTML='<h2>꽃등이 하나씩 꺼지고 있어</h2><p>빵 그림을 문 그림자가 꽃등 마을로 갔어요. 남아도 카페 입구에서 다시 출발할 수 있어요.</p><button>카페에 남기</button><button>꽃등 마을로</button>';
   document.body.append(dialog);
   dialog.onclose=()=>{dialog.remove();scoreScene('cafe');refresh()};
   dialog.querySelector('button').onclick=()=>dialog.close();

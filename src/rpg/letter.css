@@ -125,3 +125,22 @@ body.expedition-visit #boot-screen{background:#13233b;color:#fff2cf}
  color:#fff1cb;text-shadow:0 2px 6px #000;margin:0 16px;max-width:26em;text-align:center;
  font:600 clamp(16px,2.1vw,24px)/1.6 var(--display);word-break:keep-all;text-wrap:balance
 }
+
+.window-note{position:fixed;z-index:85;pointer-events:none;left:50%;transform:translateX(-50%);top:max(14%,70px);width:min(88vw,360px);box-sizing:border-box;padding:12px 14px;border:1px solid #b07a48;box-shadow:0 5px 18px #452a2450;background:#fff6df;color:#422938;font:600 15px/1.55 var(--body);word-break:keep-all}
+.window-note b{color:#963454;margin-right:6px}
+.cup-ring{display:inline-block;border:3px double #ba763f99;border-right-color:#cd965c26;rotate:-24deg;border-radius:50%;width:32px;height:32px}
+.window-note .cup-ring{float:left;margin:3px 12px 0 0}
+.envelope .cup-ring{position:absolute;right:7%;bottom:7%;width:22%;height:35%}
+.bread-slip{width:39px;display:block}
+.dates .bread-slip{width:min(8vw,5vh);margin:auto}
+.ink-run{position:absolute;top:28%;left:40%;width:min(18vh,30vw);aspect-ratio:1;background:url('../../assets/illustrated/enemies/shade_blob.webp') 0 0/400% 300%}
+.ink-run .bread-slip,.cafe-props .ink .bread-slip{position:absolute;width:40%;right:0;bottom:9%;rotate:-18deg}
+.ink-run:after{content:'';position:absolute;left:-44%;top:12%;height:10%;width:9%;background:#753934;box-shadow:0 min(9vh,15vw) #733930}
+.ink-run:before{content:'';position:absolute;left:-55%;top:20%;width:26%;height:38%;background:repeating-linear-gradient(#ffde87 0 16%,#f5aa4c 17% 21%);border:3px double #af5742;border-radius:42%;box-shadow:0 0 32px #ffe297}
+@media(prefers-reduced-motion:no-preference){
+ .postcard:not(.quiet) .ink-run{animation:carry-slip 2s ease-out both}
+ .postcard:not(.quiet) .ink-run:before{animation:light-out 1.2s forwards}
+}
+@keyframes carry-slip{from{translate:-13vw}to{translate:9vw}}
+@keyframes light-out{to{background:#6f4855;box-shadow:none}}
+.point button .bread-slip{position:absolute;right:-13px;top:-21px;rotate:14deg;width:34px;pointer-events:none}

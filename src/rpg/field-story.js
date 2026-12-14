@@ -11,13 +11,13 @@ const pages=[
  // 꽃등 평원
  story([
   luna('연이 언니! 저 꽃등 밑에 달력 조각이 있어!','surprised'),
-  yeoni('내가 그린 빵이야. 꿀악, 그림까지 먹으면 어떡해!','surprised'),
+  yeoni('꿀악, 그거 내일 아침 빵이야! …아니, 내일이야!','surprised'),
   rabbit('어머, 제가 보낸 아이들이 식성이 좀 좋죠?'),
-  cat('종이 울리면 놈들이 움직인다. 편지는 내게 맡겨라.','serious'),
-  yeoni('구기지 마, 영냥아. 우리 첫 손님한테 답장 써야 돼.','letter')
+  cat('붉은 사선은 적이 노리는 자리다. 종이 울리기 전에 비켜라.','serious'),
+  yeoni('그림자를 전부 몰아내자. 창가 손님한테 답장 써야지.','letter')
  ],[luna('언니, 의자 다리까지 먹었어!'),yeoni('계산서에 의자 하나 추가할게.')],
- yeoni('빵 그림 뒤에 잉크가 묻었어. 저 파란 리본으로 묶어서 가져가자.'),
- cat('편지는 내 모자 안에 있다. 이번엔 네가 앞장서라.')),
+ yeoni('꽃등이 켜졌어! 빵 그림에 붙은 이 쇳조각은… 오븐 경첩이잖아?'),
+ cat('불이 남은 곳부터 다시 살펴라. 사선 밖에 길이 있다.')),
  story([
   yun('이게 자네 오븐에서 빼낸 경첩일세. 문도 없는데 혼자 열리는군.'),
   yeoni('잠깐, 딸깍 소리 날 때마다 가루가 쏟아져!','surprised'),
@@ -405,8 +405,12 @@ function speaker(id,mode,career){
  return alias[id]||id;
 }
 // 대화 상대를 바꿀 때 직전 화자는 그 자리에 둔다. 되돌려 읽어도 같은 배치가 남는다.
-export function openingLines(mode,career){
- const {opening}=fieldStory(mode);
+export function openingLines(mode,career,letter=null){
+ const opening=fieldStory(mode).opening.slice();
+ if(mode==='garden'){
+  if(!letter||career?.wins?.garden)opening[4]=yeoni('그림자를 모두 몰아내자. 마을에 다시 불을 켜야지.');
+  else if(!letter.paid)opening[4]=yeoni('그림자를 모두 몰아내고 문틈에 있던 편지에 답장을 쓰자.','letter');
+ }
  const pair=[opening[0].id,opening.find(l=>l.id!==opening[0].id).id];
  if(pair[1]==='yeoni'||pair[0]==='neo'&&pair[1]!=='shadow_tiger')pair.reverse();
  let last=pair[0];
@@ -420,10 +424,15 @@ export function openingLines(mode,career){
   return {s:speaker(id,mode,career),t:text,l:slot(pair[0]),r:slot(pair[1]),bg:'river_night'};
  });
 }
-export function encounterEnding(mode,result,career,next){
+export function encounterEnding(mode,result,career,next,letter=null){
  const entry=fieldStory(mode);
  if(!entry||result==='quit')return next;
  let line=result==='win'?entry.win:entry.lost;
+ if(mode==='garden'){
+  if(result!=='win'&&letter?.part==='journey'&&!career?.wins?.garden)line=cat('편지는 내 모자 안에 있다. 다음엔 붉은 사선 밖에 서라.');
+  if(result==='win'&&letter?.part==='journey')line=yeoni('꽃등이 켜지고 시계가 다시 가! 이제 답장을 쓰러 가자.','smile');
+  else if(result==='win'&&career?.wins?.road02)line=yeoni('꽃등이 다시 켜졌어. 이제 마을 사람들이 길을 찾겠다.');
+ }
  if(mode==='hunt'&&result==='win'&&career?.recruits?.includes('seohanbi'))line=hanbi('이미 한 차례 넘은 문이군요. 이번엔 함께 돌아가요.');
  if(mode==='river'&&result==='win'&&career?.wins?.river>1)line=rabbit('주인님, 배는 묶어 두었습니다. 돌아가는 길도 한번 보고 올게요.');
  const name=SPEAKERS[speaker(line.id,mode,career)].name;

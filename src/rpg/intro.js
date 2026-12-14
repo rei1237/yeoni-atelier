@@ -1,6 +1,7 @@
 import {imageFor} from '../render/assets.js';
 import {playNovel} from '../ui/novel.js';
 
+import {currentLetter,bread} from './bookmark.js';
 import {episode} from './episodes.js';
 import {fieldStory,openingLines} from './field-story.js';
 import {fieldBook} from './letter.js';
@@ -18,7 +19,7 @@ function scenery(number){
 export function encounterIntro(mode,onRead,career){
  if(!fieldStory(mode))return;
  const {title,number}=episode(mode),scene=scenery(number);
- const beats=openingLines(mode,career);
+ const beats=openingLines(mode,career,currentLetter(localStorage));
  const lab=document.getElementById('lab');lab.inert=true;
  const done=()=>{lab.inert=false;document.getElementById('board').focus({preventScroll:true});onRead?.()};
  playNovel(beats,{duo:true,book:fieldBook(title),onEnd:done,onCancel:done});
@@ -39,7 +40,7 @@ export function encounterIntro(mode,onRead,career){
   scene.className='cafe-props';
   for(const [key,cls] of [['enemies/shade_blob','ink'],['enemies/shade_bat','bat']]){
    const src=imageFor(key)?.src;if(!src)continue;
-   const el=document.createElement('i');el.className=cls;el.style.backgroundImage='url("'+src+'")';scene.append(el);
+   const el=document.createElement('i');el.className=cls;if(cls==='ink')el.innerHTML=bread;el.style.backgroundImage='url("'+src+'")';scene.append(el);
   }
   document.querySelector('#novel .nv-bg').after(scene);
  }
