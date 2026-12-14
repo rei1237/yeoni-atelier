@@ -1,0 +1,143 @@
+/* 방문객의 카페 수첩. 인쇄된 글과 실제 조작면이 함께 펼쳐진다. */
+body.expedition-visit #sheet-wrap:has(.ledger,.rota,.cook-sheet){
+ background:linear-gradient(#18122599,#201924c9),url(../../assets/illustrated/backgrounds/ending_close.webp) center/cover;
+ align-items:center
+}
+body.expedition-visit #sheet-wrap #sheet:has(.ledger,.rota,.cook-sheet){
+ width:min(960px,100%);max-width:none;padding-inline:clamp(8px,1.8vw,20px);
+ --ink-night:#152338;--gold:#e4c18c;--milk:#ffefcf;
+ background:var(--ink-night);box-shadow:inset 0 0 0 3px var(--ink-night),inset 0 0 0 4px #d1b581,0 8px 32px #180c02a1;
+ border-radius:9px;
+ &>.expedition-link{color:var(--milk)!important}
+ & :is(.ledger,.rota,.cook-sheet)>h2{
+  background:var(--ink-night);color:var(--milk);justify-content:flex-start;gap:8px;
+  border-bottom:1px solid #e9bd7e80;margin-bottom:6px;padding:6px 2px;font-size:clamp(18px,3vw,23px)
+ }
+ & h2 svg{width:26px;height:26px;color:var(--gold)}
+ & h2 .close{margin-left:auto;flex:none;color:var(--milk);font-size:21px}
+ & h2 small{color:var(--gold);font-family:var(--body);font-size:13px}
+ & :is(.rota,.ledger)>details{border-color:#e9bd7e77;color:var(--milk)}
+ & :is(.rota,.ledger)>details>summary{color:var(--gold)}
+ & .ledger{
+  & nav{gap:0;background:#d2a36c;border-radius:8px;box-shadow:0 3px #855740,0 5px #c3a07b}
+  & .book-leaf{
+   border-radius:10px 24px 2px 10px;
+   background:url(../../assets/illustrated/ui/botanical_right.webp) top right/65px auto no-repeat,
+   linear-gradient(90deg,#f1dbba 0,#fcf0d8 5%,#fff5e3 88%,#e5cba5 99%,#aa8253);
+   padding:6px clamp(12px,2vw,25px) 14px;
+   box-shadow:inset 0 0 0 4px #fff9ee33,inset 0 0 0 5px #c290534f
+  }
+  & .book-leaf+.book-leaf{border-radius:24px 10px 10px 2px;
+   background:url(../../assets/illustrated/ui/botanical_right.webp) top right/65px auto no-repeat,
+   linear-gradient(90deg,#aa8253,#ecd0a6 1%,#fff5e3 12%,#fcf0d8 95%,#f1dbba)}
+  & h3{font:700 15px/1.35 var(--display);letter-spacing:.08em;padding-inline:5px}
+  & .entry{display:grid;flex:none;width:46px;height:46px;place-items:center;position:relative}
+  & .entry img{width:100%;height:100%;max-width:46px;max-height:46px}
+  & .locked .entry svg:last-child{position:absolute;right:-2px;bottom:0;background:#ffedc9;border-radius:50%;width:20px;padding:2px}
+  & .notebook-link{position:static;inset:auto;height:auto;padding:4px;min-height:clamp(50px,8dvh,70px);gap:12px;border-bottom:1px dashed #92693970}
+  & .notebook-link b{font:700 clamp(15px,1.6vw,18px)/1.4 var(--display);color:#412e22}
+  & .notebook-link small{font-size:13px;line-height:1.4}
+  & .notebook-link span{gap:0}
+  & .notebook-link:is(:hover,:focus-visible){background:#edc78c57}
+  &>details{margin:14px 0 0}
+  & footer button{background:#293649;color:var(--milk)}
+ }
+ & .rota{
+  color:var(--milk);
+  & .rota-core{background:linear-gradient(#24122213,#44221854),url(../../assets/illustrated/guides/tutorial-cook.webp) center/cover;border-radius:5px;padding:0 0 10px}
+  & .rota-core>div{display:flex;flex:1;flex-direction:column;align-items:center;min-width:0;position:relative}
+  & .shift-portrait{display:block;height:clamp(108px,36dvh,365px);width:auto;max-height:34vw;aspect-ratio:5/6;background:0% 50%/400% 100% no-repeat;filter:drop-shadow(0 4px 8px #2710075c)}
+  & .shift-portrait.yeoni{background-image:url(../../assets/illustrated/expedition/yeoni_letter.webp);background-position-x:33.333%}
+  & .shift-portrait.luna{background-image:url(../../assets/illustrated/talking/luna.webp);background-position-x:33.333%}
+  & .shift-portrait.luna_sis{background-image:url(../../assets/illustrated/talking/luna_sis.webp);background-position-x:33.333%}
+  & .rota-core b{display:block;position:relative;margin-top:-8px;padding:6px 3px;width:90%;border-radius:5px;
+   font:700 clamp(13px,1.8vw,20px)/1.4 var(--display);background:#132238f5;border:1px solid var(--gold)}
+  & :is(.rota-core,h3) small{color:var(--gold)}
+  & h3{padding:3px 8px;color:var(--milk)}
+  & .staffing-list{background:#fff3dd;border-radius:5px;padding:0 10px;color:#311f1d}
+  & .staffing-list li{padding-block:3px}
+  & .staffing-list img{width:59px;height:66px}
+  & .staffing-list b{font:700 17px var(--display)}
+  & .staffing-list button{background:#f6e4bf;color:#493024}
+  &>p{padding-inline:6px;color:#f4ebd8}
+ }
+ & .cook-sheet{
+  & .cook-stage{background:url(../../assets/illustrated/guides/tutorial-cook.webp) center/cover;border:1px solid #d0a96a;height:clamp(148px,28dvh,242px)}
+  & .cook-stage.drink{background-image:url(../../assets/illustrated/guides/cook.webp)}
+  & .cook-stage::before,& .cook-stage::after,& .cook-moon,& .cook-station{display:none}
+  & .cook-stage .cook-chef{left:29%;bottom:6%;height:75%}
+  & .cook-stage .cook-dish{right:8%;width:38%;bottom:18%}
+  & .cook-stage .cook-dish img{opacity:1;height:auto;max-width:145px;filter:drop-shadow(0 8px 6px #210e0ab8)}
+  & .cook-stage .cook-caption{border-radius:4px;font:700 14px var(--display);border:1px solid #dab986}
+  & .cook-ingredients{inset:6px 6px auto auto;grid-template-columns:repeat(3,1fr)}
+  & .cook-method{padding:12px;background:#fff2da;border-radius:6px;box-shadow:inset 0 0 0 3px #fff9e4,inset 0 0 0 4px #ccae76}
+  & .heat-track{box-shadow:0 0 0 4px var(--ink-night),0 0 0 6px var(--gold);width:93%;height:25px;background:#583426}
+  & .heat-track i{background:#ffefd5;box-shadow:0 0 0 2px #7e4f27,0 0 10px #ffe4a0}
+  & .heat-perfect{background:#2b7865;border-color:#ffe5a6}
+  & .craft-steps{margin-bottom:6px}
+  & .craft-steps li{color:#c1c6ca}
+  & .craft-steps .current{color:#ffdc9f}
+  & .craft-steps .done{color:#b6ead0}
+ }
+}
+@media(max-width:600px){
+ body.expedition-visit #sheet-wrap #sheet:has(.ledger) .ledger{
+  & h2 small{font-size:11px}
+  & h2 svg{display:none}
+  & nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  & .book-leaf{padding:5px 8px 10px}
+  & .book-leaf,& .book-leaf+.book-leaf{background-size:35px auto,cover}
+  & .notebook-menu{grid-template-columns:1fr}
+  & .notebook-link{padding:4px 0;gap:5px;align-items:center}
+  & .notebook-link b{font-size:14px}
+  & .notebook-link small{font-size:11px}
+  & .notebook-link:not(.locked) small{display:none}
+  & .entry,& .entry img{width:clamp(24px,8vw,40px);height:clamp(24px,8vw,40px)}
+  & .locked .entry svg:last-child{width:14px;height:14px}
+ }
+ body.expedition-visit #sheet-wrap #sheet:has(.rota) .rota .rota-core b small{display:block}
+}
+@media(min-width:620px){
+ body.expedition-visit #sheet-wrap #sheet:has(.cook-sheet) .cook-sheet{
+  & .cook-stage{height:clamp(208px,40vw,352px)}
+  & .cook-bench{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
+ }
+}
+@media(min-width:620px) and (max-height:500px){
+ body.expedition-visit #sheet-wrap #sheet:has(.cook-sheet) .cook-sheet{
+  & .cook-stage{height:215px}
+  & .cook-method{padding:8px}
+  & .cook-method .small{font-size:12px}
+  & .cook-method .craft-assist+p{display:none}
+  & .craft-steps{margin-bottom:0}
+ }
+}
+body.expedition-visit #overlay:has(.closing-art){background:linear-gradient(#150e1aba,#150d22c2),url(../../assets/illustrated/backgrounds/ending_close.webp) center/cover}
+body.expedition-visit #overlay .settle-screen:has(.closing-art){
+ max-width:1024px;width:100%;padding:0 0 max(8px,env(safe-area-inset-bottom));background:#122036;
+ border:1px solid #eaca8a;gap:0;grid-template-columns:minmax(0,1fr);
+ & .settle-head{grid-column:1/-1}
+ & .closing-art{margin:0;min-height:clamp(195px,28dvh,230px);background:linear-gradient(0deg,#261e2cbd,transparent 35%),url(../../assets/illustrated/ui/new_game.webp) center 42%/cover;display:flex;align-items:end}
+ & .closing-art p{width:100%;margin:0;padding:8px 14px;background:#112235e8;color:#fff5df;font:700 clamp(14px,1.6vw,18px)/1.6 var(--display);word-break:keep-all}
+ & .closing-art b{color:#ffde9e;margin-right:6px}
+ & .closing-slip{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:6px;min-width:0;margin:0 6px;padding:12px;background:#fff4df;box-shadow:inset 0 0 0 3px #fffaeb,inset 0 0 0 4px #d4b380;border-radius:4px}
+ & .closing-totals{display:grid;grid-template-columns:1fr auto;gap:5px;margin:0 8px;font:700 15px/1.35 var(--display)}
+ & .closing-totals dd{margin:0;text-align:right}
+ & .closing-slip>*{grid-area:auto}
+ & .settle-hero>small{display:none}
+ & .settle-amount{font-family:var(--display);font-size:clamp(26px,3vw,38px)}
+ & .settle-stamp{transform:none;animation:none}
+ & .settle-wallet{padding:5px;justify-content:center}
+ & .settle-wallet span:first-child{display:none}
+ & .settle-actions{position:sticky;bottom:0;padding:4px 0;background:#fff4df}
+ & .closing-slip:has(.settle-ledger[open]){align-content:start}
+ & .settle-ledger summary{padding:10px 5px;min-height:44px}
+}
+@media(min-width:700px){
+ body.expedition-visit #overlay .settle-screen:has(.closing-art){
+  grid-template-columns:minmax(0,1fr) clamp(338px,39vw,420px);
+  & .closing-art{background-color:#2d1c1b;background-size:cover,cover;position:sticky;top:0;height:min(40vw,475px);min-height:0;max-height:calc(100dvh - 110px)}
+  & .closing-slip{margin-top:5px;align-content:start}
+ }
+}
+

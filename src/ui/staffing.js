@@ -19,7 +19,7 @@ export function visitStaffing(state){
  const posts=[['yeoni','계산'],['luna','홀'],['luna_sis','주방']];
  return `<article class="visit-sheet rota" data-key="staffing">
   <h2>직원 배치${btn({action:'sheet.close',label:'✕',title:'닫기',cls:'close ghost'})}</h2>
-  <div class="rota-core">${posts.map(([id,job])=>`<div>${face(id)}<b>${esc(personName(state,id))}</b><small>${state.dayOff?.[id]?'휴무 예정':job}</small></div>`).join('')}</div>
+  <div class="rota-core">${posts.map(([id,job])=>`<div><i class="shift-portrait ${id}" aria-hidden="true"></i><b>${esc(personName(state,id))} <small>· ${state.dayOff?.[id]?'휴무 예정':job}</small></b></div>`).join('')}</div>
   <h3>함께할 동료 <small>배치 ${team.length} / ${c.hostSlots}</small></h3>
   <ul class="staffing-list">${hosts||'<li>영입한 동료의 활동이 열리면 함께할 수 있어요.</li>'}</ul>
   <p class="small" role="status">${lock||(full?'다른 동료를 부르려면 먼저 한 명을 대기로 바꿔 주세요.':'다음 영업부터 함께해요. 대기 중에도 인연은 그대로예요.')}</p>

@@ -73,18 +73,18 @@ export function settlementScreen(state,ui={}) {
   return `<div class="dialog settle-screen settle-${v.grade}${v.best ? ' settle-best' : ''}" role="dialog" aria-modal="true" aria-labelledby="settle-title">
     <div class="settle-petals" aria-hidden="true">${petals}</div>
     <header class="settle-head"><small>${esc(dateLabel(state, s.day))}</small><h2 id="settle-title">영업 마감</h2></header>
+    ${visit?`<div class="closing-art"><p><b>연이</b> ${esc(line)}</p></div><div class="closing-slip">`:''}
     <section class="settle-hero">
       <small>오늘의 영업 결과</small>
       <b class="settle-amount${s.result < 0 ? ' neg' : ''}" data-countup="${s.result}" data-shift="${esc(s.shiftId)}">${signed(s.result)}</b>
       <div class="settle-stamp" aria-label="${v.label}"><span class="stars" aria-hidden="true">${'★'.repeat(v.stars)}${'☆'.repeat(3 - v.stars)}</span><b>${v.label}</b></div>
       ${v.best ? '<p class="settle-ribbon">최고 기록 달성!</p>' : v.first ? '<p class="settle-ribbon">첫 영업 완료!</p>' : ''}
     </section>
-    <div class="settle-talk">${visit?'<i aria-hidden="true" class="keeper"></i>':assetIcon('portraits/yeoni')}<p><b>연이</b>${esc(line)}</p></div>
+    ${visit?`<dl class="closing-totals"><dt>판매</dt><dd>${won(s.sales)}</dd><dt>재료비</dt><dd>${s.ingredientCost?'−':''}${won(s.ingredientCost)}</dd>${host?`<dt>지명료</dt><dd>${won(s.hostFees||0)}</dd>`:''}<dt>보유 골드</dt><dd>${won(s.gold)}</dd></dl>`:`<div class="settle-talk">${assetIcon('portraits/yeoni')}<p><b>연이</b>${esc(line)}</p></div>`}
     <div class="settle-tiles">${tiles}</div>
-    ${flow}
-    ${crew}
+    ${visit?'':flow+crew}
     <div class="settle-wallet"><span>보유 골드 <b>${won(s.gold)}</b></span><span>남은 빚 <b>${won(s.debt)}</b></span>${v.monthEnd ? `<span class="month">월말 정산 <b>−${won(v.monthEnd)}</b></span>` : ''}</div>
-    <details class="settle-ledger"><summary>자세한 장부 보기</summary>
+    <details class="settle-ledger"><summary>자세한 장부 보기</summary>${visit?flow+crew:''}
       <div class="kv"><span>판매 금액(서빙 완료분)</span><b>${won(s.sales)}</b><span>재료비</span><b>−${won(s.ingredientCost)}</b>
       ${host ? `<span>지명료</span><b>${won(s.hostFees || 0)}</b>` : ''}<span>기본 팁</span><b>${won(s.baseTips)}</b>${host ? `<span>피버 추가 팁</span><b>${won(s.feverTips)}</b>` : ''}${s.stages ? `<span>무대 ${s.stages}회 · 공연 팁</span><b>${won(s.stageTips || 0)}</b>${s.stageFans ? `<span>출연진이 얻은 팬 합계</span><b>+${s.stageFans}명</b>` : ''}` : ''}
       <span class="sum">영업 결과</span><b class="sum">${s.result >= 0 ? '' : '−'}${won(Math.abs(s.result))}</b>
@@ -93,7 +93,7 @@ export function settlementScreen(state,ui={}) {
       <p class="small muted">서빙 ${s.servedCount}건 · 일반 ${s.regularVisits}${host ? ` · 지명 ${s.nominationVisits}` : ''} · 놓친 주문 ${s.lostOrders} · 폐기 ${s.wasted}</p>
       ${host ? `<p>네오 스트레스 ${s.stressStart ?? 0} → ${s.stressEnd ?? 0} · 결산을 닫으면 ${Math.abs(TEMP.NEO_STRESS.settle)} 회복해요.</p><h3>지명 대화</h3>${hostings}` : ''}
     </details>
-    ${activityBoard()}<div class="settle-actions">${btn({ action: 'settlement.close', cls: 'primary', label: last ? '📜 마지막 결산 닫고 결말 보기' : '다음 순 준비로' })}</div></div>`;
+    ${activityBoard()}<div class="settle-actions">${btn({ action: 'settlement.close', cls: 'primary', label: last ? '📜 마지막 결산 닫고 결말 보기' : '다음 순 준비로' })}</div>${visit?'</div>':''}</div>`;
 }
 
 // 하순 결산의 청토끼 금융 이자 줄(낸 만큼 −, 못 낸 만큼 빚에 +)

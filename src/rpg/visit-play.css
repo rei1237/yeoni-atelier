@@ -1,0 +1,108 @@
+/* 달빛 운세와 생활 무대. 여백은 실제 카드, 안내와 행동 상태에 맞춘다. */
+body.expedition-visit #sheet-wrap #sheet:has(.fortune-table,.visit-farm){
+ width:min(100%,980px);max-width:none;background:#fff3dd;color:#34251d;padding-top:4px;
+ &>h2{padding:6px 10px;border-radius:4px;color:#ffe8b6;background:#162841;font-size:clamp(18px,4vw,24px);margin:2px 0 6px}
+ & .fortune-date{font-size:13px;line-height:1.45}
+ & .fortune-tarot{
+  box-shadow:none;padding:0;margin:0;background:none;
+  &>h3{font:700 16px var(--display);margin:6px}
+ }
+ & .fortune-table{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:30% minmax(0,1fr);align-items:end;
+  width:100%;max-width:none;aspect-ratio:auto;max-height:none;height:auto;margin:10px 0;border-radius:6px;
+  background:linear-gradient(#29163133,#2413268a),url(../../assets/illustrated/guides/tutorial-fortune.webp) center/cover;
+  &>i{width:113%;aspect-ratio:5/6;background:url(../../assets/illustrated/expedition/yeoni_letter.webp) 0 50%/400% 100%;filter:drop-shadow(2px 0 6px #43214199)}
+  & .fortune-fan{width:94%;padding:clamp(20px,4vw,50px) 0;display:flex;justify-content:space-between;align-items:center;isolation:isolate}
+  & .fortune-card{
+   margin:0;padding:3px;border-radius:5px;border:1px solid #ebc57c;box-shadow:0 4px 14px #130720b8;
+   width:30%;height:auto;aspect-ratio:3/5;min-height:0;background:#18203c;color:#fff0c5;position:relative;
+   & img{display:block;width:100%;height:auto;aspect-ratio:3/5;object-fit:cover;image-rendering:auto;border-radius:3px}
+   &:first-child{rotate:-6deg}
+   &:last-child{rotate:6deg}
+   &.turned{opacity:.7}
+   &:is(:hover,:focus-visible):not(.turned),&.is-open{z-index:1;box-shadow:0 0 12px #ffebb0,0 0 28px #ffe391ad;translate:0 -5%}
+   &.is-open b{position:absolute;bottom:0;left:0;right:0;background:#17263df2;color:#ffe5ac;font:700 clamp(11px,2vw,18px)/1.55 var(--display)}
+  }
+  & .fortune-say{grid-column:1/-1;margin:0 8px 8px;padding:9px;color:#2e1d21;background:#fff4df;display:flex;align-items:center;gap:10px;word-break:keep-all;
+    font:700 clamp(14px,2.1vw,18px)/1.55 var(--display);border:3px double #c4a169;text-align:left;
+    & b{flex:none;background:#11273e;color:#ffeac3;padding:4px 10px;border-radius:3px}
+  }
+ }
+ & .fortune-reading{margin:0;padding:4px 12px;text-align:left}
+ & .fortune-reading h4{margin:4px 0;color:#863147;font:700 18px var(--display)}
+ & .fortune-section:not(.fortune-tarot){background:#fff9ea;box-shadow:none;border-top:1px solid #cfa777}
+ & .farm-header{background:#203a38;color:#ffefd5;padding:6px 10px;border-radius:4px}
+ & .farm-header small{color:#e7ce9d}
+ & .farm-tools{margin:0;border-radius:4px;background:#fff7e5;box-shadow:inset 0 0 0 4px #fff0cc,inset 0 0 0 5px #daba80}
+ & .farm-tools h3{margin:4px 0;font:700 18px/1.4 var(--display)}
+ & .farm-tools .seed-shelf{max-width:100%}
+ & .farm-tools .crop-card{border-radius:4px}
+ & .farm-tools .crop-card.selected{outline:2px solid #a25a32;outline-offset:-3px}
+ & .farm-action-dock{position:static;margin:0 -4px;padding:8px 0 4px;box-shadow:none}
+ & .farm-action-dock .row{gap:5px}
+ & .farm-action-dock button{min-height:45px}
+ & .farm-action-dock button.primary{font:700 15px var(--display)}
+ & .visit-farm{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}
+ & .farm-playfield{
+  margin-top:0;border-radius:5px;
+  & .soil-bed{box-shadow:none}
+  & .plot-sign{background:#17312ff5;border:1px solid #e2bb78;color:#ffeabe;border-radius:5px;padding:6px 2px}
+  & .plot-sign small{color:#f4e7cf}
+  & .farm-cell.selected{background:transparent;box-shadow:none}
+  & .selected .plot-sign{background:#892e46;color:#fff9e8;outline:2px solid #ffdfa2;outline-offset:1px}
+  & .selected .soil-bed{filter:drop-shadow(0 0 5px #fff887)}
+  & .farm-weather{background:#172e31da;color:#ffedbb;border:1px solid #d3b483;border-radius:5px}
+  & .soil-bed img{image-rendering:auto}
+  &.rain::before,&.frost::before,&.dry::before{display:block}
+ }
+ & .harvest-sample{display:flex;align-items:center;gap:12px;margin:6px 0}
+ & .harvest-sample img{width:58px;height:58px;image-rendering:auto}
+ & .harvest-sample div{flex:1}
+ & .harvest-sample progress{display:block;width:100%;height:16px;accent-color:#c38a33}
+}
+@media(min-width:800px){
+ body.expedition-visit #sheet-wrap #sheet:has(.visit-farm){
+  & .visit-farm{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:start}
+  & .farm-board{gap:18px 34px;padding:64px 25px 26px}
+  & .farm-board .plot-sign{margin-top:6px}
+  & .farm-action-dock{position:static}
+ }
+}
+body.expedition-visit{
+ & .tc-deck .tc-card{background:#17273b;border:1px solid #ae9265;color:#fff1d7;padding:6px 2px}
+ & .tc-deck .tc-card small{color:#ffdda1;font-weight:bold}
+ & .tc-deck .tc-card[aria-pressed=true]{background:#742e43;box-shadow:inset 0 0 0 2px #ffdf9e}
+ & .tc-deck .tc-portrait{width:clamp(34px,6vw,58px);aspect-ratio:1;object-fit:cover;image-rendering:auto}
+ & .tc-status{background:#182136;color:#eed7ad}
+ & .tc-status small{color:#ffeacf}
+ & .tc-front{background:#15283c}
+ & .tc-detail h3{font-family:var(--display)}
+ & .tc-panel:has(.tc-deck){background:linear-gradient(180deg,#182236e8,#182236bc),url(../../assets/illustrated/backgrounds/atelier_lit.webp) center/cover;align-self:stretch}
+ & .tc-panel .tc-detail{background:#fff3df;border-radius:5px}
+ & .tc-panel .tc-dir button[aria-pressed=true]{background:#1f5b60;color:#fff}
+ & .tc-panel .tc-run button:not(.tc-primary){background:#253954;color:#ffe7c3}
+ & .tc-deck .tc-card[aria-pressed=true] .tc-portrait{transform:translateY(-2px)}
+ & .tc-room .tc-grid .tc-legal:not(.tc-picked){background:repeating-linear-gradient(135deg,#ffda8312 0 6px,#fff5c83d 6px 9px);box-shadow:inset 0 0 0 2px #ffe9aa,inset 0 0 0 3px #815433}
+ & .tc-room .tc-grid .tc-picked{background:#ffebb62e}
+ & .tc-legend{color:#ffe5ab;padding-bottom:4px}
+ & .rh-stage{background:linear-gradient(#08152dd9,#14132abf),url(../../assets/illustrated/guides/music-v2.webp) center/cover}
+ & .rh-head h2{font-family:var(--display);color:#fff0ce}
+ & .rh-tracklist button{border-color:#bba072;background:#0d1d30ed}
+ & .rh-board{background:linear-gradient(#34163255,#201522bb),url(../../assets/illustrated/guides/music-v2.webp) center/cover;border-color:#cda76c}
+ & .rh-pads{background:#111b30;border:1px solid #bd9660}
+ & .rh-pads button{font:700 19px var(--display);background:#171731}
+ & .rh-line [data-judge]{color:#a1ffdd;font:700 18px var(--display)}
+ & .rh-line [data-score]{font:700 15px var(--body);color:#ffdca5}
+ & .hh-hero{background:url(../../assets/illustrated/expedition/window.webp) 9% center/cover;border:1px solid #ddb66f}
+ & .hunt-face{background:#192c43;border-radius:50%;overflow:hidden;border:1px solid #f1cb83}
+ & .hunt-face img{image-rendering:auto}
+ & .hunt-clock b{color:#ffe6b1;font-family:var(--display)}
+ & .hunt-clock small,.hunt-wallet span{color:#ffddaa}
+ & .hunt-vitals :is(meter,progress){border:1px solid #d1ab70;border-radius:4px}
+}
+@media(max-width:410px){
+ body.expedition-visit .rh-line:has([data-score])>span{display:none}
+ body.expedition-visit .rh-line [data-judge]{position:absolute;clip-path:inset(50%)}
+ body.expedition-visit .rh-line button{padding-inline:8px}
+}
+

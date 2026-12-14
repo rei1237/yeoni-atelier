@@ -733,14 +733,19 @@ function financeLoanHtml(state,c){
 
 function visitNotebook(state){
  const marks={fortune:'leaf',quests:'orders',terrace:'flower',staffing:'crew',branches:'home',debt:'book',companions:'heart',outfits:'bag',gameroom:'energy',audio:'music',tutorial:'island',more:'more'};
- const index=NOTEBOOK.map(([group,items])=>`<section><h3>${group}</h3>
-  <div class="notebook-menu">${items.map(([id,title,line,,lock])=>{
+ const art={companions:'objects/lotus_pot',outfits:'badges/luna_sis',more:'objects/silver_bell'};
+ const groups=NOTEBOOK.map(([group,items])=>`<section><h3>${group}</h3>
+  <div class="notebook-menu">${items.map(([id,title,line,icon,lock])=>{
    const why=lock?.(state);
+   const [type,key]=(art[id]||icon).split('/');
+   const path=ASSETS[type]?.[key]?.path;
+   const image=path?`<img src="${esc(responsiveAssetPath(path))}" alt="">`:inkIcon(marks[id]);
    return btn({action:'sheet.open',args:{sheet:id},cls:'notebook-link'+(why?' locked':''),
-    label:inkIcon(why?'lock':marks[id])+`<span><b>${esc(title)}</b><small>${esc(why||line)}</small></span>`});
-  }).join('')}</div></section>`).join('');
+    label:`<i class="entry">${image}${why?inkIcon('lock'):''}</i><span><b>${esc(title)}</b><small>${esc(why||line)}</small></span>`});
+  }).join('')}</div></section>`);
+ const index=[0,2].map(from=>`<div class="book-leaf">${groups.slice(from,from+2).join('')}</div>`).join('');
  return `<article class="visit-sheet ledger" data-key="manage">
-  ${head('카페 수첩')}
+  <h2>${inkIcon('book')}카페 수첩<small>${esc(dateLabel(state,state.day))}</small>${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2>
   <nav aria-label="수첩 차례">${index}</nav>
   <details><summary>동료들의 자동 서빙과 조리</summary>
    ${['hall','hall_neo','kitchen'].map(id=>automationRow(state,id)).join('')}

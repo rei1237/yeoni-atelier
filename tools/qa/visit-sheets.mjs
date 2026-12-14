@@ -28,7 +28,7 @@ function build(end){
 }
 async function check(width,height,end){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000,reducedMotion:'reduce'});
- p.on('pageerror',e=>errors.push([width,e.message]));
+ p.on('pageerror',e=>{console.error(e.stack);errors.push([width,e.message])});
  p.setDefaultTimeout(7500);
  const act=name=>'[data-action="'+name+'"]';
  const tap=sel=>p.locator(sel).first().tap();
@@ -47,7 +47,8 @@ async function check(width,height,end){
   await p.locator('#boot-screen').waitFor({state:'hidden'});
   if(end){
    await p.locator('.settle-screen').waitFor();
-   await shot('end');await tap('.settle-ledger summary');
+   await shot('end');
+   if(!before)assert.equal(await p.locator('.closing-slip').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);await tap('.settle-ledger summary');
    await p.locator('.settle-ledger[open] .kv').waitFor();
    await tap(act('settlement.close'));
    await p.locator('.settle-screen').waitFor({state:'hidden'});
