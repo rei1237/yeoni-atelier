@@ -51,13 +51,15 @@ for(const [width,height] of viewports){
   await target(dest);
   if(!await p.locator('[data-op="act:attack"]').count()){
    await click('unit:'+c.id);
-   const a=xy(pos(s.units[c.id])),b=xy(dest);
+   const b=xy(dest);
    await p.locator('#board').focus();
    const key=async key=>p.keyboard.press(key);
    const cursor=await p.locator('#board').getAttribute('aria-label');
-   const start=cursor==='전장'?xy(pos(s.units.neo)):xy(cursor.split(' ')[0]);
+   const start=xy(cursor.split(' ')[0]);
+   assert.deepEqual(start,xy(pos(s.units[c.id])));
    for(let j=0;j<Math.abs(start.x-b.x);j++)await key(start.x>b.x?'ArrowLeft':'ArrowRight');
    for(let j=0;j<Math.abs(start.y-b.y);j++)await key(start.y>b.y?'ArrowUp':'ArrowDown');
+   assert.equal((await p.locator('#board').getAttribute('aria-label')).split(' ')[0],dest);
    await key('Enter');
   }
   if(!['attack','wait'].includes(c.action))await click('skills');

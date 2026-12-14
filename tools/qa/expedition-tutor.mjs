@@ -19,6 +19,19 @@ async function check(width,height){
    return r.width>0&&(r.x<-.5||r.y<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5||r.height<43.9)
   }).map(b=>[b.dataset.op,b.getBoundingClientRect().toJSON()]));
   assert.deepEqual(issues,[],width+' '+name+' '+JSON.stringify(issues));
+  const hud=await p.evaluate(()=>{
+   const box=id=>document.getElementById(id).getBoundingClientRect();
+   return {board:box('board').bottom,top:box('wings').top,coach:box('coach').top,
+    captain:document.querySelector('#party .captain .face')?.naturalWidth,
+    ink:getComputedStyle(document.getElementById('coach')).color,
+    damage:document.querySelector('.forecast-medallion')?.innerText};
+  });
+  assert.ok(hud.coach>=hud.board-.5,JSON.stringify(hud));
+  assert.notEqual(hud.ink,'rgb(255, 248, 230)');
+  if(name==='predict'){
+   assert.ok(hud.top>=hud.board-.5,JSON.stringify(hud));
+   assert.match(hud.damage,/피해\s*7/);
+  }else if(name==='move')assert.ok(hud.captain>0);
  };
  const guide=async step=>p.locator('#coach[data-step="'+step+'"]:visible').waitFor();
  const tile=async cell=>{

@@ -12,11 +12,11 @@
  background-image:linear-gradient(#130e25e8,#402554bc 75%,#311c3bc4),url(../../assets/illustrated/expedition/duel.webp)}
 #lab #flash .duel-life{
  position:absolute;left:2%;top:4%;width:clamp(245px,32%,500px);
- background:#111f35f5;border:1px solid #e7be78;border-radius:7px;color:#fff7e4;
+ background:linear-gradient(110deg,#133844,#216057);border:2px solid #f6cd83;border-radius:8px 22px 8px 8px;color:#fff7e4;
  padding:.45em 1em;box-shadow:inset 0 0 0 3px #ffffff0d,0 3px 8px #2b19215c;
  display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;text-align:left
 }
-#lab #flash .duel-life.adversary{left:auto;right:2%;background:#501d35f5}
+#lab #flash .duel-life.adversary{left:auto;right:2%;background:linear-gradient(115deg,#fff8e6,#f7debe);border-color:#a86240;border-radius:22px 8px 8px 8px;color:#772144}
 #lab #flash .duel-life b{font-size:clamp(16px,1.6vw,24px);color:inherit}
 #lab #flash .duel-life small{font:700 clamp(14px,1.4vw,22px) var(--body)}
 #lab #flash .duel-life div{grid-column:1/-1;border:1px solid #efca90;background:#1d1123;border-radius:10px;height:12px;overflow:hidden}
@@ -40,7 +40,7 @@
  font:700 clamp(16px,min(2.7vh,1.9vw),24px)/1.44 var(--body)
 }
 #lab .ascend h2{
- background:#182238;color:#ffdfa2;letter-spacing:.17em;font-size:1.6em;line-height:1.8;
+ background:linear-gradient(110deg,#263c50,#0e635d);color:#fff0bd;letter-spacing:.17em;font-size:1.6em;line-height:1.8;
  border-bottom:2px solid #bd8e53;text-shadow:0 0 16px #ffad4975
 }
 #lab .ascend h3{font-size:1.15em;padding:.42em 0}
@@ -84,70 +84,12 @@
  #lab #flash .duel-life{padding:3px 10px;gap:3px;width:40%}
  #lab #flash .duel-life div{height:8px}
 }
-/* 일반 피해는 두 초상 사이에 두고 필살과 적 차례의 위험은 아래에 따로 표시한다. */
-#lab.battle.dueling #wings{
- --plate:min(48%,455px);--crest:clamp(76px,8vw,114px);
- --edge-pad:calc(50% - var(--plate));--port:clamp(110px,14vw,195px)
-}
-#lab.battle.dueling #wings aside{
- display:flex;align-items:flex-end;width:var(--plate);bottom:var(--facts);left:var(--edge-pad);
- background:#12263eee;border-block:1px solid #e1bc7c;padding-left:var(--port)
-}
-#lab.battle.dueling #wings aside.red{
- left:auto;right:var(--edge-pad);padding:0 var(--port) 0 0;background:#511e36f5
-}
-#lab.battle.dueling #wings aside div{
- width:100%;padding:7px calc(var(--crest)*.55) 7px 5px;clip-path:none;border:none;line-height:1.32;background:none
-}
-#lab.battle.dueling #wings .red div{padding-inline:calc(var(--crest)*.55) 5px}
-#lab.battle.dueling #wings aside :is(.face,.foe){
- position:absolute;width:var(--port);height:var(--port);bottom:0;left:0;object-position:50% 42%
-}
-#lab.battle.dueling #wings aside .foe{right:0;left:auto}
-#lab.battle.dueling #wings aside span{display:block;font-size:clamp(14px,1vw,16px)}
-#lab.battle.dueling #wings aside h2{font-size:clamp(19px,1.5vw,26px);color:#fff2d3}
-#lab.battle.dueling #wings aside strong{font-size:clamp(15px,1.3vw,20px)}
-#lab.battle.dueling #wings #factors{width:calc(var(--plate)*2);max-width:none;bottom:0;font-size:14px;padding:4px 7px;background:#111e31f5}
-.forecast-medallion{
- position:absolute;left:50%;bottom:calc(var(--facts) + 12px);transform:translateX(-50%);
- width:var(--crest);aspect-ratio:1;display:grid;place-content:center;justify-items:center;
- background:#fff3d6;border:3px double #9f633c;border-radius:40% 6px;box-shadow:0 0 0 2px #f4d79b;
- font:700 17px/1.2 var(--display);color:#392831
-}
-.forecast-medallion b{font:800 34px/1.2 var(--body);color:#94304b}
-#lab.battle.dueling #opts button{flex-direction:row;border:1px solid #a77b52;clip-path:none}
-#lab.battle.dueling #opts button.primary{box-shadow:inset 0 0 0 2px #842e42,inset 0 0 0 3px #d59479}
-@media(max-width:970px),(max-height:550px){
- #lab.battle.dueling #wings{--plate:50%;--port:11vw;--crest:68px}
- #lab.battle.dueling #wings aside div{padding-block:4px;line-height:1.18}
- #lab.battle.dueling #wings aside h2{font-size:16px}
- #lab.battle.dueling #wings aside :is(small,span){font-size:13px}
-}
-@media(orientation:portrait),(max-width:640px){
- #lab.battle.dueling #wings{--plate:50%;--port:clamp(62px,24vw,134px);--crest:clamp(48px,13vw,65px)}
- #lab.battle.dueling #wings aside,#lab.battle.dueling #wings aside.red{padding:0}
- #lab.battle.dueling #wings aside div{padding:6px 7px;line-height:1.32}
- #lab.battle.dueling #wings aside :is(.face,.foe){bottom:100%;left:5%}
- #lab.battle.dueling #wings aside .foe{right:5%;left:auto}
- #lab.battle.dueling #wings aside .meter{width:80%}
- #lab.battle.dueling #wings .red .meter{margin-left:auto}
- .forecast-medallion{bottom:calc(var(--facts) + 42px);font-size:13px}
- .forecast-medallion b{font-size:21px}
-}
-@media(orientation:landscape) and (max-height:540px){
- #lab.battle.dueling #wings{--port:clamp(54px,10vw,90px);--crest:52px}
- #lab.battle.dueling #wings aside small{display:none}
- #lab.battle.dueling #wings aside h2,#lab.battle.dueling #wings aside strong{display:inline;font-size:14px;margin-inline-end:5px}
- #lab.battle.dueling #wings #factors{padding:2px;font-size:13px}
- .forecast-medallion{bottom:calc(var(--facts) + 4px);font-size:13px}
- .forecast-medallion b{font-size:21px}
-}
 /* 실제 출전 명단과 성장 기록이 오른쪽 장부를 채운다. */
 #lab.battle #modal[open]:has(.victory){
  display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);
  grid-template-rows:auto minmax(0,1fr) auto auto;
  width:min(1210px,96vw);max-width:none;height:min(565px,max(49vw,460px),91dvh);
- color:#fff5db;background:linear-gradient(145deg,#263958,#101d31);border:2px solid #d1a561;border-radius:7px
+ color:#452d25;background:linear-gradient(145deg,#fffcf3,#fceaca);border:2px solid #ba8848;border-radius:7px
 }
 #lab.battle #modal .victory{
  position:relative;grid-area:1/1/-1/2;padding:0;align-items:flex-start;justify-content:center;
@@ -168,15 +110,15 @@
 #lab #modal .victory~:is(.epilogue,.growth-list,.prize,footer){grid-column:2;margin:0;padding:12px 18px;align-self:center}
 #lab #modal .victory~.epilogue{color:#372a2c;background:#fff0db;border-bottom:2px solid #d6a364}
 #lab #modal .victory~.epilogue b{color:#882946}
-#lab #modal .victory~.prize{color:#ffde9b;font-size:15px}
-#lab #modal .victory~.growth-list{scrollbar-width:thin;scrollbar-color:#eac78d #111e32;overflow:auto;min-height:0;max-height:100%;padding-block:0}
-#lab #modal .victory~.growth-list .growth b,#lab #modal .victory~.growth-list summary.growth:after{color:#8aead5}
+#lab #modal .victory~.prize{color:#89354d;font-size:15px}
+#lab #modal .victory~.growth-list{scrollbar-width:thin;scrollbar-color:#bc8c4d #fff6da;overflow:auto;min-height:0;max-height:100%;padding-block:0}
+#lab #modal .victory~.growth-list .growth b,#lab #modal .victory~.growth-list summary.growth:after{color:#125d5a}
 #lab #modal .victory~.growth-list summary.growth:focus-visible{outline:1px solid #efc572;outline-offset:-1px;background:#fff6e510}
 #lab #modal .victory~.growth-list .growth{padding-inline:5px}
-#lab #modal .victory~.growth-list .xp{background:#07192a;box-shadow:0 0 0 1px #d5b173;border-radius:8px;overflow:hidden}
-#lab #modal .victory~.growth-list .xp i{background:#63dabb}
+#lab #modal .victory~.growth-list .xp{background:#dfcfad;box-shadow:0 0 0 1px #d5b173;border-radius:8px;overflow:hidden}
+#lab #modal .victory~.growth-list .xp i{background:#198677}
 #lab #modal .victory~.growth-list .growth{min-height:clamp(55px,9vh,86px)}
-#lab.battle #modal .victory~.prize+footer{background:#111e32;padding:9px 16px;border-top:1px solid #deb47063}
+#lab.battle #modal .victory~.prize+footer{background:#f7e6bf;padding:9px 16px;border-top:1px solid #deb47063}
 #lab.battle #modal .victory~.prize+footer .primary{width:100%;clip-path:none;border:1px solid #dba974;box-shadow:inset 0 0 0 3px #81273f;font-family:var(--display);font-size:18px}
 @media(orientation:portrait),(max-width:815px) and (min-height:540px){
  #lab.battle #modal[open]:has(.victory){

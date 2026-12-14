@@ -262,3 +262,19 @@
   & .formation .formation-hp{padding-block:1px 3px}
  }
 }
+
+#lab.preparation .deployment .start-map{display:none}
+@media(min-width:1000px) and (min-height:700px) and (orientation:landscape){
+ #lab.preparation .lineup .deployment .start-map{display:block;container-type:size;min-height:0;flex:1}
+ .start-map>div{display:none}
+ @container (min-height:126px){
+  .start-map>div{
+   height:100%;display:flex;align-items:center;justify-content:center;gap:6%;color:#48302a;
+   border-top:1px solid #d2a363;text-align:left;padding-block:6px
+  }
+  .start-map canvas{height:auto;max-height:100%;max-width:52%;aspect-ratio:9/7;border:2px solid #c1935d;border-radius:4px}
+  .start-map strong{font:700 clamp(16px,1.35vw,22px) var(--display);color:var(--plum)}
+  .start-map p{display:grid;gap:5px;margin-top:6px;font-size:clamp(14px,1.1vw,18px)}
+  .start-map i{font:650 14px var(--body);background:#116974;color:white;border-radius:50%;display:inline-grid;place-items:center;width:21px;height:21px;margin-right:6px}
+ }
+}

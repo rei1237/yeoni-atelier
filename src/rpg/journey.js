@@ -267,7 +267,8 @@ function prep(){
   return button('swap:'+k,badge(k)+'<span>'+memberName(k)+'</span><small>'+(i<0?'대기':crew.starts[i])+'</small>',i<0?'bench':'',id===k);
  }).join('')+'</div>'+
  '<h3>시작 위치</h3><div class="positions">'+squadSlots(s)+'</div>'+
- '<p class="basket">'+glyph('meal')+'<span>도시락　'+(s.recipes.map(k=>meals[k].name).join(' · ')||'농장에서 수확해 준비하세요')+'</span>'+glyph('moon')+'<span>축복　'+(blessings[s.prep.blessing]||'선택 전')+'</span></p></div></div>'+
+ '<p class="basket">'+glyph('meal')+'<span>도시락　'+(s.recipes.map(k=>meals[k].name).join(' · ')||'농장에서 수확해 준비하세요')+'</span>'+glyph('moon')+'<span>축복　'+(blessings[s.prep.blessing]||'선택 전')+'</span></p>'+
+ '<div class="start-map"><div><canvas aria-label="선택한 출발 칸과 아군 배치"></canvas><div><strong>'+u.name+' · '+crew.starts[slot]+'</strong><p>'+crew.team.map((k,i)=>'<span><i>'+(i+1)+'</i>'+memberName(k)+'　'+crew.starts[i]+'</span>').join('')+'</p></div></div></div></div></div>'+
  '<div class="survey"><canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>적군 '+enemies.length+'명 · 숫자는 아군 순서</p>'+(p.wins.river?button('scout',badge('cheongtokki')+'청토끼의 첫 턴 정찰','accent'):'')+'<div class="scouts">'+enemies.map(e=>'<span>'+e.name+'　HP '+e.hp+'　공격 '+e.atk+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');
  root.querySelector('.deploy-rules').insertAdjacentHTML('afterend',guideCard('prep'));
  const roster=root.querySelector('.roster');
@@ -285,7 +286,19 @@ function prep(){
   if(target?.matches(':focus-visible'))target.scrollIntoView({block:'nearest'});
  }
  const cv=root.querySelector('.survey canvas');
- fieldArt.then(()=>{if(cv.isConnected)drawSurvey(cv,s)});
+ fieldArt.then(()=>{
+  if(!cv.isConnected)return;
+  drawSurvey(cv,s);
+  // 큰 장부 하단에는 같은 지도의 출발지 주변만 확대한다.
+  const crop=roster.querySelector('.start-map canvas');
+  if(tab!=='lineup')return;
+  const x=Math.max(0,Math.min(s.width-9,u.x-4)),y=Math.max(0,Math.min(s.height-7,u.y-3));
+  crop.width=360;crop.height=280;
+  const ctx=crop.getContext('2d');
+  ctx.drawImage(cv,x*50,y*50,450,350,0,0,360,280);
+  ctx.strokeStyle='#ffe678';ctx.lineWidth=6;
+  ctx.strokeRect((u.x-x)*40+1,(u.y-y)*40+1,38,38);
+ });
 }
 function drawSurvey(cv,s){
  const c=cv.getContext('2d');

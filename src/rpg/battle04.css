@@ -98,33 +98,7 @@
  #lab.battle.dueling #wings aside :is(.face,.foe){height:20vh;width:20vh}
 }
 
-/* 지도, 이동 지시와 선택 HUD에 같은 금선을 쓴다. */
-#lab.battle:not(.dueling) section{background:#111d32;color:#fff3dc;border-top:1px solid #d7ae73}
-#lab.battle:not(.dueling) #hint b{color:#ffdc99}
-#lab.battle:not(.dueling) #party button{color:#f8e8ca;border:1px solid #d5ae7780;background:#172941;border-radius:6px}
-#lab.battle:not(.dueling) #party button.on{background:#742845;border-color:#f6da97;box-shadow:inset 0 0 0 2px #f1cb826b}
-#lab.battle:not(.dueling) #party .life{background:#2b152b;outline:1px solid #f2d09280}
-#lab.battle:not(.dueling) #party .life i{background:linear-gradient(#97e8d8,#22af9f)}
-#lab.battle:not(.dueling) #opts button{background:#202f46;color:#fff0d5;border:1px solid #c8a270;border-radius:5px;clip-path:none}
-#lab.battle:not(.dueling) #opts button .glyph{color:#f2c77f}
-#lab.battle:not(.dueling) #opts button.primary{background:#812747}
-#lab.battle:not(.dueling) #opts button.accent{background:#11565a}
-#lab.battle #coach:not([hidden]){color:#34212c;background:linear-gradient(110deg,#f3e6cb,#fff8ea,#f5e7cd);border:1px solid #e1c08a;border-radius:5px}
-#lab.battle #coach b,#lab.battle #coach button{color:#77304b}
-#lab.battle:not(.dueling) #wings aside{left:12px;bottom:12px;max-width:min(28vw,330px)}
-#lab.battle:not(.dueling) #wings aside div{padding:10px 12px 10px 39%;clip-path:none;background:#102039ed;border:1px solid #d4ad71;border-radius:6px}
-#lab.battle:not(.dueling) #wings aside.red div{background:#592039ed}
-#lab.battle:not(.dueling) #wings h2{font-size:21px}
-#lab.battle:not(.dueling) #wings :is(.face,.foe){width:38%;height:auto;aspect-ratio:1;position:absolute;left:0;bottom:10%;z-index:1;object-fit:cover;object-position:50% 43%}
 #lab.battle figure{background:url(../../assets/illustrated/expedition/duel.webp) center/cover,#304832}
 #lab.battle figure::before{inset:0;width:100%;background:#0d192f88;backdrop-filter:blur(3px);opacity:1}
 #lab.battle figure::after{display:none}
 #lab.battle[data-field=river] figure,#lab.battle[data-field=hunt] figure,#lab.battle[data-field=eclipse] figure,#lab.battle[data-field=mine] figure,#lab.battle[data-field=keep] figure{background-image:url(../../assets/backgrounds/river_night.webp)}
-@media(max-width:399px){
- #lab.battle:not(.dueling) #party button{gap:2px;font-size:14px;min-width:0}
- #lab.battle:not(.dueling) #party button .badge{width:33px;object-fit:cover}
- #lab.battle:not(.dueling) #opts button{padding-inline:5px}
-}
-@media(orientation:landscape) and (max-height:540px){
- #lab.battle:not(.dueling) #party button{background:#112439e0}
-}

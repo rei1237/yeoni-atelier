@@ -11,11 +11,15 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
 const dir=process.env.ATELIER_QA_DIR||'tmp/moonhunt',before=process.argv.includes('--before');
 await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
-const errors=[];
+const errors=[],roster=process.argv.includes('--roster');
 async function check(width,height){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000,reducedMotion:'reduce'});
  const s=createGame({dev:true,seed:613});
  s.ledger.story.prologue=true;s.day=12;s.stats.shiftsCompleted=2;
+ if(roster){
+  s.roster.seohanbi={usableFrom:1};s.people.seohanbi={activity:'idle'};
+  s.ledger.rewards['stage:neo:30']={};s.ledger.story['ev:bloom']=true;s.hunter.maxStage=31;
+ }
  s.tutorials=Object.fromEntries(Object.keys(GUIDES).map(id=>[id,true]));
  for(let i=0;i<30&&pendingStory(s);i++)dispatch(s,{type:'story.seen',id:pendingStory(s)});
  await p.addInitScript(({raw,keys})=>{localStorage.setItem(keys.dev,raw);localStorage.setItem(keys.normal,'유지')},{raw:serialize(s),keys:SAVE_KEYS});
@@ -30,7 +34,20 @@ async function check(width,height){
    const bad=await p.locator('.moon-lodge button').evaluateAll(els=>els.filter(el=>{const r=el.getBoundingClientRect();return r.width<43.9||r.height<43.9||r.x<-.1||r.y<-.1||r.right>innerWidth+.1||r.bottom>innerHeight+.1}).map(el=>el.outerHTML.slice(0,98)));
    assert.deepEqual(bad,[]);
    assert.equal(await p.locator('.hunter-locked canvas,.hunter-locked img').count(),0);
-   assert.equal(await p.locator('.hunter-locked').count(),2);
+   if(roster){
+    assert.equal(await p.locator('.hunter-locked').count(),0);
+    for(const id of ['seohanbi','yeoni_pig','neo']){
+     await tap('.hunter-select button[data-id="'+id+'"]');
+     const hero=p.locator('.moon-hero img');
+     await hero.evaluate(img=>img.decode());
+     assert.ok((await hero.getAttribute('src')).endsWith('/'+(id==='neo'?'neo_cat':id)+'.webp'));
+     await shot(id);
+    }
+    await tap('.moon-step button:last-child');
+    await p.locator('.moon-step b').filter({hasText:'2단계'}).waitFor();
+    await tap('.moon-step button:first-child');
+    await p.locator('.moon-step b').filter({hasText:'1단계'}).waitFor();
+   }else assert.equal(await p.locator('.hunter-locked').count(),2);
    if(width===390||width===1366)for(const menu of ['codex','achieve','gear','growth']){
     await tap('[data-menu="'+menu+'"]');await shot(menu);await tap('.hh-back');
    }

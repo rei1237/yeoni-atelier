@@ -1,0 +1,210 @@
+@import url('battle04.css');
+/* 햇빛을 받은 장부와 원정대의 청록색 명패 */
+#lab.battle{
+ --ivory:#fff8e8;--ink:#342727;--reef:#155d59;--foil:#c19253;--plum:#8c2949;
+ --parchment:linear-gradient(#fffcf0,#fff4dc 74%,#efdab1);
+ --enamel:linear-gradient(120deg,#21445a,#132b43 82%);
+ grid-template-rows:auto minmax(0,1fr) auto;background:var(--ivory)
+}
+#lab.battle header{
+ padding:5px max(10px,env(safe-area-inset-right)) 5px max(10px,env(safe-area-inset-left));
+ padding-top:max(5px,env(safe-area-inset-top));gap:12px;
+ background:var(--parchment);color:var(--ink);border-bottom:2px solid #b98242;
+ box-shadow:0 3px 7px #37180055
+}
+.field-name{display:flex;align-items:center;gap:5px;padding-right:24px;min-height:44px;
+ background:var(--enamel);color:#ffeac0;border-radius:24px 7px 24px 7px;
+ box-shadow:inset 0 0 0 2px #693d28,inset 0 0 0 3px #efc485,0 2px 3px #59300a38}
+#lab.battle .field-name h1{font:700 clamp(18px,1.5vw,26px)/1.2 var(--display)}
+#lab.battle header a{padding:0 5px 0 10px}
+#lab.battle header button{background:#fff9eb;color:#563621;border:1px solid #bf8a51;border-radius:8px;box-shadow:inset 0 0 0 2px #fff9e9,inset 0 0 0 3px #edcc93}
+#lab.battle header button .glyph{color:#844026}
+#lab.battle #time button{font:700 17px var(--body)}
+#lab.battle .mission{color:#543923;font-size:clamp(15px,1.15vw,19px);font-weight:650;gap:15px}
+#lab.battle #turn{font:700 clamp(17px,1.5vw,24px) var(--display);color:var(--reef);padding-inline:12px;border-color:#bf8d51}
+#ground{font-size:15px;color:#664327;white-space:nowrap}
+#ground b{color:var(--plum);margin-right:4px}
+#ground small{color:var(--reef);margin-inline:5px}
+#lab.battle figure:before{background:#3f59332b;backdrop-filter:none}
+#lab.battle .lens{top:9px;right:max(10px,env(safe-area-inset-right));border-radius:8px;background:var(--enamel);border-color:#794527;box-shadow:inset 0 0 0 2px #f5ca8b,0 3px 7px #3b19155c;padding:6px}
+#lab.battle .lens button{min-width:44px}
+#lab.battle .lens button:hover{background:#ffd79320}
+#lab.battle .lens .glyph{width:23px}
+#lab.battle .lens #mini{border-radius:3px;width:clamp(115px,8vw,150px)}
+#lab.battle section.orders{
+ position:relative;display:grid;grid-template-columns:minmax(0,35fr) minmax(0,30fr) minmax(0,35fr);
+ align-items:center;background:var(--parchment);color:var(--ink);gap:6px 14px;
+ border-top:3px double #a36435;padding:9px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ box-shadow:0 -4px 10px #45210838
+}
+#lab.battle .orders>*{min-width:0}
+#lab.battle .orders #party{position:static;grid-column:1;grid-row:1/3;gap:6px;align-items:stretch;flex-direction:row}
+#lab.battle .orders #party button{
+ flex:1;min-width:0;gap:3px;padding:5px 3px;background:none;color:#56391f;border:1px solid transparent;
+ font:700 clamp(14px,1.08vw,19px)/1.2 var(--body);flex-direction:column;border-radius:9px
+}
+#lab.battle .orders #party button>span{min-width:0;width:100%}
+#lab.battle .orders #party .badge{
+ width:clamp(42px,3.5vw,66px);height:auto;aspect-ratio:1;object-fit:cover;
+ background:#fffdf5;border-radius:50%;border:2px solid #aa6a37;box-shadow:0 0 0 2px #ffecb5,0 3px 6px #4d201e42
+}
+#lab.battle .orders #party button.captain{
+ background:var(--enamel);position:relative;border:1px solid #86512b;
+ color:#fff4d5;flex:2.65;flex-direction:row;
+ box-shadow:inset 0 0 0 2px #f4c486,inset 0 0 0 4px #142e46,0 2px 4px #38121030;
+ padding:10px 12px 8px 0;border-radius:8px 28px 8px 20px
+}
+#lab.battle .orders #party button.on{background:linear-gradient(115deg,#0c3f45,#186158);box-shadow:inset 0 0 0 3px #ecc075,0 1px 4px #6c392566}
+#lab.battle .orders #party .captain>span{margin-left:55%;text-align:left}
+#lab.battle .orders #party .captain b{display:block;font:700 clamp(17px,1.45vw,25px) var(--display)}
+#lab.battle .orders #party em{font:600 13px var(--body);color:#ffda95;white-space:nowrap}
+#lab.battle .orders #party .face{position:absolute;bottom:1px;left:-3%;width:54%;height:122%;object-fit:cover;object-position:center 34%;filter:drop-shadow(1px 3px 3px #2d152355);border-radius:0 0 10px 20px}
+#lab.battle .orders #party .life{background:#54283940;height:6px;box-shadow:0 0 0 1px #af905f;outline:0;border-radius:6px;margin:5px auto}
+#lab.battle .orders #party .life i{background:linear-gradient(#70ecce,#208c84)}
+#lab.battle .orders #party small{font:650 clamp(13px,1vw,17px) var(--body)}
+#lab.battle .orders #hint{grid-column:2;line-height:1.45;font-size:clamp(14px,1.12vw,19px);border:none;padding:0;color:#46332b;overflow-wrap:anywhere}
+#lab.battle .orders #hint b{color:var(--plum)}
+#lab.battle .orders #coach:not([hidden]){grid-column:2;gap:6px;padding:0 4px;border:0;border-bottom:1px solid #cdac77;border-radius:0;background:none;text-align:left;font-size:clamp(14px,1.05vw,17px);line-height:1.35}
+#lab.battle .orders #coach:not([hidden]){color:#412d29}
+#lab.battle .orders #coach b{color:var(--plum)}
+#lab.battle .orders #coach img{display:none}
+#lab.battle .orders #coach button{font-size:13px;color:#743548;padding:1px 4px}
+#lab.battle .orders #opts{grid-column:3;grid-row:1/3;gap:6px;align-self:center}
+#lab.battle .orders #opts button{font-size:clamp(15px,1.2vw,20px);padding:10px 6px;min-width:50px;gap:5px;flex:1 1 auto}
+#lab.battle .orders #opts .next-step{outline:2px solid #a95d25;outline-offset:1px}
+#lab.battle .orders #opts :is(.gem,.glyph){width:26px;height:26px}
+#lab.battle .orders .inspected .foe{float:left;height:55px;width:55px}
+#lab.battle .orders .inspected img{float:left;height:60px;width:60px}
+#lab.battle .orders #wings{position:static;inset:auto;display:none}
+#lab.battle.dueling .orders{grid-template-columns:minmax(0,50fr) minmax(0,27fr) minmax(0,23fr)}
+#lab.battle.dueling .orders #party{display:none}
+#lab.battle.dueling .orders #wings{
+ display:grid;grid-column:1;grid-row:1/3;grid-template-columns:1fr 1fr;position:relative;gap:1px;
+ --portrait:clamp(94px,9vw,170px)
+}
+#lab.battle.dueling #wings article{
+ position:relative;display:flex;align-items:center;min-height:100px;
+ color:#fff6da;background:var(--enamel);border-radius:10px 0 0 10px;
+ box-shadow:inset 0 0 0 1px #865328,inset 0 0 0 3px #eabc78;
+ padding:8px 30px 8px var(--portrait);--team:#71e8cf
+}
+#lab.battle.dueling #wings article.red{
+ text-align:right;justify-content:end;background:linear-gradient(110deg,#f3deb5,#fff9ec);
+ color:#652439;--team:#cd4c69;padding:8px var(--portrait) 8px 30px;border-radius:0 10px 10px 0
+}
+#lab.battle.dueling #wings article :is(.face,.foe){
+ position:absolute;bottom:0;left:0;width:var(--portrait);height:var(--portrait);object-fit:cover;object-position:center 36%
+}
+#lab.battle.dueling #wings .red :is(.face,.foe){left:auto;right:0}
+#lab.battle.dueling #wings article>div{background:none;padding:0;clip-path:none;width:100%}
+#lab.battle.dueling #wings .meter{height:7px;background:linear-gradient(to right,var(--team) var(--hp),#ffbe55 var(--hp) var(--old),#90785975 var(--old))}
+#lab.battle.dueling #wings article h2{color:inherit;font:700 clamp(17px,1.32vw,24px)/1.3 var(--display)}
+#lab.battle.dueling #wings article small{color:inherit;font:600 14px var(--body)}
+#lab.battle.dueling #wings article strong{font:750 clamp(16px,1.22vw,22px) var(--body)}
+#lab.battle.dueling #wings article span{display:block;font-size:14px;line-height:1.26}
+#lab.battle.dueling #wings .forecast-medallion{
+ position:absolute;top:43%;left:50%;bottom:auto;transform:translate(-50%,-50%);
+ color:#512d27;width:60px;height:68px;font-size:13px;line-height:1.15;display:grid;align-content:center;text-align:center;
+ background:#fff4d9;border:3px double #ad7139;box-shadow:0 1px 4px #52281645;border-radius:48% 8% 48% 8%
+}
+#lab.battle.dueling #wings .forecast-medallion b{font-size:25px}
+#conditions{grid-column:1/-1;text-align:center;font-size:13px;color:#6a482c;line-height:1.3}
+#lab.battle.dueling .orders #hint .numbers span{font-size:14px}
+#lab.battle.dueling .orders #hint .numbers b{font-size:21px}
+#lab.battle.dueling .orders #opts button{padding:12px 5px}
+#lab.battle .orders:has([data-op=skip]){grid-template-columns:minmax(0,1fr) minmax(112px,21%);padding:5px 10px}
+#lab.battle .orders:has([data-op=skip]) #party{display:none}
+#lab.battle .orders:has([data-op=skip]) #hint{grid-column:1}
+#lab.battle .orders:has([data-op=skip]) #opts{grid-column:2}
+
+@media(max-width:1100px){
+ #ground{display:none}
+ #lab.battle .orders #party .captain>span{margin-left:46%}
+ #lab.battle .orders #party .face{width:46%;height:auto;aspect-ratio:1}
+ #lab.battle.dueling .orders #wings{--portrait:7vw}
+ #lab.battle.dueling #wings article h2{font-size:16px}
+ #lab.battle.dueling #wings article :is(small,span){font-size:13px}
+ #lab.battle.dueling .orders #opts button{font-size:14px}
+ #lab.battle .orders #opts button{padding:6px 4px;font-size:14px;gap:3px}
+}
+@media(orientation:portrait),(max-width:680px){
+ #lab.battle header{padding:3px 6px;gap:3px 6px;flex-wrap:wrap}
+ #lab.battle header .field-name{padding-right:12px;max-width:calc(100% - 118px);gap:1px;margin-right:auto}
+ #lab.battle header .field-name h1{font-size:clamp(15px,4.6vw,19px)}
+ #lab.battle header .mission{padding:0;gap:10px;font-size:14px;line-height:1.5}
+ #lab.battle #turn{font-size:16px}
+ #lab.battle .lens.folded{background:none;box-shadow:none;top:5px;right:5px;padding:0}
+ #lab.battle .lens #mini{width:80px;min-width:0}
+ #lab.battle .orders:not(:has([data-op=skip])){
+  display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:6px 7px max(8px,env(safe-area-inset-bottom))
+ }
+ #lab.battle .orders #party{gap:3px;align-items:stretch}
+ #lab.battle .orders #party button{flex-direction:row;min-height:49px;gap:4px;padding:3px 2px;font-size:14px}
+ #lab.battle .orders #party button.captain{flex:1.28;padding:4px 5px 4px 0;border-radius:6px 15px 6px 14px}
+ #lab.battle .orders #party button.captain>span{margin-left:49%}
+ #lab.battle .orders #party .captain b{font-size:15px;white-space:nowrap}
+ #lab.battle .orders #party button>span{width:auto;flex:1}
+ #lab.battle .orders #party em{display:none}
+ #lab.battle .orders #party button .face{width:45%;height:100%;left:0;object-position:center 38%}
+ #lab.battle .orders #party button .badge{width:clamp(31px,9.3vw,53px);height:auto}
+ #lab.battle .orders #party .life{margin:3px auto;height:4px}
+ #lab.battle .orders #party small{font-size:12px}
+ #lab.battle .orders #coach:not([hidden]){order:2;gap:4px;font-size:14px;line-height:1.25}
+ #lab.battle .orders #hint{order:3;font-size:14px;line-height:1.3}
+ #lab.battle .orders #opts{order:4;align-self:stretch;gap:5px}
+ #lab.battle .orders #opts button{min-height:46px;font-size:15px;padding:5px}
+ #lab.battle .orders #opts :is(.glyph,.gem){width:20px;height:20px}
+ #lab.battle.dueling .orders #wings{--portrait:clamp(40px,13vw,90px)}
+ #lab.battle.dueling .orders #wings article{min-height:86px;display:block;padding:5px 6px;line-height:1.2}
+ #lab.battle.dueling .orders #wings article :is(.face,.foe){top:4px;bottom:auto}
+ #lab.battle.dueling .orders #wings article h2{font-size:15px;line-height:1.65}
+ #lab.battle.dueling #wings article small{display:none}
+ #lab.battle.dueling #wings article strong{display:block;font-size:14px}
+ #lab.battle.dueling #wings article :is(h2,strong){padding-left:var(--portrait)}
+ #lab.battle.dueling #wings article.red :is(h2,strong){padding-left:0;padding-right:var(--portrait)}
+ #lab.battle.dueling #wings article .meter{margin-block:7px;height:5px;width:83%}
+ #lab.battle.dueling #wings article.red .meter{margin-left:auto}
+ #lab.battle.dueling #wings .forecast-medallion{top:52%;height:42px;width:42px;line-height:1;font-size:11px}
+ #lab.battle.dueling #wings .forecast-medallion b{font-size:17px}
+ #lab.battle.dueling .orders #hint .numbers b{font-size:18px}
+ #lab.battle.dueling .orders #opts button{padding:5px}
+}
+@media(max-width:360px){
+ #lab.battle .orders #party button .badge{width:26px}
+ #lab.battle .orders #party button{font-size:13px;gap:1px}
+ #lab.battle .orders #party .captain b{font-size:14px}
+ #lab.battle .orders #party small{font-size:11px}
+ #lab.battle .orders #coach:not([hidden]){font-size:13px}
+ #lab.battle .orders #opts button{font-size:14px;min-width:44px;gap:2px;padding:3px}
+ #lab.battle.dueling #wings article span{font-size:12px}
+ #lab.battle.dueling .orders #wings article h2{font-size:13px;letter-spacing:-.06em}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #lab.battle header{gap:6px;padding-block:2px}
+ #lab.battle header h1{font-size:16px}
+ #lab.battle .orders:not(:has([data-op=skip])){padding:4px 7px;gap:3px 6px;grid-template-columns:26fr 34fr 40fr}
+ #lab.battle .orders #party{gap:2px}
+ #lab.battle .orders #party button.captain,#lab.battle .orders #party button{flex:1;flex-direction:column;gap:1px;padding:2px;font-size:13px;border-radius:5px}
+ #lab.battle .orders #party button.captain>span{margin:0;text-align:center}
+ #lab.battle .orders #party button.captain b{font:700 13px var(--body)}
+ #lab.battle .orders #party .captain em{display:none}
+ #lab.battle .orders #party .captain .face,#lab.battle .orders #party button .badge{position:static;width:31px;height:31px;object-fit:cover;border-radius:50%}
+ #lab.battle .orders #party button .life{margin-block:3px;height:4px}
+ #lab.battle .orders #party button small{font-size:12px}
+ #lab.battle .orders #coach:not([hidden]),#lab.battle .orders #hint{font-size:13px;line-height:1.24;padding:0}
+ #lab.battle .orders #coach button{min-width:44px;font-size:12px;padding:1px}
+ #lab.battle .orders #opts{gap:3px}
+ #lab.battle .orders #opts button{min-width:44px;font-size:14px;padding:4px}
+ #lab.battle .orders #opts :is(.gem,.glyph){width:18px;height:18px}
+ #lab.battle.dueling .orders:not(:has([data-op=skip])){grid-template-columns:49fr 28fr 23fr}
+ #lab.battle.dueling .orders #wings{--portrait:6vw}
+ #lab.battle.dueling #wings article{padding:5px 19px 5px var(--portrait);min-height:73px;line-height:1.2}
+ #lab.battle.dueling #wings article.red{padding:5px var(--portrait) 5px 19px}
+ #lab.battle.dueling #wings article :is(.face,.foe){bottom:17px}
+ #lab.battle.dueling #wings article small,#lab.battle.dueling .orders #opts svg{display:none}
+ #lab.battle.dueling #wings article span,#lab.battle.dueling .orders #hint .numbers span{font-size:12px}
+ #lab.battle.dueling #wings .forecast-medallion{width:38px;height:45px;font-size:11px}
+ #lab.battle.dueling #wings .forecast-medallion b,#lab.battle.dueling .orders #hint .numbers b{font-size:16px}
+ #lab.battle.dueling .orders #opts button{padding:5px 2px;font-size:14px}
+ #lab.battle .lens.folded{padding:0;top:3px;right:3px;box-shadow:none;background:none}
+}

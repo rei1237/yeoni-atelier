@@ -1,3 +1,4 @@
+import {grid} from './tactical-tiles.js';
 import {district} from './road.js';
 import {imageFor} from '../render/assets.js';
 import {tile,xy} from './board.js';
@@ -13,6 +14,39 @@ const palette={
  keep:['#897b78','#d8ba94','#ffbf80','rabbit'],
  eclipse:['#403953','#8b62b5','#de95ff','heukwol']
 };
+// 잔디가 시작되는 선을 경계로 카메라 밖 꽃밭과 안쪽의 실제 판을 맞춘다.
+export function meadow(c,s){
+ if(!['garden','hill'].includes(district(s.field)))return;
+ const img=imageFor('backgrounds/farm_ground');
+ if(img)c.drawImage(img,-s.width*33,-s.height*36,s.width*166,s.height*167);
+}
+// 칸 밖에는 배경 원화의 가장자리만 이어 붙여 가로 화면에서도 클릭 가능한 경계를 지킨다.
+export function gardenEdges(c,s){
+ const region=district(s.field);
+ if(!['garden','hill'].includes(region))return;
+ const img=imageFor('backgrounds/farm_ground');
+ if(!img)return;
+ const W=s.width*100,H=s.height*100,edge=338;
+ c.save();
+ const border=(right)=>{
+  const x=right?W:-edge,sw=img.width*.18;
+  c.drawImage(img,right?img.width-sw:0,0,sw,img.height,x,0,edge,H);
+  const shade=c.createLinearGradient(x,0,x+edge,0);
+  shade.addColorStop(right?0:1,'#163f3f35');shade.addColorStop(right?1:0,'#13223462');
+  c.fillStyle=shade;c.fillRect(x,0,edge,H);
+ };
+ border(false);border(true);
+ for(const [id,dx,y,w,h] of [
+  ['buildings/cafe_blossom',-330,.33,304,301],['objects/flower_cart',-176,.57,142,136],
+  ['objects/moon_lamp',-92,.76,57,117],['objects/moon_lamp',W+43,.52,64,132],
+  ['objects/garden_bench',W+56,.68,170,108],['objects/lotus_pot',W+24,.72,82,108]
+ ]){
+  const art=imageFor(id);if(!art)continue;
+  c.beginPath();c.ellipse(dx+w*.5,H*y-h*.042,w*.46,h*.075,0,0,Math.PI*2);c.fillStyle='#3a220c4d';c.fill();
+  c.drawImage(art,dx,H*y-h,w,h);
+ }
+ c.restore();
+}
 let last,layer;
 export function landscape(s){
  const key=[s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
@@ -35,7 +69,13 @@ export function landscape(s){
   c.drawImage(img,0,0,img.width,img.height*cut,x-w/2,y-h/2,w,h);
  }
  c.fillStyle=base;c.fillRect(0,0,W,H);
- c.save();c.globalAlpha=dark?.61:.38;c.globalCompositeOperation=dark?'source-over':'soft-light';
+ meadow(c,s);
+ const lawn=['garden','hill'].includes(region);
+ if(lawn){
+  c.fillStyle=region==='garden'?'#35796655':'#a5773c48';c.fillRect(0,0,W,H);
+ }
+
+ c.save();c.globalAlpha=dark?.61:lawn?.15:.38;c.globalCompositeOperation=dark?'source-over':'soft-light';
  for(let x=0;x<W;x+=600)for(let y=0;y<H;y+=600)art('tiles/hunt_'+texture,x+300,y+300,600,600);
  c.restore();
  // 겹색으로 굴곡진 흙길과 돌 틈을 연결한다.
@@ -45,7 +85,7 @@ export function landscape(s){
   c.beginPath();for(let y=-40;y<H+40;y+=14)c.lineTo(road(y)+rnd()*12,y);
   stroke(path+'20',240-j*28);
  }
- for(let i=0;i<W*H/130;i++){
+ for(let i=0;i<W*H/(lawn?430:210);i++){
   const x=rnd()*W,y=rnd()*H,q=rnd();
   if(Math.abs(x-road(y))<85+rnd()*32){
    oval(x,y,1+q*6,1+q*3,q>.5?'#53382924':'#fff9d756',rnd());
@@ -154,12 +194,9 @@ export function landscape(s){
    if(t==='f')art('objects/bamboo',0,-7,94,88,.73);
    else art('crops/tea-2',-6,2,88,74,.79);
   }
-  if((x===0||x===s.width-1||y===0||y===s.height-1)&&t==='.'&&rnd()>.45)canopy(x===0?-27:27,5,40,!dark&&rnd()>.5);
+  if(!lawn&&(x===0||x===s.width-1||y===0||y===s.height-1)&&t==='.'&&rnd()>.45)canopy(x===0?-27:27,5,40,!dark&&rnd()>.5);
   c.restore();
  }
- for(let i=0;i<Math.max(s.width,s.height);i++){
-  c.beginPath();c.moveTo(i*100+.5,0);c.lineTo(i*100+.5,H);c.moveTo(0,i*100+.5);c.lineTo(W,i*100+.5);
-  stroke('#172b442e',2.5);stroke('#fff8d782',1.35);
- }
+ grid(c,s.width,s.height);
  return layer;
 }
