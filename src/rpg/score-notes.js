@@ -108,4 +108,3 @@ export function compose(id,step,at,play){
   wind('noise',1360,.067,.069,.026);
  }
 }
-

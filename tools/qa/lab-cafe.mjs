@@ -6,7 +6,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,head
 const origin='http://127.0.0.1:5281', dir=process.env.ATELIER_QA_DIR||'tmp/lab';
 await mkdir(dir,{recursive:true});
 const errors=[];
-function watch(p){p.setDefaultTimeout(4000);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,120))});}
+function watch(p){p.setDefaultTimeout(4000);p.setDefaultNavigationTimeout(30000);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,120))});}
 const shot=(p,name)=>p.screenshot({path:dir+'/'+name+'.png'});
 try{
 for(const dev of [false,true]){

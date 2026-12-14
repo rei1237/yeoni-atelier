@@ -24,10 +24,12 @@ async function check(id,ready){
  const p=await browser.newPage({viewport:ready?{width:844,height:390}:{width:360,height:740},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  p.on('pageerror',e=>errors.push([id,e.message]));
  p.setDefaultTimeout(10000);
+ p.setDefaultNavigationTimeout(30000);
  const name=id+'-'+(ready?'open':'locked');
  const before=fixture(ready);
  try{
-  await p.goto(origin+'/');
+  // 저장 키를 심을 때는 같은 출처의 HTML만 필요하다. 실제 방문에서는 부팅과 시트를 모두 기다린다.
+  await p.goto(origin+'/',{waitUntil:'domcontentloaded'});
   await p.evaluate(({keys,before})=>{localStorage.setItem(keys.normal,'unchanged');localStorage.setItem(keys.dev,before)},{keys:SAVE_KEYS,before});
   await p.goto(origin+'/?dev=1&visit='+id);
   await p.locator('#boot-screen').waitFor({state:'hidden'});
