@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {impactPlan} from '../src/rpg/duel-canvas.js';
+import {growthCard} from '../src/rpg/duel.js';
+import {expedition,record,step} from '../src/rpg/battle.js';
+import {gain,statNames} from '../src/rpg/growth.js';
+
+test('실제 첫 공격의 접촉 전후 동작과 남은 체력 판정을 분리한다',()=>{
+ const state=expedition('garden');
+ const result=step(state,{type:'turn',revision:0,id:'neo',path:['D12','D11','D10'],action:'attack',target:'left',to:null});
+ assert.ok(result.ok);
+ const e=result.events.find(x=>x.kind==='hit');
+ const a={attacker:state.units.neo,defender:state.units.left,e,special:false,skill:'attack'};
+ assert.equal(state.units.left.hp-e.amount,result.state.units.left.hp);
+ const snapshot=structuredClone(a);
+ assert.equal(impactPlan(a,0,false).lunge,0);
+ assert.equal(impactPlan(a,1,false).lunge,1);
+ assert.equal(impactPlan(a,0,true).lunge,1);
+ assert.deepEqual(impactPlan(a,0,true).ally,[2,4]);
+ assert.equal(impactPlan(a,1,true).lunge,0);
+ assert.equal(impactPlan(a,1,true).down,false);
+ assert.deepEqual(a,snapshot);
+});
+
+test('적 차례는 왼쪽 아군만 피격·회피·방어·이탈한다',()=>{
+ const {units}=expedition('garden');
+ const plan=e=>impactPlan({attacker:units.left,defender:units.neo,e},.36,true);
+ assert.equal(plan({amount:2}).ally[0],7);
+ assert.equal(plan({dodge:true}).ally[0],6);
+ assert.equal(plan({amount:0}).ally[0],0);
+ assert.equal(plan({amount:units.neo.hp}).ally[0],8);
+ assert.equal(plan({amount:2}).enemy[0],2);
+});
+
+test('성장표는 원정 명단과 기록된 6개 수치만 읽으며 새 보상을 만들지 않는다',()=>{
+ const s=expedition('mine'),u=s.units.yun,events=[];
+ gain(s,u,200,events);
+ const before=record(s);
+ for(const e of s.levels){
+  const html=growthCard(u,e);
+  assert.ok(html.includes(u.name+'　Lv. '+(e.level-1)+' → '+e.level));
+  assert.equal(html.includes('습득'),e.level===3);
+  for(const [i,k] of statNames.entries()){
+   const n=e.after[i]-e.before[i];
+   assert.ok(html.includes('<dt>'+k+'</dt><dd>'+e.before[i]+(n?'<em>↑ +'+n+'</em>':'')+'</dd>'));
+  }
+ }
+ assert.equal(s.levels.length,2);assert.deepEqual(record(s),before);
+});

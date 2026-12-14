@@ -1,3 +1,4 @@
+import {stageClash,growthCard} from './duel.js';
 import {ultimate} from './actions.js';
 import {pos,xy} from './board.js';
 import {center} from './paint.js';
@@ -10,7 +11,8 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   function draw(now){
    const t=Math.max(0,Math.min(1,(now-start)/(ms*(pref.fast?.32:1))));
    if(skip()||document.hidden)return resolve();
-   paint(frame(t));
+   const effect=frame(t);
+   if(effect)paint(effect);
    if(t===1)resolve();else requestAnimationFrame(draw);
   }
   draw(start);
@@ -63,7 +65,26 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
     const pulse=events.filter(w=>w.id===e.id&&['hit','miss'].includes(w.kind)).map(w=>w.p);
     cue('windup');
     await play(540,t=>({cast:u.id,dir:0,t,a,b:a,skill:'attack',pulse}));
-   }else if(!area){
+   }
+
+   const defender=v||(e.dodge&&Object.values(view.units).find(w=>w.hp&&pos(w)===e.p));
+   const clash=defender&&stageClash(flash,u,defender,e,{quiet:pref.quiet,special,skill:moveName});
+   if(clash){
+    try{
+     if(enemy&&!area)cue('windup');
+     await play(area?225:windup*1.22,t=>clash.frame(t,false));
+     if(skip())break;
+     battleCue(e);
+     if(e.amount)await play(special?80:43,()=>clash.frame(0,true));
+     const down=defender.hp===e.amount;
+     if(down&&defender.enemy)cue('vanish');
+     await play(down?565:special?520:438,t=>clash.frame(t,true));
+     if(v)v.hp-=e.amount;
+    }finally{clash.close()}
+    if(!skip())paint({});
+    continue;
+   }
+   if(!area){
     if(enemy)cue('windup');
     await play(windup*.6,t=>({...cast,t:t*.6}));
    }
@@ -77,7 +98,6 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
     const impact=t=>({...follow(t),special,guard:block?v.id:null,hurt:block?null:v.id,down,recoil,t,p:e.p,text:block?'방어':'−'+e.amount,
      shake:pref.quiet||block?0:(special?4:2.2)*Math.sin(36*t)*Math.max(0,1-4*t)});
     if(!area&&!block)await play(special?72:34,()=>impact(0));
-    if(block)cue('guard');
     if(down&&v.enemy)cue('vanish');
     await play(down?520:390,impact);
     v.hp-=e.amount;
@@ -94,8 +114,12 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   }else if(e.kind==='enemy'){
    enemy=true;special=false;moveName='attack';enemyTurn();flash.innerHTML='<b>적 차례</b>';await play(350);flash.innerHTML='';
   }else if(e.kind==='level'){
-   flash.innerHTML=face(u)+'<b>레벨 상승</b><span>'+report(e)+'</span>';
-   await play(1280);flash.innerHTML='';
+   if(u.hp)u.hp+=e.after[0]-e.before[0];
+   u.maxHp=e.after[0];
+   flash.dataset.scene='ascend';
+   flash.innerHTML=growthCard(u,e);
+   try{await play(e.level===3?2680:2140,()=>null)}
+   finally{flash.replaceChildren();delete flash.dataset.scene}
   }else if(e.kind==='result'&&e.result==='win'){
    await play(840,t=>({victory:true,t}));
   }else if(e.kind==='result'&&e.result==='wiped'){
