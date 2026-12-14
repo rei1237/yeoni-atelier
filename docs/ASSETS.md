@@ -890,3 +890,6 @@ cast 아래 25종 × 앞·좌·우·뒤 네 방향 WebP를 tools/qa/pack-operati
 ## 2026-12-15 전장 원화
 
 별도 로컬 묶음 art/lantern은 src/render/lantern-art.js가 요청 시 읽는다. neo·yeoni·luna·hanbi는 5×5, cast와 shades는 4×4, tiles는 4×4, horde는 5×5 PNG다. 사용자가 지정한 D:/CodeDestiny-Build/서한비 캐릭터.png를 hanbi의 기준으로 삼았다. 좀비는 assets/illustrated/tactics의 rabbit1·2·3, boss-01 원본과 보충 컷을 섞는다. 새 의상으로 만든 청토끼 시안은 폐기했다. 일반 청토끼는 기존 blue_rabbit_hd를 쓴다. 배포용 assets/의 합계에 이 로컬 원화와 음원은 포함되지 않는다.
+
+## 2026-12-15 · 동료별 행동 시트
+art/lantern의 hostess는 5×5, 그 외 neoAlly·lunaAlly·yeoniAlly·hanbiAlly·yun·museong·moka·sis·solv·lune·bambi·raven은 각 6×6 투명 PNG다. 캐릭터 초상과 서한비 캐릭터.png의 흑호 모습을 참조했다. 원화 좌표는 src/render/ensemble.js의 행 경계와 발 기준으로 읽는다. 카운터에서 의상·장신구와 조리·운반 등 전용 동작은 기존 렌더러가 맡는다. 등장한 동료별로 시트를 불러오며 테스트용 전체 시트 로드는 tools/qa/ensemble-poses.mjs에서만 쓴다. 실제 프롬프트는 art-prompts.json에 있다.

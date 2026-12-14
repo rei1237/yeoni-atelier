@@ -1,0 +1,141 @@
+{
+ "stats": [
+  {
+   "width": 390,
+   "height": 844,
+   "clipped": [],
+   "cafe": {
+    "x": 0,
+    "y": 103,
+    "width": 390,
+    "height": 486.5,
+    "top": 103,
+    "right": 390,
+    "bottom": 589.5,
+    "left": 0
+   },
+   "fps": 60.05264889759009,
+   "canvasBytes": 759720
+  },
+  {
+   "width": 320,
+   "height": 568,
+   "clipped": [],
+   "cafe": {
+    "x": 0,
+    "y": 103,
+    "width": 320,
+    "height": 272.5,
+    "top": 103,
+    "right": 320,
+    "bottom": 375.5,
+    "left": 0
+   },
+   "fps": 60.5005801424746,
+   "canvasBytes": 349440
+  },
+  {
+   "width": 844,
+   "height": 390,
+   "clipped": [],
+   "cafe": {
+    "x": 0,
+    "y": 58,
+    "width": 526,
+    "height": 332,
+    "top": 58,
+    "right": 526,
+    "bottom": 390,
+    "left": 0
+   },
+   "fps": 60.72200964920267,
+   "canvasBytes": 698528
+  },
+  {
+   "width": 1366,
+   "height": 768,
+   "clipped": [],
+   "cafe": {
+    "x": 0,
+    "y": 58,
+    "width": 942.546875,
+    "height": 710,
+    "top": 58,
+    "right": 942.546875,
+    "bottom": 768,
+    "left": 0
+   },
+   "fps": 60.66650045685099,
+   "canvasBytes": 6027900
+  },
+  {
+   "width": 360,
+   "height": 740,
+   "clipped": [],
+   "cafe": {
+    "x": 0,
+    "y": 103,
+    "width": 360,
+    "height": 382.5,
+    "top": 103,
+    "right": 360,
+    "bottom": 485.5,
+    "left": 0
+   },
+   "fps": 60.656418778562525,
+   "canvasBytes": 551520
+  },
+  {
+   "width": 430,
+   "height": 932,
+   "clipped": [],
+   "cafe": {
+    "x": 0,
+    "y": 103,
+    "width": 430,
+    "height": 574.5,
+    "top": 103,
+    "right": 430,
+    "bottom": 677.5,
+    "left": 0
+   },
+   "fps": 60.62619383764609,
+   "canvasBytes": 989000
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "clipped": [],
+   "cafe": {
+    "x": 0,
+    "y": 103,
+    "width": 768,
+    "height": 666.5,
+    "top": 103,
+    "right": 768,
+    "bottom": 769.5,
+    "left": 0
+   },
+   "fps": 60.13179571663921,
+   "canvasBytes": 2049024
+  },
+  {
+   "width": 1920,
+   "height": 1080,
+   "clipped": [],
+   "cafe": {
+    "x": 0,
+    "y": 58,
+    "width": 1378,
+    "height": 1022,
+    "top": 58,
+    "right": 1378,
+    "bottom": 1080,
+    "left": 0
+   },
+   "fps": 60.30565881866997,
+   "canvasBytes": 9199464
+  }
+ ],
+ "errors": []
+}

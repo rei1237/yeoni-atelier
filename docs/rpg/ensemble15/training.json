@@ -1,0 +1,56 @@
+[
+  {
+    "level": 20,
+    "map": "garden",
+    "policy": "ensemble",
+    "rank": 0,
+    "directive": "none",
+    "runs": 25,
+    "wins": 0
+  },
+  {
+    "level": 20,
+    "map": "garden",
+    "policy": "ensemble",
+    "rank": 0,
+    "directive": "mixed",
+    "runs": 25,
+    "wins": 0
+  },
+  {
+    "level": 20,
+    "map": "garden",
+    "policy": "ensemble",
+    "rank": 2,
+    "directive": "none",
+    "runs": 25,
+    "wins": 2
+  },
+  {
+    "level": 20,
+    "map": "garden",
+    "policy": "ensemble",
+    "rank": 2,
+    "directive": "mixed",
+    "runs": 25,
+    "wins": 9
+  },
+  {
+    "level": 20,
+    "map": "garden",
+    "policy": "ensemble",
+    "rank": 4,
+    "directive": "none",
+    "runs": 25,
+    "wins": 15
+  },
+  {
+    "level": 20,
+    "map": "garden",
+    "policy": "ensemble",
+    "rank": 4,
+    "directive": "mixed",
+    "runs": 25,
+    "wins": 16
+  }
+]

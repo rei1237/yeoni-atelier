@@ -213,3 +213,21 @@ npm.cmd test 706개 통과. node tools/check-assets.mjs 574/574. 별도 art/lant
 
 - [tactics-balance](lantern15/lantern-balance.json)는 4개 레벨 × 4전략 × 25시드다. 별도 4단계 훈련·기술 사용 편성의 단일 시드는 1~20레벨을 모두 통과했다.
 - [lantern-balance](lantern15/orders.json)는 12·16·20레벨에서 같은 무강화 기술 편성으로 지휘 방식을 바꾼 300회 비교다. 16레벨은 지휘 없음 10승, 종 22승, 보급 25승, 첫 보급 후 종 18승이다. 20레벨은 순서대로 1, 1, 0, 2승이다. 이는 고정 행동 전략의 결과이며 사람의 승률 추정치는 아니다.
+
+## 2026-12-15 · 카페 동료와 원정 편성
+
+게임 구현은 7d3c3dc(연이와 일곱 동료 시트), ce0ec0a(영입과 거점 기술), fc66ba6(원정 다섯 동료 추가), 76bdadf(카페 바로가기와 원정 교대)다. 기준은 576238a다.
+
+### 격리 Chrome에서 화면을 조작한 검사
+
+- [PC 변경 전](ensemble15/before-home.png)과 [변경 후](ensemble15/home.png), [휴대폰 변경 전](ensemble15/before-phone.png)과 [변경 후](ensemble15/phone.png), [일반 카페](ensemble15/cafe.png), [동료와 인연](ensemble15/friends.png). 방문 카페에서 티타임·마을 의뢰·실시간 거점 방어·사냥·공연을 구분했다. 일반 카페에서는 동료를 직접 열 수 있다.
+- [편성 전](ensemble15/before-prep.png)과 [편성 후](ensemble15/prep.png), [합류 조건](ensemble15/contacts.png), [모바일 편성](ensemble15/squad-phone.png), [전장](ensemble15/deployed.png). ensemble.mjs에서 처음에는 서한비 초대가 없음을 확인했다. 세 전장의 승리 표시를 둔 시험 저장에서 모카·무성·서한비 순으로 초대, 교대, 출전하고 실제 전장 명단을 확인했다. 이 세 전장의 승리 과정은 생략했다.
+- [거점에 배치한 세 동료](ensemble15/trio.png)와 [세로](ensemble15/guard-phone.png)·[가로](ensemble15/guard-land.png). 영입된 명부를 둔 시험 저장에서 윤달·무성 배치 후 보급으로 모카를 배치하고 윤달과 모카의 기술을 사용했다. 개발 전투실 체크 없이 실행했다.
+- Playwright로 로컬 Chrome에 입력했다. cafe-first, table-play, letter, expedition-return으로 연이 클릭 반응, 영업 중 지원, 첫 주문과 계산·결산, 꽃등 마을 4턴 승리, 귀환 답장과 새로고침을 확인했다. lab-cafe로 일반·개발 동료와 방어전·농장·사냥 진입을 확인했다. moon-hunt, lantern-defense, lantern도 통과했다. 전장 음악은 keep와 garden에서 destinycafe-05, 네트워크 차단한 hunt에서 score와 running 상태를 확인했다. 이번 변경에서 새 청취 평가는 하지 않았다.
+- premium과 prep-day는 폭 320~1920의 8개 크기에서 검사했다. [카페 측정](ensemble15/counter.json)에서 주요 조작부 가림 0건. 320·360 폭 편성은 세로 스크롤을 쓴다. 방어전 294개 프레임 간격의 중앙값 16.7ms, 95백분위 16.8ms. 실기기 성능은 별도다.
+
+### 자동 검사와 한계
+
+- [전투 12명 동작 영상](ensemble15/ensemble.webm)은 게임 렌더러를 별도 캔버스에서 재생한 무음 비교 영상이다. [카운터 포함 표본](ensemble15/ensemble-poses.png). ensemble-poses --video는 457칸의 불투명 픽셀 수와 영상 디코딩을 확인하고 lantern-poses는 40개 동작 표본을 확인한다. 모든 프레임을 수동 대조한 것은 아니다. 세로 보행은 기존 방향 시트를 병용한다.
+- npm.cmd test 709개. node tools/check-assets.mjs 574/574. art/lantern은 이 집계에서 제외된다. node tools/expedition.mjs 52전 × 2방식 104승. 새 동료 조합 전부를 52전에서 완주한 기록은 아니다.
+- [tactics-balance 비교](ensemble15/strategies.json). 4개 레벨 × 5개 편성 × 25시드. 윤달·무성·모카·영냥이·등불·방책 순서로 기술을 쓰는 ensemble은 무훈련으로 1·6·12레벨에서 각각 25승, 20레벨 0승이다. 별도 [20레벨 150회](ensemble15/training.json)에서 4단계 훈련과 첫 보급 후 종을 쓴 경우 16승이다. 자동 배치 기준이며 플레이어 승률 추정치는 아니다.

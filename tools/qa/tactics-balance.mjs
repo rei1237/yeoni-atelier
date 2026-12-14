@@ -6,12 +6,13 @@ const policies={
   attack:['neo','luna','lantern','lantern','bell','barrier'],
   front:['seohanbi','barrier','neo','lantern','luna','barrier'],
   support:['barrier','yeoni','neo','lantern','luna','barrier'],
+  ensemble:['yun','museong','moka','neo','lantern','barrier'],
   skills:['neo','seohanbi','yeoni','luna','lantern','barrier']
 };
 export function simulate(seed,level,map,policy,practice=true,rank=0,directive='none'){
   const state=createGame({dev:practice,seed});
   state.activity={kind:'defense',id:'qa'};
-  state.defenseProgress={highest:level-1,training:Object.fromEntries(['neo','seohanbi','yeoni','luna'].map(id=>[id,{rank,branch:id==='neo'?1:0}]))};
+  state.defenseProgress={highest:level-1,training:Object.fromEntries(['neo','seohanbi','yeoni','luna','yun','museong','moka'].map(id=>[id,{rank,branch:id==='neo'?1:0}]))};
   const send=(op,args={})=>tacticsCommand(state,{type:'tactics.'+op,sessionId:'qa',runId:state.activity.battle?.runId,...args});
   send('prepare',{map,level,practice});const b=state.activity.battle,route=MAPS[map].routes.flat();
   const order=practice?policies[policy]:['neo','barrier','luna','lantern','lantern','barrier'];
@@ -47,7 +48,7 @@ export function simulate(seed,level,map,policy,practice=true,rank=0,directive='n
       if(order==='supply'?b.dp<=CLOCK.maxDp-5:b.enemies.length>=3)send('order',{order});
     }
     if(b.turn%10===0)deploy();
-    if(policy==='skills'&&b.enemies.length>=2)for(const u of b.units)if(u.stats.skill&&b.turn>=u.skillAt)send('skill',{uid:u.uid});
+    if(['skills','ensemble'].includes(policy)&&b.enemies.length>=2)for(const u of b.units)if(u.stats.skill&&b.turn>=u.skillAt)send('skill',{uid:u.uid});
     send('tick',{ms:CLOCK.step});
   }
   const r=b.receipt||{};
