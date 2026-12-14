@@ -1,0 +1,52 @@
+// 기존 저장에 접근하지 않는 달빛 사냥터 통합 방문 검수.
+import {createRequire} from 'node:module';
+import {mkdir} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {createGame} from '../../src/game/state.js';
+import {dispatch} from '../../src/game/engine.js';
+import {pendingStory} from '../../src/game/calendar.js';
+import {serialize,SAVE_KEYS} from '../../src/core/save.js';
+import {GUIDES} from '../../src/ui/tutorials.js';
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
+const dir=process.env.ATELIER_QA_DIR||'tmp/moonhunt',before=process.argv.includes('--before');
+await mkdir(dir,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
+const errors=[];
+async function check(width,height){
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000,reducedMotion:'reduce'});
+ const s=createGame({dev:true,seed:613});
+ s.ledger.story.prologue=true;s.day=12;s.stats.shiftsCompleted=2;
+ s.tutorials=Object.fromEntries(Object.keys(GUIDES).map(id=>[id,true]));
+ for(let i=0;i<30&&pendingStory(s);i++)dispatch(s,{type:'story.seen',id:pendingStory(s)});
+ await p.addInitScript(({raw,keys})=>{localStorage.setItem(keys.dev,raw);localStorage.setItem(keys.normal,'유지')},{raw:serialize(s),keys:SAVE_KEYS});
+ p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push([width,e.message]));
+ const shot=async id=>{await p.waitForTimeout(225);await p.screenshot({path:dir+'/'+(before?'before-':'')+width+'-'+id+'.png'})};
+ const tap=selector=>p.locator(selector).first().tap();
+ try{
+  await p.goto('http://127.0.0.1:5281/?dev=1&visit=hunt');
+  await p.locator('#boot-screen').waitFor({state:'hidden'});await p.locator('.hh-menu .primary').waitFor();
+  await p.evaluate(()=>document.fonts.ready);await shot('home');
+  if(!before){
+   const bad=await p.locator('.moon-lodge button').evaluateAll(els=>els.filter(el=>{const r=el.getBoundingClientRect();return r.width<43.9||r.height<43.9||r.x<-.1||r.y<-.1||r.right>innerWidth+.1||r.bottom>innerHeight+.1}).map(el=>el.outerHTML.slice(0,98)));
+   assert.deepEqual(bad,[]);
+   assert.equal(await p.locator('.hunter-locked canvas,.hunter-locked img').count(),0);
+   assert.equal(await p.locator('.hunter-locked').count(),2);
+   if(width===390||width===1366)for(const menu of ['codex','achieve','gear','growth']){
+    await tap('[data-menu="'+menu+'"]');await shot(menu);await tap('.hh-back');
+   }
+  }
+  await tap('.hh-menu .primary');await shot('depart');await tap('[data-action="hunt.depart"]');
+  await p.waitForFunction(()=>window.__yeoni.state.hunt?.status==='running');
+  await p.keyboard.down('ArrowRight');await p.waitForTimeout(950);await p.keyboard.up('ArrowRight');
+  await shot('live');await tap('[data-action="hunt.retreat"]');await shot('result');await tap('[data-action="hunt.finish"]');
+  await p.waitForFunction(()=>window.__yeoni.state.stats.huntsCompleted===1);
+  assert.equal(await p.evaluate(key=>localStorage.getItem(key),SAVE_KEYS.normal),'유지');
+  console.log(width+' OK');
+ }catch(e){await shot('error');console.error(width,e.message.slice(0,550));errors.push([width,e.message.slice(0,180)])}finally{await p.close()}
+}
+try{
+ const sizes=[[1366,768],[390,844],[844,390],[320,568],[360,740],[430,932],[768,1024],[1920,1080]];
+ if(before||process.argv.includes('--quick'))sizes.length=4;
+ while(sizes.length)await Promise.all(sizes.splice(0,2).map(args=>check(...args)));
+ assert.deepEqual(errors,[]);
+}finally{await browser.close()}

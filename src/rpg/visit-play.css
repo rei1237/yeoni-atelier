@@ -1,3 +1,4 @@
+@import url('moon-hunt.css');
 /* 달빛 운세와 생활 무대. 여백은 실제 카드, 안내와 행동 상태에 맞춘다. */
 body.expedition-visit #sheet-wrap #sheet:has(.fortune-table,.visit-farm){
  width:min(100%,980px);max-width:none;background:#fff3dd;color:#34251d;padding-top:4px;

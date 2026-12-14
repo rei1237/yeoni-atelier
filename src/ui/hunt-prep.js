@@ -1,3 +1,4 @@
+import {moonLodge} from './moon-lodge.js';
 import {HUNT_CAST,hunterUnlocked,hunterName,hunterPortrait,selectedHunter} from '../game/hunt-cast.js';
 import { hunterProgress,maxHuntDepth,depthScale,stageName } from '../game/hunt-growth.js';
 import { huntCheck,monthScale } from '../game/hunt.js';
@@ -26,6 +27,7 @@ function codexPercent(state){
 // 사냥터 메인(타이틀) → 출발·업적·수집 도감. 메뉴 전환은 UI 상태(ui.huntMenu)만 바꾼다
 export function huntPrepSheet(state,ui) {
  const m=ui.huntMenu;
+ if(ui.expeditionVisit&&!['codex','achieve'].includes(m))return moonLodge(state,ui);
  return `<div class="hunt-home">${m==='depart'?departView(state,ui):m==='achieve'?achieveView(state):m==='codex'?codexView(state):titleView(state,ui)}</div>`;
 }
 

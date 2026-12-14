@@ -1,0 +1,226 @@
+/* 도감과 업적은 장부로, 출발은 숲가의 작업대로. 일반 카페에는 이 파일을 불러오지 않는다. */
+body.expedition-visit #sheet-wrap:has(.moon-lodge){
+ padding:0;align-items:stretch;justify-content:stretch;overflow:hidden;
+}
+body.expedition-visit #sheet-wrap #sheet:has(.moon-lodge){
+ position:relative;width:100%;height:100dvh;max-height:none;max-width:none;overflow:hidden;
+ border:0!important;border-image:none!important;box-shadow:none!important;padding:0;margin:0;border-radius:0;transform:none;
+ &::before,&::after{content:none!important}
+ background:#24384b;isolation:isolate;
+ &>.expedition-link{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));margin:0!important;width:auto;
+  font-size:14px!important;z-index:2;background:#165c5a!important;color:#fff5dc!important;text-shadow:none!important;border:2px double #f1c080!important}
+}
+body.expedition-visit #sheet-wrap #sheet .moon-lodge{
+ --wine:#87344c;--ochre:#a36a35;--brass:#e0b36c;--lake:#163b4b;
+ --pad-x:max(3vw,env(safe-area-inset-right));--panel:min(41vw,62dvh,660px);
+ --bar:clamp(54px,10dvh,86px);
+ position:relative;isolation:isolate;width:100%;height:100%;color:#462f27;
+ background:linear-gradient(#19283b55,transparent 22% 76%,#29183277),url(../../assets/illustrated/guides/tutorial-huntmusic.webp) center/cover;
+ font:550 clamp(14px,1.15vw,19px)/1.45 var(--body);
+ & button{cursor:pointer;min-height:44px;min-width:44px;font:700 1em/1.2 var(--body);padding:0;box-shadow:none;border:0;background:transparent;color:inherit}
+ & button[aria-disabled=true]{opacity:.55;cursor:default}
+ & svg{flex:none}
+ & header{
+  position:absolute;top:max(1.4dvh,env(safe-area-inset-top));left:max(2vw,env(safe-area-inset-left));right:var(--pad-x);
+  display:flex;justify-content:space-between;align-items:start;color:#fff4d4;z-index:1
+ }
+ & .moon-leave,& header nav button,& .hunter-select{
+  border:1px solid var(--brass);background:linear-gradient(to bottom,#364661e8,#151d33f5);
+  box-shadow:inset 0 0 0 3px #162137,inset 0 0 0 4px #dfb8769a,0 4px 10px #25163766;
+ }
+ & .moon-leave{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 24px 0 16px;
+  font:700 clamp(26px,3vw,40px)/1 var(--display);color:#ffdfa3;border-radius:38px;min-height:max(44px,7dvh)}
+ & .moon-leave .hh-logo{margin:0;font:700 clamp(18px,2.3vw,35px)/1.2 var(--display);color:#fff1d9}
+ & header nav{display:flex;gap:10px}
+ & header nav button{color:#fff6dd;display:flex;align-items:center;justify-content:center;gap:6px;
+  min-height:max(44px,6.8dvh);padding:4px clamp(12px,1.6vw,32px);border-radius:40px}
+ & header nav svg{color:#f8ce80}
+ & .moon-hero{position:absolute;inset:10% calc(var(--panel) + 6vw) 19% 1%;display:grid;align-items:end;justify-items:center}
+ & .moon-hero:after{
+  content:"";position:absolute;z-index:-1;bottom:-42%;height:42%;width:min(82%,62dvh);
+  border-radius:0 0 50% 50% / 0 0 12% 12%;
+  background:linear-gradient(90deg,#341e2e,#653539 7%,#cc9254 8%,#70303d 9%,#481d31 28%,#7b3641 60%,#361425 87%,#ce8e48 91%,#451725 92%);
+  mask-image:linear-gradient(#000 10%,transparent 98%)
+ }
+ & .moon-hero:before{content:"";position:absolute;bottom:-6%;width:min(85%,64dvh);height:16%;border-radius:50%;border:2px solid #c89859;box-shadow:0 4px #915332,0 8px #532731,0 16px 16px #130d21aa,inset 0 0 0 2px #74353a,inset 0 0 0 3px #f8d99b;background:radial-gradient(ellipse,#27152a 0 17%,#693242 52%,#a5554b 71%,#773026 85%)}
+ & .moon-hero img{width:100%;height:100%;min-height:0;position:absolute;object-fit:contain;object-position:50% 100%;
+  mask-image:linear-gradient(to right,#000 96%,transparent);filter:drop-shadow(2px 1px 1px #ffdc98) drop-shadow(0 6px 7px #31254455)}
+ & .hunter-select{
+  position:absolute;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,32px);
+  bottom:max(3%,env(safe-area-inset-bottom));left:calc((100% - var(--panel) - 4vw)/2);
+  translate:-50% 0;transform:none;margin:0;width:max-content;padding:6px 22px;border-radius:80px
+ }
+ & .hunter-select button{
+  display:grid;place-items:center;overflow:hidden;padding:0;margin:0;width:clamp(48px,9dvh,100px);height:auto;aspect-ratio:1;
+  border:3px double #e0b778;border-radius:50%;background:#1f253e;color:#f2cc89;
+ }
+ & .hunter-select button[aria-pressed=true]{border-color:#ffedaa;box-shadow:0 0 0 2px #ba7130,0 0 12px #ffdf87;background:#fff0ce}
+ & .hunter-select img{width:100%;height:100%;object-fit:cover}
+ & .moon-panel{
+  position:absolute;right:var(--pad-x);top:calc(50% + var(--bar)/2);translate:0 -50%;
+  display:flex;flex-direction:column;align-items:stretch;gap:clamp(5px,1.2dvh,14px);
+  font-size:clamp(15px,min(2vw,2.6dvh),26px);width:var(--panel);
+  max-height:calc(100% - var(--bar) - 5dvh);padding:clamp(12px,2dvh,28px) 2vw clamp(16px,3dvh,36px);
+  background:radial-gradient(ellipse,#fffbed,#fff0d6 80%,#edd0a4);border:4px double #97512d;border-radius:36px;
+  box-shadow:inset 0 0 0 3px #ffe0a0,inset 0 0 0 5px #bc8656,0 5px 18px #160d2a7a;
+ }
+ & .moon-crown{
+  display:flex;align-items:center;justify-content:space-between;flex:none;gap:4px;
+  background:linear-gradient(#aa5360,#78213f);color:#ffedbf;border-radius:50px;
+  font:700 1.25em/1.25 var(--display);padding:0 12px;min-height:max(44px,7.5dvh);
+  border:3px double #f7cc79;box-shadow:0 1px 3px #64312255
+ }
+ & .moon-crown strong{color:#fff3d8;font-weight:700}
+ & .moon-crown .hh-back{font-size:1.4em;margin:-4px 0 -4px -11px;line-height:1}
+ & .moon-window{
+  position:relative;min-height:42px;height:min(15dvh,14vw,8.9vw);flex-shrink:1;border-radius:18px;
+  border:3px double #b47a39;background:linear-gradient(transparent 44%,#180d2dba),url(../../assets/illustrated/guides/tutorial-hunt.webp) center 3%/cover;
+  box-shadow:0 1px #fff, inset 0 2px 7px #1c131757
+ }
+ & .moon-window span{position:absolute;bottom:6%;left:5%;color:#fff9e3;font:700 1em var(--display);text-shadow:0 1px 3px #372230}
+ & .moon-step{
+  display:flex;align-items:center;justify-content:space-between;background:#213550;border-radius:32px;
+  width:77%;margin:auto;color:#ffde9a;box-shadow:inset 0 0 0 2px var(--brass);
+ }
+ & .moon-step button{font-size:32px;line-height:1}
+ & .moon-step b{font:700 1.15em var(--display);color:#fff8e9}
+ & input{min-height:24px;accent-color:#12665e;margin:0;width:100%}
+ & .moon-name{display:flex;gap:12px;align-items:center;border-bottom:1px solid #c89765;padding:0 4px 6px}
+ & .moon-name img{width:clamp(35px,7.2dvh,80px);border:2px solid #bf9056;border-radius:50%;background:#fff9eb}
+ & .moon-name b{flex:1;font-size:1.05em;color:#512b2e}
+ & .moon-name span{color:#ffebbd;background:var(--wine);padding:3px 14px;border-radius:18px;font-size:.83em}
+ & .moon-tools{display:flex;gap:9px}
+ & .moon-tools button{
+  flex:1;display:flex;justify-content:center;align-items:center;gap:8px;
+  background:linear-gradient(#375969,#142d49);border:1px solid #a6733d;border-image:var(--kiln-edge)!important;border-radius:10px;
+  color:#fff8e1;font:700 1em var(--display);min-height:max(44px,7.5dvh)
+ }
+ & .moon-tools svg{color:#ffdb88}
+ & .hh-menu{display:block;max-width:none;width:100%;margin:0;flex:none}
+ & .hh-menu button.primary{display:flex;align-items:center;justify-content:center;gap:8px;
+  font:700 1.15em var(--display);min-height:max(48px,9dvh);width:100%;letter-spacing:0}
+ & .hh-menu small{margin:0;font:650 .61em var(--body);color:#ffe9b9}
+ & .moon-page{min-height:0;overflow:auto;overscroll-behavior:contain;font:550 clamp(14px,1.25vw,19px)/1.55 var(--body);padding:0 5px}
+ & .moon-page h3{font:700 1.2em var(--display);margin:8px 0;color:#833750}
+ & .moon-page :is(p,dl){margin:8px 0;line-height:1.5;color:#513425}
+ & .moon-page dl{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;border-block:1px solid #d6ad73;padding:12px 0}
+ & .moon-page dd{font-weight:700;text-align:right;margin:0;color:#17524f}
+ & .moon-page summary{cursor:pointer;color:#8b3646;min-height:44px;display:flex;align-items:center}
+ & .moon-page summary:after{content:'＋';margin-left:auto}
+ & .moon-page details[open]>summary:after{content:'−'}
+ & .moon-lock{color:#882142;font:650 14px/1.35 var(--body);margin:0}
+}
+@media(max-height:590px) and (orientation:landscape){
+ body.expedition-visit #sheet-wrap #sheet .moon-lodge{
+  --panel:43vw;--bar:52px;
+  & header{top:4px}
+  & .moon-panel{gap:4px;padding:8px 15px 11px;max-height:calc(100% - 58px);border-radius:22px}
+  & .moon-crown{min-height:34px;font-size:17px}
+  & .moon-window{min-height:0;height:50px}
+  & .moon-name{gap:6px;padding:0 4px 4px}
+  & .moon-name img{width:30px}
+  & .moon-step{width:66%}
+  & .moon-crown:has(.hh-back){min-height:44px}
+  & .moon-tools svg{width:21px}
+  & .hunter-select{padding:5px 11px;gap:8px;left:34%}
+  & .moon-hero{bottom:20%;left:0}
+  & .moon-page{font-size:14px}
+ }
+ body.expedition-visit #sheet-wrap #sheet:has(.moon-lodge)>.expedition-link{left:6px;bottom:12px;width:44px;padding:3px!important;font-size:0!important;gap:0!important}
+ body.expedition-visit #sheet-wrap #sheet:has(.moon-lodge)>.expedition-link span{display:none}
+}
+@media(max-aspect-ratio:10/9){
+ body.expedition-visit #sheet-wrap #sheet .moon-lodge{
+  --panel:min(92vw,540px);--bar:max(50px,7dvh);--low:max(1.4dvh,env(safe-area-inset-bottom));
+  --space:min(52dvh,490px);background-position:40% center;
+  & header{top:max(6px,env(safe-area-inset-top));gap:4px}
+  & header nav{gap:5px}
+  & header nav button{padding:4px 10px;font-size:13px}
+  & header nav svg{width:21px}
+  & .moon-leave{padding:0 11px;gap:4px;min-height:44px}
+  & .moon-leave .hh-logo{font-size:17px}
+  & .moon-panel{top:auto;bottom:var(--low);left:50%;translate:-50% 0;padding:12px 18px 15px;max-height:var(--space);gap:clamp(4px,.8dvh,10px);font-size:17px;border-radius:25px}
+  & .moon-hero{inset:calc(var(--bar) + 1dvh) 1% calc(var(--space) + var(--low) + 3.5dvh) 12%}
+  & .moon-hero:after{width:min(72%,30dvh)}
+  & .moon-hero:before{width:min(75%,31dvh);height:13%;bottom:-5%}
+  & .hunter-select{left:4vw;bottom:calc(var(--space) + var(--low) + 3dvh);translate:none;flex-direction:column;padding:8px 5px;gap:9px}
+  & .hunter-select button{width:clamp(44px,6.6dvh,65px)}
+  & .moon-crown{min-height:44px}
+  & .moon-window{height:min(12dvh,17vw);min-height:20px}
+  & .moon-tools button{min-height:46px}
+  & .hh-menu button.primary{min-height:54px}
+  & .moon-name img{width:38px}
+ }
+ body.expedition-visit #sheet-wrap #sheet:has(.moon-lodge)>.expedition-link{left:auto;right:4vw;top:calc(max(44px,6.8dvh) + 12px + env(safe-area-inset-top));bottom:auto;width:44px;padding:3px!important;font-size:0!important;gap:0!important}
+ body.expedition-visit #sheet-wrap #sheet:has(.moon-lodge)>.expedition-link span{display:none}
+}
+@media(max-height:710px) and (orientation:portrait){
+ body.expedition-visit #sheet-wrap #sheet .moon-lodge{
+  --space:54dvh;
+  & .moon-name{padding:0 4px 3px}
+  & .moon-name img{width:30px}
+  & .moon-panel{padding:8px 15px 11px;gap:4px}
+  & .moon-tools button,& .hh-menu button.primary{min-height:44px}
+  & .moon-window{min-height:0}
+ }
+}
+/* 도감과 업적은 같은 양피지 장부를 사용한다. */
+body.expedition-visit #sheet-wrap #sheet:has(>.hunt-home){
+ --night-ink:#492d27;
+ background:#fff6e3;color:#472d27;box-shadow:inset 0 0 0 3px #ffefc8,inset 0 0 0 4px #ac7548;
+ width:min(100%,800px);max-width:none;
+ & .hh-head{position:sticky;top:0;z-index:2;margin:0;background:#fff6e3;color:#602c33;border-bottom:1px solid #cda372;padding:5px 0}
+ & .hh-head span,& .hh-head small,& h3{color:#793044;font-family:var(--display)}
+ & .hh-head small{padding-left:10px}
+ & :is(.hh-ach,.hh-cell){border:1px solid #d7b985;background:#fffaf0;color:#4f3431;border-radius:7px}
+ & .hh-ach b,& .hh-cell b{color:#4b3030}
+ & .hh-ach i{background:#133946;color:#ffdb92}
+ & .hh-ach em{color:#92344d;font-weight:700}
+ & .hh-ach.got{background:#e1f3e3}
+ & .hh-cell i{color:#994052}
+ & .hh-cell.unknown{background:#f5e7d3;opacity:1}
+ & .hh-cell.unknown b{color:#705644}
+ & .hh-grid{grid-template-columns:repeat(auto-fit,minmax(min(26%,112px),1fr))}
+ & .small{color:#594338}
+ & .hh-cell.unknown canvas{filter:brightness(0);opacity:.55}
+}
+body.expedition-visit[data-mode=hunt] #app{
+ & :is(#topbar,#panel){background:linear-gradient(#fffbee,#f9e7c3);border-color:#a57446;color:#4c302b}
+ & #topbar :is(.hunt-identity b,.hunt-identity span,.hunt-clock b,.hunt-clock small,.hunt-wallet b,.hunt-wallet span,.hunt-vitals span,.hunt-vitals small,.hunt-vitals b){
+  color:#543228;text-shadow:none
+ }
+ & #topbar .hunt-clock b{font-family:var(--display);color:#82354a}
+ & #topbar .hunt-face{background:#fff4d9;border:2px solid #ae723d}
+ & #topbar .hunt-health.is-low :is(span,b){color:#9e1b30}
+ & #topbar :is(.hunt-pause,.hunt-full),& #panel .hunt-menu>summary{
+  border:1px solid #a46736;background:#1b5054;color:#fff4d9;
+  box-shadow:inset 0 0 0 2px #1b5054,inset 0 0 0 3px #b29968;
+ }
+ & #topbar .hunt-wallet{background:transparent}
+ & #panel .hunt-quickslots>button{
+  border-image:none!important;border-radius:6px!important;border-color:#ba8654!important;
+  box-shadow:inset 0 0 0 2px #fff0c9,inset 0 0 0 3px #daba84!important;
+ }
+ & #panel .hunt-quickslots>button:not([aria-disabled=true]){--glaze:#22605e!important;--shine:#459085!important;--shade:#103e40!important;--letter:#fff5d7!important;--relief:#142f37!important}
+ & #panel .hunt-quickslots>button[aria-disabled=true]{color:#5b4133;opacity:.88;filter:none}
+ & #panel .hunt-quickslots>button[aria-disabled=true] img{filter:grayscale(.45)}
+ & #panel .hunt-quickslots>button :is(small,span:not(.supply-tooltip)){color:var(--letter)}
+ & #panel .hunt-dock>.row :is(.grow,.hunt-kills,.hunt-growth-long,.hunt-growth-short){color:#54302a;text-shadow:none}
+ & #panel .hunt-goal{background:#1b4554;color:#ffedcd}
+ & #panel .hunt-goal.boss{background:#912842}
+ & #panel .hunt-map-pop{border:2px solid #dbb972;background:#1c3445}
+ & #panel .hunt-menu-body{color:#fff4d7}
+}
+/* 즉시 귀환해도 출발 알림이 결과 제목을 덮지 않는다. */
+body.expedition-visit:has(#overlay .hunt-result) #toasts .toast.good{visibility:hidden}
+body.expedition-visit #overlay .hunt-result{
+ background:#fff5df!important;color:#573327;border:3px double #a96932;border-image:none!important;border-radius:18px;
+ &::before,&::after{content:none!important}
+ box-shadow:inset 0 0 0 4px #fff9eb,inset 0 0 0 5px #d7ad69,inset 0 0 0 100vmax #fff5df,0 8px 28px #241a3155!important;
+ & h2{color:#793348;font:700 clamp(20px,2.3vw,28px) var(--display)}
+ & .hunt-return-art{background:linear-gradient(90deg,#fff5df,transparent 25% 75%,#fff5df),url(../../assets/illustrated/expedition/duel.webp) center/cover;margin-bottom:10px}
+ & .kv{border-color:#c98d49}
+ & .kv b{color:#11514f}
+ & .kv span,& .muted{color:#503830}
+ & .night-orn{filter:brightness(.76)}
+}
