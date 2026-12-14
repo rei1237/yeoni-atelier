@@ -20,6 +20,11 @@ async function play([width,height],full){
  const read=async(part,shots={})=>{
   for(let i=0;i<45;i++){
    const m=await mark();if(m.part!==part)return;
+   if(await loc('.nv-transformation').isVisible()){
+    if(m.index===26)await shot('neo-change');
+    await loc('.nv-transformation').waitFor({state:'detached'});
+   }
+   if(part==='opening'&&m.index>2)assert.equal(await p.locator('.nv-pt.show[data-character=yeoni_pig]').count(),0);
    if(shots[m.index])await shot(shots[m.index]);
    if(await loc('[data-nv=inspect]').isVisible())await nv('inspect');
    else if(part==='opening'&&m.index===27){await Promise.all([p.waitForURL('**/*story=arrival'),tap(box)]);return}
@@ -37,9 +42,16 @@ async function play([width,height],full){
   assert.ok(fit);
   await nv('speed');await nv('speed');await tap(box);await tap(box);
   assert.equal((await mark()).index,2);
+  const change=loc('.nv-transformation');
+  await change.waitFor();
+  assert.match(await change.innerText(),/루나/);
+  if(full){await shot('lotus');await p.waitForTimeout(580);await shot('petals');await p.waitForTimeout(470);await shot('embrace')}
+  await change.waitFor({state:'detached'});
+  await p.waitForSelector('.nv-pt.r[data-character=yeoni]');
   await nv('log');await loc('.nv-log-list p').first().waitFor();await tap('.nv-log button');
   if(width===390||width===844){
    await p.reload();await op('continue');await loc(box).waitFor();assert.equal((await mark()).index,2);
+   await change.waitFor({state:'detached'});
    await nv('end');await tap('dialog[open] button');assert.equal((await mark()).index,2);
   }
   if(!full){

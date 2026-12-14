@@ -14,8 +14,8 @@ const original=(i,other,mood,extra)=>line(PROLOGUE[i].s,PROLOGUE[i].t,mood,other
 const chapters={
  opening:[
   line(pig,'영냥아, 저기 불 켜진 창 보여? 루나가 빵집을 열면 저런 창을 달고 싶댔는데.','smile',cat,{bg:'river_night',sound:'door'}),
-  line(cat,'창 아래를 봐라. 빵 바구니를 안고 우는 토끼가 있다.'),
-  original(11,'yeoni','cry'),original(13,'yeoni','cry'),
+  line(cat,'루나가 울고 있군. 연이, 저 아이를 좀 안아 줘라.'),
+  original(11,'yeoni','cry',{transform:'lotus'}),original(13,'yeoni','cry'),
   original(14,'yeoni','cry'),original(15,'luna'),
   original(18,'yeoni','tired',{bg:'atelier_dark',sound:'door'}),
   original(22,'yeoni','tired'),original(23,'luna_sis','cry'),
@@ -29,7 +29,7 @@ const chapters={
   original(52,'yeoni'),original(53,'luna','smile'),
   original(59,'yeoni'),original(60,'luna_sis','smile'),original(61,'yeoni','smile'),
   line(cat,'내가 할 일도 하나 남겨 둬라. 쟁반은 두 손으로 드는 게 편하니까.','normal',pig,{fx:'glow'}),
-  line('neo','첫 손님이 오면 내가 문을 잡을게. 연이는 뭐라고 인사할 거야?','smile','yeoni',{sound:'cup'}),
+  line('neo','첫 손님이 오면 내가 문을 잡을게. 연이는 뭐라고 인사할 거야?','smile','yeoni',{transform:'human'}),
   original(97,'neo','smile')
  ],
  night:[
@@ -107,6 +107,7 @@ function bookFor(part,m){
    speed=document.createElement('button');speed.dataset.nv='speed';speed.textContent=labels[rate];speed.title='대화 속도';
    root.querySelector('.nv-tools').prepend(speed);
   },
+  transformSound(phase){cue(phase==='rise'?'charge':'unlock')},
   changeSpeed(){rate=(rate+1)%3;localStorage.setItem(key+'.text',speeds[rate]);speed.textContent=labels[rate];cue('paper')},
   show(b,index){
    if(m)save({...m,index});
@@ -130,6 +131,8 @@ function bookFor(part,m){
 export function readChapter(part,done,m=null){
  if(novelActive()||!Object.hasOwn(chapters,part))return;
  let beats=chapters[part];
+ // 강가에서 루나를 안아 준 뒤 장부와 영냥이의 대화에서도 같은 모습을 유지한다.
+ if(part==='opening')beats=beats.map((b,i)=>i>=2&&b.l.startsWith(pig+':')?{...b,l:'yeoni:normal'}:b);
  if(part==='night'&&m&&!m.paid)beats=beats.map(b=>b.t.startsWith('여기 찻잔')?{...b,t:'누가 여기서 내일을 기다리고 있나 봐.'}:b);
  playNovel(beats,{duo:true,book:bookFor(part,m),onEnd:done});
 }

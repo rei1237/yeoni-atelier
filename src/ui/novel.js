@@ -101,7 +101,7 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false,b
   // fx:'transform' 은 장면의 가운데 인물(c)로 방향을 정한다: 영냥이가 나오면 고양이로, 아니면 사람으로
   const tf=b.transform||(b.fx==='transform'?(/^neo_cat/.test(b.c||'')?'cat':'human'):null);
   if(b.fx&&b.fx!=='transform'&&!instant&&!still()){root.classList.add('fx-'+b.fx);setTimeout(()=>root.classList.remove('fx-'+b.fx),700);}
-  if(tf&&!instant&&(!book||!still())){typing=false;transformCancel=playTransformation(root,tf,start);}else start();
+  if(tf&&!instant&&(!book||!still())){typing=false;transformCancel=playTransformation(root,tf,start,book?.transformSound);}else start();
  }
  function advance(){if(book&&document.hidden){wait=setTimeout(advance,900);return}if(idx+1>=beats.length)return close(true);show(idx+1);}
  function tap(){if(book?.blocked)return;if(transformCancel?.running||!q('.nv-log').hidden||!q('.nv-chapter').hidden||beats[idx]?.choices)return;if(typing)finish();else if(beats[idx].inspect)book?.hint();else advance();}
@@ -112,6 +112,7 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false,b
  }
  function click(e){
   e.stopPropagation();const b=e.target.closest('[data-nv]');if(!b)return tap();const act=b.dataset.nv;
+  if(book&&transformCancel?.running&&act!=='end'&&act!=='back')return;
   if(book&&['speed','inspect','end'].includes(act)){
    clearTimeout(wait);if(typing)finish();clearTimeout(wait);
    if(act==='inspect'&&beats[idx].inspect){book.inspect(beats[idx]);advance();return}
@@ -139,6 +140,7 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false,b
  root.addEventListener('click',click);window.addEventListener('keydown',key,true);active={close};raf=requestAnimationFrame(paint);
  // Load only the cast/backdrops for this story, never the whole portrait catalogue.
  const keys=new Set();function preload(list){for(const b of list){if(b.bg)keys.add('backgrounds/'+b.bg);for(const k of ['l','c','r'])if(b[k])keys.add('talking/'+talkingKey(b[k]));const face=SPEAKERS[b.s]?.portrait;if(face)keys.add('talking/'+talkingKey(face+':normal'));for(const choice of b.choices||[])preload(choice.beats||[]);}}preload(beats);
+ if(book&&beats.some(b=>b.transform==='lotus'))for(const k of ['portraits/yeoni','portraits/neo','portraits/neo_cat','expedition/yeoni_letter'])keys.add(k);
  loadAssetImages(undefined,{keys:[...keys]});box.focus({preventScroll:true});
  const start=Math.min(book?.index||0,beats.length-1);
  if(book){book.mount(root);for(let i=0;i<start;i++)if(beats[i].t)log.push({i,who:SPEAKERS[beats[i].s]?.name||'',t:beats[i].t});}
