@@ -1,4 +1,4 @@
-import {prop} from '../render/lantern-art.js';
+import {perform,prop} from '../render/lantern-art.js';
 import {animated} from './reels.js';
 import {scenery,marker} from './field-guide.js';
 import {costumedBoss} from './crew.js';
@@ -190,7 +190,7 @@ export function draw(canvas,s,ui,fx={}){
   const clip=casting?fx.special?'special':'attack':fx.hurt===u.id?fx.down?'fall':'hit':fx.guard===u.id||evading?'guard':moving?'walk':'idle';
   const direction=casting?fx.dir:moving?fx.stride.dir:u.facing;
   const progress=clip==='idle'?((fx.flow||0)/100+u.x*.37)%1:moving?fx.stride.phase%2/2:casting?fx.castT??fx.t:fx.t;
-  const played=!victory&&animated(c,u,direction,clip,progress,0,36,128);
+  const played=victory?perform(c,u.form,0,'happy',fx.t,0,36,128):animated(c,u,direction,clip,progress,0,36,128);
   if(!played){
   if(fx.cast===u.id||fx.hurt===u.id||victory||evading){
    const i=Math.min(7,Math.floor((fx.cast===u.id?fx.castT??fx.t:fx.t)*8));
@@ -224,6 +224,10 @@ export function draw(canvas,s,ui,fx={}){
   }
   c.restore();
   const badge=marker(s,pos(u));
+  if(!badge&&!moving&&u.form==='blue_rabbit'&&u.raid){
+   const tag={guard:'방패',porter:'짐꾼',lurker:'매복',signal:'신호',runner:'속공'}[u.raid];
+   if(tag)label(tag,x,y+25,'#ffedc2',18,'#573147');
+  }
   if(badge&&!moving)label(badge[0],x,y-45,'#fff6db',20,badge[1]);
   if(fx.down&&fx.hurt===u.id)continue;
   if(moving&&fx.stride.moving===1)continue;

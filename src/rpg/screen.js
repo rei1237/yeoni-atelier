@@ -93,7 +93,7 @@ const btn=(op,label,cls='',disabled=false)=>{
  return '<button data-op="'+op+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+(glyph(which)||(icon?'<img alt="" class="gem" src="assets/illustrated/skills/'+icon+'.webp">':''))+label+'</button>';
 };
 const artId=u=>u.id==='yun'?'yun':badgeId(u.form);
-const face=u=>u.form==='seohanbi_tiger'?'<i class="foe" style="background-image:url(assets/illustrated/actors/seohanbi_tiger.webp);background-size:400% 400%"></i>':
+const face=u=>u.form==='seohanbi_tiger'?'<i class="foe" style="background-image:url(art/lantern/hanbi.png);background-size:500% 500%"></i>':
  u.enemy&&!costumedBoss(u)?'<i class="foe" style="background-image:url(assets/illustrated/enemies/'+u.form+(u.form==='heukwol_fragment'?'':'_hd')+'.webp)"></i>':'<img alt="" class="face" src="assets/illustrated/portraits/'+artId(u)+'.webp">';
 const badge=u=>'<img alt="" class="badge" src="assets/illustrated/badges/'+artId(u)+'.webp">';
 function resetUI(){ui={cursor:ui.cursor||null}}

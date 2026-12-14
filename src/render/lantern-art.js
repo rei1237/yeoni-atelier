@@ -65,8 +65,23 @@ export function perform(c,form,dir,clip,t,x,y,size){
   clip==='walk'&&dir%3&&t<.16?1:['attack','special'].includes(clip)&&t>.38&&t<.74?2:-1;
  return col>=0&&frame(c,row===3?'cast':'shades',row*4+col,dir===1,x,y+size*.04,size*.86);
 }
+// 카페 방어전에서는 원정 모듈을 로드하지 않는다.
+export function shadowActor(c,form,dir,clip,t,x,y,size){
+ const pose=clip==='fall'?(t<.32?1:3):clip==='attack'?pick([0,1,2,2,1],t):
+   clip==='walk'?pick([0,1,1,0],t):clip==='hit'?1:0;
+ return frame(c,'shades',rows[form]*4+pose,dir<0,x,y+size*.04,size);
+}
 const infected={shambler:0,runner:1,brute:2,spitter:2,splitter:3,gunner:3,hulk:3,boss1:4};
-export function zombie(c,id,dir,clip,t,x,y,size){
+// 원본 6컷에서 디딤과 준비 자세를 가져오고 새 시트가 보폭·접촉·낙하를 잇는다.
+export function zombie(c,id,dir,clip,t,x,y,size,image){
+ const original=clip==='idle'||clip==='guard'||clip==='attack'&&t<.55||clip==='walk'&&t>.36&&t<.55;
+ if(image&&(original||!atlas('horde'))){
+  const cell=image.naturalHeight;
+  const i=clip==='attack'?3+Math.min(2,Math.floor(6*t)):clip==='walk'?1:t<.5?0:2;
+  c.save();c.translate(x,y);if(dir<0)c.scale(-1,1);
+  c.drawImage(image,cell*i,0,cell,cell,-size/2,-size*(cell-4)/cell,size,size);
+  c.restore();return true;
+ }
  const col=clip==='fall'?(t<.32?3:4):clip==='hit'?3:clip==='attack'?2:t<.5?0:1;
- return frame(c,'horde',infected[id]*5+col,dir<0,x,y+size*.06,size*1.05);
+ return frame(c,'horde',infected[id]*5+col,dir<0,x,y+size*.06,size*(id==='boss1'?1.04:.94));
 }

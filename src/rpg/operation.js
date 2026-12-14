@@ -24,7 +24,7 @@ export function missionText(s){
  if(!op)return '적 전멸';
  const {kind,site,thing,carrier}=op;
  if(kind==='boss')return s.field==='river'?'수문 열기 · 청토끼 격파':s.field==='hunt'?'검은 호랑이의 시험':'봉인 해제 · 흑월 격파';
- if(kind==='defend')return thing+' 방어 · '+Math.min(s.round,4)+'/4턴'+(!Object.values(s.units).some(u=>u.enemy&&!u.hp)?' · 1명 격파 필요':'');
+ if(kind==='defend')return (thing==='오븐'?'제과점 입구':thing)+' 방어 · '+Math.min(s.round,4)+'/4턴'+(!Object.values(s.units).some(u=>u.enemy&&!u.hp)?' · 1명 격파 필요':'');
  if(carrier)return s.units[carrier].name+' → 귀환 지점';
  return thing+(kind==='rescue'?' 구출':' 수송');
 }

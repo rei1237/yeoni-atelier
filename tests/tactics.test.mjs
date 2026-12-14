@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame} from '../src/game/state.js';
 import {tacticsCommand,stepBattle,advanceBattle,canDeploy,covers} from '../src/game/tactics.js';
-import {MAPS,terrain,ENEMIES,PIECES} from '../src/data/tactics.js';
+import {invasion,threat,MAPS,terrain,ENEMIES,PIECES} from '../src/data/tactics.js';
 import {serialize,deserialize} from '../src/core/save.js';
 function setup(level=1){
  const s=createGame({dev:true});s.activity={kind:'defense',id:'qa'};s.defenseProgress={highest:level-1};
@@ -80,4 +80,55 @@ test('1~20 단계 보상 단조 증가, 레벨 재선택 시 성장에 독립인
     assert.ok(cmd('prepare',{level,map:'cafe'}).ok);const replay=s.activity.battle;cmd('launch');while(!replay.enemies.length)stepBattle(replay);
     assert.equal(replay.enemies[0].hp,hp);
   }
+});
+
+test('사냥 귀환 뒤 새로 시작하는 방어전에만 좀비가 등장한다',()=>{
+ const {s,b,cmd}=setup();
+ assert.equal(b.chapter,'shadows');
+ for(const id of Object.keys(ENEMIES))assert.doesNotMatch(JSON.stringify(threat(b.chapter,id).name+threat(b.chapter,id).hint),/청토끼/);
+ s.ledger.story['ev:return']=true;
+ assert.equal(invasion(s),'zombies');
+ assert.equal(b.chapter,'shadows');
+ b.phase='result';assert.ok(cmd('prepare',{level:1,map:'cafe'}).ok);
+ const next=s.activity.battle;
+ assert.equal(next.chapter,'zombies');
+ assert.match(threat(next.chapter,'shambler').name,/좀비/);
+ assert.ok(next.schedule.filter(e=>e.wave===1).every(e=>!e.lane));
+ assert.deepEqual(new Set(next.schedule.filter(e=>e.wave===2).map(e=>e.lane)),new Set([0,1]));
+});
+test('지휘는 웨이브당 한 번이고 정지와 보급은 저장·일시정지·중복 입력을 견딘다',()=>{
+ const {s,b,cmd}=setup();
+ assert.equal(cmd('order',{order:'supply'}).ok,false);
+ cmd('launch');assert.equal(cmd('order',{order:'bell'}).ok,false);
+ advanceBattle(b,2500);
+ assert.ok(cmd('order',{order:'bell'}).ok);
+ assert.equal(b.enemies[0].stunUntil-b.turn,25);
+ const dp=b.dp;
+ assert.equal(cmd('order',{order:'supply'}).ok,false);assert.equal(b.dp,dp);
+ const saved=deserialize(serialize(s)).state.activity.battle;
+ assert.equal(saved.orderWave,1);assert.equal(saved.order,'bell');
+ advanceBattle(b,1900);assert.equal(b.enemies[0].index,0);
+ while(b.wave===1&&b.turn<250)stepBattle(b);
+ cmd('pause',{on:true});assert.equal(cmd('order',{order:'supply'}).ok,false);
+ cmd('pause',{on:false});const before=b.dp;
+ assert.ok(cmd('order',{order:'supply'}).ok);assert.equal(b.dp,Math.min(28,before+5));
+});
+test('방향 전환은 준비 중 무료, 전투 중 1 DP이며 시설에는 적용되지 않는다',()=>{
+ const {b,cmd}=setup();
+ cmd('place',{id:'neo',x:1,y:0,dir:'south'});
+ cmd('place',{id:'barrier',x:1,y:1,dir:'south'});
+ const [hero,barrier]=b.units,dp=b.dp;
+ assert.ok(cmd('rotate',{uid:hero.uid,dir:'west'}).ok);assert.equal(b.dp,dp);
+ cmd('launch');
+ for(const [uid,dir] of [[hero.uid,'west'],[hero.uid,'invalid'],[barrier.uid,'north']])assert.equal(cmd('rotate',{uid,dir}).ok,false);
+ assert.ok(cmd('rotate',{uid:hero.uid,dir:'north'}).ok);assert.equal(b.dp,dp-1);
+ assert.equal(hero.dir,'north');
+});
+test('보스 패턴 직전 종을 울려도 예고와 돌진은 순서대로 진행한다',()=>{
+ const {b,cmd}=setup(6);
+ b.schedule=[{id:'boss1',at:1,wave:1,lane:0}];cmd('launch');
+ advanceBattle(b,4000);const foe=b.enemies[0];
+ assert.ok(cmd('order',{order:'bell'}).ok);assert.equal(foe.stunUntil,50);
+ advanceBattle(b,1100);assert.equal(foe.windup,66);
+ advanceBattle(b,1500);assert.equal(foe.windup,0);
 });

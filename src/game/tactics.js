@@ -1,7 +1,7 @@
 import {nextId} from './state.js';
 import {hunterUnlocked} from './hunt-cast.js';
 import {nextRandom} from '../core/rng.js';
-import {CLOCK,DIRECTIONS,ENEMIES,MAPS,PIECES,MAX_RANK,stats,isHero,distance,terrain,scheduleFor,upgradeCost,rewardBase,firstBonus} from '../data/tactics.js';
+import {invasion,CLOCK,DIRECTIONS,ENEMIES,MAPS,PIECES,MAX_RANK,stats,isHero,distance,terrain,scheduleFor,upgradeCost,rewardBase,firstBonus} from '../data/tactics.js';
 
 const ok={ok:true};
 const no=reason=>({ok:false,reason});
@@ -16,7 +16,7 @@ export function available(state,id,practice=false){
 export function createBattle(state,level,map,practice=false){
   const training=structuredClone(state.defenseProgress?.training||{});
   const seed=(nextRandom(state.rng)*4294967296)|0, rng={seed};
-  return {runId:nextId(state,'tactic'),map,level,practice,seed,training,phase:'ready',speed:1,paused:false,dp:CLOCK.dp,gate:6,
+  return {chapter:invasion(state),runId:nextId(state,'tactic'),map,level,practice,seed,training,phase:'ready',speed:1,paused:false,dp:CLOCK.dp,gate:6,
     turn:0,clock:0,serial:0,nextSpawn:0,wave:1,units:[],enemies:[],shots:[],summons:[],effects:[],
     costUses:{},returnAt:{},roster:Object.keys(PIECES).filter(id=>available(state,id,practice)),schedule:scheduleFor(level,map,()=>nextRandom(rng)),
     metrics:{kills:0,leaks:0,healed:0,absorbed:0,blockTicks:0,overflows:0},settings:{intensity:1,volume:.25,shake:true,flash:true,...state.defenseProgress?.settings}};
@@ -97,7 +97,7 @@ function skill(b,u){
     for(const e of foes)e.slowUntil=Math.max(e.slowUntil,b.turn+(ENEMIES[e.id].boss?10:20));
     fx(b,'heal',u);
   }else {if(!foes.length)return no('기술 범위에 적이 없어요.');shoot(b,u,foes[0],p,true);}
-  u.skillAt=b.turn+80;
+  u.castAt=b.turn;u.skillAt=b.turn+80;
   return ok;
 }
 function act(b,u){
@@ -114,6 +114,10 @@ function act(b,u){
 }
 function retireEnemies(b){
   for(const e of b.enemies.filter(e=>e.hp<=0)){
+    if(b.settings.intensity){
+      fx(b,'fall',e);
+      Object.assign(b.effects.at(-1),{id:e.id,dir:e.dir});
+    }
     b.metrics.kills++;
     if(e.id==='splitter')for(let n=0;n<3;n++)b.summons.push({at:b.turn+2+n*3,id:'runner',lane:e.lane,index:e.index});
   }
@@ -131,7 +135,7 @@ function enemyAttack(b,e,u){
 function stepEnemy(b,e){
   const spec=ENEMIES[e.id],route=MAPS[b.map].routes[e.lane];
   if(e.stunUntil>b.turn)return;
-  if(spec.boss&&e.nextPattern===b.turn){
+  if(spec.boss&&e.nextPattern<=b.turn){
     e.windup=b.turn+15;fx(b,'warn',e);e.nextPattern=b.turn+85;return;
   }
   if(e.windup>b.turn)return;
@@ -241,6 +245,23 @@ export function tacticsCommand(state,c){
   if(op==='pause'&&b.phase!=='result'){b.paused=!!c.on;return ok;}
   if(op==='speed'&&[1,2].includes(c.speed)){b.speed=c.speed;return ok;}
   if(b.paused||b.phase==='result')return no('현재 조작할 수 없어요.');
+  if(op==='order'){
+    if(b.phase!=='fighting'||b.orderWave===b.wave)return no('다음 무리가 올 때 다시 쓸 수 있어요.');
+    if(c.order==='bell'){
+      if(!b.enemies.length)return no('적이 나타난 뒤 종을 울리세요.');
+      for(const e of b.enemies){
+        const span=ENEMIES[e.id].boss?10:25;
+        e.stunUntil=Math.max(e.stunUntil,b.turn+span);
+        if(e.windup>b.turn)e.windup+=span;
+        if(ENEMIES[e.id].boss)e.nextPattern+=span;
+        fx(b,'bell',e);
+      }
+    }else if(c.order==='supply'){
+      if(b.dp>=CLOCK.maxDp)return no('배치 포인트가 가득 찼어요.');
+      b.dp=Math.min(CLOCK.maxDp,b.dp+5);
+    }else return no('지휘 방법을 선택하세요.');
+    b.orderWave=b.wave;b.order=c.order;return ok;
+  }
   if(op==='place'){
     const check=canDeploy(b,c.id,c.x,c.y);if(!check.ok)return check;
     if(!own(DIRECTIONS,c.dir))return no('배치 방향을 골라 주세요.');
@@ -250,6 +271,12 @@ export function tacticsCommand(state,c){
     fx(b,'place',c);return ok;
   }
   const u=b.units.find(a=>a.uid===c.uid);if(!u)return no('배치한 동료나 시설을 골라 주세요.');
+  if(op==='rotate'){
+    if(!isHero(u.id)||!own(DIRECTIONS,c.dir)||u.dir===c.dir)return no('다른 방향을 선택하세요.');
+    const cost=b.phase==='ready'?0:1;
+    if(b.dp<cost)return no('방향 전환에는 1 DP가 필요해요.');
+    b.dp-=cost;u.dir=c.dir;fx(b,'place',u);return ok;
+  }
   if(op==='retreat'){b.dp=Math.min(CLOCK.maxDp,b.dp+Math.floor(u.paid*CLOCK.refund));release(b,u);return ok;}
   if(op==='skill')return skill(b,u);
   if(op==='auto'&&u.stats.skill){u.auto=!!c.on;return ok;}

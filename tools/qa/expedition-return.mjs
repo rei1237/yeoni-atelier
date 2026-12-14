@@ -5,7 +5,7 @@ import {request,receiptKey} from '../../src/rpg/requests.js';
 import {trial} from '../expedition.mjs';
 import {bookmarkKey,expeditionKey} from '../../src/rpg/bookmark.js';
 import {pos} from '../../src/rpg/board.js';
-import {replay} from '../../src/rpg/battle.js';
+import {preview,replay} from '../../src/rpg/battle.js';
 import {SAVE_KEYS} from '../../src/core/save.js';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
@@ -58,7 +58,9 @@ try{
    if(!['attack','wait'].includes(c.action))await op('skills');
    await op('act:'+c.action);
    if(!await page.locator('[data-op=confirm]').count()){
-    await page.locator('[data-op^="choice:"]').filter({hasText:pos(before.units[c.target])}).first().tap();
+    const pv=preview(before,c.id,c.path.at(-1)||pos(before.units[c.id]));
+    const i=pv.actions.findIndex(a=>a.action===c.action&&a.target===c.target&&(!c.to||c.to===a.to));
+    assert.ok(i>=0);await op('choice:'+i);
    }
    if(c.revision===0)await shot('battle-preview');
    await op('confirm');

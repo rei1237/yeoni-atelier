@@ -6,7 +6,7 @@ function field(name, subtitle, tile, routes, high, color){
   return {name,subtitle,tile,routes:routes.map(points),high:points(high),color,w:7,h:6};
 }
 export const MAPS = {
-  cafe:field('카페 앞 방어선','대문에서 현관으로 이어지는 한 갈래 길','hunt_garden',['00 01 11 21 22 23 33 43 44 45'],'10 12 31 32 34 54','#89966f'),
+  cafe:field('카페 앞 방어선','첫 무리는 왼쪽으로 와요. 두 번째부터 양쪽 길을 살피세요.','hunt_garden',['00 01 11 21 22 23 33 43 44 45','60 61 51 41 42 43 44 45'],'10 12 31 32 34 54','#89966f'),
   forest:field('달빛 사냥터 숲길','두 길이 굽은 나무 아래에서 만나요','hunt_ruins',['00 01 11 12 22 32 33 34 35','60 61 51 52 42 32 33 34 35'],'21 41 13 53 24 44','#72645b'),
   garden:field('달빛 정원','정원 양쪽 문에서 동쪽 정자로 향해요','hunt_heukwol',['00 01 02 12 22 23 33 43 44 54 64','05 15 25 24 34 44 54 64'],'03 13 21 32 35 45 53 55 63','#545977')
 };
@@ -76,11 +76,39 @@ export function scheduleFor(level,mapId,rng){
   let at=24; const schedule=[];
   waves.forEach((wave,index)=>{
     for(const [i,id] of wave.entries()){
-      const lane=(i+index)%routes;
+      const lane=mapId==='cafe'&&!index?0:(i+index)%routes;
       schedule.push({at,wave:index+1,id,lane,elite:level>=6&&index>=2&&i===0&&id!=='boss1'});
       at+=Math.max(12,24-Math.floor(level/3))+(rng?Math.floor(rng()*4):0);
     }
     at+=48;
   });
   return schedule;
+}
+
+// 첫 사냥 귀환 이야기를 읽은 뒤에만 좀비 편으로 넘어간다. 기존 진행 중인 전투는 원래 편성을 보존한다.
+export const invasion=state=>state.ledger.story['ev:return']?'zombies':'shadows';
+const shadows={
+ shambler:['먹빛 손','shade_hand'],runner:['그늘 날개','shade_bat'],brute:['태엽 파수꾼','clock'],
+ spitter:['잉크 방울','shade_hand'],splitter:['갈라진 태엽','clock'],gunner:['그늘 사수','shade_bat'],
+ hulk:['종탑지기','clock'],boss1:['멈춘 시계','clock']
+};
+export function threat(chapter,id){
+ const foe=ENEMIES[id];
+ if(chapter!=='shadows')return {...foe,name:id==='shambler'?'청토끼 좀비':foe.name};
+ const [name,form]=shadows[id];
+ return {...foe,name,form,hint:id==='splitter'?'쓰러지면 그늘 날개 셋으로 갈라져요.':foe.hint};
+}
+export function dispatchLine(chapter,wave){
+ const night=chapter==='shadows';
+ return (night?[
+  '루나　저 그림자, 빵 냄새를 따라와!　영냥이　빵은 두고 문부터 지켜.',
+  '영냥이　양쪽에서 온다. 길이 합쳐지는 곳에 방책을 세워.',
+  '루나　저 시계, 아까부터 마감 시간이야.　연이　손님들 돌아가실 때까지만 버텨 줘.',
+  '영냥이　몰려오는군. 모일 때까지 종을 아껴.'
+ ]:[
+  '루나　사냥터에서 떼어 낸 줄 알았는데… 청토끼 좀비들이 빵가루를 따라왔어!',
+  '영냥이　양쪽 다 발자국이다.　루나　그럼 빵은 누가 지켜?　영냥이　넌 일단 내려놔.',
+  '연이　저 아이들, 종이 울리면 걸음을 멈춰요.　영냥이　좋아. 한데 모였을 때 울려.',
+  '루나　또 갈라져!　영냥이　방책 앞을 노려. 작은 놈들이 먼저 빠져나간다.'
+ ])[wave-1];
 }

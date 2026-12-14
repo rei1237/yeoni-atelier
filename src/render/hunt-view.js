@@ -197,7 +197,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     ctx.save(); ctx.globalAlpha = a * 0.9;
     ctx.fillStyle = 'rgba(150,44,64,0.35)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 34, 52, 14, 0, 0, Math.PI * 2); ctx.fill();
     ctx.filter = 'brightness(0)';
-    perform(ctx,'seohanbi_tiger',0,'idle',now%2400/2400,c.x,c.y+34,116)||drawActor(ctx, 'seohanbi_tiger', { x: c.x, y: c.y + 34, size: 116, state: 'idle', facing: 'down', t: now });
+    perform(ctx,'seohanbi_tiger',0,'idle',opts.reducedMotion?0:now%2400/2400,c.x,c.y+34,116)||drawActor(ctx, 'seohanbi_tiger', { x: c.x, y: c.y + 34, size: 116, state: 'idle', facing: 'down', t: now });
     ctx.restore();
   }
 
@@ -226,18 +226,26 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   const st = p.action !== 'idle' ? p.action : p.moving ? 'walk' : 'idle';
   if (hurt && Math.floor(t / 80) % 2) ctx.globalAlpha = 0.5;
   const attacking=swing&&now<swing.until,casting=!attacking&&p.cast&&now<p.cast.until;
+  const form=hs.hunterId==='seohanbi'?'seohanbi_tiger':hs.hunterId==='yeoni_pig'?'yeoni_pig':'neo_cat';
+  const facing=attacking?p.attackFacing:casting?p.cast.facing:p.facing;
+  const action=attacking?'attack':casting?'special':hurt?'hit':p.moving?'walk':'idle';
+  const cycle=action==='walk'?480:2400;
+  const progress=attacking?(now-swing.at)/360:casting?(now-p.cast.at)/320:hurt?1-Math.min(1,(p.hurtUntil-now)/350):now%cycle/cycle;
+  const played=!opts.reducedMotion&&perform(ctx,form,facing==='left'?1:2,action,progress,p.x,p.y+20,form==='neo_cat'?74:78);
+  if(!played){
   if(hs.hunterId==='yeoni_pig'){
     const img=imageFor('ui/kfp_player'),frames=KFP_PLAYER.frames,fr=frames[opts.reducedMotion||!p.moving?0:Math.floor(now/110)%frames.length],k=72/KFP_PLAYER.height;
     if(img){ctx.save();if(p.facing==='left'){ctx.translate(p.x*2,0);ctx.scale(-1,1);}ctx.drawImage(img,fr[0],0,fr[1],fr[2],p.x-fr[3]*k,p.y+20-fr[4]*k,fr[1]*k,fr[2]*k);ctx.restore();}
     else drawActor(ctx,'yeoni_pig',{x:p.x,y:p.y+20,size:72,state:st,facing:p.facing,t:now});
   }
-  else if(hs.hunterId==='seohanbi')perform(ctx,'seohanbi_tiger',(attacking?p.attackFacing:p.facing)==='left'?1:2,attacking?'attack':st,attacking?Math.min(1,(now-swing.at)/360):now%480/480,p.x,p.y+20,76)||drawActor(ctx,'seohanbi_tiger',{x:p.x,y:p.y+20,size:76,state:attacking?'walk':st,facing:attacking?p.attackFacing:p.facing,t:now,animationFrame:attacking?Math.min(3,Math.floor((now-swing.at)/90)):undefined});
+  else if(hs.hunterId==='seohanbi')drawActor(ctx,'seohanbi_tiger',{x:p.x,y:p.y+20,size:76,state:attacking?'walk':st,facing:attacking?p.attackFacing:p.facing,t:now,animationFrame:attacking?Math.min(3,Math.floor((now-swing.at)/90)):undefined});
   else{
     // 참격 > 시전 > 걷기. 공격·시전 셀은 192×160이라 크기 68×160/128=85로 몸 크기를 맞춘다
     const act=attacking?{key:'neo_cat_attack',at:swing.at,step:90,facing:p.attackFacing}:casting?{key:'neo_cat_cast',at:p.cast.at,step:80,facing:p.cast.facing}:null;
     const walkFps=8+3*Math.max(0,Math.min(1,(m.speed-1)/.5));
     const frame=opts.reducedMotion?1:act?Math.min(3,Math.floor((now-act.at)/act.step)):st==='walk'?Math.floor(now/1000*walkFps)%4:undefined;
     drawActor(ctx,act?act.key:'neo_cat',{x:p.x,y:p.y+20,size:act?85:68,state:act?'walk':st,facing:act?act.facing:p.facing,t:now,animationFrame:frame});
+  }
   }
   ctx.globalAlpha = 1;
   // 수호부가 피해를 줄인 순간: 짧은 금빛 막

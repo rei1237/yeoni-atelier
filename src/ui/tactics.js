@@ -1,25 +1,29 @@
 import {expeditionLink} from './expedition-link.js';
 import {defenseSteps} from './visit-lessons.js';
 import {activityVolume} from './audio.js';
-import {CLOCK,MAPS,PIECES,ENEMIES,DIRECTIONS,terrain,stats,upgradeCost,MAX_RANK,firstBonus,rewardBase,scheduleFor,isHero} from '../data/tactics.js';
+import {CLOCK,invasion,threat,dispatchLine,MAPS,PIECES,DIRECTIONS,terrain,stats,upgradeCost,MAX_RANK,firstBonus,rewardBase,scheduleFor,isHero} from '../data/tactics.js';
 import {canDeploy,deployCost} from '../game/tactics.js';
 import {mountField} from '../render/tactics-view.js';
 const tileName={entry:'출현구',exit:'보호 목표',rock:'장식 지형',high:'고지',road:'길'};
 const dirName={north:'위',east:'오른쪽',south:'아래',west:'왼쪽'};
 const btn=(op,label,attrs='')=>`<button type="button" data-tac="${op}" ${attrs}>${label}</button>`;
 const option=(id,name,selected)=>`<option value="${id}" ${selected?'selected':''}>${name}</option>`;
-const art=(id,visit=false)=>{
+const art=id=>{
   const p=PIECES[id];
-  if(visit&&p.actor)return `<img class="tc-portrait" src="assets/illustrated/portraits/${id==='seohanbi'?id:p.actor}.webp" alt="">`;
-  return p.actor?`<span class="tc-face" style="background-image:url('assets/illustrated/actors/${p.actor}.webp')"></span>`:`<img class="tc-object" src="assets/illustrated/objects/${p.object}.webp" alt="">`;};
+  if(p.actor){
+    const name={neo:'neo',luna:'luna',seohanbi:'hanbi',yeoni:'yeoni'}[id];
+    return '<span class="tc-face" style="background-image:url(art/lantern/'+name+'.png);background-size:500% 500%;background-position:0 0"></span>';
+  }
+  return `<img class="tc-object" src="assets/illustrated/objects/${p.object}.webp" alt="">`;};
 export function mountDefense(root,{state,send,exit,expedition=false}){
   let map=state.activity.battle?.map||'cafe',level=state.activity.battle?.level||Math.min(20,(state.defenseProgress?.highest||0)+1);
   let practice=false,showLobby=!state.activity.battle,piece='neo',selection=null,unitId=null,dir='north',notice='',confirmLeave=false,options=false,train=false;
   let pausedForExit=false,lesson=false;
+  let hover=null;
   let lastPurchase=-Infinity;
   let last=0,lag=0,raf,dirty=true,lastKey='',audio,disposed=false,playhead=0,lastSound=0,preview;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const markup=`<section class="tc-room" aria-label="방어 의뢰판"><header class="tc-head"><div><small>연이의 아틀리에 · 방어 의뢰판</small><h2></h2></div><div class="tc-tools">${btn('options','설정')}${btn('exit','카페로')}</div></header><div class="tc-status" aria-label="전투 현황"></div><div class="tc-work"><div class="tc-front"><div class="tc-board"><canvas aria-label="전술 전장"></canvas><div class="tc-grid" aria-label="전장 타일"></div></div><div class="tc-legend">금빛 고지 · 황토색 길 · 붉은 출현구 · 푸른 보호 목표</div></div><section class="tc-panel" aria-label="전술 조작"></section></div><p class="tc-notice" role="status"></p></section>`;
+  const markup=`<section class="tc-room lantern" aria-label="방어 의뢰판"><header class="tc-head"><div><small>연이의 아틀리에 · 방어 의뢰판</small><h2></h2></div><div class="tc-tools">${btn('options','설정')}${btn('exit','카페로')}</div></header><div class="tc-status" aria-label="전투 현황"></div><div class="tc-work"><div class="tc-front"><div class="tc-board"><canvas aria-label="전술 전장"></canvas><div class="tc-grid" aria-label="전장 타일"></div></div><div class="tc-legend">금빛 고지 · 황토색 길 · 붉은 출현구 · 푸른 보호 목표</div></div><section class="tc-panel" aria-label="전술 조작"></section></div><p class="tc-notice" role="status"></p></section>`;
   root.innerHTML=markup;
   const q=s=>root.querySelector(s),panel=q('.tc-panel'),grid=q('.tc-grid'),status=q('.tc-status'),field=mountField(q('canvas'),expedition);
   function action(op,fields={}){
@@ -30,7 +34,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   }
   function previewFor(){
     if(!preview||preview.map!==map||preview.level!==level){
-      preview={map,level,turn:0,clock:0,units:[],shots:[],effects:[],schedule:scheduleFor(level,map),settings:{intensity:0},enemies:[]};
+      preview={chapter:invasion(state),map,level,turn:0,clock:0,units:[],shots:[],effects:[],schedule:scheduleFor(level,map),settings:{intensity:0},enemies:[]};
     }
     return preview;
   }
@@ -50,12 +54,12 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   }
   function focusKey(el){return el?.dataset.tac?el.dataset.tac+'|'+(el.dataset.id||el.dataset.dir||el.dataset.x+','+el.dataset.y):null;}
   function signature(b){
-    return JSON.stringify([showLobby,map,level,practice,piece,selection,unitId,dir,confirmLeave,options,train,notice,b?.phase,b?.paused,b?.speed,b?.dp,b?.wave,b?.nextSpawn,b?.gate,b?.metrics?.leaks,b?.units.map(u=>[u.uid,u.hp,Math.max(0,Math.ceil((u.skillAt-b.turn)/10)),u.auto]),Math.floor((b?.turn||0)/10)]);
+    return JSON.stringify([showLobby,map,level,practice,piece,selection,unitId,dir,confirmLeave,options,train,notice,b?.phase,b?.paused,b?.speed,b?.dp,b?.wave,b?.nextSpawn,b?.gate,b?.metrics?.leaks,b?.orderWave,b?.enemies.length,b?.summons.length,b?.units.map(u=>[u.uid,u.hp,Math.max(0,Math.ceil((u.skillAt-b.turn)/10)),u.auto]),Math.floor((b?.turn||0)/10)]);
   }
   function lobby(){
     const max=practice?20:Math.min(20,(state.defenseProgress?.highest||0)+1),list=previewFor().schedule;
-    const foes=[...new Set(list.map(s=>s.id))];
-    return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?expedition?expeditionLink():expeditionLink('title',true):''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><p>${MAPS[map].subtitle}</p><h4>예고된 적</h4><ul class="tc-foes">${foes.map(id=>`<li><strong>${ENEMIES[id].name}</strong><span>${ENEMIES[id].hint}</span></li>`).join('')}</ul><p class="tc-pay">승리 ${rewardBase(level)}G · 첫 클리어 +${firstBonus(level)}G<br><small>기지 잔여 HP에 따라 성적 보너스 최대 15%</small></p>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
+    const foes=[...new Set(list.map(s=>s.id))].map(id=>threat(invasion(state),id));
+    return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?expedition?expeditionLink():expeditionLink('title',true):''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><p>${MAPS[map].subtitle}</p><h4>예고된 적</h4><ul class="tc-foes">${foes.map(foe=>`<li><strong>${foe.name}</strong><span>${foe.hint}</span></li>`).join('')}</ul><p class="tc-pay">승리 ${rewardBase(level)}G · 첫 클리어 +${firstBonus(level)}G<br><small>기지 잔여 HP에 따라 성적 보너스 최대 15%</small></p>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
   }
   function settings(b){
     if(!b||showLobby)return '<p>전투를 준비하면 배속과 효과를 조절할 수 있어요.</p>'+btn('options','닫기');
@@ -92,33 +96,88 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     const r=b.receipt||{};
     return `<h3>${b.won?'방어 성공':'기지 방어 실패'}</h3><p>처치 ${b.metrics.kills} · 누출 ${b.metrics.leaks} · 남은 기지 HP ${b.gate}/6</p><p class="tc-pay">${r.gold||0}G<br><small>기본 ${r.base||0} · 첫 클리어 ${r.first||0} · 성적 ${r.merit||0}</small></p><p>${b.practice?'개발 전투실 기록':`개방한 최고 레벨 ${Math.min(20,(state.defenseProgress.highest||0)+1)}`}</p><div class="tc-row">${btn('retry','같은 의뢰 재도전','class="tc-primary"')}${btn('lobby','의뢰 선택')}${btn('exit','카페 복귀')}</div>`;
   }
+  const routeName=(map,lane)=>map==='garden'?(lane?'아래쪽':'위쪽'):(lane?'오른쪽':'왼쪽');
+  function incoming(b){
+    const remaining=b.schedule.slice(b.nextSpawn,b.nextSpawn+3);
+    const first=remaining[0];
+    if(!first)return '<div class="tc-scout">마지막 무리예요. 카페에 가장 가까운 적부터 막아 주세요.</div>';
+    const guide=threat(b.chapter,first.id);
+    return '<div class="tc-scout"><b>진입 예고</b><ol>'+remaining.map(s=>{
+      const foe=threat(b.chapter,s.id);
+      return '<li><small>'+routeName(b.map,s.lane)+' · '+Math.max(0,Math.ceil((s.at-b.turn)/10))+'초</small><strong>'+(s.elite?'정예 ': '')+foe.name+'</strong></li>';
+    }).join('')+'</ol><p>'+guide.hint+'</p></div>';
+  }
+  function orders(b){
+    if(b.phase!=='fighting')return '';
+    if(b.orderWave===b.wave)return '<div class="tc-orders">이번 지휘 · '+(b.order==='bell'?'시간 정지':'긴급 보급')+' 사용</div>';
+    return '<div class="tc-orders"><strong>무리당 한 번</strong>'+btn('freeze','종 울리기 · 2.5초',b.paused||!b.enemies.length?'disabled':'')+
+      btn('supply','보급 +5 DP',b.paused||b.dp>=CLOCK.maxDp?'disabled':'')+'</div>';
+  }
+  function rotation(b,u){
+    if(!isHero(u.id))return '';
+    return '<div class="tc-row tc-dir"><small>방향'+(b.phase==='ready'?'':' · 1 DP')+'</small>'+
+      Object.keys(DIRECTIONS).map(k=>btn('rotate',({north:'↑',east:'→',south:'↓',west:'←'})[k],
+        'data-dir="'+k+'" aria-label="'+dirName[k]+' 보기" aria-pressed="'+(u.dir===k)+'" '+(u.dir===k||b.paused?'disabled':''))).join('')+'</div>';
+  }
+  const legend=q('.tc-legend');
+  function point(e){
+    const cell=e?.target.closest('[data-tac=tile]');
+    const next=cell?{x:+cell.dataset.x,y:+cell.dataset.y}:null;
+    if(next?.x===hover?.x&&next?.y===hover?.y)return;
+    hover=next;draw(state.activity?.battle);
+  }
+  grid.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')point(e)});
+  grid.addEventListener('pointerleave',()=>point());
+  grid.addEventListener('focusin',point);
+  grid.addEventListener('focusout',()=>point());
+  function draw(b){
+    const model=showLobby||!b?previewFor():b;
+    const on=b&&!showLobby&&!options&&!train&&!confirmLeave&&b.phase!=='result';
+    const hit=on&&hover&&b.units.find(u=>u.x===hover.x&&u.y===hover.y);
+    const enemy=on&&hover&&b.enemies.find(e=>e.x===hover.x&&e.y===hover.y);
+    const u=hit||b?.units.find(u=>u.uid===unitId);
+    const id=u?.id||piece,ms=stats(id,b?.training?.[id]);
+    const check=on&&hover&&!u&&canDeploy(b,piece,hover.x,hover.y);
+    const target=u||hover||selection;
+    const marker=on&&target?{...target,range:ms.range,dir:u?.dir||dir,omni:!ms.actor,invalid:check&&!check.ok}:null;
+    field.draw(model,marker,on&&!b.paused&&b.phase==='fighting'?Math.min(.99,lag/100)*b.speed:0);
+    const next=b?.schedule[b.nextSpawn];
+    let info='금빛 단상에 동료를, 길 위에는 방책을 놓으세요.';
+    if(on){
+      info=dispatchLine(b.chapter,b.wave);
+      if(enemy)info=threat(b.chapter,enemy.id).name+' · HP '+enemy.hp+'　'+threat(b.chapter,enemy.id).hint;
+      else if(hit)info=ms.name+' · '+(ms.skill||ms.role)+' · 사거리 '+ms.range+' · 저지 '+ms.block;
+      else if(check)info=tileName[terrain(b.map,hover.x,hover.y)]+' · '+(check.ok?ms.name+' 배치 가능 · '+dirName[dir]+'으로 사거리 '+ms.range:'배치 불가 · '+check.reason);
+      else if(next&&next.wave>b.wave&&next.at-b.turn<45)info='곧 '+next.wave+'번째 무리　'+threat(b.chapter,next.id).hint;
+    }
+    if(legend.textContent!==info)legend.textContent=info;
+    grid.style.cursor=check&&!check.ok?'not-allowed':'';
+  }
   function controls(b){
     const u=b.units.find(u=>u.uid===unitId),id=u?.id||piece,p=stats(id,b.training[id]),cost=deployCost(b,id),v=selection;
     const cooldown=Math.max(0,Math.ceil(((b.returnAt[id]||0)-b.turn)/10));
     const cards=b.roster.map(k=>{
       const cd=Math.max(0,Math.ceil(((b.returnAt[k]||0)-b.turn)/10));
-      const placed=expedition&&isHero(k)&&b.units.some(actor=>actor.id===k);
+      const placed=isHero(k)&&b.units.some(actor=>actor.id===k);
       const need=deployCost(b,k)-b.dp;
       const badge=placed?'배치됨':cd?cd+'초':expedition&&need>0?need+' 부족':deployCost(b,k)+' DP';
-      return btn('piece',`${art(k,expedition)}<span>${PIECES[k].name}</span><small>${badge}</small>`,`class="tc-card" data-id="${k}" aria-pressed="${!u&&k===id}"`);
+      return btn('piece',`${art(k)}<span>${PIECES[k].name}</span><small>${badge}</small>`,`class="tc-card" data-id="${k}" aria-pressed="${!u&&k===id}"`);
     }).join('');
     const directions=Object.keys(DIRECTIONS).map(k=>btn('dir',dirName[k],`data-dir="${k}" aria-pressed="${dir===k}"`)).join('');
     const placeCheck=v&&canDeploy(b,id,v.x,v.y);
-    return `<div class="tc-row tc-run">${b.phase==='ready'?btn('launch','습격 시작','class="tc-primary"'):btn('pause',b.paused?'전투 재개':'일시정지')}${btn('speed',b.speed+'배속')}${b.phase==='ready'&&!b.practice&&!b.units.length?btn('train','영구 훈련'):''}${b.phase==='ready'&&b.paused?btn('pause','배치 재개'):''}</div><div class="tc-deck">${cards}</div><div class="tc-detail"><h3>${p.name} <small>${p.role}</small></h3><p>${p.tile==='road'?'지상':'고지'} · 사거리 ${p.range} · 저지 ${p.block} · ${u?u.hp+'/'+u.maxHp+' HP':cost+' DP'}</p><p>${p.passive}${p.skill?' · '+p.skill:''}</p>${u?`<div class="tc-row">${p.skill?btn('skill',u.skillAt>b.turn?'기술 '+Math.ceil((u.skillAt-b.turn)/10)+'초':p.skill,b.paused||b.phase!=='fighting'||u.skillAt>b.turn?'disabled':'')+btn('auto',u.auto?'기술 자동':'기술 수동'):''}${btn('retreat','퇴각 +'+Math.floor(u.paid*CLOCK.refund)+' DP',b.paused?'disabled':'')}</div>`:v?`<div class="tc-row tc-dir" aria-label="배치 방향">${directions}</div><div class="tc-row">${btn('confirm',placeCheck.ok?'배치 확정':placeCheck.reason,placeCheck.ok?'class="tc-primary"':'disabled')}${btn('cancel','취소')}</div>`:`<p class="tc-tip">${cooldown?'재배치까지 '+cooldown+'초':'전장에서 '+(p.tile==='high'?'금빛 고지':'길')+'를 선택하세요.'}</p>`}</div>`;
+    return `<div class="tc-row tc-run">${b.phase==='ready'?btn('launch','습격 시작','class="tc-primary"'):btn('pause',b.paused?'전투 재개':'일시정지')}${btn('speed',b.speed+'배속')}${b.phase==='ready'&&!b.practice&&!b.units.length?btn('train','영구 훈련'):''}${b.phase==='ready'&&b.paused?btn('pause','배치 재개'):''}</div><div class="tc-deck">${cards}</div>${orders(b)}<div class="tc-detail"><h3>${p.name} <small>${p.role}</small></h3><p>${p.tile==='road'?'지상':'고지'} · 사거리 ${p.range} · 저지 ${p.block} · ${u?u.hp+'/'+u.maxHp+' HP':cost+' DP'}</p><p>${p.passive}${p.skill?' · '+p.skill:''}</p>${u?`${rotation(b,u)}<div class="tc-row">${p.skill?btn('skill',u.skillAt>b.turn?'기술 '+Math.ceil((u.skillAt-b.turn)/10)+'초':p.skill,b.paused||b.phase!=='fighting'||u.skillAt>b.turn?'disabled':'')+btn('auto',u.auto?'기술 자동':'기술 수동'):''}${btn('retreat','퇴각 +'+Math.floor(u.paid*CLOCK.refund)+' DP',b.paused?'disabled':'')}</div>`:v?`<div class="tc-row tc-dir" aria-label="배치 방향">${directions}</div><div class="tc-row">${btn('confirm',placeCheck.ok?'배치 확정':placeCheck.reason,placeCheck.ok?'class="tc-primary"':'disabled')}${btn('cancel','취소')}</div>`:`<p class="tc-tip">${cooldown?'재배치까지 '+cooldown+'초':'전장에서 '+(p.tile==='high'?'금빛 고지':'길')+'를 선택하세요.'}</p>`}</div>${incoming(b)}`;
   }
   function render(){
     if(disposed)return;
     const b=state.activity?.battle,model=showLobby||!b?previewFor():b;
-    const selectedUnit=b?.units.find(u=>u.uid===unitId);
-    const selected=selectedUnit||selection, p=PIECES[selectedUnit?.id||piece],ms=stats(selectedUnit?.id||piece,b?.training?.[selectedUnit?.id||piece]);
-    field.draw(model,!showLobby&&selected?{...selected,range:ms.range,dir:selectedUnit?.dir||dir,omni:!p.actor}:null);
+    draw(b);
     const key=signature(b);if(!dirty&&key===lastKey)return;dirty=false;lastKey=key;
     const focus=focusKey(document.activeElement),scroll=panel.scrollTop;
     q('h2').textContent=MAPS[model.map].name;
     q('.tc-notice').textContent=notice;
     const current=b&&!showLobby;
-    const next=current?b.schedule[b.nextSpawn]:null,upcoming=next?(ENEMIES[next.id].name+' · '+(MAPS[b.map].routes.length===1?'대문':(next.lane===0?'첫째 길':'둘째 길'))):'마지막 방어';
-    status.innerHTML=current?`<b>HP ${b.gate}/6</b><span>웨이브 ${b.wave}/${b.schedule.at(-1).wave}</span><span>남은 적 ${b.schedule.length-b.nextSpawn+b.enemies.length+b.summons.length}</span><b>${b.dp} DP</b><small>${b.paused?'일시정지':next?'다음 '+upcoming:upcoming}</small>`:`<b>Lv. ${level}</b><span>${model.schedule.at(-1).wave} 웨이브</span><span>기본 ${rewardBase(level)}G</span>`;
+    const next=current?b.schedule[b.nextSpawn]:null,upcoming=next?(threat(b.chapter,next.id).name+' · '+(MAPS[b.map].routes.length===1?'대문':(routeName(b.map,next.lane)))):'마지막 방어';
+    status.innerHTML=current?`<b>HP ${b.gate}/6</b><span>웨이브 ${b.wave}/${b.schedule.at(-1).wave}</span><span>남은 적 ${b.schedule.length-b.nextSpawn+b.enemies.length+b.summons.length}</span><b>${b.dp} DP</b><small>${b.paused?'일시정지':next?Math.max(0,Math.ceil((next.at-b.turn)/10))+'초 뒤 '+upcoming:upcoming}</small>`:`<b>Lv. ${level}</b><span>${model.schedule.at(-1).wave} 웨이브</span><span>기본 ${rewardBase(level)}G</span>`;
     if(grid.dataset.map!==model.map||grid.dataset.active!==String(!!current)){
       grid.dataset.map=model.map;grid.dataset.active=String(!!current);
       grid.innerHTML=Array.from({length:42},(_,i)=>{const x=i%7,y=Math.floor(i/7),t=terrain(model.map,x,y);return btn('tile','',`data-x="${x}" data-y="${y}" aria-label="${x+1}열 ${y+1}행 ${tileName[t]}" ${!current||t==='rock'?'disabled':''}`);}).join('');
@@ -128,7 +187,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       if(!current&&!options&&!confirmLeave){
         if(lesson)panel.innerHTML=lessonCard();
         else panel.querySelector('.tc-selects').insertAdjacentHTML('beforebegin',
-          '<div class="tc-letter">루나　대문 쪽 좀 봐! 카페까지 오기 전에 막아 줘.'+btn('lesson','방어 방법')+'</div>');
+          '<div class="tc-letter">'+dispatchLine(invasion(state),1)+''+btn('lesson','방어 방법')+'</div>');
       }
       markTiles(current?b:null);
       status.classList.toggle('tc-crisis',!!current&&b.phase==='fighting'&&b.gate<=2);
@@ -149,6 +208,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   function click(e){
     const el=e.target.closest('[data-tac]');if(!el||!root.contains(el)||!el.matches('button'))return;
     const b=state.activity?.battle,u=b?.units.find(u=>u.uid===unitId),op=el.dataset.tac;
+    hover=null;
     if(!audio&&['launch','confirm','pause'].includes(op)){try{const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A();}catch{}}
     if(audio?.state==='suspended')audio.resume().catch(()=>{});
     notice='';
@@ -157,14 +217,14 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       case 'prepare':case 'retry':prepare();break;
       case 'lobby':showLobby=true;level=Math.min(20,(state.defenseProgress.highest||0)+1);break;
       case 'tile':{const x=+el.dataset.x,y=+el.dataset.y,hit=b?.units.find(v=>v.x===x&&v.y===y);unitId=hit?.uid||null;selection={x,y};
-        if(expedition&&!hit){const check=canDeploy(b,piece,x,y);notice=check.ok?'공격할 방향을 고른 뒤 배치를 확정하세요.':check.reason;}
+        if(!hit){const check=canDeploy(b,piece,x,y);notice=check.ok?'공격할 방향을 고른 뒤 배치를 확정하세요.':check.reason;}
         break;}
       case 'hero':case 'piece':piece=el.dataset.id;unitId=null;selection=null;
         if(expedition&&op==='piece'){
           const existing=isHero(piece)&&b.units.find(actor=>actor.id===piece);
           if(existing){unitId=existing.uid;selection={x:existing.x,y:existing.y};}
           else if(deployCost(b,piece)>b.dp)notice='배치 포인트가 '+(deployCost(b,piece)-b.dp)+' 더 필요해요.';
-          else notice=PIECES[piece].tile==='high'?'빗금이 있는 고지를 누르세요.':'빗금이 있는 길을 누르세요.';
+          else notice=PIECES[piece].tile==='high'?'금빛 단상를 누르세요.':'강조된 길을 누르세요.';
         }
         break;
       case 'dir':dir=el.dataset.dir;break;
@@ -178,6 +238,10 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       case 'retreat':if(u&&action('retreat',{uid:u.uid})){unitId=null;selection=null;}break;
       case 'skill':if(u)action('skill',{uid:u.uid});break;
       case 'auto':if(u)action('auto',{uid:u.uid,on:!u.auto});break;
+      case 'freeze':case 'supply':
+        if(action('order',{order:op==='freeze'?'bell':'supply'}))notice=op==='freeze'?'적의 발을 묶었어요. 보스는 1초 뒤 움직여요.':'배치 포인트를 보충했어요.';
+        break;
+      case 'rotate':if(u&&action('rotate',{uid:u.uid,dir:el.dataset.dir}))notice=dirName[u.dir]+'으로 전환했어요.';break;
       case 'launch':action('launch');break;
       case 'pause':action('pause',{on:!b.paused});break;
       case 'speed':action('speed',{speed:b.speed===1?2:1});break;
@@ -227,7 +291,8 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       sound(b);
     }else lag=0;
     last=t;
-    if(dirty||t-playhead>=100){render();playhead=t;}
+    if(!document.hidden&&(dirty||t-playhead>=(b?.phase==='fighting'&&!b.paused?100:250))){render();playhead=t;}
+    else if(!document.hidden&&b?.phase==='fighting'&&!b.paused&&b.settings.intensity&&!showLobby)draw(b);
     raf=requestAnimationFrame(loop);
   }
   root.addEventListener('click',click);root.addEventListener('change',change);

@@ -8,7 +8,7 @@ const policies={
   support:['barrier','yeoni','neo','lantern','luna','barrier'],
   skills:['neo','seohanbi','yeoni','luna','lantern','barrier']
 };
-export function simulate(seed,level,map,policy,practice=true,rank=0){
+export function simulate(seed,level,map,policy,practice=true,rank=0,directive='none'){
   const state=createGame({dev:practice,seed});
   state.activity={kind:'defense',id:'qa'};
   state.defenseProgress={highest:level-1,training:Object.fromEntries(['neo','seohanbi','yeoni','luna'].map(id=>[id,{rank,branch:id==='neo'?1:0}]))};
@@ -42,6 +42,10 @@ export function simulate(seed,level,map,policy,practice=true,rank=0){
   for(let i=0;i<3;i++)deploy();
   send('launch');
   while(b.phase==='fighting'&&b.turn<3600){
+    if(directive!=='none'&&b.orderWave!==b.wave){
+      const order=directive==='mixed'?(b.wave===1?'supply':'bell'):directive;
+      if(order==='supply'?b.dp<=CLOCK.maxDp-5:b.enemies.length>=3)send('order',{order});
+    }
     if(b.turn%10===0)deploy();
     if(policy==='skills'&&b.enemies.length>=2)for(const u of b.units)if(u.stats.skill&&b.turn>=u.skillAt)send('skill',{uid:u.uid});
     send('tick',{ms:CLOCK.step});

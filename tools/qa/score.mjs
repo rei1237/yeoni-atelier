@@ -74,6 +74,14 @@ try{
  }
  await p.locator('[data-score=music]').waitFor();
  await level('첫 입력',1500);
+ if(field){
+  await p.waitForFunction(()=>mix.scoreStatus().source==='destinycafe-05');
+  await volume('air',0);await p.waitForTimeout(350);
+  await p.evaluate(()=>{pcm.length=0});
+  await level('Moonlit Tea House · 전장 음악 단독',7500);
+  await wav('tea-house');
+  await p.evaluate(()=>{pcm.length=0});
+ }
  await p.screenshot({path:dir+'/score-settings.png',scale:'css'});
  await volume('music',0);await volume('air',0);
  await p.waitForTimeout(450);await level('음악·환경음 0',330,true);
@@ -83,7 +91,7 @@ try{
   await op('close');await op('unit:neo');
   for(const key of ['ArrowLeft','ArrowUp','ArrowUp','Enter'])await p.keyboard.press(key);
   await op('act:attack');
-  if(!await p.locator('[data-op=confirm]').count())await p.locator('[data-op^="choice:"]').filter({hasText:'D9'}).first().tap();
+  if(!await p.locator('[data-op=confirm]').count())await p.locator('[data-op^="choice:"]').first().tap();
   await op('confirm');
   await level('꽃등 마을 영냥이 첫 공격',1170);
   await p.waitForFunction(()=>!document.querySelector('[data-op=skip]'));
