@@ -27,6 +27,8 @@ async function check(width,height){
   });
   const state=await p.evaluate(()=>{
    const lab=document.querySelector('#lab');
+   const art=lab.querySelector('.night-plate img');
+   if(art.naturalWidth!==828||art.naturalHeight!==462||lab.querySelectorAll('.night-cast img').length!==1)throw Error('창가 원화와 잔 중복 확인');
    return [lab.scrollWidth,lab.scrollHeight,...[...document.querySelectorAll('.title-actions :is(button,a)')].map(b=>b.getBoundingClientRect().height)];
   });
   assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/enemies/'))),false);
@@ -34,12 +36,17 @@ async function check(width,height){
   assert.ok(state.slice(2).every(h=>h>=44));
   const cue=async t=>p.evaluate(t=>{
    for(const a of document.getAnimations()){a.pause();a.currentTime=t}
-   return getComputedStyle(document.querySelector('.pig i')).backgroundPositionX;
+   return getComputedStyle(document.querySelector('.pig-lids')).opacity;
   },t);
   const start=await cue(900);await shot(p,width+'-title');
   assert.notEqual(await cue(5000),start);
   if([390,1366].includes(width))await shot(p,width+'-smile');
-  await tap('settings');await p.locator('[data-setting=reduce]').check();await tap('close');
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.op),'new');
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.op),'log');
+  await p.keyboard.press('ArrowRight');await p.keyboard.press('Enter');
+  await p.locator('[data-setting=reduce]').check();await tap('close');
   assert.equal(await p.locator('.night-cast').evaluate(el=>el.getAnimations({subtree:true}).length),0);
   await tap('map');await tap('title');
   assert.equal(await p.locator('.drift').evaluate(el=>el.getAnimations({subtree:true}).length),0);

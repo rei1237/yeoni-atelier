@@ -42,7 +42,7 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false,b
    cv.classList.toggle('show',shown);cv.classList.toggle('speaking',shown&&speaking);
    if(!shown)continue;
    const [key,expression='normal']=slot.split(':');if(cv.dataset.character!==key){cv.dataset.character=key;delete cv.dataset.face;}
-   cv.classList.toggle('shadow',expression==='shadow');box.dataset.speakerSlot='c';
+   cv.classList.toggle('shadow',expression==='shadow');if(speaking)box.dataset.speakerSlot=paired?k:'c';
    if(!book?.portrait(cv,key,expression,now,typing&&speaking))paintTalkingPortrait(cv,{key,expression,now,talking:typing&&speaking,reduced:still(),pauseUntil});
   }
   const choiceSpeaker=speaker||Object.values(slots).find(Boolean)?.split(':')[0].split('@')[0];

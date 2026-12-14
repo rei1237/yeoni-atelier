@@ -57,3 +57,52 @@ body.expedition-visit #novel.postcard .nv-portraits{overflow:visible}
 body.expedition-visit #novel.postcard .nv-tools button{line-height:1.2}
 body.expedition-visit #boot-screen{background:#13233b;color:#fff2cf}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s}}
+/* 창가의 편지. 읽는 자리는 아래에, 재생 조작은 위에 둔다. */
+:is(#novel.postcard,body.expedition-visit #novel) .nv-box{
+ font-family:var(--display);background:linear-gradient(110deg,#f7e6c8,#fffaf0 42%,#fbefda);
+ border:1px solid #c69353;border-radius:9px;box-shadow:0 0 0 2px #3e241c90,inset 0 0 0 3px #fff6dc,inset 0 0 0 4px #c59658,0 8px 24px #0a081a52;
+ color:#302339;backdrop-filter:none;cursor:pointer
+}
+:is(#novel.postcard,body.expedition-visit #novel) .nv-box::before{inset:8px;border:1px solid #d7b4777a;border-radius:3px}
+:is(#novel.postcard,body.expedition-visit #novel) .nv-box .nv-name{
+ font:700 clamp(16px,1.65vw,23px)/1.5 var(--display);background:#14243b;border:1px solid #d5a96d;color:#fff0cf;
+ padding:5px 20px;box-shadow:0 0 0 2px #2f2532,0 4px 10px #3e172329;border-radius:7px;top:-17px;left:16px;right:auto;transform:none;letter-spacing:.06em
+}
+:is(#novel.postcard,body.expedition-visit #novel) .nv-box .nv-name::before{content:"";display:inline-block;width:1.05em;height:1.05em;margin-right:.6em;background:#f4ca7e;vertical-align:-.13em;clip-path:polygon(50% 95%,15% 86%,0 55%,23% 60%,9% 24%,37% 43%,50% 5%,64% 43%,91% 24%,78% 60%,100% 55%,85% 86%)}
+:is(#novel.postcard,body.expedition-visit #novel) .nv-box[data-speaker-slot=r] .nv-name{left:auto;right:18px}
+:is(#novel.postcard,body.expedition-visit #novel) .nv-box .nv-text{font:600 clamp(16px,1.63vw,23px)/1.62 var(--display);word-break:keep-all;overflow-wrap:anywhere;color:#242136}
+#novel.postcard .nv-next{font-size:0;bottom:12px}
+#novel.postcard .nv-next::after{content:"❧";font:22px/1 Georgia,serif;color:#923f55}
+#novel.postcard .nv-box{width:min(94vw,1080px);bottom:max(3.4dvh,env(safe-area-inset-bottom));padding:30px 30px 24px;min-height:clamp(105px,14dvh,155px)}
+#novel.postcard .nv-tools{
+ top:max(12px,env(safe-area-inset-top));bottom:auto;left:auto;right:max(3vw,env(safe-area-inset-right));width:auto;transform:none;gap:6px;align-items:center;z-index:5
+}
+#novel.postcard .nv-tools button{padding:0 15px;background:#122039d9;color:#fff0d7;border:1px solid #ebc888b0;box-shadow:inset 0 0 0 2px #0e1b32b8;border-radius:6px;font:600 15px/1.2 var(--body)}
+#novel.postcard .nv-tools button.on{background:#81384b}
+#novel.postcard .nv-tools button:active{translate:0 2px}
+#novel.postcard .nv-tools button:focus-visible,#novel.postcard .nv-box:focus-visible{outline:2px solid #ffe89d;outline-offset:2px}
+#novel.postcard .chapter-name{top:max(13px,env(safe-area-inset-top));left:2%;transform:none;font:700 clamp(14px,1.44vw,20px) var(--display);padding:10px 24px}
+#novel.postcard :is(.nv-portraits,.folio){inset:60px 0 calc(var(--nv-box-height,117px) + max(3.4dvh,env(safe-area-inset-bottom)));width:min(100%,1070px)}
+#novel.postcard .nv-pt:is(.l,.r){height:96%;width:54%;bottom:-5%;filter:drop-shadow(0 4px 12px #1c081638)}
+#novel.postcard .nv-pt.dim{filter:brightness(.84) saturate(.91)}
+#novel.postcard .nv-bg::after{background:linear-gradient(#090b2585,transparent 30%,transparent 70%,#10122cbb)}
+@media(max-width:790px){
+ #novel.postcard .nv-tools{width:94%;left:3%;right:auto;gap:4px}
+ #novel.postcard .nv-tools button{padding:0 3px;font-size:clamp(13px,3.5vw,15px)}
+ #novel.postcard .chapter-name{top:calc(max(12px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%);font-size:14px}
+ #novel.postcard .nv-box{padding:30px 21px 24px;bottom:max(16px,env(safe-area-inset-bottom))}
+ #novel.postcard :is(.nv-portraits,.folio){bottom:calc(var(--nv-box-height,118px) + max(16px,env(safe-area-inset-bottom)))}
+ #novel.postcard .nv-pt:is(.l,.r){width:58%}
+ #novel.postcard .nv-pt.l{left:-5%}
+ #novel.postcard .nv-pt.r{right:-5%}
+}
+@media(max-height:505px) and (orientation:landscape){
+ #novel.postcard .nv-box{min-height:74px;padding:22px 23px 15px}
+ #novel.postcard .nv-pt:is(.l,.r){width:46%;bottom:-7%}
+ #novel.postcard .nv-pt.l{left:3%}
+ #novel.postcard .nv-pt.r{right:3%}
+ #novel.postcard .nv-tools{width:auto;right:2%;left:auto;top:4px}
+ #novel.postcard .nv-tools button{padding:0 9px;min-width:44px;font-size:13px}
+ #novel.postcard .chapter-name{top:6px;left:0;transform:none;font-size:13px}
+}
+@media(max-height:505px) and (max-width:590px){#novel.postcard .chapter-name{display:none}}

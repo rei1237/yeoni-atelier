@@ -55,8 +55,9 @@ async function test([width,height]){
 async function delayed(){
  const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true});
  await p.route('**/yeoni_letter.webp',r=>r.abort());
+ await p.route('**/window.webp',r=>r.abort());
  await p.route('**/river_night.webp',async r=>{await new Promise(resolve=>setTimeout(resolve,800));await r.continue()});
- await p.goto(title);await p.locator('.old-portrait .pig i').waitFor();
+ await p.goto(title);await p.locator('.old-portrait .lost-window .pig i').waitFor();
  await p.locator('[data-op=new]').focus();await p.keyboard.press('Enter');await p.locator('.postcard').waitFor();
  await p.keyboard.press('Enter');await p.keyboard.press('Enter');
  await p.locator('.chapter-name').filter({hasText:'2 /'}).waitFor();

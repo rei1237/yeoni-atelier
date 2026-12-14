@@ -133,3 +133,18 @@ body.expedition-visit[data-cafe-focus=true] #app #stage #view{background:linear-
  #app #panel .house-desk .cafe-opening .cafe-open{min-height:44px;font-size:15px}
  #app #panel .house-desk .visit-order img{width:35px}
 }
+/* 카페로 바로 들어온 새 손님도 같은 창가에서 문을 연다. */
+body.expedition-visit .threshold{display:grid;grid-template-columns:54% 46%;position:fixed;inset:0;align-items:center;background:#081222;color:#ffedcc;font-family:var(--display);isolation:isolate;overflow-y:auto;pointer-events:auto}
+.threshold::before{content:"";position:absolute;inset:0 34% 0 0;background:url(../../assets/illustrated/expedition/window.webp) center/cover;mask-image:linear-gradient(90deg,black 65%,transparent);z-index:-1}
+.threshold .invitation{grid-column:2;justify-self:center;text-align:center;width:min(92%,520px);padding:12px 0}
+.threshold .invitation h1{font:700 clamp(20px,4.6vw,62px)/1.25 var(--display);letter-spacing:-.06em;color:#fff0cf;margin:0 0 7px}
+.threshold .invitation p{font:600 clamp(14px,1.65vw,21px)/1.7 var(--body);color:#ebca9b;margin:.45em 0}
+.threshold .invitation button,.threshold .invitation a{margin:6px auto;display:flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;min-height:46px;padding:5px 14px;font:700 clamp(16px,1.6vw,22px) var(--display);background:none;border:0;box-shadow:none}
+.threshold .invitation .admit{width:90%;margin-top:20px;background:linear-gradient(90deg,transparent,#85364e,transparent);border-block:1px solid #e9ba825e}
+.threshold .invitation button:focus-visible,.threshold .invitation a:focus-visible{outline:2px solid #ebca9b}
+@media(max-aspect-ratio:11/10){
+ body.expedition-visit .threshold{display:flex;align-items:end;justify-content:center;padding-bottom:max(2dvh,env(safe-area-inset-bottom))}
+ .threshold::before{inset:0 0 20%;mask-image:linear-gradient(black 50%,transparent)}
+ .threshold .invitation h1{font-size:min(9.8vw,6.5dvh)}
+ .threshold .invitation{background:linear-gradient(transparent,#081222e0 17%,#081222);padding-top:1em}
+}

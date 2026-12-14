@@ -69,16 +69,16 @@ const modal=()=>root.querySelector('dialog');
 function pop(title,body,tip){
  if(tip)body=guideCard(tip)+body;
  const scenic=['camp','forge','lookout'].includes(tip);
- if(root.className!=='title')scoreScene(tip==='camp'?'camp':'journey');
+ if(!root.classList.contains('title'))scoreScene(tip==='camp'?'camp':'journey');
  const m=modal();
  m.dataset.tip=tip||'';
  const leaf='<h2>'+title+'</h2>'+body+'<footer>'+button('close','닫기')+'</footer>';
  m.innerHTML=scenic?'<div class="rest-view" aria-hidden="true"></div><div class="rest-leaf">'+leaf+'</div>':leaf;
- m.onclose=()=>{if(root.className!=='title'&&document.getElementById('novel').hidden)scoreScene('journey')};
+ m.onclose=()=>{if(!root.classList.contains('title')&&document.getElementById('novel').hidden)scoreScene('journey')};
  if(!m.open)m.showModal();m.scrollTop=0;
 }
 const head=(op,label,title,extra='')=>'<header>'+button(op,'‹ '+label)+'<h1>'+title+'</h1>'+extra+'</header>';
-// 대화용 투명 4칸 시트로 눈 깜빡임과 표정을 연출한다.
+// 달과 연꽃을 잇는 금선은 작은 화면에서도 선명하게 그린다.
 const seal=`<svg class="moon-seal" viewBox="0 0 240 86" fill="none" stroke="currentColor" aria-hidden="true">
  <path d="M1 54Q65 54 90 68M239 54Q175 54 150 68M50 51Q77 52 98 69M190 51Q163 52 142 69"/>
  <circle cx="120" cy="44" r="37" stroke-dasharray="1 4"/>
@@ -370,6 +370,20 @@ document.addEventListener('keydown',e=>{
  if(locked||e.defaultPrevented||modal().open||!document.getElementById('novel').hidden||e.altKey||e.ctrlKey)return;
  const cls=root.classList[0];
  if(e.key==='Escape'){if(cls==='preparation')map();else if(cls==='journey')title();return}
+ if(cls==='title'){
+  const items=[...root.querySelectorAll('.title-actions :is(button:enabled,a)')];
+  const i=items.indexOf(document.activeElement);
+  if(e.key==='Enter'||e.key===' '){
+   if(i<0||e.repeat){e.preventDefault();if(!e.repeat)items[0]?.click()}
+   return;
+  }
+  const step={ArrowLeft:-1,ArrowUp:-1,w:-1,a:-1,ArrowRight:1,ArrowDown:1,d:1,s:1}[e.key];
+  if(step){
+   e.preventDefault();
+   items[i<0?0:(i+step+items.length)%items.length]?.focus({preventScroll:true});cue('paper');
+  }
+  return;
+ }
  if(cls!=='journey')return;
  const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1,a:-1,d:1,w:-1,s:1}[e.key];
  if(!d)return;
