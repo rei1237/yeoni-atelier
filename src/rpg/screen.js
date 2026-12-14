@@ -12,6 +12,8 @@ import {save,current,key,pref,sync,data} from './save4.js';
 import {fields,difficulties} from './fields.js';
 import {gestures} from './gestures.js';
 import {lesson} from './tutor.js';
+import {curtainCall} from './duel.js';
+import {openCompanions} from './companions.js';
 import {cue,battleCue,scoreScene,scoreControls} from './score.js';
 const battleStyle=document.createElement('link');
 battleStyle.rel='stylesheet';battleStyle.href=new URL('./battle04.css',import.meta.url);
@@ -114,12 +116,13 @@ function duel(a,pv,after){
   wing(target,right.hp,'적 차례　'+(!right.hp?'격파':threat?'공격':intent?.route.at(-1)||'제자리'),planned);
  const details=[ground(actor),bonus?'인연 '+bonus+' (공격 +'+(bonus>=5?2:1)+(bonus>=2?' 방어 +'+(bonus>=4?2:1):'')+(bonus>=3?' 필살 +3%p':'')+')':'',status(actor),'상대 '+ground(target),status(right),
   target.bound&&a.action==='attack'&&!s.linkUsed&&vacant(pv.state,pv.p).length?'연계 이동 가능':''].filter(Boolean);
+ $('wings').insertAdjacentHTML('beforeend','<div class="forecast-medallion">피해<b>'+a.chance.amount[0]+'</b></div>');
  $('wings').insertAdjacentHTML('beforeend','<div id="factors">'+details.join(' · ')+'</div>');
  $('wings').style.setProperty('--facts',$('factors').offsetHeight+'px');
  if(ui.framed!==a){
   ui.framed=a;
   const [x,y]=center(pv.p),[tx,ty]=center(pos(target));
-  cam.x=(x+tx)/2;cam.y=(y+ty)/2+(innerHeight>innerWidth?canvas.clientHeight/cam.size*16:0);
+  cam.x=(x+tx)/2;cam.y=(y+ty)/2+(innerHeight>innerWidth?canvas.clientHeight/cam.size*16:innerHeight<=540?canvas.clientHeight/cam.size*17:0);
  }
  return '<div class="numbers"><span>일반 피해<b>'+a.chance.amount[0]+'</b></span><span>'+ultimate(actor,a.action)+'<b>'+(a.chance.F?a.chance.amount[1]:'휴식')+'</b></span><span>받을 피해<b>'+loss+'</b></span></div>';
 }
@@ -201,7 +204,7 @@ function render(){
  lab.classList.toggle('dueling',!!$('wings').innerHTML);
  if(!$('wings').innerHTML&&(u||ui.inspect)&&innerWidth>=1060&&innerHeight>560){
   const w=u||s.units[ui.inspect];
-  $('wings').innerHTML=wing(w,w.hp,w.enemy?'적군':skillName(w),w.enemy?'공격 '+w.atk+' · 방어 '+w.def:w.finisher);
+  $('wings').innerHTML=wing(w,w.hp,w.enemy?'적군':skillName(w)+' · Lv. '+w.level,w.enemy?'공격 '+w.atk+' · 방어 '+w.def:w.finisher);
  }
 
  draw(canvas,s,ui);
@@ -292,6 +295,7 @@ function result(){
  '<p class="prize">'+(won?reward:'이번 전투의 성장은 저장되지 않아요.')+'</p>',
  (canRewind(s)?btn('rewind','되감기 '+(5-s.rewinds)):'')+btn('retry','재도전')+
  '<a href="'+world+'">원정 지도</a>'+(won?'<a class="primary" href="./?dev=1&visit=home&story=return">카페로 귀환하기</a>':''));
+ curtainCall(modal,s,group);
 }
 function panel(op){
  const close=btn('close','닫기');
@@ -302,11 +306,8 @@ function panel(op){
  '<p>칸을 길게 누르면 상세 정보를 볼 수 있어요. 방향키나 WASD로 이동해 Enter나 Space로 선택하세요. Tab은 행동 선택, Esc는 취소예요.</p>',close+(s.result?'':btn('teach','영냥이와 연습하기','accent')));
  if(op==='forecast')pop('<h2>이번 적 차례</h2><p>조준한 칸은 바뀌지 않아요. 빈칸의 숫자는 방어 적용 전 공격력이에요.</p>'+
  s.intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+i.reason+'</b><br>'+[pos(s.units[i.id]),...i.route].join(' → ')+' · '+(i.hits.map(h=>h.p+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''),close);
- if(op==='stats'){
-  const u=s.units[ui.id];
-  pop('<h2>'+u.name+' · '+u.finisher+'</h2><p>공격 '+u.atk+' · 방어 '+u.def+' · 사거리 '+u.range+'<br>기량 '+u.skill+' · 속도 '+u.speed+' · 행운 '+u.luck+'</p><p>Lv.3 '+passive[u.id]+'</p><p>필살 후 다음 한 라운드는 쉬어요. '+(u.rest>=s.round?'지금은 휴식 중이에요.':'미발동 누적 '+u.miss+'회')+'</p>',close);
- }
- if(op==='menu')pop('<h2>전장 메뉴</h2>'+btn('intro','대화 다시 보기')+
+ if(op==='stats')openCompanions(modal,{state:s,ids:group,selected:ui.id||group[0],battle:true,reduce:pref.reduce});
+ if(op==='menu')pop('<h2>전장 메뉴</h2>'+btn('intro','대화 다시 보기')+btn('stats','동료 상세')+
  Object.entries({coords:'좌표 표시',fast:'빠르게 보기',reduce:'연출 생략',stillCamera:'화면 흔들림 줄이기'}).map(([k,label])=>'<label><input type="checkbox" data-pref="'+k+'" '+((k==='stillCamera'?quiet:pref[k])?'checked':'')+'>'+label+'</label>').join('')+scoreControls()+
  '<h3>전투 기록</h3>'+s.history.slice().reverse().map(h=>'<article><b>'+h.round+'라운드</b><br>'+h.events.map(report).filter(Boolean).join('<br>')+'</article>').join(''),
  close+btn('guide','전술 안내')+(s.result?btn('new','새 시드 전투'):btn('quit','전투 포기')));
@@ -341,7 +342,7 @@ async function send(cmd){
  }finally{
   for(const b of pausedControls)b.disabled=false;
   scoreScene(mode,s.result);
-  busy=false;$('flash').innerHTML='';render();
+  busy=false;$('flash').innerHTML='';delete $('flash').dataset.scene;render();
   if(s.result)result();
   else if(cmd.type==='retry'){home();render();canvas.focus({preventScroll:true})}
   else if(s.pendingLink||ui.cursor)canvas.focus({preventScroll:true});

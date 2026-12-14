@@ -1,4 +1,6 @@
 @import url('title.css');
+@import url('companions.css');
+@import url('sortie.css');
 .journey{display:grid;grid-template-columns:1fr clamp(294px,26vw,440px);grid-template-rows:auto auto 1fr;background:#354953}
 .journey header{grid-column:span 2}
 .journey nav,.preparation nav{display:flex;justify-content:center;background:var(--paper);box-shadow:var(--edge);z-index:3}
@@ -108,3 +110,13 @@
 .new-yeoni{display:block;background:url(../../assets/illustrated/expedition/yeoni_letter.webp) 0 0/400% 100% no-repeat;aspect-ratio:5/6;align-self:center}
 .new-yeoni.leader{height:min(42vh,25vw);max-width:100%;min-height:0}
 .vanguard .new-yeoni{height:88px}
+#lab:is(.journey,.preparation)>header [data-op=members]{color:#ffdb94;border:1px solid #d8ac6f77;background:#294360}
+@media(max-width:560px){
+ #lab:is(.journey,.preparation)>header{gap:1px;flex-wrap:nowrap;padding-inline:4px}
+ #lab:is(.journey,.preparation)>header button{font-size:14px;white-space:nowrap;padding-inline:3px;min-width:44px}
+ #lab:is(.journey,.preparation)>header h1{white-space:nowrap;font-size:16px}
+}
+@media(max-width:355px){
+ #lab:is(.journey,.preparation)>header button:first-child{font-size:0}
+ #lab:is(.journey,.preparation)>header button:first-child:before{content:'‹';font-size:25px}
+}

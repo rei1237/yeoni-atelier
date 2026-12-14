@@ -61,10 +61,24 @@ export function drawRegion(canvas,zone,points){
  }
  ctx.restore();
  for(let i=0;i<42000;i++)circle(random()*1000,random()*660,random()*1.4,i%2?'#382d3115':'#fffede25');
+ // 일러스트가 늦게 도착하거나 실패해도 양피지 지도로 이동할 수 있다.
+ const paper=new Image();
+ paper.onload=()=>{
+  if(!canvas.isConnected)return;
+  ctx.drawImage(paper,0,0,1000,660);
+  if(zone>1){ctx.fillStyle=zone===2?'#203c5159':'#281230aa';ctx.fillRect(0,0,1000,660)}
+  route(ctx,points);
+ };
+ paper.src='assets/illustrated/guides/'+(['world-v2','tutorial-branches','tutorial-branches','world-v2'][zone])+'.webp';
+ route(ctx,points);
+}
+function route(ctx,points){
  ctx.lineCap='round';
  for(let i=0;i<3;i++){
   const [x,y]=points[i],[u,v]=points[i+1];
   const road='M'+x*10+' '+y*6.6+' Q'+(x+u)*5+' '+((y+v)*3.3-49)+' '+u*10+' '+v*6.6;
-  line(road,'#775437aa',7);line(road,'#fff1b7',4);ctx.setLineDash([2,8]);line(road,'#90654b',2);ctx.setLineDash([]);
+  const path=new Path2D(road);
+  ctx.strokeStyle='#352326aa';ctx.lineWidth=7;ctx.stroke(path);
+  ctx.setLineDash([2,8]);ctx.strokeStyle='#ffdd94';ctx.lineWidth=4;ctx.stroke(path);ctx.setLineDash([]);
  }
 }
