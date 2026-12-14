@@ -15,6 +15,7 @@ import {save,current,key,pref,sync,data} from './save4.js';
 import {nextBattle,routeNo} from './road.js';
 import {fields,difficulties} from './fields.js';
 import {gestures} from './gestures.js';
+import {terrainNames as tileName,terrainLesson,terrainEffects,explain,extraRange} from './terrain-guide.js';
 import {lesson} from './tutor.js';
 import {curtainCall} from './duel.js';
 import {openCompanions} from './companions.js';
@@ -44,13 +45,34 @@ function stopLesson(){
  coaching=false;
  try{localStorage.setItem(lessonKey,'off')}catch{}
 }
+const terrainKey=key+'.terrain-guide';
+let read=[],muted=false;
+try{
+ const stored=JSON.parse(localStorage.getItem(terrainKey));
+ if(Array.isArray(stored?.read))read=stored.read;
+ muted=stored?.muted===true;
+}catch{}
+function remember(){
+ try{localStorage.setItem(terrainKey,JSON.stringify({read,muted}))}catch{}
+}
 function coach(){
- const guide=coaching&&lesson(s,ui);
- $('coach').hidden=!guide;
+ const basic=coaching&&lesson(s,ui);
+ ui.seenAtSelection??=read.slice();
+ const ground=!muted&&(!basic||ui.preview&&!ui.action&&!ui.skills)&&terrainLesson(s,ui,ui.seenAtSelection);
+ const guide=ground||basic;
+ const box=$('coach'),button=box.querySelector('button');
+ box.hidden=!guide;
  ui.beacon=guide?.p;
+ const p=ui.preview?.p||ui.stops?.[ui.hover||ui.cursor]?.p;
+ ui.extra=(!ui.preview||ui.range)?extraRange(s,s.units[ui.id],p):null;
  if(!guide)return;
- $('coach').dataset.step=guide.step;
- $('coach').querySelector('span').innerHTML='<b>영냥이</b> '+guide.line;
+ box.dataset.step=basic?.step||'terrain';
+ button.dataset.op=ground?'terrainOff':'dismiss';
+ button.setAttribute('aria-label',ground?'지형 안내 건너뛰기':'첫 전투 안내 건너뛰기');
+ button.textContent=ground?'건너뛰기':'안내 끄기';
+ const line=ground?'<b>'+ground.p+' '+tileName[ground.kind]+'</b> '+ground.line:'<b>영냥이</b> '+guide.line;
+ if(box.querySelector('span').innerHTML!==line)box.querySelector('span').innerHTML=line;
+ if(ground&&!read.includes(ground.kind)){read.push(ground.kind);remember()}
  if(guide.op)lab.querySelector('[data-op="'+guide.op+'"]')?.classList.add('next-step');
 }
 scoreScene(mode,s.result);
@@ -70,7 +92,6 @@ function pop(html,buttons){
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;
 }
-const tileName={'.':'평지',h:'고지 · 원거리 사거리 +1',r:'덤불 · 원거리 피해 −2',f:'수풀 · 원거리 회피',w:'늪 · 이동 비용 3 · 피해 +1',m:'회복진 · 다음 턴 HP +3',v:'덩굴길',x:'끊긴 다리',b:'돌다리','~':'강',g:'수문','#':'울타리'};
 const help={bridge:'중앙을 열면 끝까지 건널 수 있어요.',bind:'이동 봉쇄 · 동료가 공격하면 한 칸 연계',cut:'적의 예고를 끊고 공격해요.',pull:'루나 쪽으로 한 칸 당겨요.',wait:'다음 차례까지 방어 +2',pass:'열쇠를 넘겨요. 행동 횟수는 그대로예요.',return:'열쇠를 들고 돌아와요.'};
 function forecast(st,p,u){
  const risk=st.intents.filter(i=>i.hits.some(h=>h.p===p));
@@ -180,7 +201,8 @@ function render(){
   opts=cancel+btn('forecast','전체 예고');
  }else if(!u){
   const last=s.history.at(-1)?.events.at(-1);
-  hint=ui.note||(last?.kind==='talk'||last?.kind==='rewind'?report(last):'<b>동료를 선택하세요</b><br>붉은 사선은 적의 공격 범위예요.');
+  const effect=terrainEffects(s,s.history.at(-1)?.events||[]).map(row=>row.join(' ')).join(' · ');
+  hint=ui.note||effect||(last?.kind==='talk'||last?.kind==='rewind'?report(last):'<b>동료를 선택하세요</b><br>붉은 사선은 적의 공격 범위예요.');
   opts=btn('guide','안내','plain')+(!s.commandLog.length||s.packed?btn('meal',s.ate?'사용함':s.packed?'먹기':'도시락',s.packed?'accent':'',s.ate):'')+btn('forecast','위험 보기')+btn('end','턴 종료','primary');
  }else if(u.acted){
   hint=u.name+' · 행동 완료 · Lv.'+u.level+' · EXP '+u.xp+'<br>'+u.finisher+' · '+forecast(s,pos(u),u);
@@ -327,8 +349,16 @@ function panel(op){
  if(op==='meal')mealPanel(close);
  if(op==='result')result();
  if(op==='rewind'&&canRewind(s))pop('<h2>영냥이의 달빛 되감기</h2><p>직전 결정을 취소하고 그 뒤에 일어난 일도 되돌려요. 남은 횟수 '+(5-s.rewinds)+'/5</p>',close+btn('do:rewind','되감기','primary'));
+ if(op==='terrain'){
+  const rows=s.history.flatMap(h=>terrainEffects(s,h.events));
+  const list=Object.keys(s.board).filter(p=>explain(s,p)).filter((p,i,a)=>a.findIndex(q=>tile(s,q)===tile(s,p)&& (p===s.objective.ground)===(q===s.objective.ground))===i);
+  pop('<h2>지형 수첩</h2><p>길게 누르거나 방향키로 가리킨 뒤 I를 눌러라. 목표는 적 전멸이다.</p>'+
+   list.map(p=>'<p><b>'+p+' '+(s.objective.ground===p?'열쇠':tileName[tile(s,p)])+'</b> · '+explain(s,p)+'</p>').join('')+
+   '<h3>본 안내</h3><p>'+(read.map(k=>tileName[k]).filter(Boolean).join(' · ')||'아직 없음')+'</p><h3>이번 전투의 회복·회피·개통</h3><p>'+(rows.map(row=>row.join(' ')).join('<br>')||'아직 없음')+'</p>',
+   close+btn('terrainOn','지형 안내 다시 보기','accent')+btn('terrainOff','건너뛰기'));
+ }
  if(op==='guide')pop('<h2>전술 안내</h2><p>적을 모두 물리치세요. 턴 제한은 없어요. 연화 나루의 열쇠는 수문을 여는 데 써요. 돌다리와 덩굴길도 이용할 수 있어요.</p><p>청록색 발자국은 이동할 칸, 금빛 점선은 도착 후의 사거리예요. 적을 누르면 이동 경로와 붉은 사선으로 표시한 공격 칸이 보여요. 공격 전 HP는 필살이 터지지 않았을 때의 예상치예요. 달빛 되감기는 전투마다 5회 쓸 수 있어요.</p><p>드래그로 이동하고 휠이나 두 손가락으로 확대하세요. 축소도를 누르면 해당 위치로 이동해요.</p>'+
- '<p>칸을 길게 누르면 상세 정보를 볼 수 있어요. 방향키나 WASD로 이동해 Enter나 Space로 선택하세요. Tab은 행동 선택, Esc는 취소예요.</p>',close+(s.result?'':btn('teach','영냥이와 연습하기','accent')));
+ '<p>칸을 길게 누르면 상세 정보를 볼 수 있어요. 방향키나 WASD로 이동해 Enter나 Space로 선택하세요. Tab은 행동 선택, Esc는 취소예요.</p>',close+btn('terrain','지형 수첩')+(s.result?'':btn('teach','영냥이와 연습하기','accent')));
  if(op==='forecast')pop('<h2>이번 적 차례</h2><p>조준한 칸은 바뀌지 않아요. 빈칸의 숫자는 방어 적용 전 공격력이에요.</p>'+
  s.intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+i.reason+'</b><br>'+[pos(s.units[i.id]),...i.route].join(' → ')+' · '+(i.hits.map(h=>h.p+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''),close);
  if(op==='stats')openCompanions(modal,{state:s,ids:group,selected:ui.id||group[0],battle:true,reduce:pref.reduce});
@@ -382,6 +412,10 @@ function handle(op){
   const folded=lab.querySelector('.lens').classList.toggle('folded');
   $('lensToggle').setAttribute('aria-expanded',String(!folded));return;
  }
+ if(k==='terrainOn'||k==='terrainOff'){
+  muted=k==='terrainOff';if(!muted){read=[];ui.seenAtSelection=[]}
+  remember();modal.close();return render();
+ }
  if(k==='dismiss'){stopLesson();return render()}
  if(k==='teach'){coaching=true;modal.close();return render()}
  if(k==='out'||k==='in')return zoom(k==='in'?1.2:1/1.2);
@@ -431,11 +465,14 @@ function zoom(f){cam.zoom=Math.min(2.3,Math.max(.44,cam.zoom*f));draw(canvas,s,u
 function inspectAt(x,y){
  const p=cell(canvas,x,y);
  if(!s.board[p])return;
+ showCell(p);
+}
+function showCell(p){
  const w=at(s,p);
  const info=w?'<p>HP '+w.hp+' / '+w.maxHp+' · 공격 '+w.atk+' · 방어 '+w.def+'</p><p>이동 '+w.move+' · 사거리 '+w.range+' · '+(w.enemy?'적군':w.acted?'행동 완료':'행동 가능')+'</p>':'';
  const ground=tileName[tile(s,p)]+' · '+(isFinite(cost(s,p))?'이동 비용 '+cost(s,p):'통행 불가');
  cue('target');
- pop('<h2>'+p+(w?' · '+w.name:'')+'</h2>'+info+'<p>'+ground+'</p>',btn('close','닫기'));
+ pop('<h2>'+p+(w?' · '+w.name:'')+'</h2>'+info+'<p>'+ground+'</p><p>'+(explain(s,p,s.units[ui.id],ui.stops?.[p])||'')+'</p>',btn('close','닫기'));
 }
 gestures(canvas,(dx,dy)=>{cam.x-=100*dx/cam.size;cam.y-=100*dy/cam.size;draw(canvas,s,ui)},zoom,
  (x,y)=>{ui.cursor=null;tap(cell(canvas,x,y))},()=>busy||modal.open||lab.inert?null:ui,inspectAt);
@@ -445,7 +482,7 @@ function hover(p){
  if(!ui.stops)return;
  const target=ui.stops[p]?.p;
  if(ui.hover===target)return;
- ui.hover=target;draw(canvas,s,ui);
+ ui.hover=target;coach();draw(canvas,s,ui);
 }
 canvas.addEventListener('pointermove',e=>{
  if(e.pointerType==='mouse'&&!e.buttons)hover(cell(canvas,e.clientX,e.clientY));
@@ -458,6 +495,7 @@ $('mini').onclick=e=>{
 };
 document.addEventListener('keydown',e=>{
  if(lab.inert||modal.open||busy||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key.toLowerCase()==='i'&&e.target===canvas&&ui.cursor){showCell(ui.cursor);return}
  if(e.key==='Escape'){back();render();canvas.focus();return}
  const delta={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key.toLowerCase()];
  if(delta){

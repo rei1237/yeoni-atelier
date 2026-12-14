@@ -51,7 +51,8 @@ export function draw(canvas,s,ui,fx={}){
   const [x,y]=center(p);
   if(x*size/100+left < -size||y*size/100+top < -size||x*size/100+left>r.width+size||y*size/100+top>r.height+size)continue;
   if(tile(s,p)==='#')continue;
-  if(ui.range?.[p])rangeTile(c,x,y,boundary(ui.range,p));
+  if(ui.extra?.[p])rangeTile(c,x,y,boundary(ui.extra,p));
+  else if(!ui.extra&&ui.range?.[p])rangeTile(c,x,y,boundary(ui.range,p));
   if(ui.stops?.[p]&&!occupied.has(p))stepTile(c,x,y,boundary(ui.stops,p),size<35);
   if(danger.has(p)){
    threatTile(c,x,y);
@@ -234,7 +235,7 @@ export function draw(canvas,s,ui,fx={}){
  if(ui.beacon){
   const [x,y]=center(ui.beacon);
   brackets(c,x,y,ui.targets?.includes(ui.beacon));
-  if(!occupied.has(ui.beacon))label(ui.beacon,x,y,'#422939',24,'#fff0b0');
+  if(!occupied.has(ui.beacon)&&ui.preview?.p!==ui.beacon)label(ui.beacon,x,y,'#422939',24,'#fff0b0');
  }
  if(fx.cast){
   const {a,b,skill}=fx,t=fx.castT??fx.t,amount=Math.min(1,t*1.6);
