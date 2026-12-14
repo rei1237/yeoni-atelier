@@ -1,0 +1,43 @@
+body.expedition-visit[data-mode] #app #panel .house-desk .visit-stops{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.expedition-visit[data-mode] #app #panel .house-desk .visit-stops button{font-size:clamp(12px,.96vw,16px)}
+body.expedition-visit[data-mode] #app #panel .house-desk .visit-stops button svg{display:none}
+#sheet .tea-scene{position:relative;isolation:isolate;overflow:hidden;min-height:310px;background:linear-gradient(90deg,#102c3b33,#112b3fd9 40%,#102637f7),url(../../art/operations/garden.png) center/cover;color:#fff5e2;border-radius:6px 22px;border:1px solid #deb979;box-shadow:inset 0 0 0 3px #152d4299}
+#sheet .neo-bust{position:absolute;inset:0 auto 0 0;width:37%;z-index:-1;background:url(../../art/operations/neo.png) left 45%/300% auto no-repeat;animation:tea-arrive .32s ease-out;mask-image:linear-gradient(90deg,#000 87%,transparent)}
+#sheet [data-mood="1"] .neo-bust{background-position:50% 45%}
+#sheet [data-mood="2"] .neo-bust{background-position:right 45%}
+#sheet .tea-scene section{margin-left:36%;padding:23px 20px 20px 8px;word-break:keep-all}
+#sheet .tea-scene h3{font:700 clamp(21px,2vw,29px) var(--display);color:#fff6de;margin:8px 0 16px}
+#sheet .tea-scene :is(small,b){color:#ffd590}
+#sheet .tea-scene p{margin:10px 0;line-height:1.55;font-size:16px;color:#fff4e2}
+#sheet .tea-scene .tea-end{border-top:1px solid #f4d39877;padding-top:10px}
+#sheet .tea-scene button,#sheet .tea-pages button{font-size:14px;min-height:40px;border-radius:6px;margin:3px;color:#532c1e;background:#fff5e2;border:1px solid #c59052}
+#sheet .tea-pages{display:flex;overflow:auto;margin:6px 0}
+#sheet .tea-pages button{flex:none}
+#sheet .tea-pages button[aria-pressed=true],#sheet .tea-scene button:hover{background:#17625f;color:white}
+#sheet .tea-errands{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#sheet .tea-errands button{display:grid;text-align:left;white-space:normal;min-width:0;gap:4px;height:auto;padding:12px;background:#fffaf0;color:#244456;border:1px solid #d4b686}
+#sheet .tea-errands small,#sheet .tea-caption{font-size:14px;color:#61442c;line-height:1.48;word-break:keep-all}
+#sheet .tea-caption{margin:6px 0 14px}
+@keyframes tea-arrive{from{opacity:0;transform:translateX(-8px)}}
+body.expedition-visit .defense-rabbit{background:url(../../art/operations/cast/runner-0.webp) 0 0/800% 800% no-repeat;animation:guard-hop .74s steps(1) infinite;width:36px;height:36px}
+@keyframes guard-hop{0%{background-position:85.714% 0}12.5%{background-position:100% 0}25%{background-position:0 14.286%}37.5%{background-position:14.286% 14.286%}50%{background-position:28.571% 14.286%}62.5%{background-position:42.857% 14.286%}75%{background-position:57.143% 14.286%}87.5%{background-position:71.429% 14.286%}}
+@media(max-width:590px){
+ #sheet .tea-scene section{margin-left:0;padding:15px}
+ #sheet .tea-scene .neo-bust{width:100px;height:138px;left:auto;right:0;mask-image:linear-gradient(#000 75%,transparent)}
+ #sheet .tea-scene h3{padding:4px 84px 0 0;min-height:66px}
+ #sheet .tea-scene p{font-size:15px}
+ #sheet .tea-errands button{padding:9px}
+}
+@media(prefers-reduced-motion:reduce){#sheet .neo-bust,body.expedition-visit .defense-rabbit{animation:none}}
+
+#sheet .defense-alert{background:linear-gradient(120deg,#102938,#1c454d);border:1px solid #d1a15b;color:#fff6e2;padding:12px 18px}
+#sheet .defense-alert :is(p,small){color:#fff2dc}
+#sheet .guard-cue{display:block;color:#ffda8f;font-size:15px;text-align:center;margin:6px 0}
+#sheet .defense-alert .defense-grid{grid-template-rows:repeat(6,clamp(38px,5.7vh,64px));background:linear-gradient(#182e385c,#172d3666),url(../../art/operations/garden.png) center/cover;gap:0;border-radius:8px;overflow:hidden}
+#sheet .defense-alert .defense-tile{background:transparent;border:1px solid #fff3cc7a}
+#sheet .defense-alert .defense-tile.covered{background:repeating-linear-gradient(135deg,#146d6780 0 8px,#c8fff63d 8px 11px)}
+#sheet .defense-alert .defense-tile.breach{box-shadow:inset 0 0 14px #be2539;background-color:#bc2c4459}
+#sheet .defense-alert .defense-rabbit{width:clamp(38px,5.7vh,64px);height:clamp(38px,5.7vh,64px)}
+#sheet .defense-alert .defense-tower img{width:36px;height:36px}
+#sheet .defense-alert .defense-lanes button:not([aria-disabled]){background:#f9e0af;color:#4e2a1d}
+@media(max-height:640px){#sheet .defense-alert .defense-grid{grid-template-rows:repeat(6,29px)}#sheet .defense-alert .defense-rabbit{width:30px;height:30px}}

@@ -3,6 +3,7 @@ import {uiIcon,inkIcon} from './moonlight-ui.js';
 
 export function activityBoard(visit=false){
  if(visit)return '<nav class="activity-board visit-stops" aria-label="카페 활동">'+
+  btn({action:'sheet.open',args:{sheet:'tea'},label:inkIcon('cup')+'<span>티타임</span>'})+
   btn({action:'sheet.open',args:{sheet:'requests'},label:inkIcon('book')+'<span>방어 의뢰</span>'})+
   btn({action:'sheet.open',args:{sheet:'visit-neo'},label:inkIcon('moon')+'<span>영냥이 사냥</span>'})+
   btn({action:'activities.performance',label:inkIcon('music')+'<span>리듬 공연</span>'})+'</nav>';

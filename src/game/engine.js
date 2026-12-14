@@ -3,7 +3,7 @@ import {tacticsCommand} from './tactics.js';
 import {rhythmCommand} from './rhythm.js';
 import {deliverFarmOrder} from './farm-order.js';
 import {expandTerrace} from './terrace.js';
-import {repel} from './cafe-defense.js';
+import {repel,watchPlan} from './cafe-defense.js';
 import {prepareHostDemo} from './host-demo-roster.js';
 import {orderDelivery} from './delivery.js';
 import {cookTable} from './table-cooking.js';
@@ -99,7 +99,12 @@ function execute(state, cmd) {
     case 'branch.buy': return buyBranch(state,Number(cmd.id),cmd.confirmed===true);
     case 'branch.switch': return switchBranch(state,Number(cmd.id));
     case 'neo.cafeForm':return setCafeCat(state,cmd.on);
-    case 'shift.start': return shift.startShift(state);
+    case 'shift.start': {
+      const watch=cmd.gardenWatch===true&&state.meta?.devData?watchPlan(state):null;
+      const started=shift.startShift(state);
+      if(started.ok&&watch)state.shift.gardenWatch=watch;
+      return started;
+    }
     case 'settlement.close': return shift.closeSettlement(state);
     case 'pause':
       if (state.mode !== 'shift' && state.mode !== 'hunt') return { ok: false, reason: '진행 중인 영업·사냥이 없습니다' };

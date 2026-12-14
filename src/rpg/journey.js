@@ -1,3 +1,4 @@
+import {vista} from './field-guide.js';
 import {missionText,objectiveTip} from './operation.js';
 import {availableHeroes,readyToInvite,invitations,waiting,badgeId,jobOf} from './crew.js';
 import {guideCard,rememberGuide} from './guide.js';
@@ -123,7 +124,7 @@ function title(){
 function info(){
  const id=locationId,f=fields[id],wins=data.career.wins[id];
  document.querySelector('#place').innerHTML=guide(id)+'<article><small>'+regions[region(id)]+(f?' · '+routeNo(id)+'전':'')+'　/　'+(f?(wins?difficulties[wins-1]+' 승리':'전투'):'지원 거점')+'</small><h2>'+name(id)+'</h2><p>'+(f?summary(id):sites[id][1])+'</p>'+
- (f?'<strong>'+missionText(make(id))+'　·　'+f[2]+' × '+f[3]+'</strong>':'')+'</article><footer>'+
+ (f?'<div class="commission-vista" style="'+vista(id)+'"></div><strong>'+missionText(make(id))+'　·　'+f[2]+' × '+f[3]+'</strong>':'')+'</article><footer>'+
  (id===resume?button('resume','이어하기','accent'):'')+
  (id==='hunt'?visit('hunt','실시간 사냥'):'')+
  ({farm:visit('farm','농장으로'),mill:visit('performance','공연하기'),forest:visit('hunt','사냥하기'),ruins:visit('defense','방어전')}[id]||button(f?'prep':id,f?'출전 준비':'들어가기','primary'))+'</footer>';

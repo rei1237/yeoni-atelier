@@ -126,7 +126,7 @@ if(ui.expeditionVisit){
  const sheet=document.createElement('link');sheet.rel='stylesheet';
  sheet.href='src/rpg/visit.css';document.head.append(sheet);
  const counter=sheet.cloneNode();counter.href='src/rpg/counter.css';document.head.append(counter);
- for(const file of ['letter','atelier','porcelain','daybook']){const skin=sheet.cloneNode();skin.href='src/rpg/'+file+'.css';document.head.append(skin);}
+ for(const file of ['letter','atelier','porcelain','daybook','tea']){const skin=sheet.cloneNode();skin.href='src/rpg/'+file+'.css';document.head.append(skin);}
  document.body.classList.add('expedition-visit');
 }
 // 개발 방문만 편지와 원정 음향을 불러온다. 일반 카페는 전술 모듈을 요청하지 않는다.
@@ -601,6 +601,11 @@ const ACTIONS = {
   'craft.heat':()=>{const c=ui.craft;if(!c||c.step!==1)return;const timing=craftHeat(c),quality=craftQuality(timing,c.menuId);const r=run(c.purpose==='gift'?{type:'gift.cook',menuId:c.menuId,timing,requestId:c.requestId}:c.tableNo?{type:'order.table',no:c.tableNo,timing}:c.orderId?{type:'order.quick',orderId:c.orderId,timing}:{type:'cook',menuId:c.menuId,timing});if(r.ok){sound('cook');c.step=2;c.jobId=r.jobId;c.jobIds=r.jobIds;c.quality=quality;c.timing=timing;c.perfect=quality==='완벽';toast(c.purpose==='gift'?'선물 조리를 시작했어요. 완성되면 선물 보관함에 담아요.':'조리를 시작했어요. 완성되면 픽업 선반에서 만나요.','good');}},
 
   'grounds.tab':d=>{ui.groundTab=n(d.id);ui.remodelPreview=null;},
+  'watch.open':()=>{
+    if(!ui.expeditionVisit||ui.sheet?.kind!=='tea'||state.mode!=='prep')return;
+    const r=run({type:'shift.start',gardenWatch:true});
+    if(r.ok)ui.sheet=null;
+  },
   'defense.repel':d=>run({type:'defense.repel',lane:n(d.lane)}),
   'grounds.begin':()=>run({type:'grounds.begin'}),
   'grounds.cancel':()=>run({type:'grounds.cancel'}),

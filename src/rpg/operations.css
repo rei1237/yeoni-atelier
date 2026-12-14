@@ -42,3 +42,5 @@
 #lab #flash:has(.exchange){color:#fff2d9;background:linear-gradient(105deg,#14283ef7,#1d4452f7);border:1px solid #facb86;padding:12px 23px;max-height:none}
 #lab #flash .exchange p b{color:#ffda93}
 #lab #flash .exchange p{color:white}
+
+@media(min-width:1100px) and (min-height:780px){#lab .commission-vista{height:clamp(66px,9vh,115px);margin-block:8px;border-radius:4px 14px;background-image:url(../../art/operations/regions.png);background-size:400% 200%;box-shadow:inset 0 0 0 2px #b8894c}}

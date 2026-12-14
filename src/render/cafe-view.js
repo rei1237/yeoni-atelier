@@ -85,7 +85,7 @@ function outfitLook(state, who) {
   const eq = state.outfits?.equipped?.[who];
   const core=['neo','solv','bambi','lune','raven'].includes(who),autoOutfit=who==='neo'?'host_first':`${who}_formal`;
   const manual=state.outfits?.manual?.[who]||!!(eq?.outfit&&eq.outfit!==autoOutfit);
-  if(core&&!manual){const outfit=who==='neo'?'summer_linen':`${who}_garden`;return {outfitId:outfit,body:OUTFITS[outfit]?.color};}
+  if(core&&!manual){const outfit=who==='neo'?'summer_linen':`${who}_garden`;return {shirt:who==='neo',outfitId:outfit,body:OUTFITS[outfit]?.color};}
   if (!eq) return {};
   return {
     outfitId: eq.outfit,

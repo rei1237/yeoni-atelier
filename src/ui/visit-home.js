@@ -63,6 +63,7 @@ export function doorstep(s,neo){
  const hunt=walk(s,'hunt','영냥이와 사냥','실시간 사냥 · 하루 한 번, 행동력 1');
  const intro=neo?'사냥은 내게 맡겨라. 네가 자매들과 가게를 보는 동안 월정석을 모아 오겠다.':'상인들이 문틈에 의뢰를 두고 갔어. 오늘은 가게만 봐도 돼!';
  return `<div class="visit-book">
+  ${neo?btn({action:'sheet.open',args:{sheet:'tea'},label:'인간 모습의 네오와 티타임'}):''}
   <p>${assetIcon('portraits/'+(neo?'neo_cat':'yeoni'))}<span><b>${neo?'영냥이':'연이'}</b>${intro}</span></p>
   ${neo?hunt:''}
   ${memory?'<p>'+memory+'</p>':''}

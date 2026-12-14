@@ -34,6 +34,17 @@ try {
   assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
  }
  await p.setViewportSize({width:1536,height:900});
+ await p.locator('.visit-stops [data-sheet=tea]').click();
+ const scene=p.locator('.tea-scene');
+ await scene.waitFor();await p.waitForTimeout(700);await shot('tea');
+ for(const i of [1,2]){
+  await scene.locator('[data-no="'+i+'"]').click();await scene.locator('.tea-end').waitFor();await shot('answer'+i);
+  await scene.locator('[data-no="0"]').click();
+ }
+ await p.setViewportSize({width:390,height:844});await shot('tea-phone');
+ assert.ok(await p.evaluate(()=>document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth+1));
+ await p.setViewportSize({width:1536,height:900});
+ await p.locator('#sheet [data-action="sheet.close"]').first().click();
  await p.waitForTimeout(500);await p.locator('.visit-stops [data-sheet=visit-neo]').click();await shot('hunt');
  await p.locator('#sheet [data-id=hunt]').first().waitFor({timeout:4000});
  await p.locator('#sheet [data-action="sheet.close"]').first().click();

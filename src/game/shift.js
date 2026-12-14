@@ -111,7 +111,7 @@ export function stepShift(state, dt, autoStep) {
   settleDue(state);
   if (state.fever.activeUntil != null && sh.elapsedMs >= state.fever.activeUntil) { state.fever.activeUntil = null; emit('feverOff'); }
   stepStage(state); // 무대 공연: 손님 응원 금화·종료
-  if (state.shift?.defense && !state.shift.defense.done) stepDefense(state); // 이전 저장의 습격만 마무리한다.
+  if ((sh.gardenWatch||sh.defense)&&!sh.defense?.done) stepDefense(state);
   stepHosting(state);
   stepStations(state, step);
   stepStaff(state, step);

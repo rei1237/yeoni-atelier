@@ -40,13 +40,14 @@ try{
  await p.locator('.farm-tools aside').scrollIntoViewIfNeeded();
  assert.match(await p.locator('.farm-tools aside').innerText(),/준비 완료/);
  await shot(p,'harvest');
- await p.goto(origin+'/lab.html?dev=1');await tap('[data-nv="end"]');
+ await p.goto(origin+'/lab.html?dev=1&stage=garden');await tap('[data-nv="end"]');
  const save=()=>p.evaluate(k=>localStorage.getItem(k),key);
  const before=await save();
+ const base=await p.evaluate(async()=>(await import('/src/rpg/save4.js')).current('garden').units.neo.move);
  await op('meal');await shot(p,'lunch');await op('pack:tea');await op('bring:tea');
  await op('meal');await op('serve:neo');await op('eat:neo');await p.reload();
  await op('unit:neo');
- assert.match(await p.locator('#hint').innerText(),/이동 5/);await shot(p,'move');
+ assert.match(await p.locator('#hint').innerText(),new RegExp('이동 '+(base+1)+'(?![0-9])'));await shot(p,'move');
  assert.equal(before,await save());
  assert.deepEqual(errors,[]);console.log('농장 심기·돌보기 → 결산 함수 1순 → 수확 → 냉차 → 이동 +1 및 재접속 통과');
  }catch(e){console.log(errors,(await p.locator('body').innerText()).slice(-400));await shot(p,'failed-farm');throw e}

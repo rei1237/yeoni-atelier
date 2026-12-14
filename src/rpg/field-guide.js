@@ -3,22 +3,28 @@ import {pos} from './board.js';
 import {objectiveTip} from './operation.js';
 
 const regions=['garden','hill','river','marsh','mine','hunt','keep','eclipse'];
+export function vista(id){
+ const i=regions.indexOf(district(id));
+ return 'background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100+'%';
+}
 const images=new Map();
 export function scenery(c,s,r,left,top,size){
  if(!s.operation)return false;
- const i=regions.indexOf(district(s.field)),name=i===0?'garden':'regions';
- const inset=i>0?1:0;
+ const region=regions.indexOf(district(s.field));
+ const index=region===0&&s.field!=='garden'?8:region;
+ const name=!index?'garden':index<=4?'riverside':'moonrise';
+ const cell=Math.max(0,index-1)%4,cols=index?2:1;
  if(!images.has(name)){
   const img=new Image();img.src=new URL('../../art/operations/'+name+'.png',import.meta.url);
   images.set(name,img);
  }
  const img=images.get(name);
  if(!img.naturalWidth)return false;
- const sw=img.width/(i?4:1),sh=img.height/(i?2:1);
+ const sw=img.width/cols,sh=img.height/cols;
  const w=Math.max(s.width*100*1.48,r.width*100/size),h=Math.max(r.height*100/size*1.12,w*.53);
  const y=-top*100/size-(h-r.height*100/size)*.5;
- c.drawImage(img,i%4*sw+2,Math.floor(i/4)*sh+2,sw-4,sh-4,(s.width*100-w)/2,y,w,h);
- c.fillStyle=inset?'#172c3966':'#132b3121';c.fillRect(0,0,s.width*100,s.height*100);
+ c.drawImage(img,cell%2*sw+2,Math.floor(cell/2)*sh+2,sw-4,sh-4,(s.width*100-w)/2,y,w,h);
+ c.fillStyle=index?'#172c393d':'#132b3121';c.fillRect(0,0,s.width*100,s.height*100);
  return true;
 }
 export function guide(s){

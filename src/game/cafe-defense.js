@@ -25,11 +25,16 @@ export function defensePower(state,lane){
 }
 export const defenseEligible = state => state.calendar?.freePlay || (state.hostbar?.open && state.debt>0 && state.repaidTotal>0);
 
+// 카페를 열 때 선택한 한 차례만 진행한다. 연습으로는 금화나 완수 기록이 생기지 않는다.
+export function watchPlan(state){
+ const practice=!(state.day%3===0&&defenseEligible(state));
+ return {practice,startMs:practice?15000:DEFENSE.startMs};
+}
 function finish(state, d, won){
   d.done=true;
   d.won=won;
   const key=`defense:${state.shift.id}`;
-  if(won && !state.ledger.rewards[key]){
+  if(won && !state.shift.gardenWatch?.practice && !state.ledger.rewards[key]){
     state.ledger.rewards[key]={gold:DEFENSE.reward};
     state.gold+=DEFENSE.reward;
     d.reward=DEFENSE.reward;
@@ -43,10 +48,11 @@ function frontEnemy(enemies, canReach){
   }
   return target;
 }
+export const incomingLane=(day,n)=>(n+Math.floor(day/3))%LANE_NAMES.length;
 export function stepDefense(state){
   const sh=state.shift;
   if(!sh)return;
-  if(!sh.defense && defenseEligible(state) && sh.day%3===0 && sh.elapsedMs>=DEFENSE.startMs){
+  if(!sh.defense && sh.gardenWatch && sh.elapsedMs>=sh.gardenWatch.startMs){
     sh.defense={version:2,integrity:DEFENSE.integrity,enemies:[],spawned:0,defeated:0,nextAt:sh.elapsedMs+DEFENSE.stepMs,done:false};
     emit('defenseStart');
   }
@@ -59,7 +65,7 @@ export function stepDefense(state){
     d.step=(d.step||0)+1;
     if(d.spawned<DEFENSE.count && d.step%3===1){
       const n=d.spawned++;
-      d.enemies.push({id:n,lane:(n+Math.floor(sh.day/3))%3,row:0,hp:6+Math.floor(n/3)*2});
+      d.enemies.push({id:n,lane:incomingLane(sh.day,n),row:0,hp:6+Math.floor(n/3)*2});
     }
     for(const tower of towers){
       const target=frontEnemy(d.enemies,e=>inDefenseRange(tower,e.lane,e.row));
