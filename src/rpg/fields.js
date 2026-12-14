@@ -1,4 +1,5 @@
 // 04 원정용 전장. 지형·배치는 진입할 때 만들고 저장에는 이름과 출전 정보만 남긴다.
+import {deployRaid} from './raiders.js';
 import {episode,fieldOrder} from './episodes.js';
 import {district,chapterOf,roadTile,roadFormation} from './road.js';
 import {canDeploy,extendPool,fieldBoss} from './crew.js';
@@ -62,6 +63,7 @@ export function buildField(id,prep){
    const elite=difficulty===2;
    if(kind==='left')u.name='물방울 먹깨비';
    if(kind==='right')u.name='보랏빛 먹깨비';
+   if(prep.raid===1)deployRaid(u);
    u.maxHp=u.hp+=difficulty*(kind==='eclipse'?6:2);
    u.atk+=difficulty;u.def+=Number(elite);
    if(u.move)u.move=Math.max(3,u.move);

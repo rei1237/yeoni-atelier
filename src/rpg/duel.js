@@ -58,9 +58,9 @@ export function stageClash(flash,attacker,defender,e,options){
  const enemyKey='enemies/'+foe.form;
  const monster=hdImageFor(enemyKey,2)||imageFor(enemyKey);
  // 원정 전용 시트가 없는 새 동료와 수문장은 전장과 같은 방향별 시트를 쓴다.
- const side=(unit,dir,attack)=>motionRow(unit,(attack?0:e.dodge||!e.amount?16:e.amount===unit.hp?8:4)+dir);
+ const side=(unit,dir,attack)=>motionRow(unit,(attack?0:e.dodge||!e.amount?16:e.amount===unit.hp?8:4)+dir,256);
  const left=!actor&&side(ally,2,attacker===ally);
- const right=costumedBoss(foe)&&side(foe,1,attacker===foe);
+ const right=(costumedBoss(foe)||foe.raid&&foe.form==='blue_rabbit')&&side(foe,1,attacker===foe);
  if(!actor&&!left||!monster&&!right)return;
  const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
  if(!c)return;
@@ -78,7 +78,7 @@ export function stageClash(flash,attacker,defender,e,options){
   const dpr=Math.min(2,devicePixelRatio,Math.sqrt(1800000/(w*h)));
   const width=Math.round(w*dpr),height=Math.round(h*dpr);
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
-  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  c.imageSmoothingQuality='high';c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   drawClash(c,w,h,state,t,impact);
   if(impact&&!changed){
    changed=true;flash.dataset.contact='true';

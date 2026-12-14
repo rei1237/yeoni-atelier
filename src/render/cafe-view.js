@@ -207,7 +207,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
       const map = { walk: 'walk', serve: 'serve', clean: 'clean', host: 'host', react: 'react' };
       let st = map[s.action] || 'idle';
       if (s.action === 'cook') st = 'cook'; // 루나 언니가 굽는 중
-      actors.push({ key: s.id==='neo'&&catCafeActive(state)?'neo_cat_cafe':ASSETS.actors[s.id] ? s.id : 'customer', x: s.x, y: s.y, o: { state: st, walkDistance:s.walkDistance, servicePose:s.id==='neo'&&catCafeActive(state)?null:s.servicePose?{...s.servicePose,progress:Math.max(0,Math.min(1,(state.shift.elapsedMs-s.servicePose.at)/(s.servicePose.until-s.servicePose.at)))}:null, cooking:staffCookingPose(state,s,opts.reducedMotion), closing:s.id==='neo'&&catCafeActive(state)?null:closingChore(s.id,s,state.shift.elapsedMs,shiftDuration(state),TEMP.CLOSING_MS,opts.reducedMotion), gesture:s.id==='yeoni'&&state.cafeGesture&&state.shift.elapsedMs-state.cafeGesture.at<1040?{...state.cafeGesture,age:state.shift.elapsedMs-state.cafeGesture.at}:null, cleaning:s.action==='clean', facing: yeoniIdleFacing(state,s,layout), name: staffName(state, s.id), carry: s.carry ? { color: MENUS[s.carry.menuId].color,menuId:s.carry.menuId } : null, carryMore: (s.carryMore||[]).map(it=>it.menuId), ...outfitLook(state, s.id) } });
+      actors.push({ worker:s.id,key: s.id==='neo'&&catCafeActive(state)?'neo_cat_cafe':ASSETS.actors[s.id] ? s.id : 'customer', x: s.x, y: s.y, o: { state: st, walkDistance:s.walkDistance, servicePose:s.id==='neo'&&catCafeActive(state)?null:s.servicePose?{...s.servicePose,progress:Math.max(0,Math.min(1,(state.shift.elapsedMs-s.servicePose.at)/(s.servicePose.until-s.servicePose.at)))}:null, cooking:staffCookingPose(state,s,opts.reducedMotion), closing:s.id==='neo'&&catCafeActive(state)?null:closingChore(s.id,s,state.shift.elapsedMs,shiftDuration(state),TEMP.CLOSING_MS,opts.reducedMotion), gesture:s.id==='yeoni'&&state.cafeGesture&&state.shift.elapsedMs-state.cafeGesture.at<1040?{...state.cafeGesture,age:state.shift.elapsedMs-state.cafeGesture.at}:null, cleaning:s.action==='clean', facing: yeoniIdleFacing(state,s,layout), name: staffName(state, s.id), carry: s.carry ? { color: MENUS[s.carry.menuId].color,menuId:s.carry.menuId } : null, carryMore: (s.carryMore||[]).map(it=>it.menuId), ...outfitLook(state, s.id) } });
     }
     // 공연자는 외부 테라스 전용 화면에만 그린다. 카페 가구 뒤에 다시 배치하지 않는다.
   } else if (state.mode === 'prep' || state.mode === 'settlement') {
@@ -234,7 +234,11 @@ export function drawCafe(ctx, state, v, opts = {}) {
       const surface=tableSurfaces.get(table?.uid);
       if(surface){const served=(visit?.orderIds||[]).map(id=>state.orders[id]).filter(o=>o?.status==='served').slice(-2),i=Math.max(0,served.map(o=>o.menuId).lastIndexOf(a.o.servicePose.menuId)),{origin,size}=surface;a.o.servicePose={...a.o.servicePose,target:{x:origin.x+size*(served.length>1?.33+i*.34:.5),y:origin.y+size*.62,size:size*(served.length>1?.4:.5)}};}
     }
-    pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot,size:T*actorSize,idleMotion:!a.seated&&!editing&&!state.paused,reducedMotion:opts.reducedMotion,t})});
+    const worker=a.worker||(state.mode==='prep'?(a.key==='yeoni_pig'?'yeoni':a.key==='neo_cat_cafe'?'neo':a.key):null);
+    const age=worker&&opts.response?.id===worker?performance.now()-opts.response.at:Infinity;
+    const bounce=!opts.reducedMotion&&age<320?Math.sin(Math.PI*age/320)*T*.14:0;
+    if(worker&&opts.actorHits)opts.actorHits.push({id:worker,x:p.x,y:foot-T*actorSize*.44,width:T*actorSize*.61,height:T*actorSize*.84});
+    pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot-bounce,size:T*actorSize,idleMotion:!a.seated&&!editing&&!state.paused,reducedMotion:opts.reducedMotion,t})});
     const h=T*actorSize*(a.seated?.77:.88),w=T*actorSize*.49;
     bodies.push({x:p.x,y:foot-h,w,h});
     if(a.o.name)tags.push({text:a.o.name,x:p.x,y:foot+4,up:foot-h-26,bodyW:w,color:a.o.tagColor});

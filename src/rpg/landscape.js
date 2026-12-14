@@ -48,15 +48,18 @@ export function gardenEdges(c,s){
  c.restore();
 }
 let last,layer;
-export function landscape(s){
- const key=[s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
+export function landscape(s,cellSize=100){
+ const scale=cellSize>118?Math.min(2,Math.sqrt(820/(s.width*s.height))):1;
+ const key=[scale,s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
  if(key===last)return layer;
  last=key;
  const region=district(s.field);
  const [base,path,flower,texture]=palette[region];
  const dark=['hunt','mine','keep','eclipse'].includes(region);
  layer=document.createElement('canvas');
- const W=layer.width=s.width*100,H=layer.height=s.height*100,c=layer.getContext('2d');
+ const W=s.width*100,H=s.height*100;
+ layer.width=Math.round(W*scale);layer.height=Math.round(H*scale);
+ const c=layer.getContext('2d');c.scale(layer.width/W,layer.height/H);c.imageSmoothingQuality='high';
  let seed=Object.keys(palette).indexOf(region)+123+(Number(s.field.slice(4))||0);
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  function oval(x,y,w,h,fill,angle=0){

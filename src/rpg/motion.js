@@ -1,18 +1,18 @@
 import {costumedBoss} from './crew.js';
 import {drawFoe,foePose} from './foes.js';
-import {imageFor} from '../render/assets.js';
+import {imageFor,hdImageFor} from '../render/assets.js';
 // 공격·피격·소멸·보행·대기 순으로 각 4방향(앞·좌·우·뒤).
 // 플레이 중엔 사용한 행만 굽는다. 검수용 전신 시트는 캐시하지 않는다.
 const cache=new Map();
 export const frameSize=128;
 export const motionBytes=()=>[...cache.values()].reduce((total,row)=>total+row.width*row.height*4,0);
-export function motionRow(u,row){
- const key=(u.enemy?'enemy:':'ally:')+u.form+':'+row;
+export function motionRow(u,row,pixels=frameSize){
+ const key=pixels+':'+(u.enemy?'enemy:':'ally:')+u.form+':'+(u.raid||'')+':'+row;
  if(cache.has(key)){
   const data=cache.get(key);
   cache.delete(key);cache.set(key,data);return data;
  }
- const data=makeRow(u,row,row>=16?1:row>=12?4:8);
+ const data=makeRow(u,row,row>=16?1:row>=12?4:8,pixels);
  if(!data)return null;
  cache.set(key,data);
  while(motionBytes()>12*1024*1024){
@@ -30,14 +30,15 @@ export function sheet(u){
  }
  return atlas;
 }
-function makeRow(u,row,columns){
+function makeRow(u,row,columns,pixels=frameSize){
  const foe=u.enemy&&!costumedBoss(u);
- const src=imageFor((foe?'enemies/':'actors/')+u.form);
+ const key=(foe?'enemies/':'actors/')+u.form;
+ const src=(pixels>frameSize&&hdImageFor(key,pixels/frameSize))||imageFor(key);
  if(!src)return null;
  const atlas=document.createElement('canvas');
- atlas.width=frameSize*columns;atlas.height=frameSize;
+ atlas.width=pixels*columns;atlas.height=pixels;
  const c=atlas.getContext('2d');
- c.scale(.8,.8);
+ c.scale(pixels/160,pixels/160);c.imageSmoothingQuality='high';
  for(let i=0;i<columns;i++){
   const attack=row<4,down=row>=8&&row<12,hurt=row>=4&&row<8,walk=row>=12&&row<16,dir=row%4,t=i/7;
   const neo=attack&&u.id==='neo'&&imageFor('actors/neo_cat_attack');
@@ -50,7 +51,7 @@ function makeRow(u,row,columns){
   const drawn=foe&&(dir!==0||down||u.form==='blue_rabbit');
   if(drawn){
    if(down)c.globalAlpha=1-t*t;
-   drawFoe(c,u.form,foePose(row,i));
+   drawFoe(c,u.form,foePose(row,i),u.raid);
   }else{
    if(down){
     c.translate(0,8*t);c.rotate(-.32*t);c.globalAlpha=1-t*t;

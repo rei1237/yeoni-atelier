@@ -97,7 +97,7 @@ function monster(c,u,s){
   pose.step=kind==='wing'?pulse*.3:pulse;
   pose.flap=.35+action*(Math.sin(phase*2*Math.PI+.6)-.35);
   c.translate(0,38);c.scale(.8125,.8125);
-  drawFoe(c,u.form,pose);
+  drawFoe(c,u.form,pose,u.raid);
  }else{
   const strip=motionRow(u,12);
   c.drawImage(strip,s.frame*128,0,128,128,-65,-75,130,130);

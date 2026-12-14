@@ -50,7 +50,7 @@ export function save(s){
   profile:s.result==='win'?s.profile:data.profile});
 }
 export function make(id,prep={}){
- return expedition(id,{...loadout(data.career,today()),...prep},613,data.profile);
+ return expedition(id,{...loadout(data.career,today()),...prep,raid:1},613,data.profile);
 }
 export function current(id){
  if(data.run?.mapId==='EXP/'+id)return replay(data.run);

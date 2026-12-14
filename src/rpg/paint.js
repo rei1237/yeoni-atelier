@@ -2,7 +2,7 @@ import {costumedBoss} from './crew.js';
 import {drawWalker,drawFooting,restFrame} from './walk-paint.js';
 import {motionRow} from './motion.js';
 import {coord,xy,pos,tile,cost,units} from './board.js';
-import {imageFor} from '../render/assets.js';
+import {imageFor,hdImageFor,fullImageFor} from '../render/assets.js';
 export const art=['objects/flower_cart','actors/cheongtokki','crops/tea-2','crops/dew-2','crops/rice-2','objects/hunt_obsidian','tiles/hunt_rabbit','actors/yun@yun_garden','portraits/yun@yun_garden','talking/yun','tiles/hunt_ruins','objects/moon_lamp','backgrounds/farm_ground','buildings/cafe_blossom','talking/cheongtokki','enemies/blue_rabbit','tiles/hunt_heukwol','enemies/heukwol_fragment','backgrounds/cafe_room','objects/basic_table','objects/lotus_pot','objects/garden_bench','objects/bamboo','buildings/cafe_original','talking/yeoni_pig','talking/neo_cat','talking/luna','ui/command-jewels','actors/neo_cat_attack','enemies/shade_bat','enemies/shade_hand','backgrounds/river_night','tiles/hunt_garden','actors/yeoni_pig','actors/neo_cat','actors/luna',
  'portraits/yeoni_pig','portraits/luna','portraits/neo_cat','enemies/clock','enemies/shade_blob'];
 export const cam={x:0,y:0,zoom:1};
@@ -15,7 +15,7 @@ const center=p=>[(xy(p).x+.5)*100,(xy(p).y+.5)*100];
 import {boundary,stepTile,threatTile,brackets,rangeTile} from './tactical-tiles.js';
 import {landscape as terrain,meadow,gardenEdges} from './landscape.js';
 export function draw(canvas,s,ui,fx={}){
- const r=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+ const r=canvas.getBoundingClientRect(),dpr=Math.min(3,devicePixelRatio,Math.sqrt(4200000/Math.max(1,r.width*r.height))),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
  if(!w||!h)return;
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  const c=canvas.getContext('2d'),size=cam.size=Math.min(124,Math.max(44,r.height/10.4,r.width/17.4))*cam.zoom;
@@ -30,11 +30,12 @@ export function draw(canvas,s,ui,fx={}){
   return n/2-cam[key]*size/100;
  }
  const left=cam.left=offset('x',r.width,s.width*100),top=cam.top=offset('y',r.height,s.height*100);
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  c.resetTransform();c.clearRect(0,0,w,h);c.setTransform(size*dpr/100,0,0,size*dpr/100,left*dpr,top*dpr);
  if(fx.shake)c.translate(fx.shake,-fx.shake*.55);
  if(top>0)meadow(c,s);
  if(left>0)gardenEdges(c,s);
- c.drawImage(terrain(s),0,0);
+ c.drawImage(terrain(s,size*dpr),0,0,s.width*100,s.height*100);
  c.lineWidth=3;c.strokeStyle='#f7da9b';c.strokeRect(0,0,s.width*100,s.height*100);
  if(!fx.flow)mini(s,r,fx);
  function label(text,x,y,color='#fff3d1',size=23,bg='#14223bf2'){
@@ -141,7 +142,8 @@ export function draw(canvas,s,ui,fx={}){
   if(x*size/100+left < -size||y*size/100+top < -size||x*size/100+left>r.width+size||y*size/100+top>r.height+size)continue;
   if(ui.preview&&u.id===ui.id&&ui.preview.p!==pos(u))continue;
   const overlap=fx.move&&!moving?Math.max(0,1-Math.hypot(x-fx.point[0],y-fx.point[1])/94):0;
-  const img=imageFor((u.enemy&&!costumedBoss(u)?'enemies/':'actors/')+u.form);
+  const key=(u.enemy&&!costumedBoss(u)?'enemies/':'actors/')+u.form;
+  const img=(size*dpr>96&&(hdImageFor(key,size*dpr/116)||fullImageFor(key)))||imageFor(key);
   c.save();c.translate(x,y);
 
   c.globalAlpha=1-overlap*.78;
@@ -221,10 +223,10 @@ export function draw(canvas,s,ui,fx={}){
   const [x,y]=center(pos(u)),above=coord(u.x,u.y-1);
   const crowded=y*size/100+top<size||occupied.has(above)||ui.beacon===above||ui.preview?.p===above||s.objective.holder===u.id;
   const active=ui.id===u.id;
-  const key=s.objective.holder===u.id;
-  if(key&&danger.has(pos(u)))continue;
+  const carrying=s.objective.holder===u.id;
+  if(carrying&&danger.has(pos(u)))continue;
   const R=crowded?16:active?23:20;
-  c.save();c.translate(x+(key?38:-38),y-(crowded?31:48));
+  c.save();c.translate(x+(carrying?38:-38),y-(crowded?31:48));
   c.beginPath();c.moveTo(-R,0);c.lineTo(0,-R);c.lineTo(R,0);c.lineTo(0,R);c.closePath();
   c.lineJoin='round';c.strokeStyle=active?'#ffdb52':'#231a2d';c.lineWidth=active?10:7;c.stroke();
   c.fillStyle=u.acted?'#5e6068':active?'#fff3cb':'#514257';c.fill();

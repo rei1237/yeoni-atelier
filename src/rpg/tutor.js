@@ -54,7 +54,7 @@ export function lesson(s,ui){
  if(ui.choice){
   const risk=ui.projection?.intents.flatMap(i=>i.hits).filter(h=>h.p===pv.p).reduce((n,h)=>n+h.amount,0);
   if(risk)return cue('confirm','그 자리엔 적의 공격이 닿는다. 취소하면 다른 길을 고를 수 있다.','confirm');
-  return cue('confirm',ui.choice.action==='attack'?'일반 피해와 받을 피해를 봐라. 확정해야 움직인다.':'결정했나? 확정 전엔 취소할 수 있다.','confirm');
+  return cue('confirm',['attack','aim','smash'].includes(ui.choice.action)&&s.units[ui.choice.target]?.raid?'일반은 필살 기회, 조준과 강타는 표시된 피해다.':ui.choice.action==='attack'?'일반 피해와 받을 피해를 봐라. 확정해야 움직인다.':'결정했나? 확정 전엔 취소할 수 있다.','confirm');
  }
  if(ui.aim)return cue('skill','같은 칸에 쓸 수 있는 행동이 여럿이다. 하나를 골라라.');
  // 기술창이 열린 채 대상 선택 단계가 되므로 ui.action이 먼저다.

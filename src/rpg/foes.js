@@ -132,7 +132,7 @@ function shadow({shape,line,oval,silk,part},{side,back,strike,step,fall},moon){
  });
 }
 
-function scout({shape,line,oval,silk,part},{side,back,strike,fall,step}){
+function scout({shape,line,oval,silk,part},{side,back,strike,fall,step},raid){
  const fur=silk(-7,-6,34,'#b7d5eb','#7195bb','#394d76');
  oval(side?-18:0,24,9,9,fur,ink);
  for(const k of [-1,1]){
@@ -143,6 +143,19 @@ function scout({shape,line,oval,silk,part},{side,back,strike,fall,step}){
  if(back)oval(0,26,8,8,'#b0c7df',ink);
  else oval(side?10:0,22,8,12,'#c2d3e4');
  for(const k of [-1,1])part(12*k,10,-k*.3-strike*1.2,1,1,()=>oval(0,9,6,12,fur,ink));
+ if(raid){
+  const hue={runner:'#e54749',guard:'#214584',porter:'#cc7925'}[raid];
+  if(raid==='porter')part(side?-20:0,21,-.16,1,1,()=>{
+   shape('M-14 -13Q-5 -19 14 -14L18 16H-17Z',silk(-6,-8,36,'#ffe2a6','#b26c35'));
+   line('M-16 0H15M0 -15V15','#ffe4ae',3);
+  });
+  if(raid==='runner')shape('M0 9Q-18 16 -42 6L-36 16L-46 20Q-12 26 5 12Z',hue);
+  shape('M-16 8Q0 15 16 8L14 18L0 28L-14 18Z',hue);
+  if(raid==='guard')part(side?19:0,25,.12,1,1,()=>{
+   shape('M-21 -12L0 -19L21 -12Q20 13 0 21Q-20 13 -21 -12Z',silk(-8,-9,36,'#7cbfec',hue),'#ffd494',3);
+   shape('M0 -11L8 0L0 11L-8 0Z','#fff3c0','#d89048');
+  });
+ }
  part(side?5:0,-9,fall*.53+strike*.12,1,1,()=>{
   for(const k of [-1,1])part(k*9,-16,k*(.2+step*.15+fall*.44)-strike*.45,k,1,()=>{
    shape('M-5 0C-5 -49 41 -48 38 -22Q34 -14 27 -20Q15 -31 7 0Z',fur);
@@ -160,7 +173,7 @@ function scout({shape,line,oval,silk,part},{side,back,strike,fall,step}){
  });
 }
 
-export function drawFoe(c,form,pose){
+export function drawFoe(c,form,pose,raid){
  const {side,dir,fall,step,hurt,strike}=pose;
  c.save();c.translate(0,-54);
  if(dir===1)c.scale(-1,1);
@@ -176,7 +189,7 @@ export function drawFoe(c,form,pose){
   case 'clock':flyer(b,pose,true);break;
   case 'shade_hand':shadow(b,pose,false);break;
   case 'heukwol_fragment':shadow(b,pose,true);break;
-  case 'blue_rabbit':scout(b,pose);break;
+  case 'blue_rabbit':scout(b,pose,raid);break;
  }
  c.restore();
 }

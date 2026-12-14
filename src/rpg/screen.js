@@ -9,6 +9,8 @@ import {dispatch} from '../game/engine.js';
 import {loadAssetImages} from '../render/assets.js';
 import {command,preview,project} from './battle.js';
 import {pos,xy,coord,at,reachable,allies,units,tile,cost,damage,vacant,reach} from './board.js';
+import {fieldReply,replyAt,clearReply} from '../ui/reactions.js';
+import {raider,weakness,attackStyle,tactics} from './raiders.js';
 import {names,ultimate} from './actions.js';
 import {statNames,passive} from './growth.js';
 import {cam,focus,art,cell,draw,center} from './paint.js';
@@ -133,6 +135,16 @@ function mealPanel(close){
 function wing(u,n,role,desc){
  return '<article class="'+(u.enemy?'red':'blue')+'">'+face(u)+'<div><small>'+role+'</small><h2>'+u.name+'</h2><strong>HP '+u.hp+(n===u.hp?' / '+u.maxHp:' → '+n)+'</strong><i class="meter" style="--hp:'+100*n/u.maxHp+'%;--old:'+100*u.hp/u.maxHp+'%"></i><span>'+desc+'</span></div></article>';
 }
+function strikePicker(a,pv,target){
+ if(!raider(target)||a.action!=='attack'&&!Object.hasOwn(tactics,a.action))return '';
+ const base=pv.actions.find(v=>v.target===target.id&&v.action==='attack');
+ const options=[base,...Object.keys(tactics).map(key=>attackStyle(base,target,key))];
+ return '<div class="strike-picker" role="group" aria-label="공격 방식">'+options.map(v=>{
+  const hot=raider(target).weak===v.action;
+  const label=v.action==='attack'?'일반':names[v.action];
+  return '<button data-op="strike:'+v.action+'" aria-pressed="'+(v.action===a.action)+'" class="'+(hot?'weakness':'')+'">'+label+' '+v.chance.amount[0]+(hot?' ↑':'')+'</button>';
+ }).join('')+'</div>';
+}
 function duel(a,pv,after){
  const actor=pv.state.units[ui.id],target=pv.state.units[a.target],left=after.units[actor.id],right=after.units[target.id];
  const intent=after.intents.find(i=>i.id===target.id);
@@ -145,17 +157,17 @@ function duel(a,pv,after){
  const planned=threat?'명중 '+(threat.amount?'100%':'0%')+' · 피해 '+threat.amount:!right.hp?'행동 불가':intent?.hits.length?'다른 칸 조준':intent?.route.length?'이동 '+intent.route.length+'칸':'대기';
  $('wings').innerHTML=wing(actor,Math.max(0,left.hp-loss),'선공　'+names[a.action],'명중 100%　필살 '+a.chance.F+'%')+
   wing(target,right.hp,'적 차례　'+(!right.hp?'격파':threat?'공격':intent?.route.at(-1)||'제자리'),planned);
- const details=[ground(actor),bonus?'인연 '+bonus+' (공격 +'+(bonus>=5?2:1)+(bonus>=2?' 방어 +'+(bonus>=4?2:1):'')+(bonus>=3?' 필살 +3%p':'')+')':'',status(actor),'상대 '+ground(target),status(right),
-  target.bound&&a.action==='attack'&&!s.linkUsed&&vacant(pv.state,pv.p).length?'연계 이동 가능':''].filter(Boolean);
+ const details=[weakness(target),ground(actor),bonus?'인연 '+bonus+' (공격 +'+(bonus>=5?2:1)+(bonus>=2?' 방어 +'+(bonus>=4?2:1):'')+(bonus>=3?' 필살 +3%p':'')+')':'',status(actor),'상대 '+ground(target),status(right),
+  target.bound&&(a.action==='attack'||Object.hasOwn(tactics,a.action))&&!s.linkUsed&&vacant(pv.state,pv.p).length?'연계 이동 가능':''].filter(Boolean);
  $('wings').insertAdjacentHTML('beforeend','<div class="forecast-medallion">피해<b>'+a.chance.amount[0]+'</b></div>');
- $('wings').insertAdjacentHTML('beforeend','<div id="conditions">'+details.join(' · ')+'</div>');
+ $('wings').insertAdjacentHTML('beforeend','<div id="conditions">'+details.join(' · ')+strikePicker(a,pv,target)+'</div>');
 
  if(ui.framed!==a){
   ui.framed=a;
   const [x,y]=center(pv.p),[tx,ty]=center(pos(target));
   cam.x=(x+tx)/2;cam.y=(y+ty)/2;
  }
- return '<div class="numbers"><span>일반 피해<b>'+a.chance.amount[0]+'</b></span><span>'+ultimate(actor,a.action)+'<b>'+(a.chance.F?a.chance.amount[1]:'휴식')+'</b></span><span>받을 피해<b>'+loss+'</b></span></div>';
+ return '<div class="numbers"><span>일반 피해<b>'+a.chance.amount[0]+'</b></span><span>'+ultimate(actor,a.action)+'<b>'+(a.chance.F?a.chance.amount[1]:Object.hasOwn(tactics,a.action)?'없음':'휴식')+'</b></span><span>받을 피해<b>'+loss+'</b></span></div>';
 }
 const skillList=u=>jobOf(u.id)==='yeoni'?(!s.bridge?['bind']:['bridge','bind']):jobOf(u.id)==='neo'?['cut']:jobOf(u.id)==='yun'?['break']:['heal','pull'];
 const skillName=u=>['neo','yun'].includes(jobOf(u.id))?'전투 기술':'마법';
@@ -200,7 +212,7 @@ function render(){
  }else if(ui.inspect){
   const w=s.units[ui.inspect],i=s.intents.find(i=>i.id===w.id);
   hint='<span class="inspected">'+face(w)+'</span><b>'+w.name+'</b> HP '+w.hp+'/'+w.maxHp+' · 공격 '+w.atk+' · 방어 '+w.def+'<br>'+
-   (i?.hits.length>3?i.reason+' · 위험 '+i.hits.length+'칸':i?i.reason+' · '+(i.route.join('→')||'제자리')+' · '+(i.hits.map(h=>h.p+' '+(h.amount??'공격 '+h.attack)).join(', ')||'공격 없음'):'이번에는 쉬어요.');
+   (weakness(w)?'<b>'+weakness(w)+'</b> · ':'')+(i?.hits.length>3?i.reason+' · 위험 '+i.hits.length+'칸':i?i.reason+' · '+(i.route.join('→')||'제자리')+' · '+(i.hits.map(h=>h.p+' '+(h.amount??'공격 '+h.attack)).join(', ')||'공격 없음'):'이번에는 쉬어요.');
   opts=cancel+btn('forecast','전체 예고');
  }else if(!u){
   const last=s.history.at(-1)?.events.at(-1);
@@ -256,6 +268,12 @@ function render(){
  canvas.setAttribute('aria-label',cursor?cursor+' '+(at(s,cursor)?.name||tileName[tile(s,cursor)]):'전장');
  readGround(pv?.p||ui.hover||ui.cursor||ui.ground||ui.beacon||(looking&&pos(s.units[looking])));
  draw(canvas,s,ui);
+ if(ui.reply){
+  const w=s.units[ui.reply],[x,y]=center(pos(w));
+  replyAt(canvas,cam.left+x*cam.size/100,cam.top+(y-91)*cam.size/100,w.enemy?weakness(w)||w.name:fieldReply(w),pref.reduce);
+  if(!pref.reduce)document.querySelector('#party .on :is(.face,.badge)')?.animate([{translate:'0 0'},{translate:'0 -4px'},{translate:'0 0'}],{duration:280});
+  ui.reply=null;
+ }
  scheduleFlow();
 }
 function select(id){
@@ -284,6 +302,7 @@ function back(){
  else resetUI();
 }
 function tap(p){
+ clearReply();
  if(busy||s.result||modal.open)return;
  if(!s.board[p]){cue('bad');return}
  ui.ground=p;ui.hover=null;
@@ -296,8 +315,8 @@ function tap(p){
   else if(list.length){ui.action=null;ui.aim=p}
  }else if(ui.preview&&(ui.preview.path.includes(p)||ui.preview.p===p))select(ui.id);
  else if(ui.stops?.[p])destination(p);
- else if(w&&!w.enemy)select(w.id);
- else if(w){resetUI();ui.inspect=w.id;cue('target')}
+ else if(w&&!w.enemy){select(w.id);ui.reply=w.id}
+ else if(w){resetUI();ui.inspect=w.id;ui.reply=w.id;cue('target')}
  else if(ui.id&&preview(s,ui.id,p))destination(p);
  else{
   const note=p+' · '+tileName[tile(s,p)]+' · '+(isFinite(cost(s,p))?'비용 '+cost(s,p):'통행 불가');
@@ -408,6 +427,7 @@ async function send(cmd){
  }
 }
 function handle(op){
+ clearReply();
  if(op==='skip'){skip=true;return}
  if(busy)return;
  const [k,arg]=op.split(':');
@@ -435,12 +455,18 @@ function handle(op){
  if(k==='quit'||k==='end')return pop('<h2>'+(k==='quit'?'전투를 포기할까요?':'남은 동료를 대기시킬까요?')+'</h2><p>'+(k==='quit'?'이번 전투의 임시 성장만 사라져요.':'대기하면 방어가 2 올라요.')+'</p>',btn('close','취소')+btn('do:'+k,'확인','primary'));
  if(k==='do')return send({type:arg});
  if(k==='link')return send({type:'link',to:arg||null});
+ if(k==='strike'&&ui.preview&&ui.choice){
+  const base=ui.preview.actions.find(a=>a.target===ui.choice.target&&a.action==='attack');
+  const next=arg==='attack'?base:attackStyle(base,s.units[ui.choice.target],arg);
+  if(next){ui.choice=next;cue('target');render()}
+  return;
+ }
  if(k==='confirm'){
   const a=ui.choice||ui.preview.actions[0];
   return send(command(s,ui.id,ui.preview.p,a.action,a.target,a.to));
  }
  if(k==='cancel')back();
- else if(k==='unit')select(arg);
+ else if(k==='unit'){select(arg);ui.reply=arg}
  else if(k==='stay')destination(pos(s.units[ui.id]));
  else if(k==='skills')ui.skills=true;
  else if(k==='act')choose(arg);

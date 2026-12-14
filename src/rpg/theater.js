@@ -59,7 +59,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
     u.guard=true;
     await play(350,t=>({guard:u.id,p:pos(u),t,text:'방어 +2'}));
    }
-   if(!['attack','cut','break','wait'].includes(e.action)){
+   if(!['attack','aim','smash','cut','break','wait'].includes(e.action)){
     const a=center(pos(u)),b=center(v?pos(v):e.to);
     if(u.id!==v?.id)u.facing=direction(a,b);
     await play(special?690:410,t=>({special,cast:u.id,dir:u.facing,t,a,b,skill:e.action}));

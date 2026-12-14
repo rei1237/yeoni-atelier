@@ -1,0 +1,28 @@
+// 카페 방어전에서 불러온 편성만 적용한다. 원정 v4의 이전 명령에는 이 표식이 없다.
+const kinds={
+ runner:{name:'청토끼 날쌘발',color:'#c83c44',trait:'날쌘 발',weak:'aim'},
+ porter:{name:'청토끼 짐꾼',color:'#995a16',trait:'두꺼운 짐',weak:'smash'},
+ guard:{name:'청토끼 방패병',color:'#23447f',trait:'단단한 방패',weak:'smash'},
+ bat:{trait:'빠른 비행',weak:'aim'},
+ clock:{trait:'금속 외피',weak:'smash'}
+};
+export const tactics={aim:'조준',smash:'강타'};
+export const raider=u=>kinds[u?.raid];
+export function deployRaid(u){
+ if(u.role==='boss'||['heukwol_fragment','seohanbi_tiger','cheongtokki'].includes(u.form))return;
+ if(u.id==='bell'){u.raid='clock';return}
+ if(u.id==='bat'){u.raid='bat';return}
+ u.raid=u.form==='shade_hand'?'guard':u.id==='right'?'porter':'runner';
+ u.name=raider(u).name;
+ u.form='blue_rabbit';
+}
+export function weakness(u){
+ const k=raider(u);
+ return k?k.trait+' · '+tactics[k.weak]+' +2':'';
+}
+// 특화 공격은 필살을 포기하고 확정 피해를 택한다. 수풀 등으로 공격 자체가 불가하면 선택지도 없다.
+export function attackStyle(base,target,style){
+ if(!base||base.action!=='attack'||!raider(target)||!Object.hasOwn(tactics,style))return;
+ const amount=Math.max(1,base.chance.amount[0]+(raider(target).weak===style?2:-1));
+ return {...base,action:style,chance:{F:0,N:100,amount:[amount,amount]}};
+}

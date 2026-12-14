@@ -35,7 +35,7 @@ export function trial(id,seed=613,normal=false,prep={},avoidRisk=true){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  for(const id of ids)for(const normal of [false,true]){
-  const s=trial(id,613,normal);
+  const s=trial(id,613,normal,process.argv.includes('--raid')?{raid:1}:{});
   console.log(id,normal?'일반 고정':'시드',s.result,s.round,s.commandLog.length);
   if(s.result!=='win'||s.boardChanges.gate||s.boardChanges.bridge)process.exitCode=1;
  }

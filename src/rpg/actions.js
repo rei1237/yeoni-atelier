@@ -1,10 +1,11 @@
+import {tactics} from './raiders.js';
 import {jobOf} from './crew.js';
 import {randInt} from '../core/rng.js';
 import {units,allies,pos,dist,damage,reach,vacant,direction} from './board.js';
 import {support} from './bonds.js';
 export const ultimate=(unit,action)=>unit.id==='luna'?({attack:'월광심판',pull:'은월의 인도'}[action]||unit.finisher):unit.finisher;
 import {activity} from './growth.js';
-export const names={attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
+export const names={...tactics,attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
 const clamp=(min,max,n)=>Math.min(max,Math.max(min,n));
 const near=(u,v)=>dist(pos(u),pos(v))===1;
 function closest(s,u,filter=()=>true){
@@ -73,7 +74,7 @@ export function perform(s,u,a,events,arrive,roll){
   if(amount)events.push({kind:'heal',id,target:w.id,amount,p:pos(w)});
  }
  switch(action){
-  case 'break':case 'attack':case 'cut':{
+  case 'aim':case 'smash':case 'break':case 'attack':case 'cut':{
    const amount=Math.min(v.hp,chance.amount[rank]);
    v.hp-=amount;kill=!v.hp;base=12;
    events.push({kind:'hit',id,target,amount,p:pos(v)});

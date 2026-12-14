@@ -1,3 +1,4 @@
+import {cafeReply,replyAt,clearReply} from './reactions.js';
 import {expeditionVisit,expeditionLink} from './expedition-link.js';
 import {placeArt} from './world-postcard.js';
 import { createActivityScreen } from './activity-screen.js';
@@ -740,6 +741,7 @@ document.addEventListener('click', e => {
   if(ui.tablePop&&!e.target.closest('.table-pop,.table-badge,.hit')){ui.tablePop=null;render(true);}
   const b = e.target.closest('[data-action]');
   if (!b) return;
+  clearReply();
   const action = b.dataset.action;
   if (b.getAttribute('aria-disabled') === 'true') {
     toast(b.getAttribute('title') || '지금은 할 수 없습니다', 'bad');
@@ -776,6 +778,21 @@ document.addEventListener('keydown',e=>{
  }else if(!e.repeat&&e.key.toLowerCase()==='r'){
   e.preventDefault();el.panel.querySelector('[data-action="decor.rotate"]')?.click();
  }
+});
+const actorHits=[];
+let response;
+el.stage.addEventListener('click',e=>{
+ if(!state||!['prep','shift'].includes(state.mode)||ui.sheet||ui.screen||state.activity||state.interior.draft||novelActive()||e.target.closest('button,a,[data-action]')||performance.now()<(ui.suppressCanvasClickUntil||0))return;
+ const point=canvasPoint(e);
+ const hit=actorHits.findLast(a=>Math.abs(a.x-point.x)<a.width/2&&Math.abs(a.y-point.y)<a.height/2);
+ if(!hit)return;
+ const {id}=hit;
+ const rect=el.canvas.getBoundingClientRect();
+ const cat=state.people.neo?.form==='cat'||id==='neo_cat_cafe';
+ const message=cafeReply(id,state.staff?.[id],state.mode==='shift',cat);
+ response={id,at:performance.now()};
+ replyAt(el.canvas,hit.x*rect.width/cssW,(hit.y-hit.height*.58)*rect.height/cssH,message,motionPreference.matches);
+ unlockAudio();sound('tap');
 });
 el.canvas.addEventListener('click', e => {
   const draft = state?.interior?.draft;
@@ -1015,7 +1032,8 @@ function draw(t) {
   const draft = state.interior.draft;
   let problemUids;
   if (draft) problemUids = new Set(interiorPreview(state).problems.map(p => p.uid).filter(Boolean));
-  const occupied=drawCafe(ctx, state, view, { courtyard:!!ui.expeditionVisit,selectedUid: draft?.selected ?? null, problemUids, focusArea: draft ? ui.decorArea : null, showAreas: draft && ui.decorTab==='expand', t, reducedMotion:motionPreference.matches, tagAvoid: ui.tagAvoid });
+  actorHits.length=0;
+  const occupied=drawCafe(ctx, state, view, { actorHits,response, courtyard:!!ui.expeditionVisit,selectedUid: draft?.selected ?? null, problemUids, focusArea: draft ? ui.decorArea : null, showAreas: draft && ui.decorTab==='expand', t, reducedMotion:motionPreference.matches, tagAvoid: ui.tagAvoid });
   for (const tb of state.tables) tablePx[tb.no] = cellToPx(view, tb.table.x + 0.5, tb.table.y);
   return occupied;
 }

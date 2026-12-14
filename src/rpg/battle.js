@@ -7,6 +7,7 @@ import {exchange} from './dialogue.js';
 import {HUNT,tile,spawnUnits,parseBoard,ECLIPSE,GARDEN,LAB,pos,at,xy,reachable,allies,damage,tide,direction} from './board.js';
 import {plan,refresh} from './intents.js';
 import {initGrowth,settle,activity} from './growth.js';
+import {tactics,attackStyle} from './raiders.js';
 import {actions,perform} from './actions.js';
 
 export const rulesVersion=3,mapId='LAB-01';
@@ -117,7 +118,9 @@ function apply(s,c,events,roll){
    activity(s,u,0,false,events);finish(s,'win',events);
   }else{
    refresh(s);
-   const a=actions(s,u).find(a=>a.action===c.action&&a.target===(c.target??null)&&a.to===(c.to??null));
+   const styled=Object.hasOwn(tactics,c.action);
+   const base=actions(s,u).find(a=>a.action===(styled?'attack':c.action)&&a.target===(c.target??null)&&a.to===(c.to??null));
+   const a=styled?attackStyle(base,s.units[c.target],c.action):base;
    if(!a)return false;
    perform(s,u,a,events,arrive,roll);
    const holder=s.units[s.objective.holder];
