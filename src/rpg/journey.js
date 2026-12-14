@@ -150,12 +150,18 @@ function map(){
  fieldArt??=loadAssetImages(undefined,{keys:art});
  const zone=region(locationId),area=groups[zone],points=coords.slice(zone*4,zone*4+4);
  const narrow=matchMedia('(orientation:portrait),(max-width:700px)').matches;
+ const compact=!narrow&&innerHeight<=540;
  // 세로 화면에서는 지도 가장자리의 긴 지명까지 보이도록 중앙에 길을 그린다.
  if(narrow){
   const short=innerHeight<680;
   const reach=Math.min(.27,(innerWidth/2-76)/(short?650:Math.max(650,innerHeight*1.5)));
   const order=short?[[-1,58],[-1,41],[1,41],[1,58]]:[[-1,51],[-1,26],[1,37],[1,65]];
   for(let i=0;i<4;i++)points[i]=[50+order[i][0]*reach*100,order[i][1]];
+ }
+ if(compact){
+  // 짧은 가로 화면에서는 상단 안내와 하단 이동 도구 사이에 두 줄로 놓는다.
+  const order=[[29,59],[29,41],[71,41],[71,59]];
+  for(let i=0;i<4;i++)points[i]=order[i];
  }
  page('journey',head('title','타이틀','원정 지도',button('members',guestLabel())+button('support',glyph('flag')+'부대')+button('forge',glyph('forge')+'공방')+button('camp',glyph('heart')+'인연'))+
  '<nav>'+regions.map((t,i)=>button('region:'+i,t)).join('')+'</nav><div class="window"><div class="island"><canvas></canvas>'+
@@ -176,7 +182,7 @@ function map(){
  }
  function center(){
   apply();
-  const [x,y]=narrow&&scale<=1?[50,50]:points[area.indexOf(district(locationId))];
+  const [x,y]=(narrow||compact)&&scale<=1?[50,50]:points[area.indexOf(district(locationId))];
   tx=box.clientWidth/2-x*paper.offsetWidth/100;ty=box.clientHeight/2-y*paper.offsetHeight/100;apply();
  }
  function zoom(f){
@@ -211,7 +217,11 @@ function map(){
   remember();
  }
  ret={pick,zoom:f=>{zoom(f);remember()},center,resize(){
-  if(narrow!==matchMedia('(orientation:portrait),(max-width:700px)').matches&&!modal().open&&!root.inert){map();return}
+  if((narrow!==matchMedia('(orientation:portrait),(max-width:700px)').matches||compact!==(!narrow&&innerHeight<=540))&&!root.inert){
+   if(modal().open)modal().addEventListener('close',()=>{if(root.className==='journey')ret.resize()},{once:true});
+   else map();
+   return;
+  }
   center();
  }};
  gestures(paper,(a,b)=>{tx+=a;ty+=b;apply();remember()},ret.zoom,(x,y)=>{
@@ -286,17 +296,22 @@ function chapters(zone){
  const wins=data.career.wins,front=nextBattle(wins);
  const page=zone??(front?region(front):3);
  const entries=fieldOrder.filter(id=>chapterOf(episode(id).number)===page);
- const highlighted=entries.includes(front)?front:entries.find(id=>wins[id]);
+ const highlighted=entries.includes(front)?front:entries.findLast(id=>wins[id]);
  const rows=entries.map(id=>{
   const available=canVisit(id,wins);
-  const label=wins[id]?difficulties[wins[id]-1]+' 승리':available?'진행':'잠김';
-  return button('episode:'+id,'<b>'+routeNo(id)+'</b><span>'+(available?episode(id).title:'다음 이야기')+'</span><small>'+label+'</small>',id===front?'accent':'',!available);
+  const label=id===resume?'전투 중':wins[id]?difficulties[wins[id]-1]+' 승리':available?'다음 전장':'잠김';
+  // 잠긴 인물과 이야기는 숨기고 진입할 지형만 미리 보여 준다.
+  const title=available?episode(id).title:id.startsWith('road')?groundHint(id):name(id);
+  return button('episode:'+id,'<b>'+routeNo(id)+'</b><span>'+title+'</span><small>'+label+'</small>',id===front?'accent':'',!available);
  }).join('');
- pop('원정 이야기', '<div class="route-tabs">'+regions.map((t,i)=>button('chapter:'+i,t,i===page?'on':'')).join('')+'</div>'+
-  (highlighted?'<figure class="route-view">'+guide(highlighted)+'<figcaption><h3>'+episode(highlighted).title+'</h3><p>'+episode(highlighted).summary+'</p>'+
-   (highlighted===front?button('episode:'+front,routeNo(front)+'전 출전 준비','primary'):'')+'</figcaption></figure>':
-   '<p>앞선 이야기에서 승리하면 이 지역이 열려요.</p>')+
-  '<div class="route-entries">'+rows+'</div>');
+ const count=entries.filter(id=>wins[id]).length;
+ pop('원정 이야기 <small>'+count+' / '+entries.length+'</small>', '<div class="route-tabs">'+regions.map((t,i)=>button('chapter:'+i,t,i===page?'on':'')).join('')+'</div>'+
+  '<div class="route-spread">'+(highlighted?'<figure class="route-view">'+guide(highlighted)+'<figcaption><small>'+regions[page]+' · '+routeNo(highlighted)+'전</small><h3>'+episode(highlighted).title+'</h3><p>'+episode(highlighted).summary+'</p>'+
+   (highlighted===resume?button('resume','이어하기','primary'):button('episode:'+highlighted,highlighted===front?'출전 준비':'다시 도전','primary'))+'</figcaption></figure>':
+   '<p class="route-locked">'+regions[page]+'의 첫 이야기는 '+routeNo(fieldOrder[episode(entries[0]).number-2])+'전 승리 후 열려요.</p>')+
+  '<div class="route-entries" tabindex="0" aria-label="'+regions[page]+' 전장 목록">'+rows+'</div></div>');
+ modal().querySelector('.route-tabs .on').focus({preventScroll:true});
+ modal().querySelector('.route-entries .accent')?.scrollIntoView({block:'nearest'});
 }
 function depart(){
  save(make(locationId,crew));leave(path(locationId));
@@ -322,6 +337,7 @@ function act(op){
  case 'chapter':chapters(i);break;
  case 'episode':{
   if(!fieldOrder.includes(a)||!canVisit(a,data.career.wins))return;
+  if(a===resume){leave(path(a));break}
   modal().close();locationId=a;localStorage.setItem(key+'.location',a);scale=1;act('prep');break;
  }
  case 'title':title();break;

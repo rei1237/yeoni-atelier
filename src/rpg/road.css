@@ -1,14 +1,74 @@
-#lab.journey .scale [data-op=route]{background:#75354a;color:#fff1d6;border-color:#edbc82}
-#lab .route-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:12px 0}
-#lab .route-tabs button{padding:4px;font-size:14px;min-width:0}
-#lab .route-view{display:grid;grid-template-columns:36% 1fr;background:#162d44;color:#fff3d3;align-items:stretch;border:1px solid #cba069;margin:10px 0}
-#lab .route-view img{height:100%;width:100%;object-fit:cover;min-height:0}
-#lab .route-view figcaption{padding:12px;text-align:left}
-#lab .route-view :is(h3,p){color:inherit}
-#lab .route-view p{font-size:14px;line-height:1.5;margin:7px 0}
-#lab .route-entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:4px}
-#lab .route-entries button{display:grid;grid-template-columns:2em 1fr auto;text-align:left;gap:4px;min-height:47px;align-items:center;padding:6px 10px;font-size:15px}
+/* 햇살이 비치는 원정 지도. 전장과 공방의 진청색 테마에는 영향을 주지 않는다. */
+#lab.journey{--atlas-ink:#453045;--atlas-gold:#a76628;--atlas-paper:#fff8e7;--atlas-rose:#903555;--atlas-green:#22605b}
+#lab.journey>header{background:#fff7e4;color:var(--atlas-ink);border-bottom:1px solid #c69457}
+#lab.journey>header :is(button,[data-op=members]){background:transparent;color:var(--atlas-ink)}
+#lab.journey>header button[data-op=members]{background:#f5e0cd;color:#782d49;border-color:#c69162}
+#lab.journey>header .glyph{color:var(--atlas-gold)}
+#lab.journey>header button:hover{background:#ffedc5}
+#lab.journey>nav{background:#f4e5c9;box-shadow:0 2px 8px #53372840}
+#lab.journey>nav button{color:#64422f}
+#lab.journey>nav button.on{color:white;background:var(--atlas-rose);border-radius:4px;box-shadow:inset 0 0 0 2px #fff2c333}
+#lab.journey .window .field-note{color:var(--atlas-ink);background:#fffaecfa;border:1px solid #bb8f5b;border-radius:5px;box-shadow:0 2px 8px #4c261930}
+#lab.journey .window .field-note p{color:inherit}
+#lab.journey .window .field-note strong{color:var(--atlas-rose)}
+#lab.journey .point button span,#lab.journey .scale button{background:var(--atlas-paper);color:var(--atlas-ink);border:1px solid #b0804f;box-shadow:0 2px 6px #48200a42}
+#lab.journey .point button .glyph{color:var(--atlas-gold)}
+#lab.journey .point button.war span{background:#ffedde;color:#792d4a;border-color:#b97264}
+#lab.journey .point button.on span,#lab.journey .scale [data-op=route]{background:var(--atlas-rose);color:#fffbe9;border-color:#ffdf97}
+#lab.journey .point button.on .glyph{color:#ffdc8f}
+#lab.journey .scale button{min-width:44px}
+#lab.journey #place{background:var(--atlas-paper)}
+#lab.journey #place footer>*{padding-inline:9px}
+#lab.journey .island canvas{filter:brightness(1.04) saturate(.97)}
+#lab.journey dialog[open]:has(.route-tabs){
+ display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(0,1fr);
+ gap:10px;width:min(95vw,960px);height:min(92dvh,630px);overflow:hidden;
+ padding:clamp(10px,2.1vw,25px);background:#fff9eb;color:var(--atlas-ink);
+ border:1px solid #ba8547;outline:1px solid #d5ad73;outline-offset:-5px
+}
+#lab.journey dialog:has(.route-tabs)::backdrop{background:#472b3e6b}
+#lab .route-tabs~footer{grid-column:2;grid-row:1;margin:0;align-items:center}
+#lab .route-tabs~footer button{margin:0;background:#f5e5ca;color:var(--atlas-ink)}
+#lab h2:has(+.route-tabs){align-self:center;margin:0;padding:0;border:none}
+#lab h2:has(+.route-tabs) small{font:700 15px var(--body);color:#775430;margin-left:7px}
+#lab .route-tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0}
+#lab .route-tabs button{margin:0;padding:3px 0;min-width:0;font-size:clamp(14px,1.3vw,18px)}
+#lab .route-spread{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);min-height:0;margin:0;gap:14px}
+#lab .route-view,#lab .route-locked{min-height:0;background:#f8edd5;overflow:auto;border:1px solid #d4aa72}
+#lab .route-locked{display:grid;place-content:center;padding:18px;font:700 18px/1.6 var(--display)}
+#lab .route-view{display:flex;flex-direction:column}
+#lab .route-view img{flex:1;height:0;min-height:92px;width:100%;object-fit:cover}
+#lab .route-view figcaption{padding:15px}
+#lab .route-view :is(h3,small){color:#782d49}
+#lab .route-view h3{font-size:clamp(20px,2vw,28px);margin:4px 0}
+#lab .route-view p{line-height:1.55;margin:8px 0 16px}
+#lab .route-view button.primary{width:100%;margin:0;padding-inline:5px}
+#lab .route-entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:6px;overflow:auto;grid-auto-rows:minmax(51px,1fr);scrollbar-color:#b98954 #efdfbe;min-height:0}
+#lab .route-entries button{display:grid;grid-template-columns:2em 1fr auto;text-align:left;gap:7px;min-height:51px;align-items:center;padding:6px 10px;font-size:15px;margin:0;background:#fff4dd;color:#543734;border:1px solid #ddbe94}
+#lab .route-entries button.accent{background:var(--atlas-green);color:white;font-family:var(--body)}
+#lab .route-entries button:disabled{opacity:1;background:#f7f0e5;color:#716252;border:1px solid #e8dac6}
 #lab .route-entries b{font:700 19px var(--display);border-right:1px solid #cda16e}
-#lab .route-entries small{font-size:12px}
-@media(max-width:450px){#lab .route-view{grid-template-columns:27% 1fr}#lab .route-tabs button{font-size:13px}}
-@media(max-width:390px){#lab.journey .scale button{padding-inline:6px;font-size:13px}#lab.journey .scale{left:4px;gap:2px}}
+#lab .route-entries small{font-size:13px}
+@media(orientation:portrait),(max-width:660px){
+ #lab.journey dialog[open]:has(.route-tabs){gap:7px}
+ #lab .route-spread{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr);gap:10px}
+ #lab .route-view{display:grid;grid-template-columns:32% 1fr;max-height:36dvh}
+ #lab .route-view img{height:100%;min-height:0}
+ #lab .route-view figcaption{padding:9px}
+ #lab .route-view p{font-size:14px;line-height:1.42;margin:4px 0 9px}
+ #lab .route-view h3{font-size:18px}
+ #lab .route-locked{font-size:16px;padding:12px}
+}
+@media(max-width:390px){
+ #lab.journey .scale button{padding-inline:6px;font-size:14px}
+ #lab.journey .scale{left:6px;gap:4px}
+ #lab .route-tabs button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #lab.journey dialog[open]:has(.route-tabs){padding:10px;gap:5px;height:96dvh}
+ #lab .route-view img{display:none}
+ #lab .route-view figcaption{padding:10px}
+ #lab .route-view p{font-size:14px;line-height:1.4;margin-block:6px 10px}
+ #lab.journey .traveler img{width:36px}
+ #lab.journey .traveler{transform:translate(-50%,-92%) translateY(-17px)}
+}
