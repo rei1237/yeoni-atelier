@@ -1,3 +1,4 @@
+import {samples} from '../src/rpg/soundtrack.js';
 import {createHash} from 'node:crypto';
 // 외부 의존성 없이 WebP 컨테이너·크기·알파·문서·모바일 전송량을 검사한다.
 import { execFileSync } from 'node:child_process';
@@ -77,6 +78,12 @@ for(const id of manifest.expedition||[]){
     (shipping&&!shipping.has(def.path)))errors.push('원정 시트 확인 필요 '+id);
 }
 console.log('개발 원정 전용 '+manifest.expedition.length+'개 · '+labBytes+'바이트');
+const sounds=manifest.expeditionAudio||[],audioDir='assets/audio/interface/';
+if([...sounds].sort().join()!==Object.values(samples).sort().join()||new Set(sounds).size!==sounds.length)errors.push('효과음 등록 오류');
+for(const file of [...sounds.map(s=>s+'.ogg'),'License.txt']){
+ const path=audioDir+file,bytes=await readFile(new URL(path,root));
+ if((shipping&&!shipping.has(path))||(file.endsWith('.ogg')?bytes.toString('ascii',0,4)!=='OggS':!bytes.toString().includes('CC0')))errors.push('효과음 파일 확인 필요 '+file);
+}
 let localBytes=0,localFiles=0;
 let folderBytes=0,folderFiles=0;
 async function checkFolder(relative) {

@@ -676,6 +676,9 @@
     "assets/illustrated/actors/bambi_carry_garden.webp",
     "assets/illustrated/actors/bambi_carry_swim.webp"
   ],
+  "expeditionAudio": [
+    "click_002", "select_002", "back_004", "confirmation_001"
+  ],
   "ultra": [
     "assets/illustrated/actors/yeoni.webp",
     "assets/illustrated/actors/yeoni_cheer.webp",

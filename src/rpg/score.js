@@ -1,3 +1,4 @@
+import {createPlayer,loadSamples,trackFor} from './soundtrack.js';
 import {compose,interval,themeFor} from './score-notes.js';
 import {battleSound,cafeEffect,effects,buttons} from './score-fx.js';
 
@@ -14,13 +15,23 @@ function read(){
  catch{return mixSettings()}
 }
 const mix=read();
+const ostKey=key+'.ost';
+let ost=true,buffers=new Map(),streaming=false;
+try{ost=localStorage.getItem(ostKey)!=='0'}catch{}
+const player=createPlayer(live=>{
+ streaming=live;
+ if(active)ramp(active.music,live?0:1,.48);
+});
+function stream(){
+ if(ctx&&!reserved&&!document.hidden&&typeof Audio==='function')player.sync(theme,ost?scoreVolume('music'):0);
+}
 let ctx,buses,noise,waves,active,retiring,timer,controller,theme='title',reserved=false;
 const effectsPlaying=new Set(),last=new Map(),subscribers=new Set();
 export function scoreVolume(channel){return mix.mute?0:mix[channel]}
 export function onMixChange(handler){subscribers.add(handler);return ()=>subscribers.delete(handler)}
 export function effectsBus(){return buses?.sfx}
 export function scoreStatus(){
- return {theme,playing:!!timer,context:ctx?.state||'locked',voices:effectsPlaying.size,
+ return {theme,ost:player.status(),samples:buffers.size,playing:!!timer,context:ctx?.state||'locked',voices:effectsPlaying.size,
   notes:(active?.notes.size||0)+(retiring?.notes.size||0),mix:{...mix}};
 }
 export function scoreControls(){
@@ -28,10 +39,15 @@ export function scoreControls(){
   const n=Math.round(100*mix[k]);
   return `<label style="display:grid;grid-template-columns:4em minmax(64px,1fr) 44px;gap:10px;align-items:center;padding:0;min-height:44px">${label}<input style="width:100%;height:40px;accent-color:#975036;margin:0" type="range" min="0" max="100" step="1" data-score="${k}" aria-label="${label} 음량" value="${n}"><span style="text-align:right" aria-hidden="true">${n}%</span></label>`;
  }).join('');
- return `<div class="score-mix" role="group" aria-label="소리 설정"><label style="min-height:44px;display:flex;align-items:center"><input type="checkbox" data-score="mute" ${mix.mute?'checked':''}>전체 음소거</label>${rows}</div>`;
+ return `<div class="score-mix" role="group" aria-label="소리 설정"><label style="min-height:44px;display:flex;align-items:center"><input type="checkbox" data-score="mute" ${mix.mute?'checked':''}>전체 음소거</label><label style="min-height:44px;display:flex;align-items:center"><input type="checkbox" data-ost ${ost?'checked':''}>코드데스티니 OST 스트리밍</label>${rows}</div>`;
 }
 function change(e){
  const el=e.target,k=el.dataset?.score;
+ if(el.hasAttribute('data-ost')){
+  ost=el.checked;
+  try{localStorage.setItem(ostKey,ost?'1':'0')}catch{}
+  stream();cue('tap');return;
+ }
  if(!Object.hasOwn(mix,k))return;
  if(k==='mute')mix.mute=el.checked;
  else{
@@ -39,7 +55,7 @@ function change(e){
   if(el.nextElementSibling)el.nextElementSibling.textContent=el.value+'%';
  }
  try{localStorage.setItem(key,JSON.stringify(mix))}catch{}
- volumes();
+ volumes();stream();
  for(const handler of subscribers)handler();
  if(k==='sfx')cue('tap');
 }
@@ -59,6 +75,7 @@ function setup(){
  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
  if(!Audio)return;
  ctx=new Audio();
+ const owner=ctx;loadSamples(owner).then(s=>{if(ctx===owner)buffers=s});
  const limiter=ctx.createDynamicsCompressor();
  limiter.threshold.value=-11;limiter.ratio.value=5;limiter.connect(ctx.destination);
  buses=Object.fromEntries(Object.keys(names).map(k=>[k,gain(limiter,scoreVolume(k))]));
@@ -134,6 +151,7 @@ function schedule(){
  if(part.next<ctx.currentTime)part.next=ctx.currentTime+.01;
  while(part.next<=ctx.currentTime+.19){
   compose(part.id,part.index++,part.next,(kind,f,level,dur,at,air)=>{
+   if(!air&&streaming&&part.music.gain.value<.001)return;
    if(!scoreVolume(air?'air':'music'))return;
    play(air?part.air:part.music,part.notes,kind,f,level,dur,at,air);
   });
@@ -141,11 +159,12 @@ function schedule(){
  }
 }
 function stop(){
- clearInterval(timer);timer=null;
+ player.stop();clearInterval(timer);timer=null;
  dispose(retiring);dispose(active);active=retiring=null;
 }
 function arrange(){
  if(!ctx||reserved||document.hidden||active?.id===theme)return;
+ if(trackFor(theme)!==trackFor(active?.id))player.stop(true);
  dispose(retiring);retiring=active;
  if(retiring){
   retiring.ends=ctx.currentTime+.61;
@@ -153,7 +172,7 @@ function arrange(){
  }
  const level=retiring?0:.75;
  active={id:theme,music:gain(buses.music,level),air:gain(buses.air,level),notes:new Set(),index:0,next:ctx.currentTime+.012};
- ramp(active.music,1,retiring?.56:.18);ramp(active.air,1,.67);
+ stream();ramp(active.music,streaming?0:1,retiring?.56:.18);ramp(active.air,1,.67);
  if(!timer)timer=setInterval(schedule,55);
  schedule();
 }
@@ -176,7 +195,7 @@ function release(e){
  suspend();
  if(e.persisted)return;
  controller?.abort();controller=null;subscribers.clear();
- ctx?.close().catch(()=>{});ctx=buses=waves=noise=null;
+ ctx?.close().catch(()=>{});ctx=buses=waves=noise=null;buffers.clear();
 }
 function buttonSound(e){
  const button=e.target.closest?.('button,a,.nv-box');
@@ -211,6 +230,12 @@ export function cue(kind){
  const gap=({step:.063,tap:.062,rhythm:.033,hit:.07,paper:.096,door:.82})[kind]||.129;
  if(t-(last.get(kind)??-1)<gap||effectsPlaying.size+effects[kind].length>24)return;
  last.set(kind,t);
+ if(buffers.has(kind)){
+  const source=ctx.createBufferSource(),out=gain(buses.sfx,kind==='tap' ? .19 : .26);
+  source.buffer=buffers.get(kind);source.connect(out);effectsPlaying.add(source);
+  source.onended=()=>{effectsPlaying.delete(source);source.disconnect();out.disconnect()};
+  source.start(t);return;
+ }
  for(const [sound,f,vol,len,delay=0] of effects[kind])play(buses.sfx,effectsPlaying,sound,f,vol,len,t+delay+.003);
 }
 export function battleCue(e){

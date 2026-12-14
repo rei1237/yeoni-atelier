@@ -12,6 +12,8 @@ const errors=[],measures=[];
 p.setDefaultTimeout(45000);
 p.on('pageerror',e=>{console.error(e);errors.push(e.message)});
 await p.addInitScript(()=>{
+ // 외부 음원은 별도 ost.mjs에서 확인한다. 이 검사는 로컬 악보의 PCM을 수집한다.
+ localStorage.setItem('yeoni-atelier.dev-expedition.score.v1.ost','0');
  const raw=AudioNode.prototype.connect;
  window.pcm=[];window.count=0;
  AudioNode.prototype.connect=function(target,...args){
