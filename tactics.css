@@ -82,3 +82,17 @@ body .tc-room.lantern .tc-scout p{font-size:13px;color:#154449}
 @media(min-height:711px) and (min-width:951px){
  body .tc-room.lantern .tc-panel:has(.tc-deck){max-height:calc(100svh - 140px);overflow:auto}
 }
+
+.crew-guide{color:#173b3b;background:#fff9ed;border:1px solid #dcb782;border-radius:10px;overflow:hidden}
+.crew-guide summary{padding:12px;min-height:44px;box-sizing:border-box;cursor:pointer;font-weight:bold;font-size:14px}
+.crew-guide ul{list-style:none;padding:0 14px 6px;margin:0}
+.crew-guide li{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 0;border-top:1px solid #e7d3af;font-size:14px}
+.crew-guide small{display:block;font-size:13px;color:#715044;line-height:1.55}
+.crew-guide li button{flex-shrink:0}
+body .tc-room.lantern .tc-deck{grid-template-columns:repeat(5,minmax(0,1fr))}
+body .tc-room.lantern .tc-card{padding-inline:1px;overflow-wrap:normal}
+body .tc-room.lantern .tc-card span:not(.tc-face){font-size:clamp(11px,1.1vw,14px)}
+@media(orientation:landscape) and (max-height:550px){
+ body .tc-room.lantern .tc-panel{max-height:calc(100svh - 87px);overflow:auto}
+ body .tc-room.lantern .tc-card :is(.tc-face,.tc-object){width:30px}
+}

@@ -9,8 +9,9 @@ const own=(obj,id)=>Object.hasOwn(obj,id);
 export function available(state,id,practice=false){
   if(!own(PIECES,id))return false;
   if(practice&&state.meta.devData)return true;
+  if(['yun','museong','moka'].includes(id))return !!state.roster[id]&&(state.roster[id].usableFrom??1)<=state.day;
   if(id==='yeoni')return hunterUnlocked(state,'yeoni_pig');
-  if(id==='seohanbi')return hunterUnlocked(state,'seohanbi');
+  if(id==='seohanbi')return hunterUnlocked(state,'seohanbi')&&(state.roster[id].usableFrom??1)<=state.day;
   return true;
 }
 export function createBattle(state,level,map,practice=false){
@@ -48,7 +49,12 @@ function unitDamage(b,u,amount){
   const shield=Math.min(u.shield||0,amount);u.shield-=shield;amount-=shield;
   b.metrics.absorbed+=shield+Math.min(u.hp,amount)*(u.block?1:0);
   u.hp-=amount;u.hitAt=b.turn;
-  if(u.hp<=0)release(b,u);
+  if(u.hp<=0){
+    if(isHero(u.id)&&b.settings.intensity){
+      fx(b,'defeated',u);Object.assign(b.effects.at(-1),{id:u.id,dir:u.dir});
+    }
+    release(b,u);
+  }
 }
 function restore(b,u,amount){
   const healed=Math.min(u.maxHp-u.hp,amount);u.hp+=healed;b.metrics.healed+=healed;
@@ -67,11 +73,11 @@ function targets(b,u,range){
   return ordered.sort((a,c)=>(u.id==='luna'?Number(danger(c))-Number(danger(a)):0)||left(a)-left(c)||a.uid-c.uid);
 }
 function shoot(b,u,e,p,skill=false){
-  const splash=u.id==='neo',melee=u.id==='seohanbi',power=p.power*(skill?2:1);
+  const vortex=u.id==='museong'&&skill,splash=u.id==='neo'||vortex,melee=u.id==='seohanbi'||u.id==='yun',power=p.power*(skill?2:1);
   const flight=melee?0:Math.max(1,Math.ceil(distance(u,e)*.9));
-  const shot={source:u.uid,kind:splash?'moon':melee?'slash':u.id==='bell'?'bell':'bolt',target:e.uid,
+  const shot={source:u.uid,kind:u.id==='museong'?'feather':splash?'moon':melee?'slash':u.id==='bell'?'bell':'bolt',target:e.uid,
     from:point(u),to:point(e),start:b.turn,at:b.turn+flight,power,radius:splash?(p.radius||1):0,
-    slow:Math.min(24,(p.slow||0)+(u.id==='bell'?9:0)),stun:splash&&skill?5:0};
+    slow:Math.min(24,(p.slow||0)+(u.id==='bell'?9:0)),stun:vortex?10:splash&&skill?5:0};
   u.attackAt=b.turn;
   if(flight)b.shots.push(shot);else impact(b,shot);
 }
@@ -90,7 +96,19 @@ function skill(b,u){
   if(b.phase!=='fighting'||b.paused||!u?.stats.skill||u.skillAt>b.turn)return no('기술이 준비되지 않았어요.');
   const p=u.stats,foes=targets(b,u,p.range+1);
   if(u.id==='seohanbi'){u.shield=Math.min(22,u.shield+16);u.guardUntil=b.turn+22;fx(b,'guard',u);}
-  else if(u.id==='yeoni'){
+  else if(u.id==='yun'){
+    for(const ally of b.units)if(distance(ally,u)<=1){
+      ally.shield=Math.min(24,(ally.shield||0)+12);
+      fx(b,'guard',ally);
+    }
+  }else if(u.id==='moka'){
+    const group=b.units.filter(a=>a.uid!==u.uid&&a.stats.skill&&a.skillAt>b.turn&&covers(u,a,p.range,u.dir));
+    if(!group.length)return no('범위 안에 기술을 준비 중인 동료가 없어요.');
+    for(const ally of group){
+      ally.skillAt=Math.max(b.turn,ally.skillAt-30);
+      fx(b,'beat',ally,u);
+    }
+  }else if(u.id==='yeoni'){
     const allies=b.units.filter(a=>covers(u,a,p.range,u.dir)&&a.hp<a.maxHp);
     if(!allies.length&&!foes.length)return no('기술 범위에 대상이 없어요.');
     for(const a of allies)restore(b,a,p.heal*2);

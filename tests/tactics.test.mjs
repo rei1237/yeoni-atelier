@@ -132,3 +132,37 @@ test('보스 패턴 직전 종을 울려도 예고와 돌진은 순서대로 진
  advanceBattle(b,1100);assert.equal(foe.windup,66);
  advanceBattle(b,1500);assert.equal(foe.windup,0);
 });
+
+test('카페 방어대는 영입 전과 출근일 전에는 잠기고 재편성부터 반영된다',()=>{
+ const {s,b,cmd}=setup();
+ for(const id of ['yun','museong','moka','seohanbi']){
+  assert.ok(!canDeploy(b,id,2,1).ok);
+  s.roster[id]={usableFrom:s.day+1};
+ }
+ b.phase='result';
+ const prepare=()=>assert.ok(cmd('prepare',{map:'cafe',level:1}).ok);
+ prepare();assert.deepEqual(s.activity.battle.roster,b.roster);
+ s.day++;s.activity.battle.phase='result';prepare();
+ for(const id of ['yun','museong','moka','seohanbi'])assert.ok(s.activity.battle.roster.includes(id));
+});
+test('윤달의 인접 보호, 무성의 광역 정지, 모카의 박자와 회복을 저장 후에도 유지한다',()=>{
+ const {s,cmd}=setup();s.activity.battle.phase='result';
+ for(const id of ['yun','museong','moka'])s.roster[id]={usableFrom:s.day};
+ cmd('prepare',{map:'cafe',level:1});
+ const b=s.activity.battle;b.dp=20;
+ for(const [id,x,y,dir] of [['yun',2,1,'west'],['museong',3,1,'west'],['moka',3,2,'north']]){
+  assert.ok(cmd('place',{id,x,y,dir}).ok);
+ }
+ cmd('launch');b.turn=20;
+ const [y,m,o]=b.units,cast=u=>cmd('skill',{uid:u.uid}).ok;
+ assert.ok(!cast(o));assert.ok(cast(y));assert.deepEqual(b.units.map(u=>u.shield),[12,12,0]);
+ b.schedule=[{at:1,id:'brute',lane:0,wave:1},{at:1,id:'brute',lane:0,wave:1}];
+ m.hp-=9;stepBattle(b);assert.equal(m.hp,m.maxHp-5);
+ for(const e of b.enemies)Object.assign(e,{x:1,y:1,nextMove:80,hp:90});
+ assert.ok(cast(m));const due=m.skillAt;
+ assert.ok(cast(o));assert.equal(m.skillAt,due-30);assert.ok(!cast(o));
+ for(let i=0;i<3;i++)stepBattle(b);
+ assert.ok(b.enemies.length===2&&b.enemies.every(e=>e.stunUntil>b.turn&&e.slowUntil>b.turn));
+ const saved=deserialize(serialize(s)).state.activity.battle;
+ assert.deepEqual(saved.roster,b.roster);assert.deepEqual(saved.units,b.units);
+});

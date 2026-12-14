@@ -1,3 +1,4 @@
+import {defenders} from './defenders.js';
 import {teaTable} from './window-table.js';
 import {VISITS,expeditionLink} from './expedition-link.js';
 import {doorstep,requestBook} from './visit-home.js';
@@ -583,12 +584,12 @@ function companionSheet(state,ui) {
   for (let i = 0; i < LOCKED_SLOT_COUNT; i++) rows.push('<div class="item"><span class="swatch" style="background:#ddd"></span><div class="meta grow"><b>🔒 새로운 인연</b><span>퀘스트로 영입 (아직 정해진 동료 없음)</span></div></div>');
   const profiles=`<summary>동료 소개 · 근무 · 새로운 만남</summary><p class="small">네오·루나 자매는 창업 동료로 무급입니다. 새 동료는 월 ${won(TEMP.PAYROLL_BASE)}(근무 순 비례) + 근무 중 매출·팁의 ${TEMP.PAYROLL_SHARE*100}%를 월말에 지급해요. 이번 달 예상 ${won(payrollView(state).accrued)} · 미지급 ${won(payrollView(state).arrears)}</p><div class="list">${rows.join('')}</div>`;
   if(ui.expeditionVisit)return `<article class="visit-sheet friends" data-key="companions">
-    ${head('동료와 인연')}
+    ${head('동료와 인연')}${defenders(state)}
     <div class="friend-wealth"><span>행동력 ${state.ap.left}</span><span>보유 ${won(state.gold)}</span></div>
     ${bondRows}
     <details class="companion-profiles">${profiles}</details>
   </article>`;
-  return `${head('동료와 인연')}<section class="companion-gifts"><p class="companion-intro">마음을 전할 동료를 골라 주세요.</p><div class="companion-wallet"><span>보유 ${won(state.gold)}</span><span>완성 음식 ${state.foodGifts?.items.length||0}개</span><span>행동력 ${state.ap.left}</span></div><p class="small muted">선물은 행동력 없이, 동료마다 한 순에 한 번 전해요.</p>${bondRows}</section><details class="companion-profiles">${profiles}</details>`;
+  return `${head('동료와 인연')}${defenders(state)}<section class="companion-gifts"><p class="companion-intro">마음을 전할 동료를 골라 주세요.</p><div class="companion-wallet"><span>보유 ${won(state.gold)}</span><span>완성 음식 ${state.foodGifts?.items.length||0}개</span><span>행동력 ${state.ap.left}</span></div><p class="small muted">선물은 행동력 없이, 동료마다 한 순에 한 번 전해요.</p>${bondRows}</section><details class="companion-profiles">${profiles}</details>`;
 
 }
 

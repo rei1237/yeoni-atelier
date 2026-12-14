@@ -25,6 +25,9 @@ export const PIECES = {
   yeoni:{name:'꽃돼지 연이',actor:'yeoni_pig',role:'회복·둔화',tile:'high',cost:5,hp:32,range:3,power:2,heal:5,every:11,block:0,damage:'연꽃',skill:'연꽃의 숨결',passive:'범위 안에서 체력이 가장 낮은 아군 우선',branches:['연꽃 회복','꽃잎 결속']},
   seohanbi:{name:'서한비',actor:'seohanbi_tiger',role:'전열 수호',tile:'road',cost:6,hp:80,range:1,power:5,every:9,block:2,damage:'근접',skill:'흑월 수호',passive:'저지한 적은 방향에 관계없이 반격',branches:['수호 방벽','흑월 반격']},
   luna:{name:'루나',actor:'luna',role:'정밀 사수',tile:'high',cost:6,hp:26,range:3,power:9,every:14,block:0,damage:'정밀',skill:'별빛 조준',passive:'사격 적·정예 우선',branches:['긴 조준','속사']},
+  yun:{name:'윤달',actor:'yun@yun_garden',role:'전열 장인',tile:'road',cost:5,hp:64,range:1,power:5,every:10,block:2,damage:'근접',skill:'황금 결계',passive:'적 둘 저지 · 기술로 자신과 인접 아군에 보호막 12',branches:['담금질','금빛 일격']},
+  museong:{name:'무성',actor:'museong',role:'깃털 술사',tile:'high',cost:7,hp:30,range:3,power:6,every:13,block:0,damage:'그림자',skill:'까마귀 소용돌이',passive:'깃털로 둔화 · 기술로 표적 주위 한 칸을 공격하고 일반 적을 1초 멈춰요',slow:12,branches:['긴 그림자','날 선 깃']},
+  moka:{name:'모카',actor:'moka',role:'박자 지원',tile:'high',cost:5,hp:32,range:2,power:3,every:10,block:0,damage:'음파',skill:'한 박자 더',passive:'체력이 낮은 동료부터 회복 · 기술로 범위 안 다른 동료 기술 대기 3초 단축',heal:4,branches:['따뜻한 화음','빠른 장단']},
   barrier:{name:'달빛 방책',object:'bamboo',role:'저지 시설',tile:'road',cost:3,hp:46,range:0,power:0,every:10,block:2,damage:'방어',passive:'두 적을 제자리에 붙잡아요'},
   lantern:{name:'수호 등불',object:'moon_lamp',role:'지원 사격',tile:'high',cost:4,hp:28,range:2,power:5,every:10,block:0,damage:'등불',passive:'사방의 적에게 등불탄을 쏴요'},
   bell:{name:'경계 종',object:'silver_bell',role:'감속 시설',tile:'high',cost:4,hp:24,range:2,power:2,every:15,block:0,damage:'음파',passive:'명중한 적의 다음 이동을 늦춰요'}
@@ -53,6 +56,15 @@ export function stats(id,training={}){
   }else if(id==='seohanbi'){
     if(training.branch===1)p.power+=rank*2;
     else {p.hp+=rank*12;p.block+=Math.floor(rank/3);}
+  }else if(id==='yun'){
+    if(training.branch===1)p.power+=rank*2;
+    else p.hp+=rank*11;
+  }else if(id==='museong'){
+    if(training.branch===1)p.power+=rank*2;
+    else p.slow+=rank*3;
+  }else if(id==='moka'){
+    if(training.branch===1)p.every-=rank;
+    else p.heal+=rank*2;
   }else if(id==='luna'){
     if(training.branch===1)p.every-=rank;
     else {p.range+=Math.floor((rank+1)/2);p.power+=rank;}

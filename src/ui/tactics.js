@@ -1,3 +1,5 @@
+import {defenders} from './defenders.js';
+import {allySheets} from '../render/ensemble.js';
 import {expeditionLink} from './expedition-link.js';
 import {defenseSteps} from './visit-lessons.js';
 import {activityVolume} from './audio.js';
@@ -11,8 +13,8 @@ const option=(id,name,selected)=>`<option value="${id}" ${selected?'selected':''
 const art=id=>{
   const p=PIECES[id];
   if(p.actor){
-    const name={neo:'neo',luna:'luna',seohanbi:'hanbi',yeoni:'yeoni'}[id];
-    return '<span class="tc-face" style="background-image:url(art/lantern/'+name+'.png);background-size:500% 500%;background-position:0 0"></span>';
+    const name=allySheets[p.actor];
+    return '<span class="tc-face" style="background-image:url(art/lantern/'+name+'.png);background-size:600% 600%;background-position:0 0"></span>';
   }
   return `<img class="tc-object" src="assets/illustrated/objects/${p.object}.webp" alt="">`;};
 export function mountDefense(root,{state,send,exit,expedition=false}){
@@ -59,7 +61,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   function lobby(){
     const max=practice?20:Math.min(20,(state.defenseProgress?.highest||0)+1),list=previewFor().schedule;
     const foes=[...new Set(list.map(s=>s.id))].map(id=>threat(invasion(state),id));
-    return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?expedition?expeditionLink():expeditionLink('title',true):''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><p>${MAPS[map].subtitle}</p><h4>예고된 적</h4><ul class="tc-foes">${foes.map(foe=>`<li><strong>${foe.name}</strong><span>${foe.hint}</span></li>`).join('')}</ul><p class="tc-pay">승리 ${rewardBase(level)}G · 첫 클리어 +${firstBonus(level)}G<br><small>기지 잔여 HP에 따라 성적 보너스 최대 15%</small></p>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
+    return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?expedition?expeditionLink():expeditionLink('title',true):''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><p>${MAPS[map].subtitle}</p>${defenders(state,{practice,lobby:true})}<h4>예고된 적</h4><ul class="tc-foes">${foes.map(foe=>`<li><strong>${foe.name}</strong><span>${foe.hint}</span></li>`).join('')}</ul><p class="tc-pay">승리 ${rewardBase(level)}G · 첫 클리어 +${firstBonus(level)}G<br><small>기지 잔여 HP에 따라 성적 보너스 최대 15%</small></p>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
   }
   function settings(b){
     if(!b||showLobby)return '<p>전투를 준비하면 배속과 효과를 조절할 수 있어요.</p>'+btn('options','닫기');
@@ -160,12 +162,12 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       const cd=Math.max(0,Math.ceil(((b.returnAt[k]||0)-b.turn)/10));
       const placed=isHero(k)&&b.units.some(actor=>actor.id===k);
       const need=deployCost(b,k)-b.dp;
-      const badge=placed?'배치됨':cd?cd+'초':expedition&&need>0?need+' 부족':deployCost(b,k)+' DP';
+      const badge=placed?'배치됨':cd?cd+'초':need>0?need+' 부족':deployCost(b,k)+' DP';
       return btn('piece',`${art(k)}<span>${PIECES[k].name}</span><small>${badge}</small>`,`class="tc-card" data-id="${k}" aria-pressed="${!u&&k===id}"`);
     }).join('');
     const directions=Object.keys(DIRECTIONS).map(k=>btn('dir',dirName[k],`data-dir="${k}" aria-pressed="${dir===k}"`)).join('');
     const placeCheck=v&&canDeploy(b,id,v.x,v.y);
-    return `<div class="tc-row tc-run">${b.phase==='ready'?btn('launch','습격 시작','class="tc-primary"'):btn('pause',b.paused?'전투 재개':'일시정지')}${btn('speed',b.speed+'배속')}${b.phase==='ready'&&!b.practice&&!b.units.length?btn('train','영구 훈련'):''}${b.phase==='ready'&&b.paused?btn('pause','배치 재개'):''}</div><div class="tc-deck">${cards}</div>${orders(b)}<div class="tc-detail"><h3>${p.name} <small>${p.role}</small></h3><p>${p.tile==='road'?'지상':'고지'} · 사거리 ${p.range} · 저지 ${p.block} · ${u?u.hp+'/'+u.maxHp+' HP':cost+' DP'}</p><p>${p.passive}${p.skill?' · '+p.skill:''}</p>${u?`${rotation(b,u)}<div class="tc-row">${p.skill?btn('skill',u.skillAt>b.turn?'기술 '+Math.ceil((u.skillAt-b.turn)/10)+'초':p.skill,b.paused||b.phase!=='fighting'||u.skillAt>b.turn?'disabled':'')+btn('auto',u.auto?'기술 자동':'기술 수동'):''}${btn('retreat','퇴각 +'+Math.floor(u.paid*CLOCK.refund)+' DP',b.paused?'disabled':'')}</div>`:v?`<div class="tc-row tc-dir" aria-label="배치 방향">${directions}</div><div class="tc-row">${btn('confirm',placeCheck.ok?'배치 확정':placeCheck.reason,placeCheck.ok?'class="tc-primary"':'disabled')}${btn('cancel','취소')}</div>`:`<p class="tc-tip">${cooldown?'재배치까지 '+cooldown+'초':'전장에서 '+(p.tile==='high'?'금빛 고지':'길')+'를 선택하세요.'}</p>`}</div>${incoming(b)}`;
+    return `<div class="tc-row tc-run">${b.phase==='ready'?btn('launch','습격 시작','class="tc-primary"'):btn('pause',b.paused?'전투 재개':'일시정지')}${btn('speed',b.speed+'배속')}${b.phase==='ready'&&!b.practice&&!b.units.length?btn('train','영구 훈련'):''}${b.phase==='ready'&&b.paused?btn('pause','배치 재개'):''}</div><div class="tc-deck">${cards}</div>${orders(b)}<div class="tc-detail"><h3>${p.name} <small>${p.role}</small></h3><p>${p.tile==='road'?'지상':'고지'} · 사거리 ${p.range} · 저지 ${p.block} · ${u?u.hp+'/'+u.maxHp+' HP':cost+' DP'}</p><p>${p.passive}${p.skill?' · '+p.skill:''}</p>${u?`${rotation(b,u)}<div class="tc-row">${p.skill?btn('skill',u.skillAt>b.turn?'기술 '+Math.ceil((u.skillAt-b.turn)/10)+'초':p.skill,b.paused||b.phase!=='fighting'||u.skillAt>b.turn?'disabled':'')+btn('auto',u.auto?'기술 자동':'기술 수동'):''}${btn('retreat','퇴각 +'+Math.floor(u.paid*CLOCK.refund)+' DP',b.paused?'disabled':'')}</div>`:v?`<div class="tc-row tc-dir" aria-label="배치 방향">${directions}</div><div class="tc-row">${btn('confirm',placeCheck.ok?'배치 확정':placeCheck.reason,placeCheck.ok?'class="tc-primary"':'disabled')}${btn('cancel','취소')}</div>`:`<p class="tc-tip">${cooldown?'재배치까지 '+cooldown+'초':'전장에서 '+(p.tile==='high'?'금빛 고지를':'길을')+' 선택하세요.'}</p>`}</div>${incoming(b)}`;
   }
   function render(){
     if(disposed)return;

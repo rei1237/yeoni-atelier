@@ -8,7 +8,7 @@ import {imageFor} from './assets.js';
 const SIZE=80, origin={x:22,y:35}, width=604,height=542;
 const pos=p=>({x:origin.x+(p.x+.5)*SIZE,y:origin.y+(p.y+.5)*SIZE});
 const styles={cafe:['#f2dcac','#9d785a','#d3b68d'],forest:['#e2d6ad','#695f51','#bcab88'],garden:['#d7c2eb','#665d78','#a09ab5']};
-const color={moon:'#e7ceff',heal:'#a5ffd1',guard:'#9eccff',hit:'#ffa4a2',bolt:'#ffe2a0',acid:'#c4f774',bell:'#b4f4ed',shock:'#ffc87b',warn:'#ff7c6c',leak:'#ff796b',overflow:'#ffbc78',place:'#f8e8b6',slash:'#e4daf6'};
+const color={beat:'#ffe48c',feather:'#bc83ff',moon:'#e7ceff',heal:'#a5ffd1',guard:'#9eccff',hit:'#ffa4a2',bolt:'#ffe2a0',acid:'#c4f774',bell:'#b4f4ed',shock:'#ffc87b',warn:'#ff7c6c',leak:'#ff796b',overflow:'#ffbc78',place:'#f8e8b6',slash:'#e4daf6'};
 export function mountField(canvas,expedition=false){
   let g=canvas.getContext('2d'),moment=0,stamp='';
   const art=new Map(),groundLayer=document.createElement('canvas');
@@ -183,6 +183,12 @@ export function mountField(canvas,expedition=false){
           g.strokeStyle=i===lane?'#a94934':'#81664699';g.lineWidth=3;g.beginPath();
           g.moveTo(-4,-7);g.lineTo(4,0);g.lineTo(-4,7);g.stroke();g.restore();
         }
+      }
+      for(const f of b.effects)if(f.kind==='defeated'&&b.settings.intensity){
+        const p=pos(f.at),t=Math.min(1,(moment-f.turn)/6);
+        g.save();g.globalAlpha=1-t*t;
+        perform(g,PIECES[f.id].actor,f.dir==='west'?1:2,'fall',t,p.x,p.y+21,84);
+        g.restore();
       }
       for(const f of b.effects)if(f.kind==='fall'&&b.settings.intensity){
         const p=pos(f.at),t=Math.min(1,(moment-f.turn)/6);

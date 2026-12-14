@@ -11,7 +11,8 @@ try{
  await page.goto(origin+'/lab.html');
  const count=await page.evaluate(async()=>{
   const {atlas,perform,zombie}=await import('/src/render/lantern-art.js');
-  const images=['hanbi','neo','luna','yeoni','horde','shades','cast','tiles'];
+  const {allySheets}=await import('/src/render/ensemble.js');
+  const images=[...new Set(Object.values(allySheets)),'horde','shades','cast','tiles'];
   const wait=async name=>{
    for(let n=0;n<130;n++){
     if(atlas(name))return;
