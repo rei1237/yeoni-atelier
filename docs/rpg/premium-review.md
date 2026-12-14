@@ -75,4 +75,3 @@ Chrome을 분리된 프로필로 실행하고 Playwright로 버튼, 터치와 �
 ## 재현 순서
 
 npm test, node tools/check-assets.mjs, node tools/expedition.mjs를 실행한다. 5281 서버에서 node tools/qa/letter.mjs 이후 같은 ATELIER_QA_DIR로 node tools/qa/expedition-return.mjs를 실행한다. [화면별 후속 점검 프롬프트](premium-prompts.md)에 나머지 명령을 정리했다.
-

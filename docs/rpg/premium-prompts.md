@@ -61,4 +61,3 @@ atelier-integration의 game/lab01-20261213에서 git status -sb와 git log -8 --
 ```
 공통 지시 00을 따라 최종 확인 구간을 확인해. node tools/expedition.mjs, node tools/qa/atlas-audit.mjs 및 score.mjs --field를 실행해. 360×740, 430×932, 768×1024, 1920×1080도 확인하고 저장·재시도·탭 복귀 결과와 실제 기기 미확인 범위를 premium-review.md와 handoff에 갱신해.
 ```
-
