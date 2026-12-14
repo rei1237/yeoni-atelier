@@ -83,6 +83,7 @@ function crescent(g,t){
 }
 export function bloomScene(g,lotus,actor,from,target){
  const low=navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2;
+ let lightMode=low,lastTime=0,slowFrames=0;
  const glow=surface(180,225),diffusion=surface(35,44);
  const mask=surface(180,225,true);
  const a=portrait(from,actor,mask),b=portrait(target,actor,mask);
@@ -104,8 +105,8 @@ export function bloomScene(g,lotus,actor,from,target){
   if(!light)return;
   glow.clearRect(0,0,180,225);
   g.save();g.globalCompositeOperation='lighter';
-  const skip=low?1:0;
-  for(let i=0;i<points.length;i++){
+  const stride=lightMode&&!low?2:1;
+  for(let i=0;i<points.length;i+=stride){
    const p=points[i];
    const progress=smooth((t-.22-p.seed*.13)/.40);
    const air=Math.sin(progress*Math.PI);
@@ -115,7 +116,7 @@ export function bloomScene(g,lotus,actor,from,target){
    const r=p.r*(.85+.18*Math.sin(t*24+p.turn));
    const brightness=i%3?.58+.25*air:.19+.68*air;
    const alpha=light*brightness*(.55+.45*Math.cos(t*11+p.seed*18)**2);
-   if(!low&&i%5===0&&air>.15){
+   if(!lightMode&&i%5===0&&air>.15){
     // 한 프레임 전의 곡선과 연결해 속도와 진행 방향을 드러낸다.
     const prev=progress-.038*air,trail=Math.sin(prev*Math.PI);
     g.globalAlpha=alpha*.58;g.lineWidth=1.2;g.strokeStyle=colors[i%3];g.beginPath();
@@ -125,7 +126,7 @@ export function bloomScene(g,lotus,actor,from,target){
    }
    g.globalAlpha=alpha;g.fillStyle=colors[i%3];g.fillRect(x-r/2,y-r/2,r,r);
    if(i%37===0)spark(g,x,y,r*2.7);
-   if((i&skip)===0){
+   if(!lightMode||(i&stride)===0){
     glow.fillStyle=i%3?tint:'#ffe5a5';glow.globalAlpha=alpha*.76;
     glow.fillRect(x*.25-1,y*.25-1,2,2);
    }
@@ -135,7 +136,15 @@ export function bloomScene(g,lotus,actor,from,target){
   g.globalAlpha=.24;g.drawImage(glow.canvas,0,0,720,900);
   g.restore();
  }
- function draw(t){
+ function draw(t,now){
+  // 기기 정보가 없는 브라우저에서도 긴 프레임이 이어지면 궤적을 줄인다.
+  if(!lightMode&&lastTime&&t>.045){
+   const dt=now-lastTime;
+   if(dt>25&&dt<160)slowFrames++;
+   else slowFrames=Math.max(0,slowFrames-.4);
+   if(slowFrames>=3)lightMode=true;
+  }
+  lastTime=now;
   const swell=Math.sin(Math.PI*t);
   const before=1-smooth((t-.19)/.21),after=smooth((t-.53)/.23);
   const image=before?a.image:b.image;
@@ -160,7 +169,7 @@ export function bloomScene(g,lotus,actor,from,target){
    g.drawImage(image,0,floor-i*2.2-7,720,7,Math.sin(i*7+t*13)*(4+i*.08),floor+i,720,3);
   }
   g.globalCompositeOperation='lighter';
-  for(let i=0;i<(low?18:46);i++){
+  for(let i=0;i<(lightMode?18:46);i++){
    const off=i*11.17;g.globalAlpha=.25+.23*Math.cos(i+t*17);
    radiance(g,360+Math.sin(off+t*.7)*(135+i%8*17),floor+Math.sin(off*7)*22+17,16+i%4*7,1.9,'#ffdc98',g.globalAlpha);
   }

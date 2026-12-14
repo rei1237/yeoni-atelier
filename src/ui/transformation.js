@@ -34,7 +34,7 @@ export function playTransformation(root,to='cat',onDone=()=>{},sound){
   const t=clamp((now-start)/duration),p=ease(t);
   if(!bloom&&t>=.5){bloom=true;sound?.('bloom')}
   ctx.clearRect(0,0,720,900);
-  if(draw)draw(t);
+  if(draw)draw(t,now);
   else{
   const wash=ctx.createRadialGradient(360,490,10,360,490,440);wash.addColorStop(0,'rgba(32,23,65,.74)');wash.addColorStop(1,'rgba(9,13,34,0)');ctx.fillStyle=wash;ctx.fillRect(0,0,720,900);
   actor(from,1-clamp((p-.30)/.26),1-clamp((p-.34)/.22)*.07);
