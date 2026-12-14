@@ -54,3 +54,9 @@ test('신호 차단, 입구 봉쇄, 점령 실패, 수송 인계',()=>{
  onSite(t,u,[]);Object.assign(u,xy(t.operation.exit));onSite(t,u,[]);
  assert.equal(outcome(t,[]),'win');
 });
+test('무대응으로 4턴을 넘겨 사례금을 받지 못한다',()=>{
+ for(const id of fieldOrder){let s=run(id);if(s.operation.kind!=='defend')continue;
+  while(!s.result)s=end(s).state;
+  assert.notEqual(s.result,'win');
+ }
+});

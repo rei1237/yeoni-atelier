@@ -1,3 +1,5 @@
+import {animated} from './reels.js';
+import {scenery,marker} from './field-guide.js';
 import {costumedBoss} from './crew.js';
 import {drawWalker,drawFooting,restFrame} from './walk-paint.js';
 import {motionRow} from './motion.js';
@@ -30,12 +32,14 @@ export function draw(canvas,s,ui,fx={}){
   return n/2-cam[key]*size/100;
  }
  const left=cam.left=offset('x',r.width,s.width*100),top=cam.top=offset('y',r.height,s.height*100);
+ if(s.operation&&!fx.flow)canvas.closest('#lab')?.classList.toggle('rail',left>=200&&r.height>=438);
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  c.resetTransform();c.clearRect(0,0,w,h);c.setTransform(size*dpr/100,0,0,size*dpr/100,left*dpr,top*dpr);
  if(fx.shake)c.translate(fx.shake,-fx.shake*.55);
- if(top>0)meadow(c,s);
- if(left>0)gardenEdges(c,s);
- c.drawImage(terrain(s,size*dpr),0,0,s.width*100,s.height*100);
+ const illustrated=scenery(c,s,r,left,top,size);
+ if(!illustrated&&top>0)meadow(c,s);
+ if(!illustrated&&left>0)gardenEdges(c,s);
+ c.drawImage(terrain(s,size*dpr,illustrated,!!(ui.id||ui.inspect)),0,0,s.width*100,s.height*100);
  c.lineWidth=3;c.strokeStyle='#f7da9b';c.strokeRect(0,0,s.width*100,s.height*100);
  if(!fx.flow)mini(s,r,fx);
  function label(text,x,y,color='#fff3d1',size=23,bg='#14223bf2'){
@@ -58,6 +62,12 @@ export function draw(canvas,s,ui,fx={}){
   if(danger.has(p)){
    threatTile(c,x,y);
    if(size>=39)label('!',x+32,y-31,'#fff',22,'#9a223e');
+  }
+  const mark=marker(s,p);
+  if(mark){
+   c.save();c.strokeStyle='#ffedaa';c.lineWidth=4;c.fillStyle=mark[1]+'55';
+   c.beginPath();c.roundRect(x-46,y-46,92,92,13);c.fill();c.stroke();c.restore();
+   if(!occupied.has(p))label(mark[0],x,y,'#fff7df',23,mark[1]);
   }
   if(ui.coords)label(p,x-31,y-34,'#fff',19,'#102438bd');
   if(!occupied.has(p)){
@@ -172,6 +182,12 @@ export function draw(canvas,s,ui,fx={}){
    c.translate(fx.recoil[0]*power,fx.recoil[1]*power);
   }
   if(fx.down&&fx.hurt===u.id)c.globalAlpha*=Math.min(1,3*(1-fx.t));
+  const casting=fx.cast===u.id;
+  const clip=casting?fx.special?'special':'attack':fx.hurt===u.id?fx.down?'fall':'hit':fx.guard===u.id||evading?'guard':moving?'walk':'idle';
+  const direction=casting?fx.dir:moving?fx.stride.dir:u.facing;
+  const progress=clip==='idle'?((fx.flow||0)/100+u.x*.37)%1:moving?fx.stride.phase%2/2:casting?fx.castT??fx.t:fx.t;
+  const played=!victory&&animated(c,u,direction,clip,progress,0,36,128);
+  if(!played){
   if(fx.cast===u.id||fx.hurt===u.id||victory||evading){
    const i=Math.min(7,Math.floor((fx.cast===u.id?fx.castT??fx.t:fx.t)*8));
    const row=fx.cast===u.id?fx.dir:(fx.down?8:4)+u.facing;
@@ -201,7 +217,10 @@ export function draw(canvas,s,ui,fx={}){
     c.drawImage(img,restFrame(u.form)*frame,dir*frame,frame,frame,-52,-66,104,104);
    }
   }else{c.restore();label(u.name,x,y);continue}
+  }
   c.restore();
+  const badge=marker(s,pos(u));
+  if(badge&&!moving)label(badge[0],x,y-45,'#fff6db',20,badge[1]);
   if(fx.down&&fx.hurt===u.id)continue;
   if(moving&&fx.stride.moving===1)continue;
   c.save();

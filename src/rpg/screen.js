@@ -1,3 +1,5 @@
+import {missionText,objectiveTip} from './operation.js';
+import {guide as operationGuide,briefing} from './field-guide.js';
 import {attackRange} from './tactical-tiles.js';
 import {rememberWin,recollection,lastWin} from './homecoming.js';
 import {currentLetter} from './bookmark.js';
@@ -35,7 +37,7 @@ lab.className='battle';lab.dataset.field=mode;document.title=title+' · 연이�
 lab.innerHTML=`<header><div class="field-name"><a href="${world}" aria-label="원정 지도">${glyph('map')}</a><h1>${title}</h1></div><div class="mission"><strong id="turn"></strong><div id="clock"></div></div><div id="ground" hidden></div><div id="time"></div><button data-op="menu" aria-label="전장 메뉴">${glyph('menu')}</button></header>
 <figure><canvas id="board" tabindex="0" aria-label="전장"></canvas>
 <div class="lens folded"><button id="lensToggle" data-op="lens" aria-label="축소도와 확대 도구" aria-expanded="false">${glyph('map')}</button><canvas id="mini" aria-label="전장 축소도"></canvas><div><button data-op="out" aria-label="축소">${glyph('out')}</button><button data-op="center" aria-label="아군 중심">${glyph('center')}</button><button data-op="in" aria-label="확대">${glyph('in')}</button></div></div>
-<div id="notice" role="status"></div><div id="flash"></div></figure>
+<button id="dispatch" data-op="briefing" hidden></button><div id="notice" role="status"></div><div id="flash"></div></figure>
 <section class="orders"><div id="wings"></div><div id="coach" hidden><img alt="" src="assets/illustrated/portraits/neo_cat.webp"><span aria-live="polite"></span><button data-op="dismiss" aria-label="첫 전투 안내 건너뛰기">안내 끄기</button></div><div id="party"></div><div id="hint" aria-live="polite"></div><div id="opts"></div></section><dialog id="modal"></dialog>`;
 const canvas=$('board'),modal=$('modal');
 $('hint').textContent=fields[mode][0]+'의 지형과 동료를 불러오고 있어요.';
@@ -98,7 +100,7 @@ function pop(html,buttons){
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;
 }
-const help={bridge:'중앙을 열면 끝까지 건널 수 있어요.',bind:'이동 봉쇄 · 동료가 공격하면 한 칸 연계',cut:'적의 예고를 끊고 공격해요.',pull:'루나 쪽으로 한 칸 당겨요.',wait:'다음 차례까지 방어 +2',pass:'열쇠를 넘겨요. 행동 횟수는 그대로예요.',return:'열쇠를 들고 돌아와요.'};
+const help={scout:'발자국 확인 · 매복 해제 · 방어 +2',bridge:'중앙을 열면 끝까지 건널 수 있어요.',bind:'이동 봉쇄 · 동료가 공격하면 한 칸 연계',cut:'적의 예고를 끊고 공격해요.',pull:'루나 쪽으로 한 칸 당겨요.',wait:'다음 차례까지 방어 +2',pass:'열쇠를 넘겨요. 행동 횟수는 그대로예요.',return:'열쇠를 들고 돌아와요.'};
 function forecast(st,p,u){
  const risk=st.intents.filter(i=>i.hits.some(h=>h.p===p));
  const amount=risk.reduce((n,i)=>n+damage(st,st.units[i.id],u,i.route.at(-1)||pos(st.units[i.id]),p),0);
@@ -191,7 +193,9 @@ function render(){
  const u=s.units[ui.id],pv=ui.preview;
 
  $('turn').textContent=s.round+' 턴';
- $('clock').textContent=(s.result?'종료':'아군')+' · 적 전멸  ·  '+units(s).filter(w=>w.enemy).length+'명 남음';
+ $('clock').textContent=missionText(s)+'　·　적 '+units(s).filter(w=>w.enemy).length;
+ $('dispatch').hidden=!s.operation||!!s.result;
+ $('dispatch').innerHTML=operationGuide(s);
  $('wings').innerHTML='';
  $('time').innerHTML=btn('rewind',''+(5-s.rewinds),'plain',!canRewind(s));
  $('time').firstChild.title='영냥이의 달빛 되감기 · 남은 횟수 '+(5-s.rewinds);
@@ -259,7 +263,7 @@ function render(){
    ui.targets=[...new Set(choices.map(targetCell).filter(Boolean))];
    const actionButton=k=>btn('act:'+k,names[k],can(k)&&k!=='wait'?'accent':'',!can(k));
    opts=ui.skills?skillList(u).map(actionButton).join('')+cancel:
-    actionButton('attack')+btn('skills',skillName(u),skillList(u).some(can)?'accent':'')+(can('pass')?actionButton('pass'):'')+actionButton('wait')+cancel;
+    actionButton('attack')+btn('skills',skillName(u),skillList(u).some(can)?'accent':'')+(can('scout')?actionButton('scout'):can('pass')?actionButton('pass'):'')+actionButton('wait')+cancel;
   }
  }
  $('hint').innerHTML=hint;$('opts').innerHTML=opts;
@@ -331,6 +335,8 @@ function tap(p){
 function report(e){
  const w=s.units[e.id],target=s.units[e.target]?.name||'';
  switch(e.kind){
+  case 'incident':return e.text;
+  case 'arrival':return w.name+' 등장 · '+e.p;
   case 'talk':return '<b>'+w.name+'</b>　'+e.a+'<br><b>'+s.units[e.other].name+'</b>　'+e.b;
   case 'rewind':return '<b>영냥이</b> 한 수 전으로 돌아왔다. · '+e.left+'회 남음';
   case 'meal':return w.name+' · '+meals[e.crop].name+' 사용';
@@ -363,7 +369,7 @@ function result(){
  const reward=fresh.length?fresh.map(id=>s.units[id].name).join(' · ')+' 첫 승리 경험치 +65':'첫 승리 보상 수령 완료';
  const next=canRewind(s)?'직전의 한 수를 되돌리거나 같은 배치로 다시 도전할 수 있어요.':'부대를 다시 꾸리려면 원정 지도로 돌아가세요.';
  pop('<div class="outcome '+(won?'victory':'retreat')+'">'+glyph(won?'flag':'moon')+'<h2>'+title+' · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2></div>'+
- '<p class="epilogue"><b>'+difficulties[s.difficulty]+' · '+s.round+'턴</b>　'+encounterEnding(mode,s.result,data.career,next,currentLetter(localStorage))+'</p>'+
+ '<p class="epilogue"><b>'+difficulties[s.difficulty]+' · '+s.round+'턴</b>　'+(s.result==='breach'?'두 차례 연속 입구를 내주었어요. ':s.result==='unopposed'?'용역이 한 명도 물러나지 않아 문을 열지 못했어요. ':'')+encounterEnding(mode,s.result,data.career,next,currentLetter(localStorage))+'</p>'+
  '<div class="growth-list">'+group.map(growthRow).join('')+'</div>'+
  pay+'<p class="prize">'+(won?reward+(mode==='river'?' · 청토끼가 출전 전에 정찰해 줘요.':''):'이번 전투의 성장은 저장되지 않아요.')+'</p>',
  (canRewind(s)?btn('rewind','되감기 '+(5-s.rewinds)):'')+btn('retry','재도전')+
@@ -379,7 +385,7 @@ function panel(op){
  if(op==='terrain'){
   const rows=s.history.flatMap(h=>terrainEffects(s,h.events));
   const list=Object.keys(s.board).filter(p=>explain(s,p)).filter((p,i,a)=>a.findIndex(q=>tile(s,q)===tile(s,p)&& (p===s.objective.ground)===(q===s.objective.ground))===i);
-  pop('<h2>지형 수첩</h2><p>길게 누르거나 방향키로 가리킨 뒤 I를 눌러라. 목표는 적 전멸이다.</p>'+
+  pop('<h2>지형 수첩</h2><p>길게 누르거나 방향키로 가리킨 뒤 I를 눌러라. '+objectiveTip(s)+'</p>'+
    list.map(p=>'<p><b>'+p+' '+(s.objective.ground===p?'열쇠':tileName[tile(s,p)])+'</b> · '+explain(s,p)+'</p>').join('')+
    '<h3>본 안내</h3><p>'+(read.map(k=>tileName[k]).filter(Boolean).join(' · ')||'아직 없음')+'</p><h3>이번 전투의 회복·회피·개통</h3><p>'+(rows.map(row=>row.join(' ')).join('<br>')||'아직 없음')+'</p>',
    close+btn('terrainOn','지형 안내 다시 보기','accent')+btn('terrainOff','건너뛰기'));
@@ -409,7 +415,7 @@ async function send(cmd){
  busy=true;skip=false;modal.close();resetUI();s=r.state;
  if(coaching&&(s.result||r.events.some(e=>e.kind==='enemy')))stopLesson();
  $('coach').hidden=true;readGround(null);
- const pausedControls=[...lab.querySelectorAll('header button:enabled,.lens button:enabled')];
+ const pausedControls=[...lab.querySelectorAll('header button:enabled,#dispatch,.lens button:enabled')];
  for(const b of pausedControls)b.disabled=true;
  $('wings').innerHTML='';lab.classList.remove('dueling');
  $('opts').innerHTML=btn('skip','연출 건너뛰기','primary');
@@ -436,6 +442,7 @@ function handle(op){
  if(op==='skip'){skip=true;return}
  if(busy)return;
  const [k,arg]=op.split(':');
+ if(k==='briefing')return pop(briefing(s),btn('close','돌아가기','primary'));
  if(k==='reload')return location.reload();
  if(k==='lens'){
   const folded=lab.querySelector('.lens').classList.toggle('folded');
@@ -494,7 +501,8 @@ modal.onchange=e=>{
 };
 function home(){
  const p=pos(allies(s).find(u=>!u.acted)||allies(s)[0]||s.units[group[0]]);
- focus(p);cam.y-=215;cam.zoom=1;
+ focus(p);cam.y-=s.operation?.kind==='defend'?155:215;
+ cam.zoom=s.operation?.kind==='defend'&&innerWidth>=1100?.88:1;
 }
 function zoom(f){cam.zoom=Math.min(2.3,Math.max(.44,cam.zoom*f));draw(canvas,s,ui)}
 function inspectAt(x,y){
@@ -547,16 +555,16 @@ document.addEventListener('keydown',e=>{
 new ResizeObserver(()=>{
  if(!busy)draw(canvas,view,ui,ui.beacon?{point:center(ui.beacon)}:{});
 }).observe(canvas);
-// 경로가 표시될 때만 그린다. 정지 상태에서는 프레임을 예약하지 않는다.
+// 대기 동작은 낮은 빈도로, 경로는 조작 중에만 그린다.
 let flowTimer=0;
 function scheduleFlow(){
- if(flowTimer||document.hidden||busy||modal.open||lab.inert||pref.reduce||s.result||!(ui.inspect||ui.preview))return;
+ if(flowTimer||document.hidden||busy||modal.open||lab.inert||pref.reduce||s.result||!(ui.inspect||ui.preview||s.operation))return;
  flowTimer=setTimeout(()=>requestAnimationFrame(now=>{
   flowTimer=0;
-  if(!document.hidden&&!busy&&!modal.open&&!lab.inert&&!pref.reduce&&!s.result&&(ui.inspect||ui.preview)){
+  if(!document.hidden&&!busy&&!modal.open&&!lab.inert&&!pref.reduce&&!s.result&&(ui.inspect||ui.preview||s.operation)){
    draw(canvas,s,ui,{flow:now/18});scheduleFlow();
   }
- }),76);
+ }),ui.inspect||ui.preview?76:200);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)skip=true;else scheduleFlow()});
 modal.addEventListener('close',scheduleFlow);

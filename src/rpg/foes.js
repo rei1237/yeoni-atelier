@@ -144,7 +144,9 @@ function scout({shape,line,oval,silk,part},{side,back,strike,fall,step},raid){
  else oval(side?10:0,22,8,12,'#c2d3e4');
  for(const k of [-1,1])part(12*k,10,-k*.3-strike*1.2,1,1,()=>oval(0,9,6,12,fur,ink));
  if(raid){
-  const hue={runner:'#e54749',guard:'#214584',porter:'#cc7925'}[raid];
+  const hue={runner:'#e54749',guard:'#214584',porter:'#cc7925',signal:'#158582',lurker:'#416d34'}[raid];
+  if(raid==='signal')part(-19,10,-.16,1,1,()=>{line('M0 24V-52','#764526',4);shape('M0 -52H-27L-21 -42L-27 -31H0Z',hue,'#ffdf89');oval(-11,-42,4,4,'#ffffdf')});
+  if(raid==='lurker')shape('M-17 6L-28 34L0 26L28 34L17 6Z',hue);
   if(raid==='porter')part(side?-20:0,21,-.16,1,1,()=>{
    shape('M-14 -13Q-5 -19 14 -14L18 16H-17Z',silk(-6,-8,36,'#ffe2a6','#b26c35'));
    line('M-16 0H15M0 -15V15','#ffe4ae',3);

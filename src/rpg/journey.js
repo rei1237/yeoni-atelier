@@ -1,3 +1,4 @@
+import {missionText,objectiveTip} from './operation.js';
 import {availableHeroes,readyToInvite,invitations,waiting,badgeId,jobOf} from './crew.js';
 import {guideCard,rememberGuide} from './guide.js';
 import {scoreScene,scoreControls,cue} from '../audio/score.js';
@@ -122,7 +123,7 @@ function title(){
 function info(){
  const id=locationId,f=fields[id],wins=data.career.wins[id];
  document.querySelector('#place').innerHTML=guide(id)+'<article><small>'+regions[region(id)]+(f?' · '+routeNo(id)+'전':'')+'　/　'+(f?(wins?difficulties[wins-1]+' 승리':'전투'):'지원 거점')+'</small><h2>'+name(id)+'</h2><p>'+(f?summary(id):sites[id][1])+'</p>'+
- (f?'<strong>적 전멸　·　'+f[2]+' × '+f[3]+'</strong>':'')+'</article><footer>'+
+ (f?'<strong>'+missionText(make(id))+'　·　'+f[2]+' × '+f[3]+'</strong>':'')+'</article><footer>'+
  (id===resume?button('resume','이어하기','accent'):'')+
  (id==='hunt'?visit('hunt','실시간 사냥'):'')+
  ({farm:visit('farm','농장으로'),mill:visit('performance','공연하기'),forest:visit('hunt','사냥하기'),ruins:visit('defense','방어전')}[id]||button(f?'prep':id,f?'출전 준비':'들어가기','primary'))+'</footer>';
@@ -239,7 +240,7 @@ function prep(){
  '<div class="roster" data-tab="'+tab+'"><article class="detail">'+img('illustrated/portraits/'+badgeId(u.form),'leader')+'<div><small>Lv. '+u.level+'　 EXP '+u.xp+'/100</small><h2>'+u.name+'</h2><b>'+u.finisher+'　·　'+(['neo','yun'].includes(jobOf(id))?'전투 기술':'마법')+'</b><p>HP '+u.hp+'　공격 '+u.atk+'　방어 '+u.def+'　이동 '+u.move+'</p><p>기량 '+u.skill+'　행운 '+u.luck+'　속도 '+u.speed+'</p><hr>'+
  '<div class="sortie-gear">'+crafts[id].map((n,i)=>'<span>'+img('sprites/icons/'+gearIcons(id)[i],'gearIcon')+n+' <b>+'+gear[i]+'</b></span>').join('')+'</div>'+'<small>장비 공격 +'+bonuses.atk+' · 방어 +'+bonuses.def+' · HP +'+bonuses.hp+'</small>'+
  '<p>인연　'+(links.join(' · ')||(invitations[id]?'원정에서 합류':'야영지에서 대화하기'))+'</p></div></article>'+
- '<div class="lineup"><div class="deploy-rules"><div><h2>'+glyph('flag')+field[1]+'</h2><strong class="request-pay">'+payLine(s)+'</strong><small>'+(locationId.startsWith('road')?groundHint(locationId)+' · ':'')+'적 전멸 · '+enemies.length+'명 · '+field[2]+' × '+field[3]+'</small></div><div>'+difficulties.map((t,i)=>button('diff:'+i,t,s.difficulty===i?'on':'')).join('')+'</div></div>'+
+ '<div class="lineup"><div class="deploy-rules"><div><h2>'+glyph('flag')+field[1]+'</h2><strong class="request-pay">'+payLine(s)+'</strong><small>'+(locationId.startsWith('road')?groundHint(locationId)+' · ':'')+objectiveTip(s)+' · '+enemies.length+'명 · '+field[2]+' × '+field[3]+'</small></div><div>'+difficulties.map((t,i)=>button('diff:'+i,t,s.difficulty===i?'on':'')).join('')+'</div></div>'+
  '<div class="formation" aria-label="출전 순서">'+crew.team.map((k,i)=>{
   const member=s.units[k];
   return button('slot:'+i,'<span class="formation-picture">'+img('illustrated/portraits/'+badgeId(member.form),'formation-art')+'</span>'+

@@ -1,0 +1,44 @@
+#lab #dispatch{position:absolute;left:14px;top:14px;z-index:3;display:grid;gap:5px;height:auto;max-width:220px;padding:11px 16px;text-align:left;color:#fff9e7;background:linear-gradient(115deg,#112b3bfa,#1e4251ec);border:1px solid #f6cf94;box-shadow:0 4px 14px #13202e36,inset 0 0 0 3px #162e3e;border-radius:4px 14px;font-size:13px;line-height:1.4}
+#lab #dispatch b{color:#ffda92;font-size:15px}#lab #dispatch[hidden],#lab.dueling #dispatch,#lab #dispatch:disabled{display:none}
+#lab #dispatch:hover{background:#245163}
+#lab .exchange{display:grid;grid-template-columns:56px 1fr;gap:5px 12px;align-items:center;text-align:left;max-width:540px}
+#lab .exchange p{margin:0;line-height:1.55;font-size:clamp(14px,1.5vw,19px);color:inherit;word-break:keep-all}
+#lab .exchange b{display:block;font-size:.86em;color:#ffdf9c}
+#lab .exchange img{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#ffedce}
+@media(min-width:1150px) and (min-height:630px){
+ #lab.battle header{padding-inline:18px;box-shadow:0 4px 20px #102a3833}
+ #lab.battle .orders{box-shadow:0 -4px 22px #13202433}
+ #lab.battle #opts button{border-radius:8px}
+ #lab.battle #clock{font-size:clamp(14px,1vw,18px)}
+}
+@media(max-width:1149px),(max-height:629px){
+ #lab #dispatch{top:5px;left:5px;padding:6px 10px;border-radius:7px}
+ #lab #dispatch b{font-size:12px}#lab #dispatch span{display:none}
+ #lab .exchange{grid-template-columns:34px 1fr}#lab .exchange img{width:34px;height:34px}
+}
+@media(max-width:540px){
+ #lab.battle #clock{font-size:11px;line-height:1.2;white-space:normal}
+}
+
+@media(min-width:1100px) and (min-height:630px){
+ #lab.battle.rail:not(.dueling) .orders #party{
+  position:fixed;left:14px;top:50%;transform:translateY(-50%);flex-direction:column;display:flex;
+  gap:7px;width:clamp(165px,13vw,202px);height:clamp(225px,31vh,306px);z-index:2
+ }
+ #lab.battle.rail .orders #party button,#lab.battle.rail .orders #party button.captain{
+  flex:1;flex-direction:row;min-height:0;border:1px solid #f4c585;background:linear-gradient(115deg,#112638f5,#1f4752f5);color:#fff5dc;
+  box-shadow:0 2px 6px #18263655,inset 0 0 0 3px #132c40;padding:7px 12px 7px 6px;gap:10px;text-align:left
+ }
+ #lab.battle.rail .orders #party button.on{background:#1a655d;box-shadow:inset 0 0 0 3px #ffcf79,0 2px 8px #17273355}
+ #lab.battle.rail .orders #party button>span{flex:1}
+ #lab.battle.rail .orders #party button .face,#lab.battle.rail .orders #party button .badge{height:auto;width:34%;aspect-ratio:1;object-fit:contain}
+ #lab.battle.rail .orders #party button b{font:700 clamp(15px,1vw,18px) var(--display)}
+ #lab.battle.rail .orders #party small{color:#fff2cc}
+ #lab.battle.rail .orders #party em{display:none}
+ #lab.battle.rail:not(.dueling) section.orders{grid-template-columns:1fr 1.15fr;min-height:116px;padding-inline:3vw}
+ #lab.battle.rail:not(.dueling) .orders :is(#hint,#coach){grid-column:1}
+ #lab.battle.rail:not(.dueling) .orders #opts{grid-column:2}
+}
+#lab #flash:has(.exchange){color:#fff2d9;background:linear-gradient(105deg,#14283ef7,#1d4452f7);border:1px solid #facb86;padding:12px 23px;max-height:none}
+#lab #flash .exchange p b{color:#ffda93}
+#lab #flash .exchange p{color:white}

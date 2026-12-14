@@ -48,9 +48,9 @@ export function gardenEdges(c,s){
  c.restore();
 }
 let last,layer;
-export function landscape(s,cellSize=100){
+export function landscape(s,cellSize=100,illustrated=false,focus=false){
  const scale=cellSize>118?Math.min(2,Math.sqrt(820/(s.width*s.height))):1;
- const key=[scale,s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
+ const key=[illustrated,focus,scale,s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
  if(key===last)return layer;
  last=key;
  const region=district(s.field);
@@ -71,9 +71,10 @@ export function landscape(s,cellSize=100){
   const img=imageFor(k);if(!img)return;
   c.drawImage(img,0,0,img.width,img.height*cut,x-w/2,y-h/2,w,h);
  }
+ const lawn=['garden','hill'].includes(region);
+ if(!illustrated){
  c.fillStyle=base;c.fillRect(0,0,W,H);
  meadow(c,s);
- const lawn=['garden','hill'].includes(region);
  if(lawn){
   c.fillStyle=region==='garden'?'#35796655':'#a5773c48';c.fillRect(0,0,W,H);
  }
@@ -129,6 +130,7 @@ export function landscape(s,cellSize=100){
   if(q<.08)oval(x,y,10+rnd()*60,12+rnd()*26,q<.04?'#142d3810':'#fff8bb11',rnd()*3);
   else if(q<.17)oval(x,y,1.6+rnd()*4,1.6,flower+'d0',rnd()*3);
   else for(let j=0;j<3;j++)oval(x+j*2,y,1,2+q*4,j===0?'#0b413033':'#fffbc339',(j-1)*.45);
+ }
  }
  function canopy(x,y,r,blossom=false){
   oval(x+2,y+7,r*1.08,r*.76,'#142e3a44');
@@ -232,6 +234,7 @@ export function landscape(s,cellSize=100){
   if(!lawn&&(x===0||x===s.width-1||y===0||y===s.height-1)&&t==='.'&&rnd()>.45)canopy(x===0?-27:27,5,40,!dark&&rnd()>.5);
   c.restore();
  }
+ if(illustrated)c.globalAlpha=focus?.78:.43;
  grid(c,s.width,s.height);
  return layer;
 }

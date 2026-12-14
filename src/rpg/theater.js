@@ -25,7 +25,12 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   const u=view.units[e.id],v=view.units[e.target];
   if(!['move','hit','miss'].includes(e.kind))battleCue(e);
   hint((enemy?'적 행동 중 · ':'')+report(e).replaceAll(/<[^>]*>/g,' '));
-  if(e.kind==='rewind'){
+  if(e.kind==='arrival'){
+   view.units[e.id]=structuredClone(e.unit);
+   await play(670,t=>({p:e.p,text:e.id==='lurker'?'복병 등장':'증원 도착',guard:e.id,t}));
+  }else if(e.kind==='incident'){
+   flash.innerHTML='<b>전황</b><span>'+e.text+'</span>';await play(1250);flash.innerHTML='';
+  }else if(e.kind==='rewind'){
    flash.innerHTML=face(u||{id:"neo",form:"neo_cat"})+'<b>달빛 되감기</b><span>자, 한 수 전으로. · 남은 횟수 '+e.left+'</span>';
    await play(850);flash.innerHTML='';
   }else if(e.kind==='move'){
@@ -137,8 +142,9 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    flash.innerHTML=face({id:'neo',form:'neo_cat'})+'<b>아직 늦지 않았다.</b><span>'+(view.rewinds<5?'한 수 전으로 돌아가자.':'다시 대열을 갖춰라.')+'</span>';
    await play(800);flash.innerHTML='';
   }else if(e.kind==='talk'){
-   flash.innerHTML=face(u)+'<b>'+u.name+' · '+view.units[e.other].name+'</b><span>'+e.a+'<br>'+e.b+'</span>';
-   await play(2200);flash.innerHTML='';
+   const other=view.units[e.other];
+   flash.innerHTML='<div class="exchange">'+face(u)+'<p><b>'+u.name+'</b> '+e.a+'</p>'+face(other)+'<p><b>'+other.name+'</b> '+e.b+'</p></div>';
+   await play(Math.min(4400,1900+(e.a.length+e.b.length)*43));flash.innerHTML='';
   }else if(e.kind==='link')await play(200);
  }
 }

@@ -1,3 +1,4 @@
+import {animated} from './reels.js';
 // 원정 시트의 접근, 공격, 필살, 회피, 피격, 쓰러짐 행과 적 HD 동작을 이어 붙인다.
 // 단위는 전투원의 한 변 길이. 아군은 항상 왼쪽, 적은 항상 오른쪽을 지킨다.
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -85,13 +86,22 @@ export function drawClash(c,w,h,state,t,impact){
  shadow(left,foe?alpha:1);shadow(right,foe?1:alpha);
  const attackIndex=impact?4+Math.min(3,Math.floor(5*t)):Math.min(3,Math.floor(4*t));
  const hurtIndex=Math.min(7,Math.floor(p*8));
+ const action=impact?.58+.42*t:.58*t;
+ function performer(unit,dir,attack,x){
+  const clip=attack?special?'special':'attack':!impact?'idle':dodge||block?'guard':down?'fall':'hit';
+  return animated(c,unit,dir,clip,attack?action:p,x,base-(attack?altitude:jump),size*1.19);
+ }
+ if(!performer(foe?state.defender:attacker,2,!foe,left)){
  if(state.left)strip(c,state.left,foe?hurtIndex:attackIndex,left,base-(foe?jump:altitude),size,foe?alpha:1);
  else if(state.swipe){
   const dx=actor.width/4,dy=actor.height/4;
   c.drawImage(actor,Math.floor(ally[1]/2)*dx,2*dy,dx,dy,left-size*.67,base-altitude-size*1.045,size*1.34,size*1.117);
  }else sprite(c,actor,ally,false,left,base-(foe?jump:altitude),size,foe?alpha:1);
+ }
+ if(!performer(foe?attacker:state.defender,1,foe,right)){
  if(state.right)strip(c,state.right,foe?attackIndex:hurtIndex,right,base-(foe?altitude:jump),size,foe?1:alpha);
  else sprite(c,monster,enemy,true,right,base-(foe?altitude:jump)-(flying?.11*size:0),size,foe?1:alpha);
+ }
  const contactX=foe?margin+size*.255:w-margin-size*.255;
  const x=cast&&!impact?(foe?w-margin:margin)*(1-lunge)+contactX*lunge:contactX;
  const y=base-size*.42;

@@ -24,14 +24,14 @@ export function missionText(s){
  if(!op)return '적 전멸';
  const {kind,site,thing,carrier}=op;
  if(kind==='boss')return s.field==='river'?'수문 열기 · 청토끼 격파':s.field==='hunt'?'검은 호랑이의 시험':'봉인 해제 · 흑월 격파';
- if(kind==='defend')return thing+' '+site+' 방어 · '+Math.min(s.round,4)+'/4턴';
+ if(kind==='defend')return thing+' '+site+' 방어 · '+Math.min(s.round,4)+'/4턴'+(!Object.values(s.units).some(u=>u.enemy&&!u.hp)?' · 1명 격파 필요':'');
  if(carrier)return s.units[carrier].name+' → '+op.exit+' 귀환';
  return thing+' '+site+(kind==='rescue'?' 구출':' 수송');
 }
 export function objectiveTip(s){
  const op=s.operation;
  if(!op)return '적을 모두 물리치세요.';
- if(op.kind==='defend')return '4턴 방어 또는 적 전멸. 적이 '+op.site+'에서 두 턴을 마치면 실패합니다.';
+ if(op.kind==='defend')return '4턴 동안 입구를 지키고 적을 한 명 이상 물리치세요. 전멸시키면 바로 승리해요. 적이 '+op.site+'에서 두 턴을 마치면 실패합니다.';
  if(op.kind==='boss'){
   if(s.field==='river')return s.boardChanges.gate?'수문 개방 완료 · 청토끼를 물리치세요.':s.key+'의 열쇠로 수문을 열고 청토끼를 물리치세요.';
   if(s.field==='hunt')return '검은 호랑이를 이겨 봉인을 함께 지킬 힘을 증명하세요.';
@@ -154,7 +154,7 @@ export function outcome(s,events,end=false){
   o.breach=at(s,o.site)?.enemy?o.breach+1:0;
   if(o.breach>=2)return 'breach';
   if(o.breach){events.push({kind:'incident',text:o.site+' 점령 중 · 다음 적 차례 전에 막으세요.'});banter(s,events,'danger')}
-  if(s.round>=4)return 'win';
+  if(s.round>=4)return Object.values(s.units).some(v=>v.enemy&&!v.hp)?'win':'unopposed';
  }
  return null;
 }
