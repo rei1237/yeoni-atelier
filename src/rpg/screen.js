@@ -1,3 +1,5 @@
+import {encounterEnding} from './field-story.js';
+import {waiting,jobOf,badgeId,costumedBoss} from './crew.js';
 import {glyph} from './glyph.js';
 import {encounterIntro} from './intro.js';
 import {dispatch} from '../game/engine.js';
@@ -9,6 +11,7 @@ import {statNames,passive} from './growth.js';
 import {cam,focus,art,cell,draw,center} from './paint.js';
 import {animate} from './theater.js';
 import {save,current,key,pref,sync,data} from './save4.js';
+import {nextBattle,routeNo} from './road.js';
 import {fields,difficulties} from './fields.js';
 import {gestures} from './gestures.js';
 import {lesson} from './tutor.js';
@@ -28,9 +31,11 @@ lab.innerHTML=`<header><a href="${world}" aria-label="원정 지도">${glyph('ma
 <section><div id="coach" hidden><img alt="" src="assets/illustrated/portraits/neo_cat.webp"><span aria-live="polite"></span><button data-op="dismiss" aria-label="첫 전투 안내 건너뛰기">안내 끄기</button></div><div id="party"></div><div id="hint" aria-live="polite"></div><div id="opts"></div></section><dialog id="modal"></dialog>`;
 const canvas=$('board'),modal=$('modal');
 $('hint').textContent=fields[mode][0]+'의 지형과 동료를 불러오고 있어요.';
-await Promise.all([loadAssetImages(undefined,{keys:[...art,'portraits/yun','expedition/neo','expedition/yeoni','expedition/luna','expedition/yun']}),document.fonts.load('700 18px AtelierSans','전투').catch(()=>{})]);
 try{sync()}catch(e){$('notice').textContent=e.message}
 let s=current(mode),view=s,busy=false,skip=false,ui={};
+const castArt=Object.values(s.units).filter(u=>!u.enemy||costumedBoss(u)).flatMap(u=>
+ u.form==='seohanbi_tiger'?['actors/'+u.form]:['actors/'+u.form,'portraits/'+u.form,'badges/'+u.form]);
+await Promise.all([loadAssetImages(undefined,{keys:[...art,...castArt,'portraits/yun','expedition/neo','expedition/yeoni','expedition/luna','expedition/yun']}),document.fonts.load('700 18px AtelierSans','전투').catch(()=>{})]);
 const lessonKey=key+'.garden-guide';
 let coaching=mode==='garden'&&!data.career.wins.garden&&s.round===1&&localStorage.getItem(lessonKey)!=='off';
 let quiet=localStorage.getItem(key+'.stillCamera')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,8 +59,9 @@ const btn=(op,label,cls='',disabled=false)=>{
  const which=op.replace('act:',''),icon=icons[which];
  return '<button data-op="'+op+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+(glyph(which)||(icon?'<img alt="" class="gem" src="assets/illustrated/skills/'+icon+'.webp">':''))+label+'</button>';
 };
-const artId=u=>u.id==='yun'?'yun':u.form;
-const face=u=>u.enemy?'<i class="foe" style="background-image:url(assets/illustrated/enemies/'+u.form+(u.form==='heukwol_fragment'?'':'_hd')+'.webp)"></i>':'<img alt="" class="face" src="assets/illustrated/portraits/'+artId(u)+'.webp">';
+const artId=u=>u.id==='yun'?'yun':badgeId(u.form);
+const face=u=>u.form==='seohanbi_tiger'?'<i class="foe" style="background-image:url(assets/illustrated/actors/seohanbi_tiger.webp);background-size:400% 400%"></i>':
+ u.enemy&&!costumedBoss(u)?'<i class="foe" style="background-image:url(assets/illustrated/enemies/'+u.form+(u.form==='heukwol_fragment'?'':'_hd')+'.webp)"></i>':'<img alt="" class="face" src="assets/illustrated/portraits/'+artId(u)+'.webp">';
 const badge=u=>'<img alt="" class="badge" src="assets/illustrated/badges/'+artId(u)+'.webp">';
 function resetUI(){ui={coords:pref.coords,cursor:ui.cursor||null}}
 function pop(html,buttons){
@@ -126,8 +132,8 @@ function duel(a,pv,after){
  }
  return '<div class="numbers"><span>일반 피해<b>'+a.chance.amount[0]+'</b></span><span>'+ultimate(actor,a.action)+'<b>'+(a.chance.F?a.chance.amount[1]:'휴식')+'</b></span><span>받을 피해<b>'+loss+'</b></span></div>';
 }
-const skillList=u=>u.id==='yeoni'?(!s.bridge?['bind']:['bridge','bind']):u.id==='neo'?['cut']:u.id==='yun'?['break']:['heal','pull'];
-const skillName=u=>['neo','yun'].includes(u.id)?'전투 기술':'마법';
+const skillList=u=>jobOf(u.id)==='yeoni'?(!s.bridge?['bind']:['bridge','bind']):jobOf(u.id)==='neo'?['cut']:jobOf(u.id)==='yun'?['break']:['heal','pull'];
+const skillName=u=>['neo','yun'].includes(jobOf(u.id))?'전투 기술':'마법';
 const targetCell=a=>a.action==='pull'?a.to:a.target?pos(ui.preview.state.units[a.target]):a.to;
 function render(){
  view=s;
@@ -190,7 +196,7 @@ function render(){
    opts=list.map(a=>btn('choice:'+choices.indexOf(a),(s.units[a.target]?.name||'')+' '+targetCell(a),'accent')).join('')+cancel;
   }else{
    const can=k=>choices.some(a=>a.action===k);
-     const msg=ui.skills?({neo:'종지기나 흑월에 인접해 예고 취소',yun:'인접한 적의 방어 감소 · 이동 봉쇄',yeoni:!s.bridge?'세 칸 안의 적 이동 봉쇄':'중앙을 잇거나 적 이동 봉쇄',luna:'두 칸 이내 회복 · 두 칸 거리에서 당기기'})[u.id]:
+     const msg=ui.skills?({neo:'종지기나 우두머리에 인접해 예고 취소',yun:'인접한 적의 방어 감소 · 이동 봉쇄',yeoni:!s.bridge?'세 칸 안의 적 이동 봉쇄':'중앙을 잇거나 적 이동 봉쇄',luna:'두 칸 이내 회복 · 두 칸 거리에서 당기기'})[jobOf(u.id)]:
     can('pass')?'인접한 동료에게 전달할 수 있어요.':tileName[tile(s,pv.p)]+(support(pv.state,v)?' · 인연 '+support(pv.state,v):'');
    hint='<b>'+part+'</b><br>'+(ui.note||msg);
    ui.targets=choices.map(targetCell).filter(Boolean);
@@ -287,14 +293,14 @@ function result(){
  const won=s.result==='win';
  const fresh=group.filter(id=>!s.initialProfile?.[id]?.rewardIds.includes([s.profileId,s.mapId,'first',id].join('/')));
  const reward=fresh.length?fresh.map(id=>s.units[id].name).join(' · ')+' 첫 승리 경험치 +65':'첫 승리 보상 수령 완료';
- const ending={garden:'울타리에 파란 리본이 걸렸다. 매듭 안쪽엔 나루터까지 가는 뱃표가 두 장 있었다.',river:'수문 아래서 건진 승선 명부. 어제와 오늘 다음 칸에는 검은 발자국만 남았다.',hunt:'윤달이 비석에 내일 날짜를 새겼다. 마지막 획이 사라지기 전에, 영냥이가 그 위에 발을 얹었다.',eclipse:'새벽 여섯 시. 루나가 오븐을 열었다. 지워졌던 달력에 오늘이 돌아왔다.',hill:'박쥐들이 물어간 꽃잎을 모으니 나루의 물길이 그려졌다.',marsh:'갈대밭에서 바퀴 자국이 다시 이어진다. 이번엔 산으로 향한다.',mine:'마지막 등불 속에서 손톱만 한 검은 달이 굴러 나왔다.',keep:'성문 너머로 달이 보였다. 하늘이 아닌 우물 바닥에.'};
  const next=canRewind(s)?'직전의 한 수를 되돌리거나 같은 배치로 다시 도전할 수 있어요.':'부대를 다시 꾸리려면 원정 지도로 돌아가세요.';
  pop('<div class="outcome '+(won?'victory':'retreat')+'">'+glyph(won?'flag':'moon')+'<h2>'+title+' · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2></div>'+
- '<p class="epilogue"><b>'+difficulties[s.difficulty]+' · '+s.round+'턴</b>　'+(won?ending[mode]:next)+'</p>'+
+ '<p class="epilogue"><b>'+difficulties[s.difficulty]+' · '+s.round+'턴</b>　'+encounterEnding(mode,s.result,data.career,next)+'</p>'+
  '<div class="growth-list">'+group.map(growthRow).join('')+'</div>'+
- '<p class="prize">'+(won?reward:'이번 전투의 성장은 저장되지 않아요.')+'</p>',
+ '<p class="prize">'+(won?reward+(mode==='river'?' · 청토끼가 출전 전에 정찰해 줘요.':''):'이번 전투의 성장은 저장되지 않아요.')+'</p>',
  (canRewind(s)?btn('rewind','되감기 '+(5-s.rewinds)):'')+btn('retry','재도전')+
- '<a href="'+world+'">원정 지도</a>'+(won?'<a class="primary" href="./?dev=1&visit=home&story=return">카페로 귀환하기</a>':''));
+ (won&&nextBattle(data.career.wins)?'<a href="lab.html?dev=1&stage=world&at='+nextBattle(data.career.wins)+'&open=route">이야기 '+routeNo(nextBattle(data.career.wins))+'전</a>':'')+
+ (won&&waiting(data.career).length?'<a href="'+world+'&open=members">동료 초대</a>':'')+'<a href="'+world+'">원정 지도</a>'+(won?'<a class="primary" href="./?dev=1&visit=home&story=return">카페로 귀환하기</a>':''));
  curtainCall(modal,s,group);
 }
 function panel(op){
@@ -365,7 +371,7 @@ function handle(op){
  if(k==='bring')return send({type:'pack',crop:arg});
  if(k==='serve')return pop('<h2>'+s.units[arg].name+' · '+meals[s.packed].name+'</h2><p>'+effect(s.packed)+'</p>',btn('meal','취소')+btn('eat:'+arg,'사용하기','primary'));
  if(k==='eat')return send({type:'eat',id:arg});
- if(k==='intro'){modal.close();encounterIntro(mode);return}
+ if(k==='intro'){modal.close();encounterIntro(mode,undefined,data.career);return}
  if(k==='close'){modal.close();return}
  if(k==='new')return send({type:'retry',seed:crypto.getRandomValues(new Uint32Array(1))[0]});
  if(k==='retry')return send({type:'retry'});
@@ -463,5 +469,5 @@ else if(!s.commandLog.length){
  const seen=key+'.intro.'+mode;
  if(localStorage.getItem(seen)!=='1')encounterIntro(mode,()=>{
   try{localStorage.setItem(seen,'1')}catch{}
- });
+ },data.career);
 }

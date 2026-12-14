@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {foePose} from '../src/rpg/foes.js';
 import {ids,buildField} from '../src/rpg/fields.js';
 
-test('원정 8전장의 적 형태와 네 방향 동작이 대응한다',()=>{
+test('원정 모든 전장의 적 형태와 네 방향 동작이 대응한다',()=>{
  const forms=new Set(ids.flatMap(id=>Object.values(buildField(id,{difficulty:2}).units).filter(u=>u.enemy).map(u=>u.form)));
- assert.deepEqual([...forms].sort(),['blue_rabbit','clock','heukwol_fragment','shade_bat','shade_blob','shade_hand']);
+ assert.deepEqual([...forms].sort(),['blue_rabbit','cheongtokki','clock','heukwol_fragment','seohanbi_tiger','shade_bat','shade_blob','shade_hand']);
  for(let dir=0;dir<4;dir++){
   const poses=row=>Array.from({length:8},(_,i)=>foePose(row+dir,i));
   const attack=poses(0),hurt=poses(4),down=poses(8),walk=poses(12);
