@@ -43,9 +43,12 @@ const mateWork = c => `${c.field === 'kitchen' ? `주방 ${c.n}접시` : `홀 �
 const signed = n => `${n >= 0 ? '+' : '−'}${won(Math.abs(n))}`;
 const pct = (n, of) => of > 0 ? Math.max(0, Math.min(100, n / of * 100)).toFixed(1) : 0;
 
-export function settlementScreen(state) {
+export function settlementScreen(state,ui={}) {
   const s = state.lastSettlement, v = settlementView(state), host = state.hostbar.open;
   const last = s.day === totalTurns(state) && !isEnded(state);
+  const visit=!!ui.expeditionVisit;
+  const firstLine=s.lostOrders?'첫 영업, 고생했어! 다음엔 오래 기다린 손님부터 같이 챙기자.':'첫 영업이 끝났어! 오늘은 우리도 나란히 앉아 차 한 잔 하자.';
+  const line=visit&&v.first?firstLine:v.line;
   const petals = Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join('');
   const parts = [['sales', '판매', s.sales], ...(host ? [['host', '지명료', s.hostFees || 0]] : []), ['tips', '팁', v.tips]].filter(p => p[2] > 0);
   const flow = v.income > 0
@@ -60,7 +63,7 @@ export function settlementScreen(state) {
     ['🌸', '서빙률', v.rate == null ? '—' : `${Math.round(v.rate * 100)}%`],
     ['🪙', '받은 팁', won(v.tips)],
     ['🍂', '놓친 주문', `${s.lostOrders}건`],
-  ].map(([icon, label, value], i) => `<div class="settle-tile" style="--d:${i}"><i aria-hidden="true">${icon}</i><small>${label}</small><b>${value}</b></div>`).join('');
+  ].map(([icon, label, value], i) => `<div class="settle-tile" style="--d:${i}">${visit?'':`<i aria-hidden="true">${icon}</i>`}<small>${label}</small><b>${value}</b></div>`).join('');
   const crew = v.crew.length
     ? `<section class="settle-crew" aria-label="오늘 함께한 동료"><h3>오늘 함께한 동료</h3><div>${v.crew.map(c => `<div class="settle-mate${c.mvp.length ? ' mvp' : ''}">${assetIcon(`portraits/${c.id}`, `<span class="settle-initial">${esc(personName(state, c.id).slice(0, 1))}</span>`)}<b>${esc(personName(state, c.id))}</b><small>${mateWork(c)}</small>${c.mvp.length ? `<em>${c.mvp.map(f => FIELD[f]).join('·')} MVP</em>` : ''}</div>`).join('')}</div></section>`
     : '';
@@ -76,7 +79,7 @@ export function settlementScreen(state) {
       <div class="settle-stamp" aria-label="${v.label}"><span class="stars" aria-hidden="true">${'★'.repeat(v.stars)}${'☆'.repeat(3 - v.stars)}</span><b>${v.label}</b></div>
       ${v.best ? '<p class="settle-ribbon">최고 기록 달성!</p>' : v.first ? '<p class="settle-ribbon">첫 영업 완료!</p>' : ''}
     </section>
-    <div class="settle-talk">${assetIcon('portraits/yeoni', '')}<p><b>연이</b>${esc(v.line)}</p></div>
+    <div class="settle-talk">${visit?'<i aria-hidden="true" class="keeper"></i>':assetIcon('portraits/yeoni')}<p><b>연이</b>${esc(line)}</p></div>
     <div class="settle-tiles">${tiles}</div>
     ${flow}
     ${crew}

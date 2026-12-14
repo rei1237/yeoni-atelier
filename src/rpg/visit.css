@@ -1,4 +1,5 @@
 @import url('type.css');
+@import url('visit-sheets.css');
 /* 개발 원정에서 찾아온 카페에만 적용한다. */
 body.expedition-visit{
  --dp-font:var(--body);

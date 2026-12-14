@@ -3,6 +3,7 @@ import {doorstep} from './visit-home.js';
 import {defenseSheet} from './cafe-defense.js';
 import {terraceSheet} from './terrace.js';
 import {NOTEBOOK} from './notebook.js';
+import {inkIcon} from './moonlight-ui.js';
 import {pixelIcon,pxBtn} from './pixel-icons.js';
 import { creditsScreen } from './credits.js';
 import {titleGameRoom,gameRoomSheet} from './game-room.js';
@@ -21,7 +22,7 @@ import {kfpSheet} from './kfp-ui.js';
 import {hunterName} from '../game/hunt-cast.js';
 import {foodGiftSheet} from './food-gifts.js';
 import {runningJobs,queuedJobs,stationJobs,stationItems,activeSlotNames,heldKey} from '../game/station-slots.js';
-import {staffingSheet} from './staffing.js';
+import {staffingSheet,visitStaffing} from './staffing.js';
 import {cafeCapacity} from '../game/capacity.js';
 import {groundsSheet} from './grounds.js';
 import {branchesSheet} from './branches.js';
@@ -97,10 +98,10 @@ export function sheetHtml(state, ui) {
     case 'worldcast':return worldCastSheet(state);
     case 'trail': return trailSheet(state);
     case 'kfp':return kfpSheet(state);
-    case 'staffing': return staffingSheet(state);
+    case 'staffing': return ui.expeditionVisit?visitStaffing(state):staffingSheet(state);
     case 'grounds': return groundsSheet(state,ui);
     case 'branches': return branchLock(state)?`${head('지점 관리')}${lockedRoom(branchLock(state))}`:branchesSheet(state,ui);
-    case 'manage': return manageSheet(state);
+    case 'manage': return ui.expeditionVisit?visitNotebook(state):manageSheet(state);
     case 'table': return tableSheet(state, s.no, ui);
     case 'craft': return craftingSheet(state, ui);
     case 'kitchen': return kitchenSheet(state, ui);
@@ -326,7 +327,7 @@ function placeBody(state, id, ui = {}) {
 }
 
 // 인연 카드(페르소나식): 아르카나·랭크 10칸·다음 랭크까지 남은 점수·능력 해방 목록·대화(행동력 1)·선물
-function bondCard(state, id) {
+function bondCard(state, id, visit=false) {
   const b = BONDS[id], v = state.affinity[id] || 0, r = bondRank(state, id), R = TEMP.BONDS.RANKS, P = TEMP.BONDS.PERK_RANKS;
   const wait = rankWaits(state, id), ready = bondReady(state, id) && !wait, lo = r ? R[r - 1] : 0, hi = R[r], [num, arc] = ARCANA[id] || ['?', ''];
   const n = P.findIndex(x => x > r);
@@ -336,10 +337,35 @@ function bondCard(state, id) {
   const pips = Array.from({ length: MAX_RANK }, (_, i) => `<i class="${i < r ? 'on' : ''}${P.includes(i + 1) ? ' perk' : ''}"></i>`).join('');
   const perks = b.perks.map((p, i) => `<li class="${r >= P[i] ? 'open' : i === n ? 'next' : ''}"><b>Rank ${P[i]}</b><span>${esc(p.label)}</span><small>${r >= P[i] ? '해방' : i === n ? '다음' : '잠김'}</small></li>`).join('');
   const talked = state.ap.talked[id], gifted = state.ap.gifted[id];
-  const talkBtn = btn({ action: 'bond.talk', args: { id }, cls: 'primary' + (ready && !talked ? ' rank-ready' : ''), disabled: talked || state.ap.left < 1 || !townCheck(state).ok, title: talked ? '이번 순에 이미 이야기했어요' : state.ap.left < 1 ? '행동력이 없어요 · 영업을 마치면 채워져요' : '', label: talked ? '💬 이야기함' : ready ? '✦ 랭크 업 대화 (행동력 1)' : '💬 대화 (행동력 1)' });
+  const talkBtn = btn({ action: 'bond.talk', args: { id }, cls: 'primary' + (ready && !talked ? ' rank-ready' : ''), disabled: talked || state.ap.left < 1 || !townCheck(state).ok, title: talked ? '이번 순에 이미 이야기했어요' : state.ap.left < 1 ? '행동력이 없어요 · 영업을 마치면 채워져요' : '', label: visit ? (talked?'이번 순 대화 완료':ready?'랭크 업 대화 · 행동력 1':'대화하기 · 행동력 1') : talked ? '💬 이야기함' : ready ? '✦ 랭크 업 대화 (행동력 1)' : '💬 대화 (행동력 1)' });
   const giftBtn = g => btn({ action: 'bond.gift', args: { id, gift: g.id }, disabled: gifted || state.gold < g.cost || !townCheck(state).ok, title: gifted ? '이번 순에 이미 선물했어요' : state.gold < g.cost ? `골드가 부족합니다 (${g.cost}G)` : '', label: `${esc(g.name)} · ${won(g.cost)}<small>인연 +${g===b.gift?TEMP.BONDS.GIFT_LIKED:TEMP.BONDS.GIFT_COMMON}</small>` });
   const sp = SPEAKERS[b.speaker]?.name || b.name, masked = bondMasked(state, id);
   const title = masked ? '??? · 붉은 봉인의 손님' : sp === b.name ? b.name : `${b.name} · ${sp}`;
+  if(visit){
+    const speaker=SPEAKERS[b.speaker]?.portrait||b.speaker||id;
+    const face=masked?MYSTERY_FACE:assetIcon('portraits/'+speaker,assetIcon('badges/'+speaker));
+    const disabled=!townCheck(state).ok?'영업 준비 중에 대화와 선물을 할 수 있어요.':!state.ap.left&&!talked?'영업을 마치면 행동력이 다시 차요.':'';
+    const unlocked=i=>!masked&&state.ledger.story['bond:'+id+':'+(i+1)];
+    return `<section class="friend-letter" data-key="${id}">
+     <div class="friend-face">${face}<div><h3>${esc(title)}</h3>
+      <small>${masked?'???':esc(arc)} · 인연 ${r >= MAX_RANK ? 'MAX' : r+'단계'}</small>
+      ${bar(r>=MAX_RANK||ready?100:((v-lo)/(hi-lo))*100,'bond')}</div></div>
+     <p class="small">${esc(disabled||status)}</p>
+     ${talkBtn}
+     <details class="friend-gift"><summary>${gifted?'이번 순 선물 완료':'선물 고르기 · 행동력 소모 없음'}</summary>
+      <p class="small">${gifted?'다음 순에 다시 전할 수 있어요.':'동료마다 한 순에 한 번만 전해요. 물건을 누르면 구매와 동시에 선물해요.'}</p>
+      ${btn({action:'gift.open',args:{id},disabled:gifted||!townCheck(state).ok,label:'보유 음식 선물 · '+(state.foodGifts?.items.length||0)+'개'})}
+      ${giftBtn(b.gift)}${giftBtn(COMMON_GIFT)}
+     </details>
+     <details><summary>인연 능력과 이야기</summary>
+      ${arcanaSymbol(id,{masked})}
+      ${DEST1NOVA_IDS.includes(id)&&!masked?`<p>인기 「${esc(fanTierName(state,id))}」 · 팬 ${fansOf(state,id).toLocaleString('ko-KR')}명${nextTierAt(state,id)?' / '+nextTierAt(state,id).toLocaleString('ko-KR')+'명':''} · 단계마다 지명과 팁이 늘어요</p>`:''}
+      ${b.rankFx?`<p class="small">${esc(b.rankFx.label)} · ${b.requiresRecruit&&!state.roster[id]?'합류 후 적용':'현재 '+r+'단계'}</p>`:''}
+      <ul class="bond-perks">${perks}</ul>
+      ${b.perks.map((perk,i)=>btn({action:'bond.read',args:{id,tier:i+1},disabled:!unlocked(i)||state.mode!=='prep',label:P[i]+'단계 · '+(unlocked(i)?'이야기 다시 읽기':'인연을 쌓으면 열려요')})).join('')}
+     </details>
+    </section>`;
+  }
   return `<div class="bond-card"><div class="bc-top"><span class="bond-face">${masked ? MYSTERY_FACE : assetIcon('badges/'+(SPEAKERS[b.speaker]?.portrait||b.speaker||id))}</span><div class="bond-name"><b>${esc(title)}</b><small class="arcana">${masked ? '?' : num} · ${masked ? '???' : esc(arc)}</small></div><span class="bond-rank${ready ? ' ready' : ''}" aria-label="인연 Rank ${r} / ${MAX_RANK}"><small>RANK</small><b>${r >= MAX_RANK ? 'MAX' : r}</b></span></div>
     ${arcanaSymbol(id,{masked})}<div class="rank-pips" aria-hidden="true">${pips}</div>${bar(r >= MAX_RANK || ready ? 100 : ((v - lo) / (hi - lo)) * 100, 'bond')}<span class="small bond-status${ready ? ' ready' : ''}">${status}</span>${DEST1NOVA_IDS.includes(id) && !masked ? `<span class="small bond-fans">인기 「${esc(fanTierName(state, id))}」 · 팬 ${fansOf(state, id).toLocaleString('ko-KR')}명${nextTierAt(state, id) ? ` / ${nextTierAt(state, id).toLocaleString('ko-KR')}명` : ''} · 단계마다 지명과 팁이 늘어요</span>` : ''}
     <ul class="bond-perks" aria-label="인연 능력">${b.rankFx?`<li class="${r&&(!b.requiresRecruit||state.roster[id])?'open':'next'}"><b>매 랭크</b><span>${esc(b.rankFx.label)} · ${b.requiresRecruit&&!state.roster[id]?'합류 후 적용':`현재 Rank ${r}`}</span><small>${b.requiresRecruit&&!state.roster[id]?'합류 후':r?'적용':'다음'}</small></li>`:''}${perks}</ul>
@@ -550,9 +576,16 @@ function companionSheet(state,ui) {
   }
   const available=BOND_IDS.filter(id=>bondOpen(state,id));
   const selected=available.includes(ui.companionId)?ui.companionId:available.find(id=>!state.ap.gifted[id])||available[0];
-  const bondRows=`<div class="companion-picker" aria-label="선물할 동료">${available.map(id=>btn({action:'companion.select',args:{id},cls:id===selected?'selected':'',pressed:id===selected,label:(bondMasked(state,id)?MYSTERY_FACE:assetIcon('badges/'+id))+`<b>${esc(bondName(state,id))}</b><small class="pick-rank">${bondReady(state,id)?'✦ ':''}Rank ${bondRank(state,id)}</small><small>${state.ap.gifted[id]?'선물 완료':'선물 가능'}</small>`})).join('')}</div>${bondCard(state,selected)}`;
+  const bondRows=`<div class="companion-picker" aria-label="대화와 선물">${available.map(id=>btn({action:'companion.select',args:{id},cls:id===selected?'selected':'',pressed:id===selected,label:(bondMasked(state,id)?MYSTERY_FACE:assetIcon('badges/'+id))+`<b>${esc(bondName(state,id))}</b><small class="pick-rank">${bondReady(state,id)?'✦ ':''}Rank ${bondRank(state,id)}</small><small>${state.ap.gifted[id]?'선물 완료':'선물 가능'}</small>`})).join('')}</div>${bondCard(state,selected,ui.expeditionVisit)}`;
   for (let i = 0; i < LOCKED_SLOT_COUNT; i++) rows.push('<div class="item"><span class="swatch" style="background:#ddd"></span><div class="meta grow"><b>🔒 새로운 인연</b><span>퀘스트로 영입 (아직 정해진 동료 없음)</span></div></div>');
-  return `${head('동료와 인연')}<section class="companion-gifts"><p class="companion-intro">마음을 전할 동료를 골라 주세요.</p><div class="companion-wallet"><span>보유 ${won(state.gold)}</span><span>완성 음식 ${state.foodGifts?.items.length||0}개</span><span>행동력 ${state.ap.left}</span></div><p class="small muted">선물은 행동력 없이, 동료마다 한 순에 한 번 전해요.</p>${bondRows}</section><details class="companion-profiles"><summary>동료 소개 · 근무 · 새로운 만남</summary><p class="small">네오·루나 자매는 창업 동료로 무급입니다. 새 동료는 월 ${won(TEMP.PAYROLL_BASE)}(근무 순 비례) + 근무 중 매출·팁의 ${TEMP.PAYROLL_SHARE*100}%를 월말에 지급해요. 이번 달 예상 ${won(payrollView(state).accrued)} · 미지급 ${won(payrollView(state).arrears)}</p><div class="list">${rows.join('')}</div></details>`;
+  const profiles=`<summary>동료 소개 · 근무 · 새로운 만남</summary><p class="small">네오·루나 자매는 창업 동료로 무급입니다. 새 동료는 월 ${won(TEMP.PAYROLL_BASE)}(근무 순 비례) + 근무 중 매출·팁의 ${TEMP.PAYROLL_SHARE*100}%를 월말에 지급해요. 이번 달 예상 ${won(payrollView(state).accrued)} · 미지급 ${won(payrollView(state).arrears)}</p><div class="list">${rows.join('')}</div>`;
+  if(ui.expeditionVisit)return `<article class="visit-sheet friends" data-key="companions">
+    ${head('동료와 인연')}
+    <div class="friend-wealth"><span>행동력 ${state.ap.left}</span><span>보유 ${won(state.gold)}</span></div>
+    ${bondRows}
+    <details class="companion-profiles">${profiles}</details>
+  </article>`;
+  return `${head('동료와 인연')}<section class="companion-gifts"><p class="companion-intro">마음을 전할 동료를 골라 주세요.</p><div class="companion-wallet"><span>보유 ${won(state.gold)}</span><span>완성 음식 ${state.foodGifts?.items.length||0}개</span><span>행동력 ${state.ap.left}</span></div><p class="small muted">선물은 행동력 없이, 동료마다 한 순에 한 번 전해요.</p>${bondRows}</section><details class="companion-profiles">${profiles}</details>`;
 
 }
 
@@ -565,7 +598,7 @@ export function overlayHtml(state, ui) {
   if (ui.confirm) return confirmDialog(ui.confirm);
   if (!state) return titleDialog(ui);
   if (state.mode === 'hunt' && state.hunt && state.hunt.status !== 'running') return huntResult(state);
-  if (state.mode === 'settlement' && state.lastSettlement) return settlementScreen(state);
+  if (state.mode === 'settlement' && state.lastSettlement) return settlementScreen(state,ui);
   if (state.paused && ui.sheet?.kind!=='tutorial' && (state.mode === 'shift' || state.mode === 'hunt')) return pausedDialog(state);
   if (state.mode === 'hunt' && state.hunt?.status === 'running' && state.hunt.picks?.length) return levelUpDialog(state);
   if (state.mode === 'hunt' && state.hunt?.status === 'running' && state.hunt.chests?.length) return chestDialog(state);
@@ -698,4 +731,21 @@ function financeLoanHtml(state,c){
 
 // 10-29 카페 수첩: 묶음별 2열 도트 타일. 잠긴 칸은 흐리게 두고 열리는 조건을 적는다
 
+function visitNotebook(state){
+ const marks={fortune:'leaf',quests:'orders',terrace:'flower',staffing:'crew',branches:'home',debt:'book',companions:'heart',outfits:'bag',gameroom:'energy',audio:'music',tutorial:'island',more:'more'};
+ const index=NOTEBOOK.map(([group,items])=>`<section><h3>${group}</h3>
+  <div class="notebook-menu">${items.map(([id,title,line,,lock])=>{
+   const why=lock?.(state);
+   return btn({action:'sheet.open',args:{sheet:id},cls:'notebook-link'+(why?' locked':''),
+    label:inkIcon(why?'lock':marks[id])+`<span><b>${esc(title)}</b><small>${esc(why||line)}</small></span>`});
+  }).join('')}</div></section>`).join('');
+ return `<article class="visit-sheet ledger" data-key="manage">
+  ${head('카페 수첩')}
+  <nav aria-label="수첩 차례">${index}</nav>
+  <details><summary>동료들의 자동 서빙과 조리</summary>
+   ${['hall','hall_neo','kitchen'].map(id=>automationRow(state,id)).join('')}
+  </details>
+  <footer>${btn({action:'game.title',label:'메인 화면으로'})}${btn({action:'game.exit',label:'저장하고 종료'})}</footer>
+ </article>`;
+}
 function manageSheet(state){return `${head('카페 수첩')}${NOTEBOOK.map(([group,items])=>`<section class="notebook-group"><h3>${group}</h3><div class="notebook-menu">${items.map(([id,title,line,icon,lock])=>{const why=lock?.(state);return btn({action:'sheet.open',args:{sheet:id},cls:`notebook-link${why?' locked':''}`,label:`<i class="nb-icon">${assetIcon(icon)}${why?'<em aria-hidden="true">🔒</em>':''}</i><span class="nb-text"><b>${title}</b><small>${why||line}</small></span>`});}).join('')}</div></section>`).join('')}<div class="title-secondary">${btn({action:'game.title',label:'메인 화면으로'})}${btn({action:'game.exit',label:'저장하고 종료'})}</div><div class="manage-auto">${automationRow(state, 'hall')}${automationRow(state, 'hall_neo')}${automationRow(state, 'kitchen')}</div>`;}

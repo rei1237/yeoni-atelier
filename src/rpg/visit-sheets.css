@@ -1,0 +1,143 @@
+/* 원정에서 들른 카페의 수첩, 인연, 근무표, 조리, 마감 */
+.expedition-visit #sheet-wrap #sheet:has(.visit-sheet){
+ --cafe-rule:#cdae7d;--ivory:#fff8eb;--faded:#665445;
+ background:var(--ivory);color:var(--visit-dark);width:min(710px,100%);
+ padding:0 clamp(12px,3vw,24px) max(12px,env(safe-area-inset-bottom));
+ max-height:calc(100dvh - max(10px,env(safe-area-inset-top)));scroll-padding-top:64px;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c8ad80 transparent
+}
+.expedition-visit #sheet-wrap #sheet .visit-sheet{
+ font:500 15px/1.5 var(--body);word-break:keep-all;overflow-wrap:anywhere;
+ & h2{
+  margin:0 0 8px;padding:6px 0;display:flex;align-items:center;justify-content:space-between;
+  font:700 clamp(19px,4vw,24px)/1.3 var(--display);color:var(--visit-dark);
+  background:var(--ivory);border:0;border-bottom:1px solid var(--cafe-rule);
+  text-shadow:none;box-shadow:none;position:sticky;top:0;z-index:5
+ }
+ & h2 .close{position:static;transform:none;border:0;background:none;box-shadow:none;font-size:19px}
+ & h3{color:var(--visit-red);font:700 17px/1.4 var(--display);margin:10px 0 4px}
+ & h3::after{display:none}
+ & small,& .small{font:500 13px/1.45 var(--body);color:var(--faded)}
+ & p{margin:6px 0}
+ & button{font:700 14px/1.3 var(--body);color:var(--visit-dark);background:#fffdf6;padding:8px 10px;text-shadow:none}
+ & button.primary{background:var(--visit-red);color:var(--ivory)}
+ & button:active{transform:translateY(1px)}
+ & details{margin:6px 0;padding:0;border:0;border-top:1px solid #cdae7d91;background:none}
+ & summary{padding:11px 0;cursor:pointer;min-height:44px;font:700 15px/1.5 var(--body);color:var(--visit-red)}
+ & details[open]>summary{color:var(--visit-dark)}
+ & img{image-rendering:auto;object-fit:contain}
+}
+.expedition-visit #sheet-wrap #sheet .ledger{
+ & nav{display:grid;gap:4px 18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ & .notebook-menu{display:grid;grid-template-columns:1fr;gap:0}
+ & .notebook-link{
+  display:flex;flex-direction:row;gap:10px;align-items:center;justify-content:flex-start;
+  padding:7px 4px;min-height:58px;margin:0;width:100%;border:0;border-bottom:1px solid #cdae7d69;
+  background:none;box-shadow:none;text-align:left;border-radius:0;opacity:1
+ }
+ & .notebook-link span{display:grid;gap:2px}
+ & .notebook-link svg{width:24px;height:24px;flex:none;color:#865426}
+ & .notebook-link.locked{filter:none}
+ & .notebook-link.locked small{color:var(--visit-red)}
+ & .notebook-link:is(:hover,:focus-visible){background:#f5e8cf}
+ & .notebook-link:active{background:#ecd7ac}
+ & footer{display:flex;gap:8px}
+ & footer button{flex:1}
+}
+.expedition-visit #sheet-wrap #sheet .rota{
+ & .rota-core{display:flex;align-items:start;justify-content:space-around;background:#f7e8cf;padding:6px 0}
+ & .rota-core>div{display:grid;text-align:center;justify-items:center;font-size:14px}
+ & img,& .keeper{width:58px;height:62px;object-position:bottom;margin:0}
+ & h3{display:flex;align-items:center;justify-content:space-between}
+ & .staffing-list{list-style:none;padding:0;margin:0}
+ & .staffing-list li{display:flex;align-items:center;gap:10px;border-bottom:1px solid #cdae7d91;padding-bottom:5px}
+ & .staffing-list span{display:grid;flex:1}
+ &>button{width:100%}
+}
+.expedition-visit #sheet-wrap #sheet .friends{
+ & .friend-wealth{display:flex;justify-content:space-between;color:var(--faded);font-size:13px}
+ & .companion-picker{padding:6px 2px;gap:5px;scroll-snap-type:x proximity}
+ & .companion-picker button{flex:0 0 84px;gap:1px;scroll-snap-align:start;padding:6px 2px;box-shadow:none}
+ & .companion-picker button.selected{color:var(--ivory);background:var(--visit-dark);border-color:#a87941}
+ & .companion-picker .selected :is(b,small){color:inherit}
+ & .companion-picker small{font-size:12px}
+ & .companion-picker button b{font-size:14px}
+ & .companion-picker img{width:32px;height:32px}
+ & .pick-rank{display:none}
+ & .friend-face{display:flex;gap:12px;align-items:center}
+ & .friend-face img{width:78px;height:84px}
+ & .friend-face div{flex:1}
+ & .friend-face h3{margin:0;color:var(--visit-dark);font-size:19px}
+ & .friend-face .bar{display:block;height:7px;width:100%;margin:6px 0;background:#ecd8bc;overflow:hidden}
+ & .bar.bond i{display:block;height:100%;background:var(--visit-red)}
+ & .friend-letter button{width:100%;margin-block:3px}
+ & .friend-gift button small{margin-inline-start:8px}
+ & .companion-profiles{border-radius:0}
+}
+.expedition-visit #sheet-wrap #sheet .cook-sheet{
+ gap:6px;
+ & h2{margin-bottom:0}
+ & h2 small{margin-right:10px;color:var(--visit-red);font-weight:700}
+ & .cook-bench{display:grid;width:100%;gap:8px;align-items:center}
+ & .cook-stage{height:clamp(154px,28dvh,230px);border-radius:6px}
+ & .cook-chef{width:auto;height:82%;aspect-ratio:1}
+ & .cook-ingredients{inset:6px auto auto 8px;gap:2px;display:grid;grid-template-columns:repeat(2,1fr)}
+ & .cook-ingredients li{width:25px;height:25px;padding:2px}
+ & .cook-method{display:grid;align-items:center;gap:8px}
+ & .cook-method :is(h3,p){margin:0}
+ & .cook-method h3{color:var(--visit-dark);font-size:16px}
+ & .cook-method button{width:100%;min-height:44px}
+ & .cook-method .primary{font-size:16px}
+ & .heat-track{margin:5px auto;border-radius:5px}
+ & .heat-perfect{border-inline:2px solid #35624b}
+ & .heat-perfect{background:repeating-linear-gradient(125deg,#456c46 0 5px,#60845c 5px 10px)}
+ & .craft-quality{padding:7px;color:#355241;background:#e8ecdf;border-radius:4px}
+ & .craft-production{margin:auto;max-width:100%;height:17px;accent-color:var(--visit-red)}
+ & .ingredient-basket{gap:4px}
+ & .ingredient-basket .ing{padding:5px;min-width:86px;border-radius:4px;gap:0}
+ & .ing img{width:30px;height:30px}
+}
+.expedition-visit #overlay .settle-screen{
+ color:var(--visit-dark);background:#fff8eb;font-family:var(--body);border-radius:8px;
+ gap:9px;scrollbar-width:thin;scroll-padding-bottom:72px;
+ & .settle-head{display:flex;justify-content:space-between;flex-direction:row-reverse;align-items:center;
+  padding:12px;background:var(--visit-dark);border-bottom:2px solid var(--visit-gold)}
+ & .settle-head h2{color:#fff8e6;font:700 21px var(--display)}
+ & .settle-head small{color:#f2d9a0;font:600 12px var(--body)}
+ & .settle-hero{padding:8px 0;box-shadow:none;background:none;gap:4px}
+ & .settle-amount{background:none;color:var(--visit-red)}
+ & .settle-amount.neg{color:#3b5067}
+ & .settle-ribbon{border-radius:2px;background:#f5dfb7;padding:3px 10px}
+ & .settle-stamp{gap:8px;display:flex;border-radius:3px;padding:3px 10px;border-width:1px}
+ & .settle-stamp b{font-size:14px}
+ & .settle-stamp .stars{color:#935c21}
+ & .settle-talk p{background:none;font:700 15px/1.5 var(--display);box-shadow:none;padding:0}
+ & .settle-talk .keeper{height:70px;margin:0}
+ & .settle-tiles{border-block:1px solid #cdae7d;padding:6px 0;align-items:center;gap:5px}
+ & .settle-tile{box-shadow:none;background:none;padding:4px 0}
+ & .settle-tile b{font-size:14px;white-space:normal;overflow-wrap:anywhere}
+ & :is(.settle-flow,.settle-wallet){background:#f3e6d2;border-radius:4px}
+ & .settle-actions{background:#fff8eb;padding:6px 0}
+ & .settle-actions button{min-height:48px;background:var(--visit-red);color:#fff8eb;border-radius:4px;border:1px solid #853448;box-shadow:inset 0 0 0 2px var(--visit-red),inset 0 0 0 3px #f1c4848c}
+}
+@media(max-width:600px){
+ .expedition-visit #sheet-wrap #sheet .ledger nav{grid-template-columns:minmax(0,1fr)}
+ .expedition-visit #sheet-wrap #sheet .ledger .notebook-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+ .expedition-visit #sheet-wrap #sheet .ledger .notebook-link{align-items:start;gap:6px;padding:9px 0}
+ .expedition-visit #sheet-wrap #sheet .ledger .notebook-link svg{width:18px;height:18px}
+}
+@media(min-width:620px){
+ .expedition-visit #sheet-wrap #sheet .cook-sheet .cook-bench{grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:16px}
+ .expedition-visit #sheet-wrap #sheet .cook-sheet .cook-stage{height:218px}
+}
+@media(max-height:455px) and (min-width:620px){
+ .expedition-visit #sheet-wrap #sheet .cook-sheet .cook-stage{height:184px}
+ .expedition-visit #sheet-wrap #sheet .cook-sheet .cook-method{gap:5px}
+ .expedition-visit #sheet-wrap #sheet .friends{display:grid;grid-template-columns:32% minmax(0,1fr);column-gap:14px}
+ .expedition-visit #sheet-wrap #sheet .friends :is(h2,.companion-profiles){grid-column:1/-1}
+ .expedition-visit #sheet-wrap #sheet .friends .friend-letter{grid-column:2;grid-row:2/4}
+ .expedition-visit #sheet-wrap #sheet .companion-picker{display:grid;grid-template-columns:1fr 1fr;max-height:172px}
+}
+@media(max-width:360px){
+ .expedition-visit #sheet-wrap #sheet .cook-sheet .cook-stage .cook-chef{bottom:12%}
+}

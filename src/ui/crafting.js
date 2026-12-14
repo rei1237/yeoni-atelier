@@ -39,6 +39,23 @@ export function craftingSheet(state,ui){
   :`<h3>${m.station==='oven'?'오븐 온도를 맞춰요':'향이 오를 때 마무리해요'}</h3><div class="heat-track" role="img" aria-label="표시가 초록 구간에 오면 마무리"><span class="heat-sweetspot" style="left:${difficulty.min}%;width:${difficulty.width}%"></span><span class="heat-perfect" style="left:${difficulty.perfectMin}%;width:${difficulty.width/2}%"></span><i style="left:${craftHeat(c)}%"></i></div><p class="small">${difficulty.tier===0?'처음 메뉴 · 넓은 성공 구간':`조리 난도 ${difficulty.tier+1}단계`} · 초록 구간은 좋음, 가운데는 완벽이에요. 바깥은 보통으로 완성돼요.</p>${btn({action:'craft.heat',cls:'primary big',label:`${finish} 시작`})}${btn({action:'craft.assist',cls:'ghost craft-assist',label:c.assist?'타이밍 도움 켜짐 · 움직임 다시 켜기':'타이밍 도움 · 표시 멈추기'})}`;
 
  const steps=`<ol class="craft-steps" aria-label="조리 단계">${['재료 준비','타이밍',finish,c.purpose==='gift'?'보관함':'픽업'].map((x,i)=>`<li class="${i===currentStep?'current':i<currentStep?'done':''}"${i===currentStep?' aria-current="step"':''}><i>${i<currentStep?'✓':i+1}</i><span>${x}</span></li>`).join('')}</ol>`;
+ if(ui.expeditionVisit){
+  const table=c.tableNo??state.orders[c.orderId]?.tableNo;
+  const ticket=c.purpose==='gift'?'선물':table===0?'포장':table?table+'번':'주방';
+  const label=c.step===2?'닫기':'조리 취소';
+  const tip=c.step===2?'창을 닫아도 시작한 조리는 계속돼요.':'조리를 시작할 때만 재료를 써요.';
+  return `<article class="visit-sheet cook-sheet" data-key="craft">
+    <h2><span><small>${ticket}</small>${esc(m.name)}</span>${btn({action:'craft.cancel',cls:'close ghost',label:'✕',title:label})}</h2>
+    ${steps}
+    <div class="cook-bench">${bowl}
+     <div class="cook-method" data-key="step-${c.step}">
+      ${body}
+      ${c.step===2&&c.tableNo?batchProgress(state,c):''}
+      <p class="small">${tip}</p>
+     </div>
+    </div>
+  </article>`;
+ }
  return `<div class="cook-sheet${c.purpose==='gift'?' gift':''}"><h2>${esc(m.name)}${btn({action:'craft.cancel',cls:'close ghost',label:'✕',title:c.step===2?'닫기':'조리 취소'})}</h2>${steps}${bowl}${c.step===2&&c.tableNo?batchProgress(state,c):''}${body}<p class="small muted">${c.step===2&&c.purpose==='gift'?'창을 닫아도 조리는 계속돼요. 완성 음식은 손님 주문과 분리된 선물 보관함에 담아요.':c.step===2?'창을 닫아도 시작한 조리는 계속돼요. 품질은 이 음식의 만족도에 반영돼요. 대기시간과 분위기도 함께 계산해요.':'재료는 조리 시작 때 사용해요. 닫으면 준비 과정만 취소돼요.'}</p></div>`;
 }
 
