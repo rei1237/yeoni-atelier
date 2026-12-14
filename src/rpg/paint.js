@@ -69,13 +69,12 @@ export function draw(canvas,s,ui,fx={}){
    c.beginPath();c.roundRect(x-46,y-46,92,92,13);c.fill();c.stroke();c.restore();
    if(!occupied.has(p))label(mark[0],x,y,'#fff7df',23,mark[1]);
   }
-  if(ui.coords)label(p,x-31,y-34,'#fff',19,'#102438bd');
   if(!occupied.has(p)){
    const t=tile(s,p);
    if(t==='x')label('덩굴',x,y,'#fff3cc',22);
    if(t==='b'&&cost(s,p)===3)label('밀물 3',x,y,'#c1fcff',22);
    if(t==='g')label('수문',x,y,'#ffdfa4',24);
-   if((ui.coords||p===ui.hover||p===ui.cursor||'mw'.includes(t)&&!ui.stops)&&'rhmwf'.includes(t))label(({r:'엄폐',h:'고지',m:'회복',w:'늪 3',f:'회피'})[t],x,y+29,'#fff',21);
+   if((p===ui.hover||p===ui.cursor||'mw'.includes(t)&&!ui.stops)&&'rhmwf'.includes(t))label(({r:'엄폐',h:'고지',m:'회복',w:'늪 3',f:'회피'})[t],x,y+29,'#fff',21);
   }
  }
  function path(points,color,dashed=false,ally=false){
@@ -121,7 +120,7 @@ export function draw(canvas,s,ui,fx={}){
   const enemy=actors.some(u=>u.enemy&&pos(u)===p);
   ring(p,enemy?'#ff8893':'#b5ffda',enemy?'#ff4d5d33':'#1ad6ad40');
   brackets(c,...center(p),enemy);
-  if(s.pendingLink)label('↗ '+p,...center(p),'#ffdbed',22);
+  if(s.pendingLink)label('↗',...center(p),'#ffdbed',22);
  }
  if(ui.id&&!ui.preview){const p=pos(s.units[ui.id]);ring(p,'#fff1a7','#ffd6724d');brackets(c,...center(p))}
  if(ui.preview){
@@ -261,7 +260,7 @@ export function draw(canvas,s,ui,fx={}){
  if(ui.beacon){
   const [x,y]=center(ui.beacon);
   brackets(c,x,y,ui.targets?.includes(ui.beacon));
-  if(!occupied.has(ui.beacon)&&ui.preview?.p!==ui.beacon)label(ui.beacon,x,y,'#422939',24,'#fff0b0');
+  if(!occupied.has(ui.beacon)&&ui.preview?.p!==ui.beacon)label('◆',x,y,'#422939',24,'#fff0b0');
  }
  if(fx.cast){
   const {a,b,skill}=fx,t=fx.castT??fx.t,amount=Math.min(1,t*1.6);
@@ -334,7 +333,17 @@ export function draw(canvas,s,ui,fx={}){
   }
   c.restore();
  }
- if(ui.cursor)ring(ui.cursor,'white');
+ const pointer=ui.hover||ui.cursor;
+ if(pointer){
+  const bad=ui.blocked;
+  ring(pointer,bad?'#ff7975':'#fff2a7',bad?'#c51e3d50':'#fffab328');
+  if(bad){
+   const [x,y]=center(pointer);
+   c.save();c.translate(x,y);c.lineWidth=7;c.strokeStyle='#fff';c.fillStyle='#96253b';
+   c.beginPath();c.arc(0,0,25,0,7);c.fill();c.stroke();
+   c.beginPath();c.moveTo(-16,-16);c.lineTo(16,16);c.stroke();c.restore();
+  }
+ }
  if(fx.text){
   const [x,y]=center(fx.p);
   label(fx.text,x,y-28*Math.sin((fx.t||0)*2.1),fx.guard?'#bbffff':fx.hurt?'#fff6dd':'#ffdfa8',fx.special?39:31,fx.hurt?'#8a263b':'#14223bf2');

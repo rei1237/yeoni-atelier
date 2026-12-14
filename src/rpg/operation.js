@@ -24,20 +24,20 @@ export function missionText(s){
  if(!op)return '적 전멸';
  const {kind,site,thing,carrier}=op;
  if(kind==='boss')return s.field==='river'?'수문 열기 · 청토끼 격파':s.field==='hunt'?'검은 호랑이의 시험':'봉인 해제 · 흑월 격파';
- if(kind==='defend')return thing+' '+site+' 방어 · '+Math.min(s.round,4)+'/4턴'+(!Object.values(s.units).some(u=>u.enemy&&!u.hp)?' · 1명 격파 필요':'');
- if(carrier)return s.units[carrier].name+' → '+op.exit+' 귀환';
- return thing+' '+site+(kind==='rescue'?' 구출':' 수송');
+ if(kind==='defend')return thing+' 방어 · '+Math.min(s.round,4)+'/4턴'+(!Object.values(s.units).some(u=>u.enemy&&!u.hp)?' · 1명 격파 필요':'');
+ if(carrier)return s.units[carrier].name+' → 귀환 지점';
+ return thing+(kind==='rescue'?' 구출':' 수송');
 }
 export function objectiveTip(s){
  const op=s.operation;
  if(!op)return '적을 모두 물리치세요.';
- if(op.kind==='defend')return '4턴 동안 입구를 지키고 적을 한 명 이상 물리치세요. 전멸시키면 바로 승리해요. 적이 '+op.site+'에서 두 턴을 마치면 실패합니다.';
+ if(op.kind==='defend')return '4턴 동안 입구를 지키고 적을 한 명 이상 물리치세요. 전멸시키면 바로 승리해요. 적이 입구에서 두 턴을 마치면 실패합니다.';
  if(op.kind==='boss'){
-  if(s.field==='river')return s.boardChanges.gate?'수문 개방 완료 · 청토끼를 물리치세요.':s.key+'의 열쇠로 수문을 열고 청토끼를 물리치세요.';
+  if(s.field==='river')return s.boardChanges.gate?'수문 개방 완료 · 청토끼를 물리치세요.':'열쇠로 수문을 열고 청토끼를 물리치세요.';
   if(s.field==='hunt')return '검은 호랑이를 이겨 봉인을 함께 지킬 힘을 증명하세요.';
-  return (op.unsealed?'봉인 해제 완료':op.site+'에 도착해 봉인 해제')+' · 흑월을 물리치세요.';
+  return (op.unsealed?'봉인 해제 완료':'봉인 칸에 도착해 봉인 해제')+' · 흑월을 물리치세요.';
  }
- return (op.carrier?op.thing+' 동행 중':op.site+'에서 '+op.thing+(op.kind==='rescue'?' 구출':' 확보'))+' → '+op.exit+' 귀환. 호위 중 적이 전멸해도 성공합니다.';
+ return (op.carrier?op.thing+' 동행 중':op.thing+(op.kind==='rescue'?' 구출':' 확보'))+' → 귀환 지점으로 이동. 호위 중 적이 전멸해도 성공합니다.';
 }
 function reachableGround(s){
  const seen=new Set(s.setup);

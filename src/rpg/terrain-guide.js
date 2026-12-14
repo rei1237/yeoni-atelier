@@ -12,8 +12,8 @@ export function explain(s,p,u,route){
  case 'f':return '두 칸 이상 떨어진 공격은 피한다. 바로 옆은 위험하다.';
  case 'w':return '칸 비용 '+cost(s,p)+(route?' · '+price:'')+' · 받는 피해 +1.';
  case 'b':return p===s.gate?'수문이 열렸다. '+price:price+' · 이 돌의 비용은 지금 '+cost(s,p)+', 다음 턴 '+next()+'.';
- case 'key':return '멈추면 '+s.gate+' 수문이 열린다. 돌다리로 돌아가도 된다.';
- case 'g':return s.objective.ground+' 열쇠로 연다. 목표는 적 전멸이다.';
+ case 'key':return '멈추면 수문이 열린다. 돌다리로 돌아가도 된다.';
+ case 'g':return '열쇠를 주우면 수문이 열려요.';
  case 'x':return '지금은 건널 수 없다. 돌다리나 수문을 살펴라.';
  case 'v':return '덩굴이 강을 이었다. '+price;
  }

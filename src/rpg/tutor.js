@@ -48,7 +48,7 @@ export function lesson(s,ui){
    const help=to?to+' 쪽으로 다가가자.':'발자국을 눌러 자리를 잡아라.';
    return cue('move',(ui.note?'거긴 멈출 수 없다. ':'아직 공격은 닿지 않는다. ')+help,null,to);
   }
-  const place=p===pos(u)?'제자리에서 행동해도 닿는다.':'금빛 표식 '+p+'에서 공격할 수 있다.';
+  const place=p===pos(u)?'제자리에서 행동해도 닿는다.':'금빛 표식에서 공격할 수 있다.';
   return cue('move',ui.note?'거긴 멈출 수 없다. '+place:place+' 붉은 사선을 조심해라.',p===pos(u)?'stay':null,p);
  }
  if(ui.choice){

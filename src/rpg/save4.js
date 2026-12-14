@@ -69,6 +69,6 @@ export function sync(){
  const cafe=read(SAVE_KEYS.dev);
  if(cafe?.meta?.devData)update({type:'sync',cafe});
 }
-export const settings={coords:'좌표 표시',fast:'빠른 연출',reduce:'연출 생략',mute:'효과음 끄기'};
+export const settings={fast:'빠른 연출',reduce:'연출 생략',mute:'효과음 끄기'};
 export const pref={coords:false,fast:false,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,mute:false};
 for(const k in pref)if(localStorage.getItem(key+'.'+k)!==null)pref[k]=localStorage.getItem(key+'.'+k)==='1';

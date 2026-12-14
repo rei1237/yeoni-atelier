@@ -1,3 +1,4 @@
+import {side} from './pointer.js';
 import {vista} from './field-guide.js';
 import {missionText,objectiveTip} from './operation.js';
 import {availableHeroes,readyToInvite,invitations,waiting,badgeId,jobOf} from './crew.js';
@@ -224,7 +225,7 @@ function squadSlots(s){
  const sequence=[...s.setup].sort((a,b)=>Number(a.slice(1))-Number(b.slice(1))||a.charCodeAt(0)-b.charCodeAt(0));
  return sequence.map(p=>{
   const index=crew.starts.indexOf(p),k=people[index];
-  return button('pos:'+p,(k?badge(k):'<i aria-hidden="true"></i>')+p,index===slot?'on':'');
+  return button('pos:'+p,(k?badge(k):'<i aria-hidden="true"></i>')+(index<0?'빈칸':memberName(k)),index===slot?'on':'');
  }).join('');
 }
 function prep(){
@@ -245,17 +246,17 @@ function prep(){
  '<div class="formation" aria-label="출전 순서">'+crew.team.map((k,i)=>{
   const member=s.units[k];
   return button('slot:'+i,'<span class="formation-picture">'+img('illustrated/portraits/'+badgeId(member.form),'formation-art')+'</span>'+
-   '<span class="formation-tag"><small>Lv.'+member.level+'</small>'+member.name+' <span class="position">'+crew.starts[i]+'</span></span>'+
+   '<span class="formation-tag"><small>Lv.'+member.level+'</small>'+member.name+' <span class="position">'+side(s,crew.starts[i])+'</span></span>'+
    '<span class="formation-hp">HP '+member.hp+' / '+member.maxHp+'<i class="hp-rule"><i style="width:'+100*member.hp/member.maxHp+'%"></i></i></span>',slot===i?'on':'');
  }).join('')+'</div>'+
  '<div class="deployment"><div class="line-status" aria-live="polite"><b>'+u.name+'</b><span>공격 '+u.atk+'</span><span>방어 '+u.def+'</span><span>이동 '+u.move+'</span></div>'+
  '<h3>동료 교대</h3><div class="swaps">'+availableHeroes(data.career).map(k=>{
   const i=crew.team.indexOf(k);
-  return button('swap:'+k,badge(k)+'<span>'+memberName(k)+'</span><small>'+(i<0?'대기':crew.starts[i])+'</small>',i<0?'bench':'',id===k);
+  return button('swap:'+k,badge(k)+'<span>'+memberName(k)+'</span><small>'+(i<0?'대기':side(s,crew.starts[i]))+'</small>',i<0?'bench':'',id===k);
  }).join('')+'</div>'+
  '<h3>시작 위치</h3><div class="positions">'+squadSlots(s)+'</div>'+
  '<p class="basket">'+glyph('meal')+'<span>도시락　'+(s.recipes.map(k=>meals[k].name).join(' · ')||'농장에서 수확해 준비하세요')+'</span>'+glyph('moon')+'<span>축복　'+(blessings[s.prep.blessing]||'선택 전')+'</span></p>'+
- '<div class="start-map"><div><canvas aria-label="선택한 출발 칸과 아군 배치"></canvas><div><strong>'+u.name+' · '+crew.starts[slot]+'</strong><p>'+crew.team.map((k,i)=>'<span><i>'+(i+1)+'</i>'+memberName(k)+'　'+crew.starts[i]+'</span>').join('')+'</p></div></div></div></div></div>'+
+ '<div class="start-map"><div><canvas aria-label="선택한 출발 칸과 아군 배치"></canvas><div><strong>'+u.name+' · '+side(s,crew.starts[slot])+'</strong><p>'+crew.team.map((k,i)=>'<span><i>'+(i+1)+'</i>'+memberName(k)+'　'+side(s,crew.starts[i])+'</span>').join('')+'</p></div></div></div></div></div>'+
  '<div class="survey"><canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>적군 '+enemies.length+'명 · 숫자는 아군 순서</p>'+(p.wins.river?button('scout',badge('cheongtokki')+'청토끼의 첫 턴 정찰','accent'):'')+'<div class="scouts">'+enemies.map(e=>'<span>'+e.name+'　HP '+e.hp+'　공격 '+e.atk+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');
  root.querySelector('.deploy-rules').insertAdjacentHTML('afterend',guideCard('prep'));
  const roster=root.querySelector('.roster');
@@ -264,7 +265,7 @@ function prep(){
  for(const b of root.querySelectorAll('.formation button,.positions button,.deploy-rules button,nav button'))b.setAttribute('aria-pressed',b.classList.contains('on'));
  for(const b of root.querySelectorAll('.positions button')){
   const p=b.dataset.op.split(':')[1],occupant=crew.team[crew.starts.indexOf(p)];
-  b.setAttribute('aria-label',p+' · '+(occupant?memberName(occupant):'비어 있음'));
+  b.setAttribute('aria-label',side(s,p)+' · '+(occupant?memberName(occupant):'비어 있음'));
  }
  if(activeOp){
   const next=[...root.querySelectorAll('button')].find(b=>b.dataset.op===activeOp);
@@ -409,8 +410,8 @@ function act(op){
   const s=make(locationId,crew);
   pop('청토끼의 첫 턴 정찰','<p>“여기, 발자국 보이죠? 제가 먼저 다녀왔어요.”</p>'+
    '<p>지금 배치에서 예상한 이동 경로와 공격 칸이에요. 아군이 움직이면 달라질 수 있어요.</p>'+
-   s.intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+i.reason+'</b><br>'+[pos(s.units[i.id]),...i.route].join(' → ')+'<br>'+
-    (i.hits.map(h=>h.p+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''));
+   s.intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+i.reason+'</b><br>'+i.route.length+'칸 이동'+'<br>'+
+    (i.hits.map(h=>side(s,h.p)+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''));
   break;
  }
  case 'invite':{

@@ -1,3 +1,4 @@
+import {side} from './pointer.js';
 import {artImage} from './reels.js';
 import {district} from './road.js';
 import {pos} from './board.js';
@@ -10,7 +11,6 @@ export function vista(id){
 }
 const images=new Map();
 export function scenery(c,s,r,left,top,size){
- if(!s.operation)return false;
  const region=regions.indexOf(district(s.field));
  const index=region===0&&s.field!=='garden'?8:region;
  const name=!index?'garden':index<=4?'riverside':'moonrise';
@@ -29,14 +29,14 @@ export function guide(s){
  const o=s.operation;
  if(!o)return '';
  const w=o.waves.find(w=>w.status==='waiting'),u=w&&s.units[w.source];
- const line=o.breach?'점령 중 · '+o.site+' 탈환':w?w.round+'턴 증원 · '+w.cells[0]+' 방면':o.waves.some(w=>w.status==='joined')?'적 증원 도착':'증원 차단';
- const note=w?'신호 '+pos(u)+' · '+u.name:'';
- const trap=o.trap==='hidden'?o.hide+' 발자국 · 3칸 내 정찰':'';
+ const line=o.breach?'점령 중 · 입구 탈환':w?w.round+'턴 증원 · '+side(s,w.cells[0]):o.waves.some(w=>w.status==='joined')?'적 증원 도착':'증원 차단';
+ const note=w?'신호 · '+u.name:'';
+ const trap=o.trap==='hidden'?side(s,o.hide)+' 발자국 · 3칸 내 정찰':'';
  return '<b>'+line+'</b>'+[note,trap].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
 }
 export function briefing(s){
  const o=s.operation;
- return '<h2>작전 수첩</h2><p>'+objectiveTip(s)+'</p>'+o.waves.map(w=>'<p><b>'+w.round+'턴 · '+w.cells.join(' → ')+'</b><br>'+s.units[w.source].name+' · '+({waiting:'신호를 보내기 전에 쓰러뜨리거나 영냥이의 끊기로 막으세요. 세 칸을 모두 막아도 증원은 오지 않아요.',joined:'증원 도착',blocked:'진입로 차단',stopped:'신호 차단'})[w.status]+'</p>').join('')+(o.trap==='hidden'?'<p>'+o.hide+'에 발자국이 있어요. 세 칸 안에서 정찰하면 방어하면서 복병을 쫓아냅니다. 바로 옆에서 행동을 마치면 복병이 나와요.</p>':'');
+ return '<h2>작전 수첩</h2><p>'+objectiveTip(s)+'</p>'+o.waves.map(w=>'<p><b>'+w.round+'턴 · '+side(s,w.cells[0])+' 진입로'+'</b><br>'+s.units[w.source].name+' · '+({waiting:'신호를 보내기 전에 쓰러뜨리거나 영냥이의 끊기로 막으세요. 세 칸을 모두 막아도 증원은 오지 않아요.',joined:'증원 도착',blocked:'진입로 차단',stopped:'신호 차단'})[w.status]+'</p>').join('')+(o.trap==='hidden'?'<p>'+side(s,o.hide)+'에 발자국이 있어요. 세 칸 안에서 정찰하면 방어하면서 복병을 쫓아냅니다. 바로 옆에서 행동을 마치면 복병이 나와요.</p>':'');
 }
 export function marker(s,p){
  const o=s.operation;
