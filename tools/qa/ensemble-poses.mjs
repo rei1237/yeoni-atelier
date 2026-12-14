@@ -6,12 +6,12 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,head
 const dir=process.env.ATELIER_QA_DIR||'tmp/ensemble';
 await mkdir(dir,{recursive:true});
 try{
- const page=await browser.newPage({viewport:{width:1120,height:880}});
+ const page=await browser.newPage({viewport:{width:1120,height:1274}});
  await page.goto((process.env.ATELIER_PREVIEW||'http://127.0.0.1:5281')+'/lab.html');
  const count=await page.evaluate(async()=>{
   const {pose,allySheets}=await import('/src/render/ensemble.js');
   const ids=['hostess',...new Set(Object.values(allySheets))];
-  const canvas=document.createElement('canvas');canvas.width=1120;canvas.height=880;
+  const canvas=document.createElement('canvas');canvas.width=1120;canvas.height=98*ids.length;
   document.body.replaceChildren(canvas);const c=canvas.getContext('2d',{willReadFrequently:true});
   const tmp=document.createElement('canvas');tmp.width=tmp.height=112;
   const a=tmp.getContext('2d',{willReadFrequently:true});
@@ -33,7 +33,7 @@ try{
   }
   return count;
  });
- assert.equal(count,277);
+ assert.equal(count,457);
  await page.locator('canvas').first().screenshot({path:dir+'/ensemble-poses.png'});
  console.log(count,'frames');
 }finally{await browser.close()}
