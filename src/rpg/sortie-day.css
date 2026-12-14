@@ -1,0 +1,264 @@
+/* 카페의 편지지와 푸른 명패를 출전 장부에도 쓴다. */
+#lab.preparation {
+ --journal:#fff8e7;--edge-ink:#b98243;--plum:#88344f;--tea:#533525;--jade:#12625d;
+ --ledger:clamp(316px,33vw,526px);--gap:clamp(9px,1.45vw,24px);
+ grid-template-columns:minmax(0,1fr) var(--ledger);grid-template-rows:auto minmax(0,1fr) auto;
+ color:var(--tea);background:#f7e7c7;font-variant-numeric:tabular-nums;
+ &>header,&>nav,&>footer {
+  background:linear-gradient(#fffdf3,#f9e7c3);color:var(--tea);border-color:var(--edge-ink);
+ }
+ &>header{grid-column:1/-1;box-shadow:0 2px 8px #502b1c40}
+ &>header button{color:var(--tea)}
+ &>header button[data-op=members]{background:#f8e5ce;color:var(--plum);border-color:var(--edge-ink)}
+ &>header .glyph{color:#a05625}
+ &>nav {display:flex;grid-row:3;gap:5px;box-shadow:none;border-top:1px solid var(--edge-ink)}
+ &>nav button{font:700 clamp(15px,1.3vw,22px) var(--display);padding:4px;color:var(--tea)}
+ &>nav button.on{color:var(--jade);border:none;background:#e3efdf;box-shadow:inset 0 -3px var(--jade)}
+ &>footer{grid-row:3;grid-column:2;padding:5px 10px;border-top:1px solid var(--edge-ink)}
+ &>footer button.primary{width:100%;min-height:48px}
+ &>footer,&>nav{padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ & .roster{grid-column:1/-1;grid-row:2;display:block;overflow:auto;min-height:0}
+ & .roster>*{display:none}
+ & .roster[data-tab=lineup] .lineup{
+  display:grid;grid-template-columns:minmax(0,1fr) var(--ledger);grid-template-rows:auto auto 1fr;
+  height:100%;overflow:visible;gap:0;padding:0;
+ }
+ & .lineup {
+  background:linear-gradient(#703d1d26,transparent 55%,#2939437a),url(../../assets/illustrated/expedition/duel.webp) left center / calc(100% - var(--ledger)) 100% no-repeat;
+ }
+ & .lineup>div{margin:0;min-width:0}
+ & .lineup>.deploy-rules{
+  align-items:center;justify-content:space-between;background:#152941ed;color:#fff4da;
+  padding:9px var(--gap);border-bottom:2px solid #eca956;
+ }
+ & .deploy-rules>div:last-child{display:flex;gap:5px}
+ & .deploy-rules h2{font-size:clamp(18px,2vw,30px);text-align:left}
+ & .deploy-rules .glyph{color:#f5c272;margin-right:8px;vertical-align:-2px}
+ & .deploy-rules small{color:#ffdda3;display:block;text-align:left;font-size:clamp(13px,1.25vw,17px)}
+ & .lineup button{min-width:44px}
+ & .deploy-rules button{padding:5px 12px}
+ & .lineup .field-note{
+  color:var(--tea);background:#fff9ebfa;border:1px solid #cc9859;border-radius:5px;
+  margin:var(--gap);max-width:min(680px,calc(100% - var(--gap)*2));box-shadow:0 3px 8px #59271332;
+ }
+ & .lineup .field-note p{color:inherit;padding:0 0 10px}
+ & .field-note strong{color:var(--plum)}
+ & .lineup>.formation{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1vw,18px);
+  align-items:end;padding:0 var(--gap) var(--gap);min-height:0;
+ }
+ & .formation button{
+  flex-direction:column;align-items:center;justify-content:end;height:100%;min-height:0;min-width:0;
+  position:relative;padding:0;gap:0;background:none;border:none;box-shadow:none;
+ }
+ & .formation button:has(.position){padding:0;gap:0}
+ & .formation-picture{
+  flex:1 1 0;min-height:0;max-height:55dvh;display:flex;align-items:end;justify-content:center;width:100%;overflow:hidden;
+  object-position:center bottom;filter:drop-shadow(0 7px 7px #351b276b)
+ }
+ & .formation-art{height:100%;width:100%;object-fit:contain;object-position:center bottom}
+ /* 루나 원화 아래쪽의 이웃 프레임이 보이지 않게 명패 안쪽으로 내린다. */
+ & .formation-art[src$="/luna.webp"]{transform:translateY(8%) scale(1.06)}
+ & .leader[src$="/luna.webp"]{clip-path:inset(0 0 9%)}
+ & .formation button.on img{filter:drop-shadow(0 3px 5px #ffc45a) drop-shadow(0 5px 9px #66392580)}
+ & .formation-tag,& .formation-hp{
+  position:relative;width:100%;display:flex;justify-content:center;align-items:center;
+  color:#fff7db;background:#182b43f7;gap:7px;border:1px solid #f2c36f;flex:none;
+ }
+ & .formation-tag{
+  border-bottom:0;margin-top:-5%;padding:6px 3px 2px;border-radius:10px 10px 0 0;
+  font:700 clamp(16px,1.72vw,27px) var(--display);
+ }
+ & .formation-tag :is(small,.position){color:#ffdb90;font:700 clamp(13px,1.15vw,17px) var(--body)}
+ & .formation-hp{border-top:0;padding:3px 10px 8px;border-radius:0 0 10px 10px;font-size:clamp(13px,1.12vw,18px)}
+ & .formation .on :is(.formation-tag,.formation-hp){background:#11635d}
+ & .formation .on .formation-tag:before{
+  content:'';position:absolute;left:50%;top:-8px;rotate:45deg;background:#ffe7a1;border:2px solid #85542b;
+  width:10px;height:10px;translate:-50% 0;box-shadow:inset 0 0 0 1px #fff7cd;
+ }
+ & .formation .hp-rule{flex:1;height:8px;margin:0}
+ & .lineup>.deployment{
+  grid-area:1/2/4/3;display:flex;flex-flow:column nowrap;justify-content:flex-start;overflow:auto;
+  padding:clamp(10px,2vh,25px) var(--gap);gap:clamp(6px,1.4vh,19px);
+  background:linear-gradient(108deg,#fffdf2,#fff2d9);border-left:2px solid var(--edge-ink);
+  box-shadow:inset 0 0 0 4px #fff9e9,inset 0 0 0 5px #d6ae73;
+ }
+ & .deployment>*{flex:none}
+ & .deployment h3{display:flex;align-items:center;gap:10px;margin:0;color:var(--plum);font-size:clamp(15px,1.4vw,22px)}
+ & .deployment h3:after{content:'';flex:1;border-top:1px solid #dfbd86}
+ & .line-status{
+  display:flex;justify-content:space-between;align-items:center;padding:4px 0;color:var(--tea);
+  font:650 clamp(13px,1.17vw,18px) var(--body);
+ }
+ & .line-status b{color:var(--jade);font:700 clamp(18px,1.63vw,26px) var(--display)}
+ & .deployment :is(.swaps,.positions){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ & .deployment .positions{grid-template-columns:repeat(5,minmax(0,1fr));background:#f4e7cb;padding:5px;border:1px solid #d1a775;border-radius:6px}
+ & .deployment .positions button:last-child{grid-column:3}
+ & .deployment button{
+  background:#fffdf4;border:1px solid #c7955c;color:var(--tea);border-radius:6px;
+  padding:3px 5px;min-height:48px;gap:5px;font-size:clamp(14px,1.15vw,18px);
+  box-shadow:0 2px 2px #855c2025,inset 0 -3px 4px #97612b10;
+ }
+ & .swaps button{justify-content:start}
+ & .swaps button small{color:#745338;margin-left:auto;font-size:13px}
+ & .swaps .bench small{color:var(--plum)}
+ & .deployment button:is(.on,:disabled){color:#fffbe0;background:var(--jade);opacity:1;box-shadow:inset 0 0 0 2px #ffde91}
+ & .deployment button:disabled small{color:#ffe5ab}
+ & .swaps .badge{width:clamp(25px,3vw,46px);height:auto;aspect-ratio:1;object-fit:contain}
+ & .positions button{flex-direction:column;gap:0}
+ & .positions :is(.badge,i){width:32px;height:32px}
+ & .deployment .positions button i{width:12px;height:12px;border:1px solid #c19a62;rotate:45deg;margin:10px 0}
+ & .basket{
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:7px 10px;
+  margin:0;text-align:left;font-size:clamp(13px,1.1vw,17px);color:#61432c;
+ }
+ & .basket .glyph{color:var(--plum);width:19px}
+ & .roster[data-tab=detail] .detail,& .roster[data-tab=survey] .survey{
+  display:grid;min-height:100%;align-items:center;justify-items:center;
+  grid-template-columns:1fr minmax(340px,43%);padding:2.5vh 4vw;gap:12px;
+  background:linear-gradient(90deg,#ffdea026,#ffefcf 60%),url(../../assets/illustrated/expedition/duel.webp) center/cover;
+  color:var(--tea);
+ }
+ & .detail .leader{height:60vh;max-height:60vh;width:auto;max-width:100%;object-position:center}
+ & .detail>div,& .scouts{
+  width:min(100%,560px);padding:18px;background:var(--journal);
+  border:1px solid var(--edge-ink);outline:1px solid #d1ae76;outline-offset:-5px;border-radius:7px;
+ }
+ & .detail :is(p,b){font-size:clamp(15px,1.3vw,20px)}
+ & .sortie-gear{display:grid;gap:5px;margin-block:9px;text-align:left}
+ & .sortie-gear span{display:flex;align-items:center;gap:7px;padding-inline:10px}
+ & .sortie-gear b{margin-left:auto;color:var(--jade)}
+ & .sortie-gear .gearIcon{width:30px;height:30px}
+ & .detail h2{color:var(--jade);margin-block:6px}
+ & .survey canvas{grid-row:1/4;width:auto;max-width:100%;height:72vh;max-height:72vh;border:2px solid #d5a55a}
+ & .roster[data-tab=survey] .survey{grid-template-rows:1fr auto 1fr}
+ & .survey p{font:700 clamp(17px,1.6vw,24px) var(--display);align-self:end}
+ & .survey .scouts{align-self:start;grid-template-columns:1fr}
+ & .scouts span{border-bottom:1px solid #d1ae76;font-size:clamp(14px,1.2vw,18px)}
+}
+@media(max-width:1180px),(max-height:620px){
+ #lab.preparation{
+  & .swaps button small{font-size:12px}
+  & .deployment button{padding:2px 4px;gap:3px}
+  & .lineup .field-note{margin:7px;max-width:calc(100% - 14px);font-size:14px}
+  & .lineup .field-note p{font:500 13px/1.38 var(--body)}
+  & .deploy-rules button{padding-inline:6px;font-size:14px}
+  & .formation-tag small{display:none}
+  & .formation-hp{padding-inline:4px}
+  & .lineup>.deployment{gap:7px;padding:10px}
+ }
+}
+@media(orientation:landscape) and (max-height:550px){
+ #lab.preparation{
+  & .roster[data-tab=lineup] .lineup{min-height:265px}
+  & .lineup>.deploy-rules{padding-block:3px}
+  & .lineup .field-note{margin:3px 7px}
+  & .lineup .field-note p{padding-bottom:5px}
+  & .lineup>.deployment{gap:4px;padding:7px 10px}
+  & .deployment .swaps{grid-template-columns:repeat(4,minmax(0,1fr))}
+  & .swaps button{flex-direction:column;gap:0;font-size:13px;justify-content:center}
+  & .swaps button small{display:none}
+  & .positions :is(.badge,i){width:21px;height:21px}
+  & .positions button i{width:11px;height:11px;margin:5px}
+  & .deployment button{min-height:44px;gap:0}
+  & .formation-tag{font-size:15px;padding-block:3px 0}
+  & .formation-hp{padding-block:1px 4px}
+  & .lineup>.formation{padding-bottom:6px}
+  & .survey canvas{height:57vh}
+  & .roster[data-tab=detail] .detail{align-items:start}
+  & .detail .leader{position:sticky;top:0}
+ }
+}
+@media(max-width:758px),(orientation:portrait){
+ #lab.preparation{
+  grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto auto;
+  &>nav{padding-bottom:3px}
+  &>footer{grid-row:4;grid-column:1;border-top:0;padding-top:2px}
+  & .roster[data-tab=lineup] .lineup{
+   grid-template-columns:100%;grid-template-rows:auto auto minmax(145px,1fr) auto;
+   height:auto;min-height:100%;background-size:cover;
+  }
+  & .lineup>.deployment{
+   grid-column:1;grid-row:4;overflow:visible;gap:5px;padding:8px;
+   border-width:1px 0 0;border-style:solid;border-color:var(--edge-ink);
+  }
+  & .deploy-rules{gap:4px}
+  & .lineup>.deploy-rules{padding:6px}
+  & .deploy-rules h2{font-size:16px}
+  & .deploy-rules h2 .glyph{display:none}
+  & .deploy-rules button{font-size:13px;padding:3px 7px}
+  & .deploy-rules small{font-size:12px}
+  & .lineup .field-note{margin:5px;max-width:calc(100% - 10px)}
+  & .lineup>.formation{padding:0 6px 6px}
+  & .formation-tag{font-size:15px;gap:2px;white-space:nowrap}
+  & .formation-tag .position{font-size:12px}
+  & .formation button{max-height:38vh}
+  & .formation-picture{min-height:90px;max-height:min(51vw,32vh)}
+  & .formation-art{width:117%;flex:none}
+  & .formation-art[src$="/luna.webp"]{width:106%;transform:translateY(9%)}
+  & .formation-hp{flex-direction:column;gap:3px;padding:1px 6px 4px}
+  & .formation .hp-rule{width:100%;height:6px;flex:none}
+  & .deployment h3{display:none}
+  & .lineup .deployment .positions :is(.badge,i){height:24px;width:24px}
+  & .lineup .deployment .positions button i{width:9px;height:9px;margin:7.5px 0}
+  & .line-status{padding:0 4px}
+  & .line-status b{font-size:16px}
+  & .deployment .swaps{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  & .swaps button{display:grid;grid-template-columns:auto 1fr;gap:0;min-height:44px;padding:2px;font-size:13px}
+  & .swaps button small{margin:auto}
+  & .swaps .badge{grid-row:1/3;width:clamp(24px,8vw,42px)}
+  & .deployment .positions{grid-template-columns:repeat(6,minmax(0,1fr));padding:0;border:none;background:none;gap:3px}
+  & .deployment .positions button:last-child{grid-column:auto}
+  & .positions button{gap:0;min-height:44px;padding:1px;font-size:13px}
+  & .positions .badge{width:24px;height:24px}
+  & .positions button i{margin:6px 0}
+  & .deployment .basket{font-size:12px;grid-template-columns:auto 1fr auto auto;gap:4px}
+  & .basket .glyph{width:16px}
+  & .roster[data-tab=detail] .detail,& .roster[data-tab=survey] .survey{
+   display:flex;flex-direction:column;padding:10px;justify-content:center;
+   background:linear-gradient(transparent 20%,#fff3dc 63%),url(../../assets/illustrated/expedition/duel.webp) center/cover;
+  }
+  & .survey p{margin:0;align-self:center}
+  & .survey canvas{height:39dvh}
+  & .survey .scouts{align-self:center;overflow:visible}
+  & .detail .leader{flex:none;height:24dvh;min-height:128px}
+  & .detail h2{font-size:23px}
+ }
+}
+@media(max-width:374px){
+ #lab.preparation{
+  & .lineup>.deploy-rules{justify-content:center}
+  & .deploy-rules>div:first-child{width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px}
+  & .deploy-rules small{text-align:right}
+  & .deployment .swaps button{display:flex;flex-direction:column;justify-content:center;padding-inline:0}
+  & .swaps button small{display:none}
+  & .lineup .deployment .swaps button.bench span:after{content:' · 대기';font-size:11px;color:var(--plum)}
+  & .formation-tag{font-size:14px}
+  & .formation-tag .position{font-size:12px}
+  & .deployment .basket{grid-template-columns:auto 1fr}
+ }
+}
+@media(orientation:landscape) and (max-height:550px){
+ #lab.preparation{
+  & .lineup .deployment .positions{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:0;background:none;border:0}
+  & .lineup .deployment .positions button:last-child{grid-column:auto}
+  & .lineup .deployment .positions button i{height:10px;width:10px}
+  & .lineup .deployment .positions .badge{height:20px;width:20px}
+  & .lineup .deployment .basket{grid-template-columns:auto 1fr auto auto;gap:3px;font-size:12px}
+ }
+}
+@media(max-height:675px) and (orientation:portrait){
+ #lab.preparation {
+  & .lineup>.deploy-rules{display:grid;grid-template-columns:1fr auto;gap:3px}
+  & .deploy-rules>div:first-child{display:block;text-align:left}
+  & .deploy-rules small{display:block;text-align:left}
+  & .lineup>.deploy-rules button{padding:3px;font-size:12px}
+  & .lineup .deployment{gap:3px;padding:6px}
+  & .lineup .deployment .basket{grid-template-columns:auto 1fr auto auto;gap:3px;font-size:11px}
+  & .lineup .field-note{margin:2px 5px}
+  & .roster[data-tab=lineup] .lineup{grid-template-rows:auto auto minmax(121px,1fr) auto}
+  & .lineup .formation-picture{min-height:66px}
+  & .formation .formation-tag{padding-block:4px 0}
+  & .formation .formation-hp{padding-block:1px 3px}
+ }
+}
