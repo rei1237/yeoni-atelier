@@ -882,3 +882,7 @@ src/rpg/motion.js가 128px 셀, 가로 8칸 세로 20칸의 전투 시트를 만
 ## 04 카페의 창과 금선
 
 2026-12-14 통합 방문 전용 salon은 1248×702 WebP 207,590바이트다. 상단 176행을 창과 벽으로 사용한다. 가구와 캐릭터는 이 그림에 굽지 않고 실제 좌표에서 그린다. manifest.expeditionUi의 assets/ui/porcelain.svg는 직접 그린 44×44 금테다. 16단위씩 모서리를 분리해 폭이 바뀌어도 꽃잎이 찌그러지지 않는다. 일반 카페에서는 불러오지 않는다. [음향 출처](rpg/SOUNDTRACK.md)도 참고한다.
+
+## 2026-12-15 · art/operations
+기존 assets 목록과 별도 경로다. garden.png는 꽃등 마을, regions.png는 지역 소개, riverside.png와 moonrise.png는 각각 네 곳의 지면이다. neo.png는 티타임 세 표정, neo-walk.png는 네 방향 × 네 자세다. 사용자가 지정한 D:/CodeDestiny-Build의 neo_human_shirt 및 neo_human_profile1 설정화를 참고해 새로 그렸다. 의상 수동 선택 및 그릇을 든 작업은 기존 전용 원화를 사용한다.
+cast 아래 25종 × 앞·좌·우·뒤 네 방향 WebP를 tools/qa/pack-operations.mjs로 만든다. 한 장은 8열 8행, 256px 셀(세 수문장은 384px)이다. 행 우선으로 대기 6, 보행 8, 공격 10, 피격 5, 방어와 회피 6, 쓰러짐 10, 특수기 12칸을 채운다. src/rpg/reels.js가 필요한 방향만 요청한다. 정원 경비에서도 runner-0의 보행 칸을 쓴다. 원본 패키지와 검수 증거는 별개다. [실제 화면](rpg/operations15.md)

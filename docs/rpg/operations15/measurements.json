@@ -1,0 +1,146 @@
+[
+  {
+    "label": "첫 입력",
+    "rms": 0.020634,
+    "peak": 0.093732,
+    "outputs": 1
+  },
+  {
+    "label": "음악·환경음 0",
+    "rms": 0,
+    "peak": 0,
+    "outputs": 1
+  },
+  {
+    "label": "확인음",
+    "rms": 0.055523,
+    "peak": 0.166168,
+    "outputs": 1
+  },
+  {
+    "label": "프롤로그",
+    "rms": 0.014788,
+    "peak": 0.063431,
+    "outputs": 1
+  },
+  {
+    "label": "멎는 시계",
+    "rms": 0.017828,
+    "peak": 0.065948,
+    "outputs": 1
+  },
+  {
+    "label": "지도",
+    "rms": 0.019746,
+    "peak": 0.073076,
+    "outputs": 1
+  },
+  {
+    "label": "ally",
+    "rms": 0.014314,
+    "peak": 0.154599,
+    "outputs": 1
+  },
+  {
+    "label": "step",
+    "rms": 0.021637,
+    "peak": 0.069663,
+    "outputs": 1
+  },
+  {
+    "label": "windup",
+    "rms": 0.035097,
+    "peak": 0.122167,
+    "outputs": 1
+  },
+  {
+    "label": "slash",
+    "rms": 0.031528,
+    "peak": 0.24019,
+    "outputs": 1
+  },
+  {
+    "label": "charge",
+    "rms": 0.024912,
+    "peak": 0.100602,
+    "outputs": 1
+  },
+  {
+    "label": "ultimate",
+    "rms": 0.044495,
+    "peak": 0.213404,
+    "outputs": 1
+  },
+  {
+    "label": "rewind",
+    "rms": 0.048073,
+    "peak": 0.150278,
+    "outputs": 1
+  },
+  {
+    "label": "승리",
+    "rms": 0.023407,
+    "peak": 0.142315,
+    "outputs": 1
+  },
+  {
+    "label": "귀환",
+    "rms": 0.017176,
+    "peak": 0.086189,
+    "outputs": 1
+  },
+  {
+    "label": "전체 음소거",
+    "rms": 0,
+    "peak": 0,
+    "outputs": 1
+  },
+  {
+    "label": "카페 음소거 복원",
+    "rms": 0,
+    "peak": 0,
+    "outputs": 1
+  },
+  {
+    "label": "카페",
+    "rms": 0.005998,
+    "peak": 0.018472,
+    "outputs": 1
+  },
+  {
+    "label": "농장 물주기",
+    "rms": 0.008225,
+    "peak": 0.05579,
+    "outputs": 1
+  },
+  {
+    "label": "공연 음원 우선권",
+    "rms": 0,
+    "peak": 0,
+    "outputs": 1
+  },
+  {
+    "label": "공연 종료",
+    "rms": 0.011573,
+    "peak": 0.038334,
+    "outputs": 1
+  },
+  {
+    "label": "표시 복귀",
+    "rms": 0.011629,
+    "peak": 0.03977,
+    "outputs": 1
+  },
+  {
+    "label": "일반 카페 독립 악보",
+    "rms": 0.020504,
+    "peak": 0.071027,
+    "outputs": 1
+  },
+  {
+    "label": "일반 카페 이전 음량 0",
+    "rms": 0,
+    "peak": 0,
+    "outputs": 1
+  }
+]
