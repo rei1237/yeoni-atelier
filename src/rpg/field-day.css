@@ -52,13 +52,13 @@
  background:var(--enamel);position:relative;border:1px solid #86512b;
  color:#fff4d5;flex:2.65;flex-direction:row;
  box-shadow:inset 0 0 0 2px #f4c486,inset 0 0 0 4px #142e46,0 2px 4px #38121030;
- padding:10px 12px 8px 0;border-radius:8px 28px 8px 20px
+ padding:6px 12px 6px 5px;border-radius:8px 28px 8px 20px;gap:6px
 }
 #lab.battle .orders #party button.on{background:linear-gradient(115deg,#0c3f45,#186158);box-shadow:inset 0 0 0 3px #ecc075,0 1px 4px #6c392566}
-#lab.battle .orders #party .captain>span{margin-left:55%;text-align:left}
+#lab.battle .orders #party .captain>span{flex:1;text-align:left}
 #lab.battle .orders #party .captain b{display:block;font:700 clamp(17px,1.45vw,25px) var(--display)}
 #lab.battle .orders #party em{font:600 13px var(--body);color:#ffda95;white-space:nowrap}
-#lab.battle .orders #party .face{position:absolute;bottom:1px;left:-3%;width:54%;height:122%;object-fit:cover;object-position:center 34%;filter:drop-shadow(1px 3px 3px #2d152355);border-radius:0 0 10px 20px}
+#lab.battle .orders #party .face{position:static;flex:none;width:min(46%,86px);height:76px;object-fit:contain;object-position:center;filter:drop-shadow(1px 3px 3px #2d152355)}
 #lab.battle .orders #party .life{background:#54283940;height:6px;box-shadow:0 0 0 1px #af905f;outline:0;border-radius:6px;margin:5px auto}
 #lab.battle .orders #party .life i{background:linear-gradient(#70ecce,#208c84)}
 #lab.battle .orders #party small{font:650 clamp(13px,1vw,17px) var(--body)}
@@ -119,8 +119,7 @@
 
 @media(max-width:1100px){
  #ground{display:none}
- #lab.battle .orders #party .captain>span{margin-left:46%}
- #lab.battle .orders #party .face{width:46%;height:auto;aspect-ratio:1}
+ #lab.battle .orders #party .face{height:64px}
  #lab.battle.dueling .orders #wings{--portrait:7vw}
  #lab.battle.dueling #wings article h2{font-size:16px}
  #lab.battle.dueling #wings article :is(small,span){font-size:13px}
@@ -141,11 +140,10 @@
  #lab.battle .orders #party{gap:3px;align-items:stretch}
  #lab.battle .orders #party button{flex-direction:row;min-height:49px;gap:4px;padding:3px 2px;font-size:14px}
  #lab.battle .orders #party button.captain{flex:1.28;padding:4px 5px 4px 0;border-radius:6px 15px 6px 14px}
- #lab.battle .orders #party button.captain>span{margin-left:49%}
  #lab.battle .orders #party .captain b{font-size:15px;white-space:nowrap}
  #lab.battle .orders #party button>span{width:auto;flex:1}
  #lab.battle .orders #party em{display:none}
- #lab.battle .orders #party button .face{width:45%;height:100%;left:0;object-position:center 38%}
+ #lab.battle .orders #party button .face{width:min(44%,52px);height:49px}
  #lab.battle .orders #party button .badge{width:clamp(31px,9.3vw,53px);height:auto}
  #lab.battle .orders #party .life{margin:3px auto;height:4px}
  #lab.battle .orders #party small{font-size:12px}
@@ -188,7 +186,7 @@
  #lab.battle .orders #party button.captain>span{margin:0;text-align:center}
  #lab.battle .orders #party button.captain b{font:700 13px var(--body)}
  #lab.battle .orders #party .captain em{display:none}
- #lab.battle .orders #party .captain .face,#lab.battle .orders #party button .badge{position:static;width:31px;height:31px;object-fit:cover;border-radius:50%}
+ #lab.battle .orders #party button.captain .face,#lab.battle .orders #party button .badge{width:31px;height:31px}
  #lab.battle .orders #party button .life{margin-block:3px;height:4px}
  #lab.battle .orders #party button small{font-size:12px}
  #lab.battle .orders #coach:not([hidden]),#lab.battle .orders #hint{font-size:13px;line-height:1.24;padding:0}
