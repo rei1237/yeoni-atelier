@@ -186,6 +186,10 @@ export function placeBubbles(list,{width=Infinity,height=Infinity,occupied=[]}={
 }
 
 // 매 프레임: 말풍선 DOM을 맞추고 위치만 옮긴다(HTML UI 200ms 갱신과 분리해 흔들리지 않게).
+export function cafeBadge(who,visit,state){
+  return who==='yeoni'&&visit&&!state?.outfits?.equipped?.yeoni?.outfit?'yeoni_pig':who;
+}
+
 export function syncTalk(layer,state,view,talk,now,bounds={}){
   const items=state?.mode==='shift'||state?.mode==='prep'?stepTalk(talk,state,now):[];
   const keep=new Set(items.map(i=>String(i.id)));
@@ -197,7 +201,7 @@ export function syncTalk(layer,state,view,talk,now,bounds={}){
       const b=document.createElement('b'),p=document.createElement('p');b.textContent=i.name;p.textContent=i.line;n.append(b,p);
       n.setAttribute('role','status');layer.append(n);
     }
-    const face=!i.guest&&!n.querySelector('.talk-face')&&imageFor('badges/'+(i.name==='영냥이'?'neo_cat':i.who)); // 초상화는 늦게 받아져도 붙인다
+    const face=!i.guest&&!n.querySelector('.talk-face')&&imageFor('badges/'+(i.name==='영냥이'?'neo_cat':cafeBadge(i.who,bounds.visit,state))); // 초상화는 늦게 받아져도 붙인다
     if(face){const img=document.createElement('img');img.className='talk-face';img.src=face.src;img.alt='';n.prepend(img);}
   }
   const shown=items.map(i=>({i,n:layer.querySelector(`[data-id="${i.id}"]`),pt:talkPoint(state,view,i.who)})).filter(o=>{o.n.hidden=!o.pt;return o.pt;}).sort((a,b)=>Number(!!b.i.visitId)-Number(!!a.i.visitId));

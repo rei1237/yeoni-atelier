@@ -28,7 +28,7 @@ import { bondQuestion } from '../data/bond-dialogues.js';
 import { talkCheck } from '../game/bonds.js';
 import {CAFE_LINES,PATRON_TIP_LINES,selectLine} from '../data/cafe-dialogue.js';
 import {ELDER_LOOKS} from '../data/customer-looks.js';
-import {newTalk,guestTalk,staffTalk,sayTalk,syncTalk,prepTalk,situationTalk,shiftSituation} from './cafe-talk.js';
+import {newTalk,guestTalk,staffTalk,sayTalk,syncTalk,cafeBadge,prepTalk,situationTalk,shiftSituation} from './cafe-talk.js';
 import {newCraft,mixCraft,craftHeat,craftQuality,craftShortage,deliverable} from './crafting.js';
 import {findRecipe} from '../game/recipe.js';
 import {TEMP as GAME_TEMP} from '../config/balance.temp.js';
@@ -123,7 +123,7 @@ if(ui.expeditionVisit){
  const sheet=document.createElement('link');sheet.rel='stylesheet';
  sheet.href='src/rpg/visit.css';document.head.append(sheet);
  const counter=sheet.cloneNode();counter.href='src/rpg/counter.css';document.head.append(counter);
- const story=sheet.cloneNode();story.href='src/rpg/letter.css';document.head.append(story);
+ for(const file of ['letter','atelier','porcelain']){const skin=sheet.cloneNode();skin.href='src/rpg/'+file+'.css';document.head.append(skin);}
  document.body.classList.add('expedition-visit');
 }
 // 개발 방문만 편지와 원정 음향을 불러온다. 일반 카페는 전술 모듈을 요청하지 않는다.
@@ -142,7 +142,7 @@ let lastUi = 0;
 const tablePx = {}; // 마감 뒤에도 떠오르는 숫자 위치를 알 수 있게 테이블 화면 좌표를 기억
 
 // 증축 미리보기 중에는 고른 구역까지 무대를 넓혀 보여 준다.
-function stageBounds(){const b=cafeBounds(state),a=state?.interior.draft&&AREAS.find(x=>x.id===ui.decorArea);return a?{cols:Math.max(b.cols,a.rect[2]+1),rows:Math.max(b.rows,a.rect[3]+1)}:b;}
+function stageBounds(){const b={...cafeBounds(state),panorama:!!ui.expeditionVisit&&state?.mode!=='hunt'&&(!state?.exterior?.theme||state.exterior.theme==='original')},a=state?.interior.draft&&AREAS.find(x=>x.id===ui.decorArea);return a?{...b,cols:Math.max(b.cols,a.rect[2]+1),rows:Math.max(b.rows,a.rect[3]+1)}:b;}
 function resize() {
   const r = el.stage.getBoundingClientRect();
   document.documentElement.style.setProperty('--cafe-stage-height', `${r.height}px`);
@@ -191,7 +191,7 @@ function askDecorDiscard(){ui.confirm={title:'적용하지 않은 배치가 있�
 function closeDecor(){if(state.outdoor?.draft)run({type:'grounds.cancel'},{keepQuiet:true});if(state.interior.draft)run({type:'interior.cancel'},{keepQuiet:true});ui.decorSpace='indoor';ui.groundItem=null;ui.decorArea=null;ui.groundExpand=false;ui.remodelPreview=null;resize();}
 // 화면 가운데 칸과 카메라 맞추기(구매·추천 자리·증축 미리보기)
 const viewCenterCell=()=>view?pxToCell(view,cssW/2,cssH/2):undefined;
-function focusCell(x,y){if(!view)return;const v0=computeView(cssW,cssH,{...ui.camera,x:0,y:0,...stageBounds()});ui.camera.x=cssW/2-(v0.ox+(x+.5)*v0.tile);ui.camera.y=cssH/2-(v0.oy+(y+.5)*v0.tile);view=computeView(cssW,cssH,{...ui.camera,...stageBounds()});}
+function focusCell(x,y){if(!view)return;const v0=computeView(cssW,cssH,{...ui.camera,x:0,y:0,...stageBounds()});ui.camera.x=cssW/2-(v0.ox+(x+.5)*(v0.pitch||v0.tile));ui.camera.y=cssH/2-(v0.oy+(y+.5)*v0.tile);view=computeView(cssW,cssH,{...ui.camera,...stageBounds()});}
 function afterDecorBuy(uid){
  ui.decorTab='owned';ui.editTab='all';ui.editCategory='all';
  const s=run({type:'interior.suggest',uid,near:viewCenterCell()},{keepQuiet:true});
@@ -636,6 +636,13 @@ const ACTIONS = {
   'interior.cancelItem':()=>run({type:'interior.cancelItem'}),
   'editor.cancel':()=>{run({type:'interior.cancel'});ui.editTab='all';},
   'editor.shop':()=>{ui.decorTab='shop';},
+  'decor.frame':()=>{
+    const draft=state.interior.draft;
+    if(!draft||ui.decorSpace==='outdoor')return;
+    const item=draft.furniture.find(f=>f.uid===draft.selected);
+    if((ui.camera.zoom||1)>1){ui.camera={x:0,y:0,overview:true,zoom:1};resize()}
+    else{zoomTo(1.65);if(item?.x!=null)focusCell(item.x,item.y)}
+  },
   'decor.close':()=>{if(decorDirty(state))askDecorDiscard();else closeDecor();},
   'decor.space':d=>{if(d.id==='outdoor'){if(state.interior.draft?.checkoutPreview)return;if(state.interior.draft?.itemBefore)run({type:'interior.cancelItem'},{keepQuiet:true});if(!state.outdoor?.draft&&!run({type:'grounds.begin'}).ok)return;}else ui.groundItem=null;ui.decorSpace=d.id==='outdoor'?'outdoor':'indoor';ui.decorArea=null;ui.groundExpand=false;resize();},
   'decor.tab':d=>{ui.decorTab=d.id;ui.decorArea=null;ui.groundExpand=false;resize();},
@@ -755,6 +762,21 @@ document.addEventListener('click', e => {
 document.addEventListener('input',e=>{if(e.target.matches('[data-editor-search]')){ui.editSearch=e.target.value;render(true);}});
 
 // 인테리어 편집: 캔버스를 눌러 가구 고르기 / 고른 가구를 그 칸으로 옮기기
+document.addEventListener('keydown',e=>{
+ const draft=state?.interior?.draft;
+ if(!ui.expeditionVisit||!draft?.itemBefore||ui.decorSpace==='outdoor'||ui.confirm||ui.sheet||novelActive()||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('input,select,textarea'))return;
+ const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(delta){
+  e.preventDefault();
+  const [dx,dy]=delta;
+  run({type:'interior.nudge',uid:draft.selected,dx,dy});
+  const item=draft.furniture.find(f=>f.uid===draft.selected);
+  if(item?.x!=null&&ui.camera.zoom>1)focusCell(item.x,item.y);
+  render(true);
+ }else if(!e.repeat&&e.key.toLowerCase()==='r'){
+  e.preventDefault();el.panel.querySelector('[data-action="decor.rotate"]')?.click();
+ }
+});
 el.canvas.addEventListener('click', e => {
   const draft = state?.interior?.draft;
   if (!draft || !view || ui.decorSpace==='outdoor' || performance.now()<(ui.suppressCanvasClickUntil||0)) return;
@@ -776,7 +798,7 @@ function gagLines(lines) {
     const node = toast(`${l.who}: ${l.text}`, 'gag', 3000);
     const key = Object.values(SPEAKERS).find(s => s.name === l.who)?.portrait;
     // 작은 대사는 흉상을 줄이지 않고, 대화 시트에서 얼굴만 자른 192² 배지를 원형으로 보인다.
-    const badge = key && ASSETS.badges?.[talkingKey(key)];
+    const badge = key && ASSETS.badges?.[cafeBadge(talkingKey(key),ui.expeditionVisit,state)];
     if (node && badge) {
       const img = document.createElement('img'); img.className = 'toast-badge'; img.src = badge.path;
       img.alt = ''; img.setAttribute('aria-hidden', 'true'); node.prepend(img);
@@ -993,7 +1015,7 @@ function draw(t) {
   const draft = state.interior.draft;
   let problemUids;
   if (draft) problemUids = new Set(interiorPreview(state).problems.map(p => p.uid).filter(Boolean));
-  const occupied=drawCafe(ctx, state, view, { courtyard:!!ui.expeditionVisit&&!draft,selectedUid: draft?.selected ?? null, problemUids, focusArea: draft ? ui.decorArea : null, showAreas: draft && ui.decorTab==='expand', t, reducedMotion:motionPreference.matches, tagAvoid: ui.tagAvoid });
+  const occupied=drawCafe(ctx, state, view, { courtyard:!!ui.expeditionVisit,selectedUid: draft?.selected ?? null, problemUids, focusArea: draft ? ui.decorArea : null, showAreas: draft && ui.decorTab==='expand', t, reducedMotion:motionPreference.matches, tagAvoid: ui.tagAvoid });
   for (const tb of state.tables) tablePx[tb.no] = cellToPx(view, tb.table.x + 0.5, tb.table.y);
   return occupied;
 }
@@ -1040,7 +1062,7 @@ const loop = createFrameLoop({
         }
       }
     }
-    if(el.talk)syncTalk(el.talk,ui.screen?null:state,view,ui.talk??=newTalk(),performance.now(),{width:cssW,height:cssH,occupied});
+    if(el.talk)syncTalk(el.talk,ui.screen?null:state,view,ui.talk??=newTalk(),performance.now(),{width:cssW,height:cssH,occupied,visit:ui.expeditionVisit});
     render();
   },
 });
@@ -1096,7 +1118,7 @@ document.addEventListener('change',e=>{if(e.target.id==='hunt-stage'){ui.huntSta
 function domTagAvoid(){const cr=el.canvas.getBoundingClientRect();if(!cr.width||!cr.height)return null;const k=cssW/cr.width,q=cssH/cr.height,box=r=>({x:(r.left-cr.left+r.width/2)*k,y:(r.top-cr.top)*q,w:r.width*k,h:r.height*q});return [...el.hits.querySelectorAll('.table-badge')].map(b=>box(b.getBoundingClientRect()));}
 function canvasPoint(e){const r=el.canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*cssW/r.width,y:(e.clientY-r.top)*cssH/r.height};}
 let cameraDrag=null;
-el.stage.addEventListener('pointerdown',e=>{if(state?.mode==='hunt'||e.target.closest('button,.decor-grounds')||(ui.camera.zoom<=1&&view.tile*view.cols<=cssW&&view.tile*view.rows<=cssH))return;const p=canvasPoint(e);cameraDrag={x:p.x,y:p.y,px:ui.camera.x,py:ui.camera.y};el.stage.setPointerCapture(e.pointerId);});
+el.stage.addEventListener('pointerdown',e=>{if(state?.mode==='hunt'||e.target.closest('button,.decor-grounds')||(ui.camera.zoom<=1&&(view.pitch||view.tile)*view.cols<=cssW&&view.tile*view.rows<=cssH))return;const p=canvasPoint(e);cameraDrag={x:p.x,y:p.y,px:ui.camera.x,py:ui.camera.y};el.stage.setPointerCapture(e.pointerId);});
 el.stage.addEventListener('pointermove',e=>{if(!cameraDrag)return;const p=canvasPoint(e);if(Math.hypot(p.x-cameraDrag.x,p.y-cameraDrag.y)>6)ui.suppressCanvasClickUntil=performance.now()+400;ui.camera.x=cameraDrag.px+p.x-cameraDrag.x;ui.camera.y=cameraDrag.py+p.y-cameraDrag.y;view=computeView(cssW,cssH,{...ui.camera,...stageBounds()});render(true);});
 el.stage.addEventListener('pointerup',()=>cameraDrag=null);
 const zoomTo=z=>{ui.camera.overview=false;ui.camera.zoom=Math.max(1,Math.min(2.4,z));view=computeView(cssW,cssH,{...ui.camera,...stageBounds()});render(true);};

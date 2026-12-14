@@ -50,20 +50,33 @@ export function decorCoach(state,ui){
 
 export function decorTopbar(state,ui){
  const d=state.interior.draft,where=d.checkoutPreview?'계산대 미리보기':ui.decorSpace==='outdoor'?'정원·외부':'실내';
- return `<div class="cafe-clock"><b>카페 꾸미기</b><small>${where} · ${decorDirty(state)?'적용 전 변경 있음':'변경 없음'}</small></div><span class="cafe-gold">${gold(state.gold)}</span>${btn({action:'decor.close',cls:'decor-close',label:'닫기'})}`;
+ return `${ui.expeditionVisit?'<span class="potter"><i class="keeper"></i></span>':''}<div class="cafe-clock"><b>카페 꾸미기</b><small>${where} · ${decorDirty(state)?'적용 전 변경 있음':'변경 없음'}</small></div><span class="cafe-gold">${gold(state.gold)}</span>${btn({action:'decor.close',cls:'decor-close',label:'닫기'})}`;
 }
 
 // 바깥 공간은 캔버스 대신 무대 위 격자로 보여 준다.
-export function decorStageHtml(state,ui){
+export function decorStageHtml(state,ui,v){
+ const draft=state.interior.draft;
+ if(ui.expeditionVisit&&v&&draft?.itemBefore&&ui.decorSpace!=='outdoor'){
+  const item=draft.furniture.find(f=>f.uid===draft.selected);
+  if(item?.x==null)return '';
+  const cells=furnitureCells(item),step=v.pitch||v.tile;
+  const right=v.ox+(Math.max(...cells.map(c=>c.x))+1)*step;
+  const left=v.ox+Math.min(...cells.map(c=>c.x))*step;
+  const top=v.oy+item.y*v.tile;
+  if(right<0||left>v.w||top<0||top>=v.h)return '';
+  const x=right+57<v.w?right+9:Math.max(2,left-53),y=Math.min(v.h-46,Math.max(2,top+v.tile/2-22));
+  return '<button class="rotate-in-place" style="left:'+Math.round(x)+'px;top:'+Math.round(y)+'px" type="button" data-action="decor.rotate" aria-label="선택 가구 회전" title="회전 (R)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 13A11 11 0 1 0 25 22M26 5v9h-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+ }
  return state.interior.draft&&ui.decorSpace==='outdoor'&&!state.interior.draft.checkoutPreview?`<div class="decor-grounds">${groundsMap(state,ui)}</div>`:'';
 }
 
 export function decorPanel(state,ui){
  const d=state.interior.draft,check=!!d.checkoutPreview,outdoor=ui.decorSpace==='outdoor'&&!check,tab=check?'owned':ui.decorTab||'owned';
  const g=groundsOf(state),moving=outdoor?!!ui.groundItem:!!d.itemBefore,coach=decorCoach(state,ui);
+ const framing=ui.expeditionVisit&&!outdoor?btn({action:'decor.frame',label:(ui.camera?.zoom||1)>1?'전체 보기':'확대',cls:'decor-frame'}):'';
  const undo=outdoor?btn({action:'decor.undo',cls:'decor-undo',disabled:!g.draft?.undo?.length,title:g.draft?.undo?.length?'':'되돌릴 배치가 없어요',label:'↶ 되돌리기'})
   :btn({action:'decor.undo',cls:'decor-undo',disabled:!!d.itemBefore||!d.undo?.length,title:d.itemBefore?'고른 가구를 놓거나 선택 취소한 뒤 되돌려요':d.undo?.length?'':'되돌릴 배치가 없어요',label:'↶ 되돌리기'});
- const head=`<header class="decor-head">${check?'<h2>계산대 이전 미리보기</h2>':`<nav class="decor-seg" aria-label="꾸밀 공간">${[['indoor','실내'],['outdoor','정원·외부']].map(([id,label])=>btn({action:'decor.space',args:{id},cls:(outdoor?'outdoor':'indoor')===id?'on':'',pressed:(outdoor?'outdoor':'indoor')===id,label})).join('')}</nav>`}${undo}</header>`;
+ const head=`<header class="decor-head">${check?'<h2>계산대 이전 미리보기</h2>':`<nav class="decor-seg" aria-label="꾸밀 공간">${[['indoor','실내'],['outdoor','정원·외부']].map(([id,label])=>btn({action:'decor.space',args:{id},cls:(outdoor?'outdoor':'indoor')===id?'on':'',pressed:(outdoor?'outdoor':'indoor')===id,label})).join('')}</nav>`}${framing}${undo}</header>`;
  const coachHtml=coach?`<div class="decor-coach" role="status">${coach.n?`<b>${coach.n}/4</b>`:''}<p>${esc(coach.text)}</p>${btn({action:'decor.skipGuide',cls:'ghost',label:'안내 끄기'})}</div>`:'';
  const tabs=check?'':`<nav class="decor-tabs" aria-label="꾸미기 메뉴">${[['owned','보유 가구'],['shop','가구 구매'],['expand','공간 확장']].map(([id,label])=>btn({action:'decor.tab',args:{id},cls:tab===id?'on':'',pressed:tab===id,label})).join('')}</nav>`;
  const sel=outdoor?outdoorSelection(state,ui):indoorSelection(state,ui);
@@ -75,7 +88,7 @@ function footer(state,ui,outdoor){
  const d=state.interior.draft,v=preview(state),g=groundsOf(state).draft,gv=g?validateGround(state,g.items):{ok:true};
  const reason=d.itemBefore?'고른 가구부터 놓아 주세요':!v.ok?v.problems[0].msg:!gv.ok?'정원: '+gv.reason:'';
  const seats=cafeCapacity({...state,interior:{...state.interior,furniture:d.furniture}}).seats;
- return `<footer class="decor-footer"><p class="${reason?'bad':'ok'}">${esc(reason||`좌석 ${seats}석 · 통로가 열려 있어요`)}</p>${btn({action:'decor.close',label:'전체 취소'})}${btn({action:'decor.apply',cls:'primary',disabled:!!reason,title:reason,label:'배치 적용'})}</footer>`;
+ return `<footer class="decor-footer"><p class="${reason?'bad':'ok'}">${esc(reason||`좌석 ${seats}석 · 통로가 열려 있어요`)}</p>${btn({action:'decor.close',label:'전체 취소'})}${btn({action:'decor.apply',cls:'primary',disabled:!!reason,title:reason,label:ui.expeditionVisit?'배치 완료':'배치 적용'})}</footer>`;
 }
 
 // ── 실내

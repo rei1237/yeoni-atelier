@@ -26,7 +26,10 @@ for(const [width,height] of viewports){
  await click('region:2');await click('region:0');
  await click('prep');await save('prep');
  await click('slot:1');await click('swap:yun');await click('swap:yeoni');await click('diff:2');await click('diff:0');
- await click('deploy');await p.getByText('건너뛰기',{exact:true}).click();await save('field');
+ await click('deploy');await p.locator('[data-nv=end]').click();
+ const skip=p.locator('.skip-letter[open]');
+ if(await skip.isVisible())await skip.getByRole('button',{name:'건너뛰기',exact:true}).click();
+ await p.locator('#novel').waitFor({state:'hidden'});await save('field');
  const field='garden',run=trial(field),log=run.commandLog;
  let s=expedition(field);
  const target=async point=>{

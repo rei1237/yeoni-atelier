@@ -70,7 +70,7 @@ for(const id of manifest.expedition||[]){
  if(!def||g!=='expedition'||manifest.ready.includes(id))throw Error('원정 등록 오류 '+id);
  const b=await readFile(new URL(def.path,root));labBytes+=b.length;
  const plate=['window','duel','victory','campfire','salon'].includes(k);
- const [w,h]=plate?(k==='salon'?[816,1088]:[828,462]):id==='expedition/yeoni_letter'?[1920,576]:[640,800];
+ const [w,h]=plate?(k==='salon'?[1248,702]:[828,462]):id==='expedition/yeoni_letter'?[1920,576]:[640,800];
  const invalid=plate?b.toString('ascii',8,16)!=='WEBPVP8 '||b.readUInt16LE(26)!==w||b.readUInt16LE(28)!==h:
     b.toString('ascii',8,16)!=='WEBPVP8X'||!(b[20]&16)||b.readUIntLE(24,3)!==w-1||b.readUIntLE(27,3)!==h-1;
  if(invalid||def.dimensions[0]!==w||def.dimensions[1]!==h||
@@ -78,6 +78,8 @@ for(const id of manifest.expedition||[]){
     (shipping&&!shipping.has(def.path)))errors.push('원정 시트 확인 필요 '+id);
 }
 console.log('개발 원정 전용 '+manifest.expedition.length+'개 · '+labBytes+'바이트');
+const trim='assets/ui/porcelain.svg';
+if(!manifest.expeditionUi?.includes(trim)||!(await readFile(new URL(trim,root),'utf8')).includes('viewBox="0 0 44 44"'))throw Error('원정 버튼 테두리 누락');
 const sounds=manifest.expeditionAudio||[],audioDir='assets/audio/interface/';
 if([...sounds].sort().join()!==Object.values(samples).sort().join()||new Set(sounds).size!==sounds.length)errors.push('효과음 등록 오류');
 for(const file of [...sounds.map(s=>s+'.ogg'),'License.txt']){

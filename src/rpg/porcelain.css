@@ -1,0 +1,76 @@
+/* 한 세트의 모서리 문양을 가로세로 비율에 상관없이 보존한다. */
+:root{
+ --kiln-edge:url(../../assets/ui/porcelain.svg) 16 / 16px / 0 stretch;
+ --kiln-grain:repeating-linear-gradient(118deg,#fff2ce0a 0 1px,transparent 1px 4px);
+}
+:is(#lab,#novel,body.expedition-visit #app,body.expedition-visit .sheet,body.expedition-visit .confirm)
+:is(button,a):is(.primary,.accent,.cafe-open,.decor-close,.decor-undo,.expedition-link,
+ [data-action="decor.open"],[data-action="decor.apply"],[data-action="decor.close"],[data-action="shift.start"],
+ [data-action="order.quick"],[data-action="decor.place"],[data-action="guide.next"],
+ [data-op="confirm"],[data-op="cancel"],[data-op="deploy"],[data-op="prep"],[data-op="route"],[data-op="resume"]),
+#lab :is(.scale,#place footer,.route-tabs,dialog footer,.deploy-rules) :is(button,a),
+#novel.postcard .nv-tools button,
+dialog.skip-letter button,
+body.expedition-visit #app :is(.ledger-tools,.cafe-drawer>header) button,
+body.expedition-visit #app :is(.decor-tools,.decor-tabs,.decor-seg,.decor-footer,.visit-stops,.decor-nudge,.decor-buy) :is(button,a),
+body.expedition-visit :is(.sheet,.modal,.dialog) :is(button.primary,button.ghost,footer button),
+body.expedition-visit #app :is(.visit-sheet,.visit-album,.guide-panel,.house-desk,.cafe-status-main) button:is(.primary,.ghost,.ledger-menu,[data-action="host.toggle"],[data-action="staff.open"],[data-action="outfits.open"]),
+#lab :is(.commands,.actions,.action-row,.title-links,[role=toolbar]) button:not(.unit),
+body.expedition-visit :is(.farm-action-dock,.tc-run,.tc-dir,.settle-actions,.friend-letter,.cook-method,.rh-line,.hunt-dock,.visit-sheet footer,.confirm-actions) button:not(.hit),
+body.expedition-visit #app :is(.decor-chips,.cafe-status-main,.host-prep) button,
+#lab #opts button, #lab dialog button[data-op=close],
+body.expedition-visit #app :is(.decor-frame,.decor-buy button,.decor-close,.cafe-status-main button),
+body.expedition-visit #sheet :is(.primary,.ghost,.visit-sheet footer button,.sheet-close,.close-btn),
+body.expedition-visit #app .house-desk .cafe-opening button{
+ --glaze:#fff3d6;--shine:#fffef3;--shade:#ecc18e;--letter:#503126;--relief:#fff9d9;
+ color:var(--letter)!important;
+ text-shadow:0 1px 0 var(--relief)!important;
+ background:var(--kiln-grain),linear-gradient(180deg,var(--shine),transparent 46%,transparent 68%,var(--shade)),var(--glaze)!important;
+ clip-path:none!important;border:1px solid #926036!important;border-image:var(--kiln-edge)!important;border-radius:9px!important;
+ box-shadow:inset 0 3px 5px #fff5d268,inset 0 -4px 6px #71380d24,0 2px 2px #4f230c36!important;
+ transition:box-shadow .13s,filter .13s,translate .13s;
+}
+:is(#lab,body.expedition-visit #app,body.expedition-visit .sheet,body.expedition-visit .confirm)
+:is(button,a):is(.primary,.cafe-open,[data-action="decor.apply"],[data-action="decor.place"],[data-action="shift.start"],[data-op=confirm],[data-op=deploy],[data-op=prep]),
+body.expedition-visit :is(.sheet,.modal,.dialog) button.primary,
+dialog.skip-letter button:last-child,
+body.expedition-visit :is(.tc-run .tc-primary,.settle-actions button.primary){
+ --glaze:#953650!important;--shine:#d96a72!important;--shade:#681e3e!important;
+ --letter:#fff8d9!important;--relief:#4c1833!important;
+}
+:is(#lab,#novel,body.expedition-visit #app,body.expedition-visit .sheet)
+:is(button,a):is(.accent,.on,.expedition-link,[data-op=route],[aria-pressed=true],[data-action="decor.open"],[data-action="guide.next"]){
+ --glaze:#156762!important;--shine:#4c9890!important;--shade:#124349!important;
+ --letter:#fff8db!important;--relief:#092c34!important;
+}
+/* 손잡이와 보조 명령은 얇은 금테로 구분하고 넓은 실행 버튼에만 꽃잎을 남긴다. */
+#lab :is(.title-links,.scale,#opts,.route-tabs,.deploy-rules) button:not(.primary,.accent),
+#novel.postcard .nv-tools button,
+body.expedition-visit #app :is(.ledger-tools,.cafe-drawer>header,.decor-chips,.decor-head,.decor-tabs,.decor-nudge,.decor-tools,.decor-footer,.cafe-status-main,.visit-stops,.host-prep) button:not(.primary,.cafe-open,[data-action="decor.apply"],[data-action="decor.place"],[data-action="shift.start"]),
+body.expedition-visit #app .decor-close,dialog.skip-letter button:first-of-type{
+ border-image:none!important;border:1px solid #aa773e!important;border-radius:7px!important;
+ box-shadow:inset 0 0 0 2px var(--glaze),inset 0 0 0 3px #daab6eb0,inset 0 -4px 5px #813e121f,0 2px 2px #481c0c25!important;
+}
+#lab.title .title-actions :is(.title-links,.lab-shortcuts)>:is(button,a){min-height:46px}
+#lab.title .title-actions>button{min-height:max(46px,6.1dvh)}
+#lab.title .title-links{gap:clamp(5px,1vw,14px)}
+#lab.title .title-links button svg,#lab #opts button :is(.glyph,svg),body.expedition-visit .visit-stops button svg{color:var(--letter,currentColor)!important}
+body.expedition-visit #overlay .closing-slip .settle-tile small{color:#60422e;font-size:12px;opacity:1}
+body.expedition-visit #overlay .closing-slip .settle-tile b{color:#174e4e}
+@media(max-width:375px){
+ #lab.title .title-links:has(>button:nth-child(3)) button{padding-inline:6px;font-size:13px;gap:4px}
+}
+:is(#lab,#novel,body.expedition-visit) :is(button,a):focus-visible{
+ outline:3px solid #40d6c3!important;outline-offset:-4px
+}
+@media(hover:hover){
+ :is(#lab,#novel,body.expedition-visit) :is(button:not(:disabled),a):hover:not(.hit,[aria-disabled=true]){filter:brightness(1.075) saturate(1.05)}
+}
+:is(#lab,#novel,body.expedition-visit) :is(button:not(:disabled),a):active:not(.hit,[aria-disabled=true]){
+ filter:brightness(.93);box-shadow:inset 0 3px 7px #4f281c42!important
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(#lab,#novel,body.expedition-visit) :is(button.primary,.decor-card,.decor-tools button,.nv-tools button,.scale button):active:not(:disabled){translate:0 1px}
+}
+:is(#lab,#novel,body.expedition-visit) button:is(:disabled,[aria-disabled=true]):not(.hit){filter:saturate(.32);cursor:default}
+

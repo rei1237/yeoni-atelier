@@ -1,4 +1,5 @@
 {
+  "expeditionUi": ["assets/ui/porcelain.svg"],
   "expedition": ["expedition/window","expedition/duel","expedition/victory","expedition/campfire","expedition/salon","expedition/yeoni","expedition/neo","expedition/luna","expedition/yun","expedition/yeoni_letter"],
   "ready": [
     "ui/command-jewels",

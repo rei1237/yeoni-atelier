@@ -12,7 +12,7 @@ export function activityBoard(visit=false){
 }
 
 export function wallNotices(view){
- const width=100, left=Math.round(view.ox+7.5*view.tile-width/2);
+ const width=100, left=Math.round(view.ox+7.5*(view.pitch||view.tile)-width/2);
  const top=Math.max(4,Math.round(view.oy-2.45*view.tile));
  // 표지판이 벽 밖으로 나가면 하단 의뢰판으로 계속 접근할 수 있다.
  if(top+44>view.oy || left<0 || left+width>view.w)return '';

@@ -864,7 +864,7 @@ src/rpg/motion.js가 128px 셀, 가로 8칸 세로 20칸의 전투 시트를 만
 | expedition/duel | 828×462 | 완료 |
 | expedition/victory | 828×462 | 완료 |
 | expedition/campfire | 828×462 | 완료 |
-| expedition/salon | 816×1088 | 완료 |
+| expedition/salon | 1248×702 | 완료 |
 | expedition/yeoni | 640×800 | 완료 |
 | expedition/neo | 640×800 | 완료 |
 | expedition/luna | 640×800 | 완료 |
@@ -878,3 +878,7 @@ src/rpg/motion.js가 128px 셀, 가로 8칸 세로 20칸의 전투 시트를 만
 | expedition/yeoni_letter | 1920×576 | 완료 |
 
 사용자가 지정한 연이 프로필1.png를 참조해 내장 이미지 도구로 새로 그린 투명 원화. tools/qa/pack-yeoni.mjs가 480×576 네 칸으로 패킹한다. 개발 타이틀과 편지, 출전 준비에서 사용한다. 일반 카페와 방향별 전투 원화는 유지한다.
+
+## 04 카페의 창과 금선
+
+2026-12-14 통합 방문 전용 salon은 1248×702 WebP 207,590바이트다. 상단 176행을 창과 벽으로 사용한다. 가구와 캐릭터는 이 그림에 굽지 않고 실제 좌표에서 그린다. manifest.expeditionUi의 assets/ui/porcelain.svg는 직접 그린 44×44 금테다. 16단위씩 모서리를 분리해 폭이 바뀌어도 꽃잎이 찌그러지지 않는다. 일반 카페에서는 불러오지 않는다. [음향 출처](rpg/SOUNDTRACK.md)도 참고한다.

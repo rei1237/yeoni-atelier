@@ -33,7 +33,7 @@ async function check(width,height){
   });
   assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/enemies/'))),false);
   assert.equal(state[0],width);assert.equal(state[1],height);
-  assert.ok(state.slice(2).every(h=>h>=44));
+  assert.ok(state.slice(2).every(h=>h>=44),JSON.stringify({width,height,state}));
   const cue=async t=>p.evaluate(t=>{
    for(const a of document.getAnimations()){a.pause();a.currentTime=t}
    return getComputedStyle(document.querySelector('.pig-lids')).opacity;

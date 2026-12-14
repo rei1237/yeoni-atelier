@@ -327,7 +327,7 @@ function bubbleOf(state, t, now) {
 
 // ── 테이블 터치 영역(최소 44px)
 export function hitsHtml(state, v, ui) {
-  if (state?.interior.draft) return decorStageHtml(state, ui);
+  if (state?.interior.draft) return decorStageHtml(state, ui, v);
   if (!state || !['shift','prep'].includes(state.mode) || !v || state.interior.draft) return '';
   const musicHits=state.interior.furniture.filter(f=>f.defId==='record_player'&&f.x!=null).map(f=>{const cells=furnitureCells(f),x=cells.reduce((n,c)=>n+c.x,0)/cells.length+.5,y=Math.max(...cells.map(c=>c.y))+1,p=cellToPx(v,x,y);return `<button class="hit record-player-hit" data-action="sheet.open" data-sheet="audio" aria-label="LP 플레이어 · 음악 켜기와 곡 선택" style="left:${p.x-v.tile*1.25}px;top:${p.y-v.tile*2.7}px;width:${Math.max(44,v.tile*2.5)}px;height:${Math.max(44,v.tile*2.7)}px"></button>`;}).join('');
   const notices=wallNotices(v);
