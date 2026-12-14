@@ -1,6 +1,6 @@
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-import {trackFor} from '../../src/rpg/soundtrack.js';
+import {MUSIC_CATALOG} from '../../src/data/music-catalog.js';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
 try{
@@ -10,33 +10,48 @@ try{
   const audio=window.Audio;window.media=[];
   window.Audio=class extends audio{constructor(...args){super(...args);media.push(this)}};
  });
- const url='http://127.0.0.1:5281/lab.html?dev=1&stage=title';
- await p.goto(url);await p.waitForSelector('[data-op=settings]');
- await p.evaluate(async()=>{window.mix=await import('/src/rpg/score.js')});
- const state=()=>p.evaluate(()=>mix.scoreStatus());
- assert.equal((await state()).ost.title,null);
- await p.tap('[data-op=settings]');
- for(const scene of ['title','cafe','shift','farm','journey','boss']){
-  await p.evaluate(id=>mix.scoreScene(id),scene);
-  await p.waitForFunction(()=>mix.scoreStatus().ost.live&&mix.scoreStatus().ost.time>.84,null,{timeout:16000});
-  const s=await state();
-  const playing=await p.evaluate(()=>media.filter(a=>!a.paused&&a.volume>0).map(a=>[a.duration,a.volume,a.webkitAudioDecodedByteCount]));
-  console.log(scene,s.ost.title,s.ost.time,playing);
-  assert.equal(s.ost.title,trackFor(scene).name);assert.equal(playing.length,1);assert.ok(playing[0][2]>0);
-  assert.equal(s.samples,4);
+ const origin='http://127.0.0.1:5281';
+ const requests=[];
+ p.on('request',r=>{if(r.resourceType()==='media')requests.push(r.url())});
+ for(const mode of [null,'0','1']){
+  await p.goto(origin+'/lab.html?dev=1&stage=title');
+  await p.evaluate(async mode=>{
+   if(mode)localStorage.setItem('yeoni-atelier.dev-expedition.score.v1.ost',mode);
+   window.mix=await import('/src/rpg/score.js');
+  },mode);
+  if(mode)await p.reload();
+  await p.tap('[data-op=settings]');
+  await p.evaluate(async()=>{window.mix=await import('/src/rpg/score.js')});
+  for(const scene of ['title','prologue','cafe','shift','farm','journey','camp','battle','boss','eclipse','victory','return']){
+   await p.evaluate(id=>mix.scoreScene(id),scene);
+   await p.waitForFunction(()=>mix.scoreStatus().notes>0);
+   assert.equal(await p.evaluate(()=>mix.scoreStatus().theme),scene);
+  }
+  await p.goto(origin+'/?dev=1&visit=home');
+  await p.waitForFunction(()=>!!window.__yeoni);
+  if(mode){
+   await p.evaluate(()=>localStorage.setItem('yeoni-atelier.dev-expedition.library.v1',JSON.stringify({stream:true,track:'yeoni-08'})));
+   await p.reload();await p.waitForFunction(()=>!!window.__yeoni);
+  }
+  await p.keyboard.press('Shift');
+  await p.evaluate(async()=>{window.a=await import('/src/ui/audio.js');window.mix=await import('/src/rpg/score.js')});
+  await p.waitForFunction(()=>mix.scoreStatus().playing);
+  assert.deepEqual(requests,[]);console.log(mode,'자동 외부 요청 0');
  }
- await p.evaluate(()=>mix.reserveScore(true));
- assert.equal((await state()).ost.live,false);
- assert.equal(await p.evaluate(()=>media.some(a=>!a.paused)),false);
- await p.evaluate(()=>mix.reserveScore(false));
- await p.waitForFunction(()=>mix.scoreStatus().ost.live);
- await p.tap('[data-score=mute]');assert.equal((await state()).ost.title,null);
- await p.tap('[data-score=mute]');
- await p.tap('[data-ost]');assert.equal((await state()).ost.title,null);
- await p.reload();await p.evaluate(async()=>{window.mix=await import('/src/rpg/score.js')});await p.tap('[data-op=settings]');
- assert.equal(await p.isChecked('[data-ost]'),false);
+ const pick=id=>p.evaluate(id=>a.audioAction('track',id),id);
+ for(const id of ['yeoni-08','destinycafe-05','destinycafe-06','yeoni-02','yeoni-09','yeoni-04']){
+  await pick(id);
+  await p.waitForFunction(()=>media.some(a=>!a.paused&&a.currentTime>.45&&a.webkitAudioDecodedByteCount>0),null,{timeout:20000});
+  assert.equal(await p.evaluate(()=>media.find(a=>!a.paused).src),new URL(MUSIC_CATALOG.find(t=>t.id===id).url).href);
+  console.log(id,await p.evaluate(()=>media.find(a=>!a.paused).webkitAudioDecodedByteCount));
+ }
+ await p.evaluate(()=>{const el=media.find(a=>!a.paused);el.currentTime=el.duration-.3});
+ await p.waitForFunction(()=>mix.scoreStatus().playing&&!a.audioStatus().current);
+ await pick('yeoni-08');await p.reload();await p.waitForFunction(()=>!!window.__yeoni);await p.keyboard.press('Shift');
+ await p.evaluate(async()=>{window.a=await import('/src/ui/audio.js');window.mix=await import('/src/rpg/score.js')});
+ assert.equal(await p.evaluate(()=>a.audioStatus().current),'');
  await p.route('https://music.code-destiny.com/**',r=>r.abort());
- await p.tap('[data-ost]');
- await p.waitForFunction(()=>mix.scoreStatus().ost.failed&&mix.scoreStatus().notes>0);
- assert.deepEqual(errors,[]);console.log('공연 양보 · 음소거 · 설정 복원 · 연결 실패 시 악보 OK');
+ await pick('yeoni-04');
+ await p.waitForFunction(()=>a.audioStatus().error&&mix.scoreStatus().playing);
+ assert.deepEqual(errors,[]);console.log('선곡 종료·재시작·요청 실패 시 악보 OK');
 }finally{await browser.close()}

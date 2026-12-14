@@ -1,9 +1,10 @@
-import {createPlayer,loadSamples,trackFor} from './soundtrack.js';
+import {loadSamples} from './soundtrack.js';
 import {compose,interval,themeFor} from './score-notes.js';
 import {battleSound,cafeEffect,effects,buttons} from './score-fx.js';
 
 // 원정 장부나 일반 카페 음악실에 쓰지 않는다. 이전 효과음 끄기는 처음 한 번만 반영한다.
-const key='yeoni-atelier.dev-expedition.score.v1';
+const cafeOnly=new URL(import.meta.url).searchParams.has('cafe');
+const key=cafeOnly?'yeoni-atelier.cafe.score.v1':'yeoni-atelier.dev-expedition.score.v1';
 const names={music:'배경음악',sfx:'효과음',air:'환경음'};
 export function mixSettings(input,oldMute=false){
  const value={music:.52,sfx:oldMute?0:.68,air:.36,mute:input?.mute===true};
@@ -11,27 +12,18 @@ export function mixSettings(input,oldMute=false){
  return value;
 }
 function read(){
- try{return mixSettings(JSON.parse(localStorage.getItem(key)),localStorage.getItem('yeoni-atelier.dev-expedition.v4.mute')==='1')}
+ try{return mixSettings(JSON.parse(localStorage.getItem(key)),!cafeOnly&&localStorage.getItem('yeoni-atelier.dev-expedition.v4.mute')==='1')}
  catch{return mixSettings()}
 }
 const mix=read();
-const ostKey=key+'.ost';
-let ost=true,buffers=new Map(),streaming=false;
-try{ost=localStorage.getItem(ostKey)!=='0'}catch{}
-const player=createPlayer(live=>{
- streaming=live;
- if(active)ramp(active.music,live?0:1,.48);
-});
-function stream(){
- if(ctx&&!reserved&&!document.hidden&&typeof Audio==='function')player.sync(theme,ost?scoreVolume('music'):0);
-}
+let buffers=new Map();
 let ctx,buses,noise,waves,active,retiring,timer,controller,theme='title',reserved=false;
 const effectsPlaying=new Set(),last=new Map(),subscribers=new Set();
 export function scoreVolume(channel){return mix.mute?0:mix[channel]}
 export function onMixChange(handler){subscribers.add(handler);return ()=>subscribers.delete(handler)}
 export function effectsBus(){return buses?.sfx}
 export function scoreStatus(){
- return {theme,ost:player.status(),samples:buffers.size,playing:!!timer,context:ctx?.state||'locked',voices:effectsPlaying.size,
+ return {theme,source:'score',samples:buffers.size,playing:!!timer,context:ctx?.state||'locked',voices:effectsPlaying.size,
   notes:(active?.notes.size||0)+(retiring?.notes.size||0),mix:{...mix}};
 }
 export function scoreControls(){
@@ -39,15 +31,10 @@ export function scoreControls(){
   const n=Math.round(100*mix[k]);
   return `<label style="display:grid;grid-template-columns:4em minmax(64px,1fr) 44px;gap:10px;align-items:center;padding:0;min-height:44px">${label}<input style="width:100%;height:40px;accent-color:#975036;margin:0" type="range" min="0" max="100" step="1" data-score="${k}" aria-label="${label} 음량" value="${n}"><span style="text-align:right" aria-hidden="true">${n}%</span></label>`;
  }).join('');
- return `<div class="score-mix" role="group" aria-label="소리 설정"><label style="min-height:44px;display:flex;align-items:center"><input type="checkbox" data-score="mute" ${mix.mute?'checked':''}>전체 음소거</label><label style="min-height:44px;display:flex;align-items:center"><input type="checkbox" data-ost ${ost?'checked':''}>코드데스티니 OST 스트리밍</label>${rows}</div>`;
+ return `<div class="score-mix" role="group" aria-label="소리 설정"><label style="min-height:44px;display:flex;align-items:center"><input type="checkbox" data-score="mute" ${mix.mute?'checked':''}>전체 음소거</label><small>장면 음악 · 가사 없는 연주곡</small>${rows}</div>`;
 }
 function change(e){
  const el=e.target,k=el.dataset?.score;
- if(el.hasAttribute('data-ost')){
-  ost=el.checked;
-  try{localStorage.setItem(ostKey,ost?'1':'0')}catch{}
-  stream();cue('tap');return;
- }
  if(!Object.hasOwn(mix,k))return;
  if(k==='mute')mix.mute=el.checked;
  else{
@@ -55,7 +42,7 @@ function change(e){
   if(el.nextElementSibling)el.nextElementSibling.textContent=el.value+'%';
  }
  try{localStorage.setItem(key,JSON.stringify(mix))}catch{}
- volumes();stream();
+ volumes();
  for(const handler of subscribers)handler();
  if(k==='sfx')cue('tap');
 }
@@ -151,7 +138,6 @@ function schedule(){
  if(part.next<ctx.currentTime)part.next=ctx.currentTime+.01;
  while(part.next<=ctx.currentTime+.19){
   compose(part.id,part.index++,part.next,(kind,f,level,dur,at,air)=>{
-   if(!air&&streaming&&part.music.gain.value<.001)return;
    if(!scoreVolume(air?'air':'music'))return;
    play(air?part.air:part.music,part.notes,kind,f,level,dur,at,air);
   });
@@ -159,12 +145,11 @@ function schedule(){
  }
 }
 function stop(){
- player.stop();clearInterval(timer);timer=null;
+ clearInterval(timer);timer=null;
  dispose(retiring);dispose(active);active=retiring=null;
 }
 function arrange(){
  if(!ctx||reserved||document.hidden||active?.id===theme)return;
- if(trackFor(theme)!==trackFor(active?.id))player.stop(true);
  dispose(retiring);retiring=active;
  if(retiring){
   retiring.ends=ctx.currentTime+.61;
@@ -172,7 +157,7 @@ function arrange(){
  }
  const level=retiring?0:.75;
  active={id:theme,music:gain(buses.music,level),air:gain(buses.air,level),notes:new Set(),index:0,next:ctx.currentTime+.012};
- stream();ramp(active.music,streaming?0:1,retiring?.56:.18);ramp(active.air,1,.67);
+ ramp(active.music,1,retiring?.56:.18);ramp(active.air,1,.67);
  if(!timer)timer=setInterval(schedule,55);
  schedule();
 }

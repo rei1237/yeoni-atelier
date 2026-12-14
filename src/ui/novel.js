@@ -2,7 +2,7 @@
 import { paintTalkingPortrait } from './talking-portrait.js';
 import { SPEAKERS } from '../story/prologue.js';
 import { imageFor, loadAssetImages, ASSETS } from '../render/assets.js';
-import { setStoryAudio, sound } from './audio.js';
+import { sound } from './audio.js';
 import { playTransformation } from './transformation.js';
 import { talkingKey } from '../render/sprite-renderer.js';
 const TYPE_MS=32, reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -77,10 +77,10 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false,b
  }
  function show(i,instant=false){
   stop();transformCancel?.();transformCancel=null;idx=i;
-  const b=beats[idx];book?.show(b,i);let bg=null,bgm=null;
+  const b=beats[idx];book?.show(b,i);let bg=null;
   Object.keys(slots).forEach(k=>slots[k]=null);
-  for(let j=0;j<=i;j++){const x=beats[j];bg=x.bg||bg;bgm=x.bgm||bgm;Object.keys(slots).forEach(k=>{if(k in x)slots[k]=x[k];});}
-  setBg(bg);setStoryAudio(bgm||({river_night:'strategy',atelier_dark:'dream',atelier_lit:'tea'}[bg]||'dream'));
+  for(let j=0;j<=i;j++){const x=beats[j];bg=x.bg||bg;Object.keys(slots).forEach(k=>{if(k in x)slots[k]=x[k];});}
+  setBg(bg);
   panel.hidden=true;root.classList.remove('choosing');choiceLocked=false;
   q('[data-nv="end"]').textContent='건너뛰기';
   if(b.chapter){
@@ -106,7 +106,7 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false,b
  function advance(){if(book&&document.hidden){wait=setTimeout(advance,900);return}if(idx+1>=beats.length)return close(true);show(idx+1);}
  function tap(){if(book?.blocked)return;if(transformCancel?.running||!q('.nv-log').hidden||!q('.nv-chapter').hidden||beats[idx]?.choices)return;if(typing)finish();else if(beats[idx].inspect)book?.hint();else advance();}
  function close(done){
-  if(closed)return;closed=true;book?.destroy();stop();cancelAnimationFrame(raf);transformCancel?.();setStoryAudio(null);
+  if(closed)return;closed=true;book?.destroy();stop();cancelAnimationFrame(raf);transformCancel?.();
   root.removeEventListener('click',click);window.removeEventListener('keydown',key,true);root.hidden=true;document.documentElement.classList.remove("novel-open");root.innerHTML='';root.classList.remove('choosing','transforming');active=null;
   if(done)onEnd?.();else onCancel?.();focusBefore?.focus?.({preventScroll:true});
  }

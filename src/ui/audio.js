@@ -6,39 +6,39 @@ import {expeditionVisit} from './expedition-link.js';
 const queryString=globalThis.location?.search||'';
 const lab=new URLSearchParams(queryString).get('dev')==='1'&&!!globalThis.document?.getElementById?.('lab');
 const visit=!lab&&expeditionVisit(queryString);
-const score=lab||visit?await import('../rpg/score.js').catch(()=>null):null;
+const score=lab||visit?await import('../rpg/score.js'):globalThis.window?await import('../rpg/score.js?cafe'):null;
 const aliases={cafe:'DestinyCafe/Kindness.mp3',dream:'DestinyWar/Dream.mp3',strategy:'DestinyWar/Moonlit Strategy Map.mp3',battle:'DestinyWar/The war.mp3',lion:'DestinyWar/White Lion.mp3',boss:'DestinyWar/The Moonlit War Room.mp3',tea:'DestinyCafe/Moonlit Tea House.mp3',opening:'DEST1NOVA/달빛 운명여행 main title.mp3'};
 export const TRACKS=Object.fromEntries([...MUSIC_CATALOG.map(t=>[t.id,t]),...Object.entries(aliases).map(([id,key])=>[id,MUSIC_CATALOG.find(t=>t.source===key)])]);
 const GROUPS={all:'전체',dest1nova:'DEST1NOVA',yeoni:'연이',lunabloom:'Luna bloom',destinycafe:'운명의 찻집',meditation:'명상'};
-export const CAFE_PLAYLIST=Object.freeze(['destinycafe-06','destinycafe-05','destinycafe-03','destinycafe-02','destinycafe-04','meditation-04','meditation-01','meditation-09']);
-let cafeIndex=0;
-const huntScene=()=>scene.startsWith('hunt');
-let stageTrack=null,stagePaused=false;
-const activeTrack=()=>stageTrack|| (scene==='outfits'?'auto':scene==='title'?(settings.titleTrack||'auto'):scene==='world'?(settings.worldTrack||'auto'):huntScene()?(settings.huntTrack||'auto'):settings.track);
-const selectTrack=id=>{if(scene==='title')settings.titleTrack=id;else if(scene==='world')settings.worldTrack=id;else if(huntScene())settings.huntTrack=id;else settings.track=id;};
-const cafeScene=()=>trackForScene(scene)==='cafe';
+// 저장한 곡은 선곡 기록이다. 재생은 이번 장면에서 직접 고른 한 곡만 허용한다.
+let stageTrack=null,stagePaused=false,manual=null,timeout;
+const activeTrack=()=>stageTrack||manual||'auto';
+function selectTrack(id){
+ manual=id==='auto'?null:id;
+ if(scene==='title')settings.titleTrack=id;
+ else if(scene==='world')settings.worldTrack=id;
+ else if(scene.startsWith('hunt'))settings.huntTrack=id;
+ else settings.track=id;
+}
 let category='all',query='',bag=[],history=[],forward=[],shuffleReady=false,lastFailed='',playGeneration=0;
 const KEY=lab||visit?'yeoni-atelier.dev-expedition.library.v1':'yeoni-atelier.audio.v1';
 let settings={music:true,sfx:true,volume:.35,sfxVolume:.75,track:'auto',repeat:'all',shuffle:false,shiftMusic:true};
 try{settings={...settings,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch{}
 settings.volume=Math.max(0,Math.min(1,Number.isFinite(Number(settings.volume))?Number(settings.volume):.35));
 const player=typeof Audio!=='undefined'?new Audio():{pause(){},addEventListener(){}};player.preload='none';player.loop=false;
-let context, master, verb, noise, unlocked=false, scene='title', current='', error='', pending=false, storyTrack=null;
+let context, master, verb, noise, unlocked=false, scene='title', current='', error='', pending=false;
 const lastSounds=new Map(), voices=new Set();
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch{}}
-export function trackForScene(scene){return ({title:'destinycafe-02',world:'meditation-01',hunt:'battle',huntDeep:'lion',huntBoss:'boss',huntResult:'dream',huntPrep:'strategy',farm:'dream',story:'dream',outfits:'lion',fever:'opening'}[scene]||'cafe');}
-function selected(){return activeTrack()==='auto'?(cafeScene()?CAFE_PLAYLIST[cafeIndex]:scene==='story'&&storyTrack?storyTrack:trackForScene(scene)):activeTrack();}
-export function setStoryAudio(track){const next=TRACKS[track]?track:null;if(storyTrack!==next){storyTrack=next;sync();}}
 let activityAudio = false;
-export function reserveActivityAudio(on){activityAudio=on;sync();}
+export function reserveActivityAudio(on){if(on)manual=null;activityAudio=on;sync();}
 // 대사를 한 줄 넘기거나 메뉴를 열어도 같은 곡을 다시 시작하지 않는다.
 let latestScene;
-const localTheme=()=>score&&!lab&&!stageTrack&&activeTrack()==='auto'&&!settings.stream;
+const localTheme=()=>!stageTrack&&!manual;
 function route(){
  if(!score||lab)return;
- const defense=activityAudio&&document.body.dataset.activity==='defense';
+ const defense=activityAudio&&document.body?.dataset.activity==='defense';
  const next=defense?'battle':({story:'prologue',title:'title',farm:'farm',world:'journey',huntPrep:'journey',hunt:'battle',huntBoss:'boss',huntDeep:'boss',huntResult:'return',shift:'shift',fever:'shift'})[scene]||
-  (document.body.dataset.mode==='shift'?'shift':'cafe');
+  (document.body?.dataset.mode==='shift'?'shift':'cafe');
  if(latestScene!==next){
   if(scene!=='story'||!document.querySelector('#novel.postcard'))score.scoreScene(next);
   latestScene=next;
@@ -48,22 +48,44 @@ function route(){
 function sync(){
  if(lab)return;
  route();
- if(localTheme()||score?.scoreStatus().mix.mute){player.pause();pending=false;playGeneration++;return;}
- if(activityAudio||!settings.music||!unlocked||document.hidden||(stageTrack&&stagePaused)){player.pause();pending=false;playGeneration++;return;}
- const id=TRACKS[selected()]?selected():'cafe';
- if(current!==id){player.pause();player.src=TRACKS[id].url;current=id;error='';pending=false;lastFailed='';playGeneration++;}
- player.loop=activeTrack()==='auto'?!cafeScene():settings.repeat==='one';
+ const id=stageTrack||manual;
+ if(!id||activityAudio||!settings.music||!unlocked||document.hidden||stagePaused||score?.scoreStatus().mix.mute){
+  clearTimeout(timeout);player.pause();pending=false;playGeneration++;
+  if(!id)current='';
+  return;
+ }
+ if(current!==id){
+  player.pause();player.src=TRACKS[id].url;current=id;error='';pending=false;lastFailed='';playGeneration++;
+ }
+ player.loop=false;
  if(lastFailed===current)return;
  player.volume=activityVolume('music',settings.volume)*(scene==='story'?.6:1);
- if(player.paused&&!pending){pending=true;const request=++playGeneration;player.play().then(()=>{if(request===playGeneration)pending=false;}).catch(e=>{if(request===playGeneration){pending=false;if(e.name!=='AbortError'){error='음악 연결을 확인하고 다시 재생해 주세요.';lastFailed=current;}}});}
+ if(player.paused&&!pending){
+  pending=true;const request=++playGeneration;
+  waitForSong();
+  player.play().then(()=>{if(request===playGeneration){clearTimeout(timeout);pending=false}})
+   .catch(()=>{if(request===playGeneration)failed()});
+ }
 }
-player.addEventListener('error',()=>{pending=false;lastFailed=current;error='음악 연결을 확인해 주세요. 게임은 계속할 수 있어요.';});
-player.addEventListener('ended',()=>{if(activeTrack()==='auto'){if(cafeScene()){cafeIndex=(cafeIndex+1)%CAFE_PLAYLIST.length;sync();}return;}if(settings.repeat==='one')return;if(settings.repeat==='off'&&(settings.shuffle?(shuffleReady&&!bag.length&&!forward.length):MUSIC_CATALOG.at(-1)?.id===TRACKS[current]?.id)){settings.music=false;persist();return;}nextTrack(1);});
+function waitForSong(){
+ clearTimeout(timeout);
+ if(manual)timeout=setTimeout(failed,12000);
+}
+function failed(){
+ if(!current)return;
+ clearTimeout(timeout);pending=false;lastFailed=current;
+ error='음악 연결을 확인해 주세요.';
+ if(manual){manual=null;sync()}
+}
+player.addEventListener('waiting',waitForSong);
+player.addEventListener('playing',()=>clearTimeout(timeout));
+player.addEventListener('error',failed);
+player.addEventListener('ended',()=>{if(manual){manual=null;sync()}});
+globalThis.window?.addEventListener?.('pagehide',()=>{manual=null;player.pause();clearTimeout(timeout)});
 globalThis.document?.addEventListener('visibilitychange',sync);
-if(visit&&score){score.onMixChange(sync);route()}
+if(!lab&&score){score.onMixChange(sync);route()}
 function resetShuffle(){bag=MUSIC_CATALOG.filter(t=>t.id!==TRACKS[current]?.id).map(t=>t.id);shuffleReady=true;}
 function nextTrack(direction){
- if(activeTrack()==='auto'&&cafeScene()){cafeIndex=(cafeIndex+direction+CAFE_PLAYLIST.length)%CAFE_PLAYLIST.length;settings.music=true;persist();sync();return;}
  const list=MUSIC_CATALOG,now=TRACKS[current]?.id,at=list.findIndex(t=>t.id===now);let id;
  if(settings.shuffle){
   if(direction<0){id=history.pop()||list[(at-1+list.length)%list.length].id;if(now)forward.push(now);}
@@ -80,38 +102,32 @@ export function unlockAudio(){
   const room=context.createConvolver(),len=Math.floor(context.sampleRate*1.4),ir=context.createBuffer(2,len,context.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2);}room.buffer=ir;verb=context.createGain();verb.gain.value=.26;verb.connect(room);room.connect(master);noise=context.createBuffer(1,Math.floor(context.sampleRate*.5),context.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;}
  if(context.state==='suspended')context.resume().catch(()=>{});}catch{}sync();
 }
-export function setAudioScene(next){if(next!==scene){scene=next;sync();}}
+export function setAudioScene(next){if(next!=='audio'&&next!==scene){manual=null;scene=next;sync();}}
 // 무대 선곡은 카페 선곡 설정을 덮어쓰지 않는다. 음소거·일시정지 역시 보존한다.
 export function setStagePlayback(id,paused=false){
  const next=TRACKS[id]?.artist==='dest1nova'?id:null;
- if(stageTrack===next&&stagePaused===paused)return;
- stageTrack=next;stagePaused=paused;sync();
+ if(stageTrack===next&&stagePaused===(!!next&&paused))return;
+ manual=null;stageTrack=next;stagePaused=!!next&&paused;sync();
 }
 // 첫 입력으로 재생 제한을 해제한다. 저장된 음악 끔 설정은 sync가 그대로 지킨다.
 globalThis.document?.addEventListener('pointerdown',unlockAudio,{once:true});
 globalThis.document?.addEventListener('keydown',unlockAudio,{once:true});
-// 영업 시작 버튼을 누른 순간(사용자 입력 안) 카페 순서 재생을 Moonlight Tea부터 튼다. 🎵 토글로 끄면 다음 영업에도 켜지지 않는다.
-export const SHIFT_FIRST_TRACK=CAFE_PLAYLIST[0];
 export function startShiftMusic(){
- if(!settings.shiftMusic)return false;
- const fresh=!(settings.music&&current===SHIFT_FIRST_TRACK&&!player.paused);
- if(fresh){settings.track='auto';cafeIndex=0;lastFailed='';}
- settings.music=true;persist();sync();return true;
+ if(!settings.shiftMusic||!settings.music)return false;
+ manual=null;sync();return true;
 }
 export function audioAction(key,value){
  if(key==='filter'){category=GROUPS[value]?value:'all';return;}if(key==='search'){query=String(value||'').slice(0,80);return;}
- if(key==='next'||key==='previous'){if(score)settings.stream=true;nextTrack(key==='next'?1:-1);return;}
- if(key==='score'){settings.stream=false;selectTrack('auto');settings.music=true;}
- if(score&&key==='track')settings.stream=true;
+ if(key==='next'||key==='previous'){nextTrack(key==='next'?1:-1);return;}
+ if(key==='score'){selectTrack('auto');settings.music=true;}
  if(key==='seek'){if(Number.isFinite(player.duration)&&player.duration>0)player.currentTime=Math.max(0,Math.min(player.duration,Number(value)||0));return;}
- if(key==='repeat')settings.repeat=({all:'one',one:'off',off:'all'})[settings.repeat]||'all';
  if(key==='shuffle'){settings.shuffle=!settings.shuffle;history=[];forward=[];resetShuffle();}
  if(key==='music'||key==='sfx')settings[key]=!settings[key];
- if(key==='shiftMusic'){const v=value??(settings.shiftMusic&&settings.music?'off':'play');settings.shiftMusic=v!=='off';if(v!=='on')settings.music=v==='play';} // on: 다음 영업부터, play: 지금도 재생, off: 끔
+ if(key==='shiftMusic'){const v=value??(settings.shiftMusic&&settings.music?'off':'play');settings.shiftMusic=v!=='off';settings.music=settings.shiftMusic;} // on: 다음 영업부터, play: 지금도 재생, off: 끔
  if(key==='volume'||key==='sfxVolume')settings[key]=Math.max(0,Math.min(1,Number(value)||0));
  if(master)master.gain.value=settings.sfx?settings.sfxVolume:0;
  if(key==='track'&&(value==='auto'||TRACKS[value])){const now=TRACKS[current]?.id;if(settings.shuffle&&now&&now!==TRACKS[value]?.id)history.push(now);forward=[];selectTrack(value);settings.music=true;shuffleReady=false;}
- if(key==='retry'){lastFailed='';pending=false;player.load?.();settings.music=true;}
+ if(key==='retry'&&TRACKS[lastFailed]){manual=lastFailed;pending=false;settings.music=true;}
  error='';lastFailed='';persist();sync();if(settings.shuffle&&!shuffleReady)resetShuffle();
 }
 // 소리별 간격을 분리해 공격음이 피격·획득·성장 소리를 막지 않는다.
@@ -154,25 +170,25 @@ export function sound(kind='tap'){
  default:{const notes=kind==='level'||kind==='chest'?[784,988,1175,1568]:[1318.5,1568,1975.5];notes.forEach((f,i)=>bell(f,.6,.05,i*.07));bell(3136,.5,.015,notes.length*.07);}
  }
 }
-export function audioStatus(){return {music:settings.music,shiftMusic:settings.shiftMusic,sfx:settings.sfx,unlocked,scene,current,playing:localTheme()?!!score.scoreStatus().playing:!player.paused,contextState:context?.state||'locked',voices:voices.size,error,volume:settings.volume,track:activeTrack(),cafeTrack:settings.track,repeat:settings.repeat,shuffle:settings.shuffle,time:player.currentTime||0,duration:player.duration||0};}
+export function audioStatus(){return {music:settings.music,shiftMusic:settings.shiftMusic,sfx:settings.sfx,unlocked,scene,current,playing:localTheme()?!!score?.scoreStatus().playing:!player.paused,contextState:context?.state||'locked',voices:voices.size,error,volume:settings.volume,track:activeTrack(),cafeTrack:settings.track,repeat:settings.repeat,shuffle:settings.shuffle,time:player.currentTime||0,duration:player.duration||0};}
 export function audioQuickButton(){return btn({action:'audio.change',args:{key:'music'},cls:'ghost audio-quick',title:'배경음악 켜기/끄기',label:settings.music?'음악 켜짐':'음악 꺼짐'});}
 // 10-29 음악실 재생 기호(채운 도형). 버튼 이름은 title/aria-label로 읽힌다
 const TRANSPORT_ICON={previous:'<path d="M6 5h2v14H6zM20 5v14L9 12z"/>',play:'<path d="M7 4v16l13-8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',next:'<path d="M16 5h2v14h-2zM4 5v14l11-7z"/>'};
 const transportIcon=k=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${TRANSPORT_ICON[k]}</svg>`;
 const stamp=n=>{const t=Math.max(0,Math.floor(n||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 export function audioSheet(){
- const track=TRACKS[current]||TRACKS[selected()]||TRACKS.cafe,duration=Number.isFinite(player.duration)?player.duration:0,time=player.currentTime||0;
+ const track=TRACKS[current]||TRACKS[settings.track]||TRACKS.cafe,duration=Number.isFinite(player.duration)?player.duration:0,time=player.currentTime||0;
  const rows=MUSIC_CATALOG.filter(t=>(category==='all'||t.artist===category)&&(!query||(t.name+' '+t.artistName).toLowerCase().includes(query.toLowerCase())));
  const button=(key,label,value,cls='')=>btn({action:'audio.change',args:{key,...(value==null?{}:{value})},label,cls});
  return `<section class="music-room"><h2>달빛 음악실${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2><p class="music-tagline">꽃향기와 함께 듣는 Code Destiny · ${MUSIC_CATALOG.length}곡</p>
- ${score?score.scoreControls()+button('score','장면 음악으로 듣기',null,localTheme()?'on':''):''}
+ ${score?score.scoreControls()+button('score','장면 음악으로 듣기',null,localTheme()?'on':'')+button('music',settings.music?'음악 끄기':'음악 켜기'):''}
  ${localTheme()?'<p class="small" role="status">'+(settings.music?'카페와 모험을 잇는 장면 음악':'장면 음악 일시정지')+' · 아래에서 직접 곡을 선택할 수도 있어요.</p>':''}
- <section class="music-now" aria-label="현재 곡"${localTheme()?' hidden style="display:none"':''}><div class="music-now-head"><div class="music-cover">${track.cover?`<img src="${esc(track.cover)}" alt="${esc(track.artistName)} 앨범 표지" loading="lazy" referrerpolicy="no-referrer">`:'<span aria-label="표지 없는 명상 앨범">☾</span>'}</div><div><small>${esc(track.artistName)}</small><h3>${esc(track.name)}</h3><p role="status">${error||(!unlocked?'재생 버튼을 눌러 음악을 시작하세요':pending?'연결 중…':!settings.music?'일시정지':player.paused?'재생 준비 중':'재생 중')}${activeTrack()==='auto'?' · '+(cafeScene()?'카페 순서 재생 '+(cafeIndex+1)+'/'+CAFE_PLAYLIST.length:'장면 자동 선곡'):''}</p></div></div>
+ <section class="music-now" aria-label="현재 곡"${localTheme()?' hidden style="display:none"':''}><div class="music-now-head"><div class="music-cover">${track.cover?`<img src="${esc(track.cover)}" alt="${esc(track.artistName)} 앨범 표지" loading="lazy" referrerpolicy="no-referrer">`:'<span aria-label="표지 없는 명상 앨범">☾</span>'}</div><div><small>${esc(track.artistName)}</small><h3>${esc(track.name)}</h3><p role="status">${error||(!unlocked?'재생 버튼을 눌러 음악을 시작하세요':pending?'연결 중…':!settings.music?'일시정지':player.paused?'재생 준비 중':'재생 중')}</p></div></div>
  <label class="music-seek"><span class="sr-only">곡 탐색</span><input type="range" data-audio-input="seek" min="0" max="${duration||1}" step="1" value="${Math.floor(time)}" ${duration?'':'disabled'} aria-label="현재 곡 재생 위치"><span>${stamp(time)} / ${stamp(duration)}</span></label>
  <div class="music-transport">${btn({action:'audio.change',args:{key:'previous'},label:transportIcon('previous'),title:'이전 곡'})}${btn({action:'audio.change',args:{key:'music'},cls:'primary',label:transportIcon(settings.music&&unlocked?'pause':'play'),title:settings.music&&unlocked?'일시정지':'재생'})}${btn({action:'audio.change',args:{key:'next'},label:transportIcon('next'),title:'다음 곡'})}</div></section>
- <div class="music-options">${button('repeat',settings.repeat==='one'?'한 곡 반복':settings.repeat==='off'?'반복 끔':'전체 반복')}${button('shuffle',settings.shuffle?'셔플 켜짐':'셔플 꺼짐')}${button('track',huntScene()?'사냥 장면 자동 선곡':scene==='title'?'대기 화면 자동 선곡':scene==='world'?'월드맵 자동 선곡':'카페 순서 재생 · 장면 자동','auto',activeTrack()==='auto'?'on':'')}</div>
+ <div class="music-options">${button('shuffle',settings.shuffle?'셔플 켜짐':'셔플 꺼짐')}<small>선곡한 한 곡이 끝나면 장면 음악으로 돌아가요.</small></div>
  <label class="music-volume"><span>${score?'선곡 음량':'음량'}</span><input type="range" data-audio-input="volume" min="0" max="1" step=".05" value="${settings.volume}" aria-label="음악 음량"><span>${Math.round(settings.volume*100)}%</span></label>
- ${error?button('retry','다시 연결'):''}<div class="music-library"><label>곡 찾기 <input type="search" data-audio-input="search" value="${esc(query)}" placeholder="제목 또는 아티스트"></label><nav class="music-filters" aria-label="앨범 분류">${Object.entries(GROUPS).map(([id,name])=>button('filter',name,id,category===id?'on':'')).join('')}</nav><p class="small">${rows.length}곡 · 네오 솔로곡 제외</p><ol class="music-tracks">${rows.map(t=>`<li data-key="${t.id}"><button data-action="audio.change" data-key="track" data-value="${t.id}" aria-pressed="${track.id===t.id}"><span class="music-row-mark" aria-hidden="true">${track.id===t.id&&settings.music?'♫':'♪'}</span><span><b>${esc(t.name)}</b><small>${esc(t.artistName)}</small></span>${track.id===t.id?'<em>선택</em>':''}</button></li>`).join('')}</ol></div>
+ ${error?esc(error)+button('retry','다시 연결'):''}<div class="music-library"><label>곡 찾기 <input type="search" data-audio-input="search" value="${esc(query)}" placeholder="제목 또는 아티스트"></label><nav class="music-filters" aria-label="앨범 분류">${Object.entries(GROUPS).map(([id,name])=>button('filter',name,id,category===id?'on':'')).join('')}</nav><p class="small">${rows.length}곡 · 네오 솔로곡 제외</p><ol class="music-tracks">${rows.map(t=>`<li data-key="${t.id}"><button data-action="audio.change" data-key="track" data-value="${t.id}" aria-pressed="${current===t.id}"><span class="music-row-mark" aria-hidden="true">${current===t.id&&settings.music?'♫':'♪'}</span><span><b>${esc(t.name)}</b><small>${esc(t.artistName)}</small></span>${current===t.id?'<em>선택</em>':''}</button></li>`).join('')}</ol></div>
  <details class="music-sfx"><summary>효과음 설정</summary>${button('sfx',settings.sfx?'효과음 켜짐':'효과음 꺼짐')}<label>효과음 음량<input type="range" data-audio-input="sfxVolume" min="0" max="1" step=".05" value="${settings.sfxVolume}" aria-label="효과음 음량"></label></details><p class="small music-note">공식 공개 스트리밍 · 선택한 음악은 창을 닫아도 한 플레이어에서 이어집니다. 네트워크 오류는 게임 진행에 영향을 주지 않아요.</p></section>`;
 }
 globalThis.document?.addEventListener('change',e=>{const key=e.target?.dataset?.audioInput;if(key)audioAction(key,e.target.value);});

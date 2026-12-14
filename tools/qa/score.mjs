@@ -13,7 +13,6 @@ p.setDefaultTimeout(45000);
 p.on('pageerror',e=>{console.error(e);errors.push(e.message)});
 await p.addInitScript(()=>{
  // 외부 음원은 별도 ost.mjs에서 확인한다. 이 검사는 로컬 악보의 PCM을 수집한다.
- localStorage.setItem('yeoni-atelier.dev-expedition.score.v1.ost','0');
  const raw=AudioNode.prototype.connect;
  window.pcm=[];window.count=0;
  AudioNode.prototype.connect=function(target,...args){
@@ -130,7 +129,10 @@ try{
  await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))});
  await level('표시 복귀');
  await p.goto(origin+'/',{waitUntil:'domcontentloaded'});await p.waitForLoadState('load');
- assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/rpg/score.js'))),false);
+ await p.waitForSelector('#boot-screen',{state:'hidden'});await p.touchscreen.tap(12,12);
+ await p.waitForFunction(async()=> (await import('/src/rpg/score.js?cafe')).scoreStatus().playing);
+ assert.equal(await p.evaluate(()=>localStorage.getItem('yeoni-atelier.cafe.score.v1')),null);
+ console.log(await p.evaluate(async()=>[(await import('/src/rpg/score.js?cafe')).scoreStatus(),count,pcm.length]));await level('일반 카페 독립 악보',1100);
  assert.deepEqual(errors,[]);
  await writeFile(dir+'/measurements.json',JSON.stringify(measures,null,2));
 }finally{await browser.close()}

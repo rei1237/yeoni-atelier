@@ -3,8 +3,8 @@ import {visitSpots} from './visit-home.js';
 import {defenseHud} from './cafe-defense.js';
 import {NOTEBOOK} from './notebook.js';
 import {audioStatus} from './audio.js';
-// 영업 음악 🎵: 켜 두면 영업 시작과 함께 Moonlight Tea부터 흐르고, 끄면 다음 영업에도 조용하다(브라우저에만 저장).
-const musicToggle=(shift,visit=false)=>{const a=audioStatus(),on=a.shiftMusic&&(a.music||!shift);return btn({action:'audio.change',args:{key:'shiftMusic',value:on?'off':shift?'play':'on'},cls:'cafe-utility music-toggle'+(on?' on':''),pressed:on,title:on?'영업 음악 끄기':'영업 음악 켜기 · Moonlight Tea부터',label:visit?inkIcon('music')+'영업 음악 '+(on?'끄기':'켜기'):`<span aria-hidden="true">${on?'🎵':'🔇'}</span><span class="sr-only">영업 음악 ${on?'켜짐':'꺼짐'}</span>`});};
+// 영업 음악 🎵: 켜 두면 영업 시작과 함께 연주곡이 흐르고, 끄면 다음 영업에도 조용하다(브라우저에만 저장).
+const musicToggle=(shift,visit=false)=>{const a=audioStatus(),on=a.shiftMusic&&a.music;return btn({action:'audio.change',args:{key:'shiftMusic',value:on?'off':shift?'play':'on'},cls:'cafe-utility music-toggle'+(on?' on':''),pressed:on,title:on?'영업 음악 끄기':'영업 음악 켜기 · 장면 연주곡으로',label:visit?inkIcon('music')+'영업 음악 '+(on?'끄기':'켜기'):`<span aria-hidden="true">${on?'🎵':'🔇'}</span><span class="sr-only">영업 음악 ${on?'켜짐':'꺼짐'}</span>`});};
 import {helpFeedbackHtml} from './help-feedback.js';
 import {hostDeskHtml,catCafeControl} from './host-desk.js';
 import {furnitureCells} from '../game/space.js';
