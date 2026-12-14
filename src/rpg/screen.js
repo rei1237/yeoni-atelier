@@ -1,3 +1,4 @@
+import {onArtLoaded} from './reels.js';
 import {missionText,objectiveTip} from './operation.js';
 import {guide as operationGuide,briefing} from './field-guide.js';
 import {attackRange} from './tactical-tiles.js';
@@ -551,6 +552,7 @@ document.addEventListener('keydown',e=>{
   ui.cursor||=ui.preview?.p||pos(s.units[ui.id||group[0]]);tap(ui.cursor);
  }
 });
+onArtLoaded(()=>{if(!busy&&!document.hidden)draw(canvas,view,ui)});
 // 명령창이 접힐 때 재생 중인 첫 프레임을 정지 자세로 덮지 않는다.
 new ResizeObserver(()=>{
  if(!busy)draw(canvas,view,ui,ui.beacon?{point:center(ui.beacon)}:{});

@@ -5,13 +5,26 @@ let count=0;
 for(const [key,n] of Object.entries(clips)){offset[key]=count;count+=n}
 export const reelKey=u=>u.form==='blue_rabbit'&&u.raid?u.raid:u.form;
 const recent=new Map();
+const paints=new EventTarget();
+let pending=false;
+// 연출 생략 시에도 원화가 도착하면 같은 화면을 한 번만 다시 그린다.
+export function onArtLoaded(draw){paints.addEventListener('loaded',draw)}
+export function artImage(file){
+ const img=new Image();img.decoding='async';
+ img.onload=()=>{
+  if(pending)return;
+  pending=true;
+  requestAnimationFrame(()=>{pending=false;paints.dispatchEvent(new Event('loaded'))});
+ };
+ img.src=new URL('../../art/operations/'+file,import.meta.url);
+ return img;
+}
 export function reel(u,dir){
  if(typeof Image==='undefined')return;
  const name=reelKey(u)+'-'+dir;
  let img=recent.get(name);
  if(!img){
-  img=new Image();img.decoding='async';
-  img.src=new URL('../../art/operations/cast/'+name+'.webp',import.meta.url);
+  img=artImage('cast/'+name+'.webp');
  }else recent.delete(name);
  recent.set(name,img);
  if(recent.size>16)recent.delete(recent.keys().next().value);

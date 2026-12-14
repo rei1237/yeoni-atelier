@@ -1,3 +1,4 @@
+import {artImage} from './reels.js';
 import {district} from './road.js';
 import {pos} from './board.js';
 import {objectiveTip} from './operation.js';
@@ -14,10 +15,7 @@ export function scenery(c,s,r,left,top,size){
  const index=region===0&&s.field!=='garden'?8:region;
  const name=!index?'garden':index<=4?'riverside':'moonrise';
  const cell=Math.max(0,index-1)%4,cols=index?2:1;
- if(!images.has(name)){
-  const img=new Image();img.src=new URL('../../art/operations/'+name+'.png',import.meta.url);
-  images.set(name,img);
- }
+ if(!images.has(name))images.set(name,artImage(name+'.png'));
  const img=images.get(name);
  if(!img.naturalWidth)return false;
  const sw=img.width/cols,sh=img.height/cols;
@@ -31,7 +29,7 @@ export function guide(s){
  const o=s.operation;
  if(!o)return '';
  const w=o.waves.find(w=>w.status==='waiting'),u=w&&s.units[w.source];
- const line=o.breach?'점령 중 · '+o.site+' 탈환':w?w.round+'턴 증원 · '+w.cells[0]+' 방면':o.waves.some(w=>w.status==='joined')?'지원군 합류':'증원 차단';
+ const line=o.breach?'점령 중 · '+o.site+' 탈환':w?w.round+'턴 증원 · '+w.cells[0]+' 방면':o.waves.some(w=>w.status==='joined')?'적 증원 도착':'증원 차단';
  const note=w?'신호 '+pos(u)+' · '+u.name:'';
  const trap=o.trap==='hidden'?o.hide+' 발자국 · 3칸 내 정찰':'';
  return '<b>'+line+'</b>'+[note,trap].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');

@@ -128,10 +128,13 @@ export function draw(canvas,s,ui,fx={}){
   const dest=ui.preview.p,unit=ui.preview.state.units[ui.id];
   ring(dest,'#fff1b3','#ffe88c55');brackets(c,...center(dest));
   if(dest!==pos(s.units[ui.id])){
-   const [x,y]=center(dest),actor=motionRow(unit,16+unit.facing);
+   const [x,y]=center(dest);
    c.save();c.globalAlpha=.9;
-   if(actor)c.drawImage(actor,0,0,128,128,x-62,y-69,124,124);
-   else label(unit.name,x,y);
+   if(!animated(c,unit,unit.facing,'idle',0,x,y+36,128)){
+    const actor=motionRow(unit,16+unit.facing);
+    if(actor)c.drawImage(actor,0,0,128,128,x-62,y-69,124,124);
+    else label(unit.name,x,y);
+   }
    c.restore();
    c.fillStyle='#112535';c.fillRect(x-38,y+33,76,12);
    c.fillStyle='#89f7ce';c.fillRect(x-35,y+36,70*unit.hp/unit.maxHp,6);
