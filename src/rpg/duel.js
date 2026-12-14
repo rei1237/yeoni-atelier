@@ -43,7 +43,8 @@ function status(u){
 // 1회 타격을 시각화한다. 별도의 전투 판정, 반격, 난수 호출은 없다.
 export function stageClash(flash,attacker,defender,e,options){
  const ally=attacker.enemy?defender:attacker,foe=attacker.enemy?attacker:defender;
- const actor=imageFor('expedition/'+ally.id);
+ const swipe=attacker.id==='neo'&&!options.special&&(hdImageFor('actors/neo_cat_attack',2)||imageFor('actors/neo_cat_attack'));
+ const actor=swipe||imageFor('expedition/'+ally.id);
  const enemyKey='enemies/'+foe.form;
  const monster=hdImageFor(enemyKey,2)||imageFor(enemyKey);
  if(!actor||!monster)return;
@@ -55,7 +56,7 @@ export function stageClash(flash,attacker,defender,e,options){
  flash.append(canvas);
  const hud=flash.querySelector(defender.enemy?'.adversary':'.ally');
  const gauge=hud.querySelector('i'),label=hud.querySelector('small');
- const state={attacker,defender,actor,monster,e,...options};
+ const state={attacker,defender,actor,monster,swipe,e,...options};
  let changed=false;
  function frame(t,impact){
   const w=canvas.clientWidth,h=canvas.clientHeight;

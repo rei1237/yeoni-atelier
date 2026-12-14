@@ -75,7 +75,10 @@ export function drawClash(c,w,h,state,t,impact){
  if(impact&&!block&&!dodge&&!quiet)c.translate(Math.sin(t*34)*clamp(1-t*3)*(special?5:2.8),0);
  const shadow=(x,a)=>ellipse(c,x,base,size*.39,size*.067,'rgba(36,14,24,'+.47*a+')');
  shadow(left,foe?alpha:1);shadow(right,foe?1:alpha);
- sprite(c,actor,ally,false,left,base-(foe?jump:altitude),size,foe?alpha:1);
+ if(state.swipe){
+  const dx=actor.width/4,dy=actor.height/4;
+  c.drawImage(actor,Math.floor(ally[1]/2)*dx,2*dy,dx,dy,left-size*.67,base-altitude-size*1.045,size*1.34,size*1.117);
+ }else sprite(c,actor,ally,false,left,base-(foe?jump:altitude),size,foe?alpha:1);
  sprite(c,monster,enemy,true,right,base-(foe?altitude:jump)-(flying?.11*size:0),size,foe?1:alpha);
  const contactX=foe?margin+size*.255:w-margin-size*.255;
  const x=cast&&!impact?(foe?w-margin:margin)*(1-lunge)+contactX*lunge:contactX;

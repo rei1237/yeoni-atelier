@@ -22,13 +22,13 @@
 #lab #flash .duel-life div{grid-column:1/-1;border:1px solid #efca90;background:#1d1123;border-radius:10px;height:12px;overflow:hidden}
 .duel-life i{display:block;height:100%;background:linear-gradient(#a3f4e4,#1ec4ae 62%,#0e8979);transition:width .2s ease-out}
 .adversary i{background:linear-gradient(#ffc3ac,#f36978 60%,#cf425c)}
-#lab #flash[data-scene=ascend]:not(:empty){
+#lab.battle #flash[data-scene=ascend]:not(:empty){
  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px;
  align-items:center;justify-items:center;padding:3% 10% 2%;
  background:radial-gradient(ellipse at 69% 50%,#ffd47c95,transparent 43%),linear-gradient(#251115ad,transparent,#130e1ea6),
  url(../../assets/illustrated/backgrounds/atelier_lit.webp) center/cover,#3b302c
 }
-#lab #flash[data-scene=ascend] img{
+#lab.battle #flash[data-scene=ascend] img{
  height:100%;width:100%;min-height:0;object-fit:contain;object-position:center bottom;max-width:450px;
  border-radius:0;clip-path:none;filter:drop-shadow(0 0 18px #ffd89d);animation:level-in .5s ease-out
 }
@@ -54,14 +54,18 @@
  width:100%;max-width:900px;border:2px solid #dba970;border-radius:7px;padding:10px 14px;box-shadow:inset 0 0 0 3px #ffe6c4;
  display:flex;align-items:center;gap:18px;text-align:left}
 #lab #flash .ascend-line b{color:#ffedce;font-size:1.02em;text-align:center;flex:none;background:#152943;padding:6px 1.5em;border-radius:5px;border:1px solid #c4965b}
-#lab.battle:has(#flash[data-scene]) :is(.lens,#party){visibility:hidden}
+#lab.battle:has(#flash[data-scene]) :is(.lens,#clock){visibility:hidden}
+#lab.battle:has(#flash[data-scene]) #party{display:none}
+#lab.battle:has(#flash[data-scene]) section:has([data-op=skip]){grid-template-columns:minmax(0,1fr) minmax(120px,23vw);gap:6px}
+#lab.battle:has(#flash[data-scene]) #hint{border:0;font-size:clamp(14px,1.25vw,19px);text-wrap:balance}
+#lab.battle:has(#flash[data-scene]) #opts button.primary{min-width:0;padding-inline:5px}
 @media(orientation:portrait),(max-width:660px){
  #lab #flash .duel-life{width:47%;padding:6px 9px;gap:3px}
  #lab #flash .duel-life b{font-size:clamp(13px,3.7vw,18px)}
  #lab #flash .duel-life small{font-size:13px}
  #lab #flash .duel-life div{height:9px}
- #lab #flash[data-scene=ascend]:not(:empty){padding:0 3% 10px;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto auto;gap:4px}
- #lab #flash[data-scene=ascend] img{grid-row:1;max-height:270px}
+ #lab.battle #flash[data-scene=ascend]:not(:empty){padding:0 3% 10px;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto auto;gap:4px}
+ #lab.battle #flash[data-scene=ascend] img{grid-row:1;max-height:270px}
  #lab .ascend h2{font-size:1.2em;line-height:1.6}
  #lab .ascend h3{font-size:1em;padding:.28em}
  #lab .ascend dl div{padding:.15em 0}
@@ -69,8 +73,8 @@
  #lab #flash .ascend-line b{padding:5px 8px}
 }
 @media(orientation:landscape) and (max-height:540px){
- #lab #flash[data-scene=ascend]:not(:empty){padding:4px 8% 7px;gap:4px;grid-template-columns:55% 45%;grid-template-rows:minmax(0,1fr) auto}
- #lab #flash[data-scene=ascend] img{grid-row:1;grid-column:2}
+ #lab.battle #flash[data-scene=ascend]:not(:empty){padding:4px 8% 7px;gap:4px;grid-template-columns:55% 45%;grid-template-rows:minmax(0,1fr) auto}
+ #lab.battle #flash[data-scene=ascend] img{grid-row:1;grid-column:2}
  #lab .ascend{font-size:14px;padding:0 0 .2em}
  #lab .ascend h2{font-size:16px;line-height:1.4}
  #lab .ascend h3{font-size:15px;padding:.1em}
@@ -107,7 +111,7 @@
 .forecast-medallion{
  position:absolute;left:50%;bottom:calc(var(--facts) + 12px);transform:translateX(-50%);
  width:var(--crest);aspect-ratio:1;display:grid;place-content:center;justify-items:center;
- background:#fff3d6;border:3px double #9f633c;border-radius:45% 6px;box-shadow:0 0 0 2px #f4d79b;
+ background:#fff3d6;border:3px double #9f633c;border-radius:40% 6px;box-shadow:0 0 0 2px #f4d79b;
  font:700 17px/1.2 var(--display);color:#392831
 }
 .forecast-medallion b{font:800 34px/1.2 var(--body);color:#94304b}
@@ -142,8 +146,8 @@
 #lab.battle #modal[open]:has(.victory){
  display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);
  grid-template-rows:auto minmax(0,1fr) auto auto;
- width:min(1160px,96vw);max-width:none;height:min(675px,91dvh);
- color:#fff5db;background:#15243c;border:2px solid #d1a561;border-radius:7px
+ width:min(1210px,96vw);max-width:none;height:min(565px,max(49vw,460px),91dvh);
+ color:#fff5db;background:linear-gradient(145deg,#263958,#101d31);border:2px solid #d1a561;border-radius:7px
 }
 #lab.battle #modal .victory{
  position:relative;grid-area:1/1/-1/2;padding:0;align-items:flex-start;justify-content:center;
@@ -165,16 +169,18 @@
 #lab #modal .victory~.epilogue{color:#372a2c;background:#fff0db;border-bottom:2px solid #d6a364}
 #lab #modal .victory~.epilogue b{color:#882946}
 #lab #modal .victory~.prize{color:#ffde9b;font-size:15px}
-#lab #modal .victory~.growth-list{overflow:auto;min-height:0;max-height:100%;padding-block:0}
-#lab #modal .victory~.growth-list :is(.growth b,summary.growth:after){color:#8aead5}
+#lab #modal .victory~.growth-list{scrollbar-width:thin;scrollbar-color:#eac78d #111e32;overflow:auto;min-height:0;max-height:100%;padding-block:0}
+#lab #modal .victory~.growth-list .growth b,#lab #modal .victory~.growth-list summary.growth:after{color:#8aead5}
+#lab #modal .victory~.growth-list summary.growth:focus-visible{outline:1px solid #efc572;outline-offset:-1px;background:#fff6e510}
+#lab #modal .victory~.growth-list .growth{padding-inline:5px}
 #lab #modal .victory~.growth-list .xp{background:#07192a;box-shadow:0 0 0 1px #d5b173;border-radius:8px;overflow:hidden}
 #lab #modal .victory~.growth-list .xp i{background:#63dabb}
 #lab #modal .victory~.growth-list .growth{min-height:clamp(55px,9vh,86px)}
-#lab.battle #modal .victory~footer{background:#111e32;padding:9px 16px;border-top:1px solid #deb47063}
-#lab.battle #modal .victory~footer .primary{width:100%;clip-path:none;border:1px solid #dba974;box-shadow:inset 0 0 0 3px #81273f;font-family:var(--display);font-size:18px}
+#lab.battle #modal .victory~.prize+footer{background:#111e32;padding:9px 16px;border-top:1px solid #deb47063}
+#lab.battle #modal .victory~.prize+footer .primary{width:100%;clip-path:none;border:1px solid #dba974;box-shadow:inset 0 0 0 3px #81273f;font-family:var(--display);font-size:18px}
 @media(orientation:portrait),(max-width:815px) and (min-height:540px){
  #lab.battle #modal[open]:has(.victory){
-  display:flex;flex-direction:column;width:min(95vw,580px);height:min(95dvh,900px)
+  display:flex;flex-direction:column;width:min(95vw,580px);height:min(95dvh,195vw,900px)
  }
  #lab #modal .victory{width:100%;flex:1 0 14%;border-right:none;background-position:center 45%}
  #lab #modal .victory h2{margin-left:auto;width:30%;font-size:clamp(14px,3.9vw,19px);padding:3% 5px 0;margin-right:2%}
@@ -182,21 +188,22 @@
  #lab #modal .victory h2 strong::before,#lab #modal .victory h2 strong::after{content:none}
  #lab #modal .victory.alternate .trio{left:3%;width:62%;height:95%}
  #lab #modal .victory~:is(.epilogue,.growth-list,.prize,footer){width:100%;padding:6px 10px;font-size:14px;line-height:1.38}
- #lab #modal .victory~.growth-list{flex:1.1 1 179px}
+ #lab #modal .victory~.growth-list{display:flex;flex-direction:column;justify-content:safe center;flex:1 1 159px}
+ #lab #modal .victory~.growth-list>*{flex:none}
  #lab #modal .victory~.growth-list .growth{min-height:clamp(46px,7.5vh,70px)}
  #lab #modal .victory~.prize{text-align:center}
 }
 @media(orientation:portrait) and (max-height:650px){
  #lab #modal .victory~:is(.epilogue,.prize){font-size:13px;padding-block:4px}
  #lab #modal .victory~.growth-list{flex:0 1 158px}
- #lab.battle #modal .victory~footer{padding:6px}
+ #lab.battle #modal .victory~.prize+footer{padding:6px}
 }
 @media(orientation:landscape) and (max-height:540px){
- #lab.battle #modal[open]:has(.victory){grid-template-columns:1fr minmax(360px,1.08fr);height:96dvh;max-height:96dvh}
+ #lab.battle #modal[open]:has(.victory){grid-template-columns:1.1fr minmax(342px,1fr);height:90dvh;max-height:90dvh}
  #lab #modal .victory h2{font-size:15px}
  #lab #modal .victory h2 strong{font-size:1.65em}
  #lab #modal .victory~:is(.epilogue,.growth-list,.prize,footer){padding:3px 9px;font-size:13px;line-height:1.33}
  #lab #modal .victory~.growth-list .growth{min-height:43px;font-size:14px}
- #lab.battle #modal .victory~footer{padding:5px 7px;flex-wrap:nowrap}
- #lab.battle #modal .victory~footer :is(a,button){font-size:14px;padding-inline:5px;flex:auto;width:auto}
+ #lab.battle #modal .victory~.prize+footer{padding:5px 7px;flex-wrap:nowrap}
+ #lab.battle #modal .victory~.prize+footer :is(a.primary,a,button){font-size:14px;padding-inline:5px;flex:auto;width:auto;white-space:nowrap}
 }

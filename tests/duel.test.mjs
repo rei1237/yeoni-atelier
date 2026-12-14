@@ -47,3 +47,14 @@ test('성장표는 원정 명단과 기록된 6개 수치만 읽으며 새 보�
  }
  assert.equal(s.levels.length,2);assert.deepEqual(record(s),before);
 });
+
+test('필살 프레임과 원거리 주문은 일반 공격과 구별하되 판정값을 재계산하지 않는다',()=>{
+ const {units}=expedition('garden');
+ const event={attacker:units.luna,defender:units.right,e:{amount:units.right.hp},skill:'attack'};
+ const spell=impactPlan({...event,special:true},0,true);
+ assert.equal(spell.cast,true);
+ assert.deepEqual(spell.ally,[5,4]);
+ assert.ok(spell.down);
+ assert.deepEqual(impactPlan(event,0,true).ally,[2,4]);
+ assert.deepEqual(impactPlan({...event,attacker:units.neo,skill:'cut'},0,true).ally,[3,4]);
+});

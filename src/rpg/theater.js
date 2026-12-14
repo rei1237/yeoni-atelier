@@ -1,4 +1,5 @@
 import {stageClash,growthCard} from './duel.js';
+import {passive} from './growth.js';
 import {ultimate} from './actions.js';
 import {pos,xy} from './board.js';
 import {center} from './paint.js';
@@ -116,6 +117,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   }else if(e.kind==='level'){
    if(u.hp)u.hp+=e.after[0]-e.before[0];
    u.maxHp=e.after[0];
+   hint(u.name+' Lv.'+e.level+(e.level<=3?'　'+(e.level===3?'습득':'Lv.3 예정')+' · '+passive[u.id]:''));
    flash.dataset.scene='ascend';
    flash.innerHTML=growthCard(u,e);
    try{await play(e.level===3?2680:2140,()=>null)}
