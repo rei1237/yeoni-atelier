@@ -91,7 +91,7 @@ export function buildField(id,prep){
  if(fieldBoss(id)&&units.bell)units.bell.role='boss';
  if(area||id==='hill')add('scout',area===3?'hand':'bat',at(4,-5),'guard');
  if(area>=2)add('west','hand',at(-3,-5),'guard');
- if(difficulty)add('ambush','bat',at(-4,3),'flank');
+ if(difficulty&&prep.operation!==1)add('ambush','bat',at(-4,3),'flank');
  if(difficulty===2)add('east','hand',at(5,3),'flank');
  const seen=new Set([starts[0]]);
  for(const p of seen)for(const q of neighbors(p))if(board[q]&&!'~#xg'.includes(board[q]))seen.add(q);

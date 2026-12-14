@@ -11,7 +11,7 @@ registerDefenseRequests(verifiedReward);
 let s=createGame({dev:true,seed:613}),wins={},requests={},start=s.gold;
 for(const id of fieldOrder){
  assert.ok(eligible(s,id,wins));
- const battle=trial(id,613,false,{raid:1,requestOwner:s.meta.createdAt});
+ const battle=trial(id,613,false,{raid:1,operation:1,requestOwner:s.meta.createdAt});
  assert.equal(battle.result,'win');
  requests[id]=record(battle);wins[id]=1;
 }

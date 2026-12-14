@@ -1,5 +1,7 @@
 // 카페 방어전에서 불러온 편성만 적용한다. 원정 v4의 이전 명령에는 이 표식이 없다.
 const kinds={
+ signal:{name:'청토끼 신호수',trait:'피리 신호',weak:'aim'},
+ lurker:{name:'청토끼 매복병',trait:'가벼운 위장',weak:'aim'},
  cheongtokki:{trait:'겹겹이 두른 장부',weak:'smash'},
  seohanbi_tiger:{trait:'빠른 도약',weak:'aim'},
  heukwol_fragment:{trait:'단단한 달 껍질',weak:'smash'},

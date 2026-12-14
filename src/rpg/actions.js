@@ -1,3 +1,4 @@
+import {canScout,scout} from './operation.js';
 import {tactics} from './raiders.js';
 import {jobOf} from './crew.js';
 import {randInt} from '../core/rng.js';
@@ -5,7 +6,7 @@ import {units,allies,pos,dist,damage,reach,vacant,direction} from './board.js';
 import {support} from './bonds.js';
 export const ultimate=(unit,action)=>unit.id==='luna'?({attack:'월광심판',pull:'은월의 인도'}[action]||unit.finisher):unit.finisher;
 import {activity} from './growth.js';
-export const names={...tactics,attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
+export const names={...tactics,scout:'정찰',attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
 const clamp=(min,max,n)=>Math.min(max,Math.max(min,n));
 const near=(u,v)=>dist(pos(u),pos(v))===1;
 function closest(s,u,filter=()=>true){
@@ -36,6 +37,7 @@ export function actions(s,u){
   list.push({action,target:v?.id??null,to,chance});
  }
  add('wait');
+ if(canScout(s,u))list.push({action:'scout',target:null,to:s.operation.hide,chance:null});
  const bridge=s.field?s.bridge:!s.clear?'D5':null;
  if(bridge&&job==='yeoni'&&!s.boardChanges.bridge&&dist(pos(u),bridge)<=3)add('bridge',null,bridge);
  for(const v of units(s)){
@@ -44,7 +46,7 @@ export function actions(s,u){
    if(job==='yun'&&d===1&&u.cool<s.round&&!v.bound)add('break',v,null,Math.max(1,damage(s,u,v)-1));
    if(d<=reach(s,u)&&damage(s,u,v))add('attack',v,null,damage(s,u,v));
    if(job==='yeoni'&&d<=3&&!v.bound)add('bind',v);
-   if(job==='neo'&&d===1&&['bell','eclipse'].includes(v.id)&&u.cool<s.round&&s.intents.some(i=>i.id===v.id))add('cut',v,null,damage(s,u,v));
+   if(job==='neo'&&d===1&&u.cool<s.round&&((['bell','eclipse'].includes(v.id)&&s.intents.some(i=>i.id===v.id))||s.operation?.waves.some(w=>w.status==='waiting'&&w.source===v.id)))add('cut',v,null,damage(s,u,v));
   }else{
    if(d===1&&s.objective.holder===u.id)add('pass',v);
    if(job==='luna'&&d<=2){
@@ -86,6 +88,7 @@ export function perform(s,u,a,events,arrive,roll){
    }else link=!!v.bound&&jobOf(id)!=='yeoni';
    break;
   }
+  case 'scout':scout(s,events);u.guard=true;break;
   case 'wait':u.guard=true;break;
   case 'pass':
    activity(s,u,0,false,events);

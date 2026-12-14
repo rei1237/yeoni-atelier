@@ -1,3 +1,4 @@
+import {prepareOperation,checkIncidents,nextWaves,onSite,onFall,outcome} from './operation.js';
 import {buildField,campaignIds as ids} from './fields.js';
 import {train} from './career.js';
 import {meals} from '../data/field-meals.js';
@@ -31,7 +32,7 @@ export function expedition(field,prep={},seed=613,profile=null,revision=0){
   recipes:Object.keys(meals).filter(id=>prep.recipes?.includes(id)),bonds:ranks(prep.bonds),packed:null,ate:false,
   boardChanges:{bridge:false,gate:false},round:1,phase:'player',revision,initialRevision:revision,commandLog:[],
   objective:{ground:data.key,holder:null,trail:[]},pendingLink:null,linkUsed:false,result:null,history:[]};
- initGrowth(s);train(s);plan(s);return s;
+ initGrowth(s);train(s);if(prep.operation===1)prepareOperation(s);plan(s);return s;
 }
 export function command(s,id,p,action,target=null,to=null){
  const path=reachable(s,s.units[id]).stops[p]?.path;
@@ -59,6 +60,7 @@ function enemyPhase(s,events){
    const amount=Math.min(v.hp,Math.max(0,raw-v.shield));
    v.shield=Math.max(0,v.shield-raw);v.hp-=amount;
    events.push({kind:'hit',id:u.id,target:v.id,amount,p});
+   if(!v.hp)onFall(s,v,events);
    if(!v.hp&&s.objective.holder===v.id){
     s.objective.ground=p;s.objective.holder=null;s.objective.trail.push(p+' 낙하');
     events.push({kind:'drop',id:v.id,p});
@@ -66,6 +68,7 @@ function enemyPhase(s,events){
    if(!allies(s).length)return finish(s,'wiped',events);
   }
  }
+ if(s.operation){const result=outcome(s,events,true);if(result)return finish(s,result,events)}
  s.phase='terrain';s.round++;s.linkUsed=false;
  for(const u of Object.values(s.units)){
   if(u.extraMove){u.move-=u.extraMove;u.extraMove=0}
@@ -75,6 +78,7 @@ function enemyPhase(s,events){
   }
   u.bound=0;u.acted=false;u.guard=false;u.shield=0;u.aura=0;
  }
+ nextWaves(s,events);
  s.phase='player';plan(s);events.push({kind:'round',round:s.round,tide:s.clear?null:tide(s.round)});
 }
 export function arrive(s,u,path,events){
@@ -82,6 +86,7 @@ export function arrive(s,u,path,events){
   events.push({kind:'move',id:u.id,path});u.facing=direction(path.at(-2)||pos(u),path.at(-1));Object.assign(u,xy(path.at(-1)));
   if(s.objective.holder===u.id)s.objective.trail.push(...path);
  }
+ onSite(s,u,events);
  const p=pos(u),o=s.objective;
  if(s.field&&o.ground===p){
   o.ground=null;s.boardChanges.gate=true;events.push({kind:'gate',id:u.id,p});
@@ -127,7 +132,10 @@ function apply(s,c,events,roll){
    if(holder&&pos(holder)==='D8')finish(s,'win',events);
   }
  }else return false;
- if(!s.result&&s.clear&&!Object.values(s.units).some(u=>u.enemy&&u.hp))finish(s,'win',events);
+ if(!s.result&&s.clear){
+  checkIncidents(s,events);
+  const result=outcome(s,events);if(result)finish(s,result,events);
+ }
  if(s.phase==='player'&&!allies(s).some(v=>!v.acted))enemyPhase(s,events);
  if(!s.result)refresh(s);else s.intents=[];
  return true;
@@ -198,8 +206,10 @@ export function replay(data,roll){
 // 일반 결과에서 실제로 남는 위험을 복제본에서만 미리 본다.
 export function project(preview,id,a){
  const s=structuredClone(preview.state),u=s.units[id];
- perform(s,u,a,[],arrive,()=>9999);
+ const events=[];
+ perform(s,u,a,events,arrive,()=>9999);
  refresh(s);
- if(s.clear&&!Object.values(s.units).some(v=>v.enemy&&v.hp)||s.objective.holder&&pos(s.units[s.objective.holder])==='D8')s.intents=[];
+ if(s.operation)checkIncidents(s,events);
+ if(s.clear&&outcome(s,[])==='win'||s.objective.holder&&pos(s.units[s.objective.holder])==='D8')s.intents=[];
  return s;
 }

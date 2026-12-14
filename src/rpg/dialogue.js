@@ -1,3 +1,4 @@
+import {banter} from './partners.js';
 import {fieldStory} from './field-story.js';
 // 사건을 한 번씩만 기록한다. 메뉴에서 다시 읽을 수 있고 입력을 막지 않는다.
 const lines={
@@ -14,7 +15,13 @@ const lines={
  silence:['neo','파동을 끊었다. 지금이다.','yeoni','내일 문 열려면 서둘러야겠네!']
 };
 export function exchange(s,events){
- if(s.result||s.pendingLink)return;
+ if(s.result||s.pendingLink||events.some(e=>e.kind==='talk'))return;
+ if(s.operation){
+  if(s.operation.n===2&&s.operation.trap==='hidden'&&events.some(e=>e.kind==='move'&&!s.units[e.id].enemy))banter(s,events,'bread');
+  else if(events.some(e=>e.kind==='heal'&&!e.terrain))banter(s,events,'firstAid');
+  else if(events.some(e=>e.kind==='hit'&&s.units[e.target]?.bound))banter(s,events,'combo');
+  if(events.some(e=>e.kind==='talk'))return;
+ }
  const action=events.find(e=>e.kind==='action')?.action;
  const round=events.some(e=>e.kind==='round');
  const story=round&&fieldStory(s.field);

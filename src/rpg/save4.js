@@ -55,7 +55,7 @@ export function save(s){
 export function make(id,prep={}){
  let cafe;try{cafe=read(SAVE_KEYS.dev)}catch{}
  const owner=eligible(cafe,id,data.career.wins)?{requestOwner:cafe.meta.createdAt}:{};
- return expedition(id,{...loadout(data.career,today()),...prep,raid:1,...owner},613,data.profile);
+ return expedition(id,{...loadout(data.career,today()),...prep,raid:1,operation:1,...owner},613,data.profile);
 }
 export function current(id){
  if(data.run?.mapId==='EXP/'+id)return replay(data.run);

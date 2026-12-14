@@ -36,6 +36,16 @@ export function plan(s){
    continue;
   }
   if(s.field){
+   const goalSite=s.operation?.kind==='defend'&&u.role==='rush'?s.operation.site:null;
+   if(goalSite&&(!at(s,goalSite)?.enemy||goalSite===pos(u))){
+    const reserved=new Set(s.intents.map(i=>i.path.at(-1)));
+    const options=Object.values(reachable(s,u).stops).filter(a=>!reserved.has(a.p));
+    const d=distances(s,goalSite,u);
+    const best=options.sort((a,b)=>d[a.p]-d[b.p]||a.cost-b.cost||a.p.localeCompare(b.p))[0];
+    const target=allies(s).sort((a,b)=>dist(pos(a),best?.p||pos(u))-dist(pos(b),best?.p||pos(u)))[0];
+    s.intents.push({id,path:best?.path||[],cells:target?[pos(target)]:[],reason:'가게 점령 · '+goalSite});
+    continue;
+   }
    const party=allies(s);
    const score=v=>dist(pos(v),pos(u))+(u.role==='flank'?v.hp/v.maxHp*7:0);
    const target=party.sort((a,b)=>score(a)-score(b)||a.id.localeCompare(b.id))[0];
