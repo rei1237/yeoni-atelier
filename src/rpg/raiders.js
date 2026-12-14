@@ -1,5 +1,8 @@
 // 카페 방어전에서 불러온 편성만 적용한다. 원정 v4의 이전 명령에는 이 표식이 없다.
 const kinds={
+ cheongtokki:{trait:'느슨한 계약서 뭉치',weak:'smash'},
+ seohanbi_tiger:{trait:'빠른 도약',weak:'aim'},
+ heukwol_fragment:{trait:'단단한 달 껍질',weak:'smash'},
  runner:{name:'청토끼 날쌘발',color:'#c83c44',trait:'날쌘 발',weak:'aim'},
  porter:{name:'청토끼 짐꾼',color:'#995a16',trait:'두꺼운 짐',weak:'smash'},
  guard:{name:'청토끼 방패병',color:'#23447f',trait:'단단한 방패',weak:'smash'},
@@ -9,7 +12,8 @@ const kinds={
 export const tactics={aim:'조준',smash:'강타'};
 export const raider=u=>kinds[u?.raid];
 export function deployRaid(u){
- if(u.role==='boss'||['heukwol_fragment','seohanbi_tiger','cheongtokki'].includes(u.form))return;
+ if(Object.hasOwn(kinds,u.form)){u.raid=u.form;return}
+ if(u.role==='boss')return;
  if(u.id==='bell'){u.raid='clock';return}
  if(u.id==='bat'){u.raid='bat';return}
  u.raid=u.form==='shade_hand'?'guard':u.id==='right'?'porter':'runner';

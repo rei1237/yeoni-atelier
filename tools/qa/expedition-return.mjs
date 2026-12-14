@@ -1,6 +1,7 @@
 // letter.mjs에서 영업과 결산을 끝낸 Chrome 저장본을 그대로 이어서 조작한다.
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
+import {request,receiptKey} from '../../src/rpg/requests.js';
 import {trial} from '../expedition.mjs';
 import {bookmarkKey,expeditionKey} from '../../src/rpg/bookmark.js';
 import {pos} from '../../src/rpg/board.js';
@@ -109,7 +110,9 @@ try{
   assert.equal(finish.mode,'prep');assert.equal(finish.huntUnlocked,true);
   assert.deepEqual(finish.ap,start.ap);
   assert.ok(finish.ledger.rewards['supply:first_lunch']);
-  for(const k of ['day','gold','debt'])assert.equal(finish[k],start[k]);
+  assert.equal(finish.gold,start.gold+request('garden').gold);
+  assert.equal(finish.ledger.rewards[receiptKey('garden')].gold,request('garden').gold);
+  for(const k of ['day','debt'])assert.equal(finish[k],start[k]);
   assert.equal(start.meta.createdAt,finish.meta.createdAt);
   assert.deepEqual(finish.stats,start.stats);
   assert.deepEqual((await read(expeditionKey)).profile,final.profile);
@@ -117,9 +120,9 @@ try{
   // 동일한 귀환 기록에서 곧장 두 번째 출전, 이어서 다른 격리 탭에서 다음 영업을 확인한다.
   const home=await page.context().storageState();
   await page.locator('[data-sheet="visit-door"]:visible').first().tap();
-  await page.locator('a[href*="at=road02"]').first().waitFor();
+  await page.locator('.visit-book a[href*="at=road02"]').first().waitFor();
   assert.match(await page.locator('.visit-book').innerText(),/딸깍/);
-  await shot('home-note');await page.locator('a[href*="at=road02"]').first().tap();
+  await shot('home-note');await page.locator('.visit-book a[href*="at=road02"]').first().tap();
   await page.waitForSelector('#place');assert.match(await page.locator('#place').innerText(),/휘어진 경첩/);
   await shot('second-map');
   for(const id of ['camp','forge']){

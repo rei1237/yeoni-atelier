@@ -1,3 +1,4 @@
+import {catCafeActive} from '../game/cat-cafe-rules.js';
 import {cafeReply,replyAt,clearReply} from './reactions.js';
 import {expeditionVisit,expeditionLink} from './expedition-link.js';
 import {placeArt} from './world-postcard.js';
@@ -124,7 +125,7 @@ if(ui.expeditionVisit){
  const sheet=document.createElement('link');sheet.rel='stylesheet';
  sheet.href='src/rpg/visit.css';document.head.append(sheet);
  const counter=sheet.cloneNode();counter.href='src/rpg/counter.css';document.head.append(counter);
- for(const file of ['letter','atelier','porcelain']){const skin=sheet.cloneNode();skin.href='src/rpg/'+file+'.css';document.head.append(skin);}
+ for(const file of ['letter','atelier','porcelain','daybook']){const skin=sheet.cloneNode();skin.href='src/rpg/'+file+'.css';document.head.append(skin);}
  document.body.classList.add('expedition-visit');
 }
 // 개발 방문만 편지와 원정 음향을 불러온다. 일반 카페는 전술 모듈을 요청하지 않는다.
@@ -521,11 +522,13 @@ const ACTIONS = {
       finally { notice?.remove(); ui.huntLoading=false; }
     }
     state = r.state;
+    const award=letter?.settleRequests(state,dispatch);
     if(HOST_DEMO&&state.meta?.hostDemo)dispatch(state,{type:'hostDemo.prepare'});
     ui.worldAt=WORLD_PLACES.some(x=>x.id===state.worldLocation)?state.worldLocation:'atelier';
     ui.sheet = null; ui.selectedSlot = null;
     if (state.activity) activityScreen.show(); else openLocalRoom(false);
-    save(); // 프롤로그 생략 마이그레이션을 다음 새로고침에도 유지한다.
+    const stored=save(); // 카페 금고와 의뢰 원장을 함께 저장한다.
+    if(award&&stored?.ok)toast('주민 방어 의뢰 완료 · 카페 금고 +'+award,'good',5500);
     if (state.paused) toast('저장한 지점에서 일시정지 상태로 이어집니다', 'good');
   },
   'game.new': () => {
@@ -788,7 +791,7 @@ el.stage.addEventListener('click',e=>{
  if(!hit)return;
  const {id}=hit;
  const rect=el.canvas.getBoundingClientRect();
- const cat=state.people.neo?.form==='cat'||id==='neo_cat_cafe';
+ const cat=id==='neo'&&catCafeActive(state);
  const message=cafeReply(id,state.staff?.[id],state.mode==='shift',cat);
  response={id,at:performance.now()};
  replyAt(el.canvas,hit.x*rect.width/cssW,(hit.y-hit.height*.58)*rect.height/cssH,message,motionPreference.matches);

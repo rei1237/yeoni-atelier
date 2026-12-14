@@ -10,6 +10,8 @@ import {loadAssetImages} from '../render/assets.js';
 import {command,preview,project} from './battle.js';
 import {pos,xy,coord,at,reachable,allies,units,tile,cost,damage,vacant,reach} from './board.js';
 import {fieldReply,replyAt,clearReply} from '../ui/reactions.js';
+import {request,money,receiptKey} from './requests.js';
+import {SAVE_KEYS} from '../core/save.js';
 import {raider,weakness,attackStyle,tactics} from './raiders.js';
 import {names,ultimate} from './actions.js';
 import {statNames,passive} from './growth.js';
@@ -355,15 +357,18 @@ function growthRow(id){
 function result(){
  const won=s.result==='win';
  const fresh=group.filter(id=>!s.initialProfile?.[id]?.rewardIds.includes([s.profileId,s.mapId,'first',id].join('/')));
+ let paid=false;
+ try{paid=JSON.parse(localStorage.getItem(SAVE_KEYS.dev))?.ledger?.rewards?.[receiptKey(mode)]}catch{}
+ const pay=won&&s.prep.requestOwner&&!paid?'<p class="request-pay">'+request(mode).client+' 사례금 · 귀환 시 +'+money(request(mode).gold)+'</p>':'';
  const reward=fresh.length?fresh.map(id=>s.units[id].name).join(' · ')+' 첫 승리 경험치 +65':'첫 승리 보상 수령 완료';
  const next=canRewind(s)?'직전의 한 수를 되돌리거나 같은 배치로 다시 도전할 수 있어요.':'부대를 다시 꾸리려면 원정 지도로 돌아가세요.';
  pop('<div class="outcome '+(won?'victory':'retreat')+'">'+glyph(won?'flag':'moon')+'<h2>'+title+' · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2></div>'+
  '<p class="epilogue"><b>'+difficulties[s.difficulty]+' · '+s.round+'턴</b>　'+encounterEnding(mode,s.result,data.career,next,currentLetter(localStorage))+'</p>'+
  '<div class="growth-list">'+group.map(growthRow).join('')+'</div>'+
- '<p class="prize">'+(won?reward+(mode==='river'?' · 청토끼가 출전 전에 정찰해 줘요.':''):'이번 전투의 성장은 저장되지 않아요.')+'</p>',
+ pay+'<p class="prize">'+(won?reward+(mode==='river'?' · 청토끼가 출전 전에 정찰해 줘요.':''):'이번 전투의 성장은 저장되지 않아요.')+'</p>',
  (canRewind(s)?btn('rewind','되감기 '+(5-s.rewinds)):'')+btn('retry','재도전')+
  (won&&nextBattle(data.career.wins)?'<a href="lab.html?dev=1&stage=world&at='+nextBattle(data.career.wins)+'&open=route">이야기 '+routeNo(nextBattle(data.career.wins))+'전</a>':'')+
- (won&&waiting(data.career).length?'<a href="'+world+'&open=members">동료 초대</a>':'')+'<a href="'+world+'">원정 지도</a>'+(won?'<a class="primary" href="./?dev=1&visit=home&story=return">카페로 귀환하기</a>':''));
+ (won&&waiting(data.career).length?'<a href="'+world+'&open=members">동료 초대</a>':'')+'<a href="'+world+'">원정 지도</a>'+'<a class="primary" href="./?dev=1&visit=home&story=return">카페로 귀환하기</a>');
  curtainCall(modal,s,group);
 }
 function panel(op){

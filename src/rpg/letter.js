@@ -1,3 +1,14 @@
+import {registerDefenseRequests} from '../game/engine.js';
+import {verifiedReward,pendingRequests,money} from './requests.js';
+registerDefenseRequests(verifiedReward);
+export function settleRequests(s,dispatch){
+ let total=0;
+ for(const proof of pendingRequests(s,localStorage)){
+  const r=dispatch(s,{type:'defense.request',proof});
+  if(r.ok&&!r.duplicate)total+=r.gold;
+ }
+ return total?money(total):'';
+}
 import {playNovel,novelActive} from '../ui/novel.js';
 import {imageFor,loadAssetImages} from '../render/assets.js';
 import {PROLOGUE} from '../story/prologue.js';
@@ -39,27 +50,27 @@ const chapters={
   line(cat,'……둘이 나눠 먹을 빵은 남겨 뒀다.'),
   line(pig,'(반으로 자른 빵에 큰 쪽이 내 접시에 있다.)','smile'),
   line(pig,'영냥아, 달력 좀 봐. 내가 빵 그림 그려 둔 칸 말이야.','normal',cat,{inspect:'calendar'}),
-  line(cat,'잉크가 위로 흐른다. 창밖의 달까지.','normal',pig,{bg:'river_night',sound:'clock',eclipse:true}),
-  line(pig,'내일도 오시랬는데… 날짜가 없으면 어떡해?','surprised',cat,{eclipse:true}),
-  line(cat,'시계도 멎었다. 잠깐, 문 아래에 뭐가 있다.','normal',pig,{bg:'atelier_dark',sound:'door',inspect:'letter'}),
+  line(cat,'휴업 딱지다. 청토끼 용역들이 골목의 가게마다 붙이고 있다.','normal',pig,{bg:'river_night',sound:'clock',eclipse:true}),
+  line(pig,'내일도 오시랬는데… 손님이 이걸 보면 그냥 돌아가시잖아!','surprised',cat,{eclipse:true}),
+  line(cat,'상인회에서 사람을 보냈다. 문틈에 편지도 끼어 있군.','normal',pig,{bg:'atelier_dark',sound:'door',inspect:'letter'}),
   line(pig,'내일도 여기서 따뜻한 차를 마실 수 있을까요?','letter',cat,{paper:true}),
   line(pig,'창가에 남은 찻잔 자국이랑 똑같아. 아까 계산할 때 이걸 두고 가셨구나.','letter',cat,{paper:true}),
-  line(cat,'문밖을 봐라. 저 그림자가 물고 가는 종이에 네 빵 그림이 있다.','normal',pig,{bg:'river_night'}),
+  line(cat,'저 파란 귀가 보이나? 네 빵 그림이 있는 달력까지 떼어 가는군.','normal',pig,{bg:'river_night'}),
   line(pig,'나 저 손님한테 내일 또 오라고 했어. 문 열어 놓겠다고.'),
-  line(cat,'그럼 내일을 찾아와야겠군. 꽃등이 꺼지는 쪽으로 가자.'),
-  line(pig,'루나야, 창가 자리는 비워 둬! 우리 금방 다녀올게.','smile')
+  line(cat,'상인회가 우리에게 골목을 맡기고 싶다는군. 저 녀석들이 카페 앞까지 왔다.'),
+  line(pig,'루나야, 오늘은 네가 정해. 가게를 볼까, 이웃들을 도울까?','smile')
  ],
  return:[
-  line('luna','연이 언니! 시계가 다시 가기 시작했어.','smile',pig,{bg:'atelier_lit',sound:'tick'}),
+  line('luna','연이 언니! 상인회에서 딱지를 다 떼고 꽃등도 켰대!','smile',pig,{bg:'atelier_lit',sound:'tick'}),
   line('luna_sis','괜찮아요, 빵은 아직 따뜻해요. 두 분 자리도 비워 뒀어요.','smile',pig,{sound:'cup'}),
-  line(cat,'네가 그린 빵은 돌아왔다. 날짜는 아직 반쪽이군.'),
-  line(pig,'그럼 나머지 반쪽엔 답장을 쓸래.','smile',cat,{inspect:'reply'}),
+  line(cat,'빵 그림은 찾아왔다. 뒷면이 깨끗하군.'),
+  line(pig,'그럼 여기에 답장을 쓸래.','smile',cat,{inspect:'reply'}),
   line(pig,'내일도 창가에 앉으세요. 따뜻한 차와 함께 기다릴게요.','letter',cat,{paper:true}),
-  line(cat,'오븐은 껐다. 그런데 방금 누가 안에서 문을 두드렸지?','normal',pig,{sound:'knock'}),
-  line(pig,'경첩이 혼자 들썩여! 아침에 윤달 아저씨한테 보여 드리자.','smile')
+  line(cat,'딸깍. 아까 용역들이 오븐을 뜯으려던 소리와 똑같군.','normal',pig,{sound:'knock'}),
+  line(pig,'문이 비뚤어졌어! 옆집 오븐도 당했다니까 윤달 아저씨한테 같이 가자.','smile')
  ]
 };
-const names={opening:'강가의 작은 창',night:'사라진 내일',return:'창가의 답장'};
+const names={opening:'강가의 작은 창',night:'꽃등 상인회의 부탁',return:'창가의 답장'};
 const actions={ledger:'장부 펼치기',calendar:'달력 살피기',letter:'편지 열기',reply:'답장 쓰기'};
 const icons={
  ledger:'<img src="assets/illustrated/ui/debt_ledger.webp" alt="">',
@@ -71,7 +82,7 @@ const save=m=>writeMark(localStorage,m);
 const reduced=()=>localStorage.getItem(key+'.reduce')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const arriving=()=>mark()?.part==='arrival'&&new URLSearchParams(location.search).get('story')==='arrival';
 export function attach(state){
- return arriving()&&state.meta.devData&&save({owner:state.meta.createdAt,part:'cafe',index:0});
+ return arriving()&&state.meta.devData&&save({owner:state.meta.createdAt,part:'cafe',index:0,...(mark()?.quick?{quick:true}:{})});
 }
 export function paid(state){
  const m=mark();
@@ -177,7 +188,15 @@ export function interlude(state,refresh){
  if(document.querySelector('.departure[open]'))return true;
  if(m.owner!==state.meta.createdAt)return false;
  let won=false;
- if(m.part==='journey')try{won=!!JSON.parse(localStorage.getItem(key))?.career?.wins?.garden}catch{}
+ if(m.part==='journey'||m.part==='cafe')try{won=!!JSON.parse(localStorage.getItem(key))?.career?.wins?.garden}catch{}
+ if(won&&m.part==='cafe'){
+  save({...m,part:'done',index:0,morning:true,direct:true});return false;
+ }
+ if(m.quick&&m.part==='cafe'&&state.mode==='prep'&&state.stats.shiftsCompleted){
+  save({...m,part:'journey',index:0});
+  windowNote('루나','언니, 창가에 앉고 싶다는 편지야. 상인회도 청토끼를 막아 달라고 부탁했어!');
+  return false;
+ }
  const part=nextScene(m,state,won);if(!part)return false;
  const here=m.part===part?m:{...m,part,index:0};
  readChapter(part,()=>{
@@ -185,7 +204,7 @@ export function interlude(state,refresh){
   save({...here,part:out?'journey':'done',index:0});
   if(!out){scoreScene('cafe');refresh();return}
   const dialog=document.createElement('dialog');dialog.className='skip-letter departure';
-  dialog.innerHTML='<h2>꽃등이 하나씩 꺼지고 있어</h2><p>빵 그림을 문 그림자가 꽃등 마을로 갔어요. 남아도 카페 입구에서 다시 출발할 수 있어요.</p><button>카페에 남기</button><button>꽃등 마을로</button>';
+  dialog.innerHTML='<h2>꽃등 상인회의 부탁</h2><p>청토끼 용역이 상점 입구를 막았어요. 지금은 카페에 남아도 돼요. 나중에 주민 방어 의뢰에서 출발할 수 있어요.</p><button>카페에 남기</button><button>꽃등 마을로</button>';
   document.body.append(dialog);
   dialog.onclose=()=>{dialog.remove();scoreScene('cafe');refresh()};
   dialog.querySelector('button').onclick=()=>dialog.close();

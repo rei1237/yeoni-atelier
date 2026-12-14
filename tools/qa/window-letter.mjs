@@ -52,7 +52,7 @@ try{
   if(!await p.locator('#novel:visible').count())break;
   await tap('[data-nv=end]');
  }
- await tap('[data-sheet="visit-door"]:visible');await shot('door');await tap('a[href*="at=garden"]');
+ await tap('[data-sheet="visit-door"]:visible');await shot('door');await tap('.visit-book a[href*="at=garden"]');
  await p.waitForSelector('#place');assert.match(await p.locator('#place').innerText(),/빵 그림/);
  assert.deepEqual(errors,[]);console.log('계산 없는 마감·문틈 편지·잔류·문에서 지도 복귀 OK');
 }finally{await browser.close()}

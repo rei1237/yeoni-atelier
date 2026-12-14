@@ -225,7 +225,6 @@ export function drawCafe(ctx, state, v, opts = {}) {
   const serviceDishes=[];
   for(const a of actors){
     const p=P(a.x,a.y),blend=a.seatBlend,seatSize=a.narrowSeat?1.55:2.2;
-    if(opts.courtyard&&a.key==='yeoni'&&!a.o.outfitId&&!a.o.cooking)a.key='yeoni_pig';
     const actorSize=Math.min(1.58,Math.sqrt(X/T))*(blend==null?(a.seated?seatSize:1.8):1.8+(seatSize-1.8)*blend)*ACTOR_SCALE;
     const foot=p.y+T*(blend==null?(a.seated?-.10:.32):.32+(-.10+17/128*seatSize*ACTOR_SCALE-.32)*blend);
     if(a.key==='bambi'&&a.o.servicePose?.kind==='serve'){
@@ -234,7 +233,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
       const surface=tableSurfaces.get(table?.uid);
       if(surface){const served=(visit?.orderIds||[]).map(id=>state.orders[id]).filter(o=>o?.status==='served').slice(-2),i=Math.max(0,served.map(o=>o.menuId).lastIndexOf(a.o.servicePose.menuId)),{origin,size}=surface;a.o.servicePose={...a.o.servicePose,target:{x:origin.x+size*(served.length>1?.33+i*.34:.5),y:origin.y+size*.62,size:size*(served.length>1?.4:.5)}};}
     }
-    const worker=a.worker||(state.mode==='prep'?(a.key==='yeoni_pig'?'yeoni':a.key==='neo_cat_cafe'?'neo':a.key):null);
+    const worker=a.worker||(state.mode==='prep'?(a.key==='neo_cat_cafe'?'neo':a.key):null);
     const age=worker&&opts.response?.id===worker?performance.now()-opts.response.at:Infinity;
     const bounce=!opts.reducedMotion&&age<320?Math.sin(Math.PI*age/320)*T*.14:0;
     if(worker&&opts.actorHits)opts.actorHits.push({id:worker,x:p.x,y:foot-T*actorSize*.44,width:T*actorSize*.61,height:T*actorSize*.84});

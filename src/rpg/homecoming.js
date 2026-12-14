@@ -4,7 +4,7 @@ import {windowLetter,expeditionKey} from './bookmark.js';
 
 // 카페 입구에서 보이는 귀환 풍경. 다음 장면의 첫 물건을 하나 남긴다.
 const notes=[
- '꽃등 불빛이 창가까지 닿았다. 꺼 둔 오븐에서 딸깍, 경첩 소리가 난다.',
+ '꽃등 불빛이 창가까지 닿았다. 용역들이 건드린 오븐 문이 딸깍 소리를 낸다.',
  '오븐 문이 꼭 닫힌다. 문 아래 흰 발자국이 빵집까지 이어진다.',
  '루나 언니가 앞치마를 털자 방앗간 주문서가 떨어졌다.',
  '다시 도는 맷돌 소리에 맞춰 연이 주머니에서 복숭아씨가 달그락거린다.',
@@ -60,7 +60,7 @@ const notes=[
 export const homeNote=id=>notes[episode(id)?.number-1];
 const gardenTalk={
  camp:'루나　꽃등이 켜지니까 우리 카페가 보였어. 그런데 딸깍, 저 소리 들었어?',
- forge:'윤달　딸깍 소리가 났다고? 오븐 문을 살짝 들어 봐. 어느 쪽이 기울었어?',
+ forge:'윤달　딸깍 소리가 났다고? 오븐 문을 살짝 들어 보게.',
  meal:'연이　빵을 꺼낼 때도 딸깍 소리가 났어. 다음엔 경첩부터 살펴야겠어.'
 };
 export function recollection(id,place){
@@ -99,6 +99,6 @@ export function doorStory(s){
  try{wins=JSON.parse(localStorage.getItem(expeditionKey))?.career?.wins||{}}catch{}
  const memory=homeNote(lastWin(globalThis.localStorage,wins));
  const destination=letter?.part==='journey'&&!wins.garden?'garden':wins.garden?nextBattle(wins):null;
- const trail=destination==='garden'?'창가의 편지 · 꽃등 마을':destination==='road02'?'윤달과 휘어진 경첩':destination?'다음 이야기 · '+episode(destination).title:'';
+ const trail=destination==='garden'?'상인회 의뢰 · 꽃등 마을':destination==='road02'?'윤달과 휘어진 경첩':destination?'다음 이야기 · '+episode(destination).title:'';
  return {trail,destination,memory};
 }

@@ -1,7 +1,7 @@
 import {availableHeroes,readyToInvite,invitations,waiting,badgeId,jobOf} from './crew.js';
 import {guideCard,rememberGuide} from './guide.js';
 import {scoreScene,scoreControls,cue} from '../audio/score.js';
-import {readMark,destination,currentLetter,bread} from './bookmark.js';
+import {readMark,writeMark,destination,currentLetter,bread} from './bookmark.js';
 import {SAVE_KEYS} from '../core/save.js';
 import {drawRegion} from './region.js';
 import {glyph} from './glyph.js';
@@ -9,6 +9,7 @@ import {landscape} from './landscape.js';
 import {meals} from '../data/field-meals.js';
 import {data,make,save,key,sync,update,settings,pref,today} from './save4.js';
 import {district,canVisit,nextBattle,chapterOf,routeNo,groundHint} from './road.js';
+import {request,money,receiptKey} from './requests.js';
 import {lastWin,homeNote,routeNote,recollection} from './homecoming.js';
 import {episode,fieldOrder} from './episodes.js';
 import {fields,ids,difficulties} from './fields.js';
@@ -69,7 +70,16 @@ const bookmark=()=>{
 const latest=lastWin(localStorage,data.career.wins);
 const memoryAt=place=>latest?'<p class="journey-memory">'+recollection(latest,place)+'</p>':'';
 const windowTrail=letter?.part==='journey'&&!data.career.wins.garden;
-const summary=id=>id==='hunt'?'비석을 지키는 문지기와 맞서는 턴제 전장이다. 자유 사냥은 별도로 진행한다.':id==='garden'&&windowTrail?'빵 그림이 꽃등에 걸렸다. 내일 창가를 지키려면 그림자를 모두 물리치자.':episode(id).summary;
+function summary(id){
+ const q=request(id);
+ const note=id==='garden'&&windowTrail?'빵 그림 위에 붙은 휴업 딱지를 떼자. ':'';
+ return q.client+'　'+note+q.reason;
+}
+function payLine(s){
+ const q=request(s.field);
+ let paid=false;try{paid=JSON.parse(cafe)?.ledger?.rewards?.[receiptKey(s.field)]}catch{}
+ return paid?'이미 받은 사례금':s.prep.requestOwner?'첫 승리 후 카페 금고 +'+money(q.gold):'카페를 열고 의뢰를 받으면 사례금이 있어요.';
+}
 function leave(url){
  if(locked)return;locked=true;root.setAttribute('aria-busy','true');location.assign(url);
 }
@@ -92,57 +102,22 @@ function pop(title,body,tip){
  if(!m.open)m.showModal();m.scrollTop=0;
 }
 const head=(op,label,title,extra='')=>'<header>'+button(op,'‹ '+label)+'<h1>'+title+'</h1>'+extra+'</header>';
-// 달과 연꽃을 잇는 금선은 작은 화면에서도 선명하게 그린다.
-const seal=`<svg class="moon-seal" viewBox="0 0 240 86" fill="none" stroke="currentColor" aria-hidden="true">
- <path d="M1 54Q65 54 90 68M239 54Q175 54 150 68M50 51Q77 52 98 69M190 51Q163 52 142 69"/>
- <circle cx="120" cy="44" r="37" stroke-dasharray="1 4"/>
- <path d="M132 15A30 30 0 1 0 149 53A25 25 0 1 1 132 15Z" fill="currentColor"/>
- <path d="M133 20Q135 36 149 37Q135 39 133 54Q131 39 117 37Q131 36 133 20M85 40L89 44L85 48L81 44ZM155 11L157 17L163 19L157 21L155 27L153 21L147 19L153 17Z" fill="currentColor"/>
- <path d="M70 70Q92 70 120 83Q148 70 170 70M120 82Q100 78 96 65Q113 65 120 82Q127 65 144 65Q140 78 120 82ZM120 82Q107 69 120 55Q133 69 120 82Z" fill="#302338" stroke-width="1.6"/>
- </svg>`;
 function title(){
- const m=bookmark(),ongoing=!!(resume||cafe||m||data.run||Object.keys(data.career.wins).length||data.profile);
- const dest=destination(m,!!cafe,resume);
- const start=resume?name(resume)+' · '+active.round+'턴 이어하기':
-  ({world:'원정 이어하기',opening:'프롤로그 이어하기',cafe:m?.part==='arrival'?'카페 문 열기':'카페 이어하기'})[dest];
- const dust=Array.from({length:16},(_,i)=>
-  `<i style="--x:${(i*37)%100}%;--y:${(i*47)%84}%;--delay:-${i*1.37}s;--drift:${i%2?-1:1}"></i>`).join('');
+ const m=bookmark(),reading=!cafe&&m?.part==='opening';
+ const hasRoute=!!(resume||data.run||Object.keys(data.career.wins).length);
+ const aside=reading?button('continue','이야기 이어 읽기'):!cafe?button('new','토끼 자매를 만난 날'):button('log','이야기 수첩');
  page('title',`
-  <div class="river-view" aria-hidden="true"></div>
-  <div class="night-cast" role="img" aria-label="달빛 창가에서 편지를 안은 꽃돼지 연이와 영냥이">
-   <div class="night-plate">
-    <img src="assets/illustrated/expedition/window.webp" alt="" fetchpriority="high" width="828" height="462">
-    <svg viewBox="0 0 828 462" aria-hidden="true">
-     <defs>
-      <radialGradient id="bloom"><stop stop-color="#ffe3a3" stop-opacity=".68"/><stop offset="1" stop-color="#fff1a6" stop-opacity="0"/></radialGradient>
-      <linearGradient id="blush" x2=".12" y2="1"><stop stop-color="#ffd4c9"/><stop offset="1" stop-color="#ffaaa1"/></linearGradient>
-     </defs>
-     <g class="pig-lids" fill="url(#blush)">
-      <ellipse cx="344" cy="245" rx="18" ry="16"/><ellipse cx="400" cy="232" rx="13" ry="15"/>
-      <path d="M333 251Q341 236 355 244M393 236Q397 224 408 232" fill="none" stroke="#662730" stroke-linecap="round" stroke-width="3.7"/>
-     </g>
-     <g class="cat-lids">
-      <path d="M438 269L479 259L482 279Q451 296 438 269M498 253L535 242Q535 270 506 273Z" fill="#f4d8d3"/>
-      <path d="M444 274Q466 286 477 273M505 265Q522 268 531 251" stroke="#60262f" stroke-linecap="round" stroke-width="3" fill="none"/>
-     </g>
-     <g class="lanterns" fill="url(#bloom)"><circle cx="124" cy="214" r="58"/><circle cx="767" cy="231" r="40"/><ellipse cx="576" cy="403" rx="105" ry="28"/></g>
-     <g class="curl" fill="none" stroke="#fff9ed" stroke-linecap="round" stroke-width="2.5"><path d="M674 330 C649 299 714 302 678 272"/><path d="M684 330 C718 308 656 284 703 256"/></g>
-     <path class="star-leaf" fill="#fff4b9" d="M556 376l3 11 10 3-10 3-3 11-3-11-10-3 10-3Z"/>
-    </svg>
-   </div>
-   <div class="lead pig"><i></i></div><div class="lead cat"><i></i></div>
-  </div>
-  <div class="drift" aria-hidden="true">${dust}</div>
-  <div class="inscription">${seal}<h1>연이의 아틀리에</h1><p>내일을 훔친 달</p></div>
-  <div class="title-actions">
-   ${ongoing?button(resume?'resume':'continue',start,'primary'):button('new','새로운 이야기','primary')}
-   ${!ongoing?'<button disabled aria-label="이어하기 · 저장된 이야기가 없습니다">이어하기</button>':''}
-   <div class="title-links">${ongoing&&dest==='world'&&!cafe?button('new','새로운 이야기'):''}${button('log',glyph('guide')+'원정 기록')}${button('settings',glyph('menu')+'환경 설정')}</div>
-   <div class="lab-shortcuts">${button('map','원정 지도')}<a href="/?dev=1">개발 카페</a></div>
-  </div>`);
- root.classList.toggle('still',pref.reduce);
- const art=root.querySelector('.night-plate img');
- art.decode().catch(()=>{if(art.isConnected)root.classList.add('lost-window')});
+  <div class="cafe-illustration"><img src="assets/illustrated/backgrounds/title-landscape-hd.webp" alt="꽃이 핀 테라스에서 손님을 맞는 연이와 동료들" fetchpriority="high"></div>
+  <section class="cafe-welcome">
+   <div class="cafe-monogram"><img src="assets/illustrated/icons/yeoni_moon_latte.webp" alt=""></div>
+   <span class="cafe-edition">토끼 자매의 카페</span>
+   <h1>연이의 아틀리에</h1>
+   <p>청토끼에게 속아 빚을 떠안은 루나와 언니.<br>오늘부터 연이와 함께 이 가게를 꾸려 가요.</p>
+   ${button('cafe',cafe?'카페 운영 이어하기':'카페 운영 시작하기','serve-first')}
+   ${resume?button('resume',name(resume)+' · '+active.round+'턴 이어하기','continue-raid'):''}
+   <div class="cafe-books">${aside}${button('map',hasRoute?'전투 지도':'전투 둘러보기')}${button('settings','환경 설정')}</div>
+   <footer>${!cafe?button('log','원정 기록','archive'):''}<a href="/?dev=1">개발 저장 메뉴</a></footer>
+  </section>`);
 }
 function info(){
  const id=locationId,f=fields[id],wins=data.career.wins[id];
@@ -264,7 +239,7 @@ function prep(){
  '<div class="roster" data-tab="'+tab+'"><article class="detail">'+img('illustrated/portraits/'+badgeId(u.form),'leader')+'<div><small>Lv. '+u.level+'　 EXP '+u.xp+'/100</small><h2>'+u.name+'</h2><b>'+u.finisher+'　·　'+(['neo','yun'].includes(jobOf(id))?'전투 기술':'마법')+'</b><p>HP '+u.hp+'　공격 '+u.atk+'　방어 '+u.def+'　이동 '+u.move+'</p><p>기량 '+u.skill+'　행운 '+u.luck+'　속도 '+u.speed+'</p><hr>'+
  '<div class="sortie-gear">'+crafts[id].map((n,i)=>'<span>'+img('sprites/icons/'+gearIcons(id)[i],'gearIcon')+n+' <b>+'+gear[i]+'</b></span>').join('')+'</div>'+'<small>장비 공격 +'+bonuses.atk+' · 방어 +'+bonuses.def+' · HP +'+bonuses.hp+'</small>'+
  '<p>인연　'+(links.join(' · ')||(invitations[id]?'원정에서 합류':'야영지에서 대화하기'))+'</p></div></article>'+
- '<div class="lineup"><div class="deploy-rules"><div><h2>'+glyph('flag')+field[1]+'</h2><small>'+(locationId.startsWith('road')?groundHint(locationId)+' · ':'')+'적 전멸 · '+enemies.length+'명 · '+field[2]+' × '+field[3]+'</small></div><div>'+difficulties.map((t,i)=>button('diff:'+i,t,s.difficulty===i?'on':'')).join('')+'</div></div>'+
+ '<div class="lineup"><div class="deploy-rules"><div><h2>'+glyph('flag')+field[1]+'</h2><strong class="request-pay">'+payLine(s)+'</strong><small>'+(locationId.startsWith('road')?groundHint(locationId)+' · ':'')+'적 전멸 · '+enemies.length+'명 · '+field[2]+' × '+field[3]+'</small></div><div>'+difficulties.map((t,i)=>button('diff:'+i,t,s.difficulty===i?'on':'')).join('')+'</div></div>'+
  '<div class="formation" aria-label="출전 순서">'+crew.team.map((k,i)=>{
   const member=s.units[k];
   return button('slot:'+i,'<span class="formation-picture">'+img('illustrated/portraits/'+badgeId(member.form),'formation-art')+'</span>'+
@@ -372,6 +347,10 @@ function act(op){
  const [k,a]=op.split(':'),i=Number(a);
  if(root.classList.contains('journey')&&!['plus','minus'].includes(k))root.querySelector('.window details')?.removeAttribute('open');
  switch(k){
+ case 'cafe':
+  if(cafe){leave(home);break}
+  if(!writeMark(localStorage,{part:'arrival',index:0,quick:true})){pop('카페를 열 수 없어요','저장 공간을 확인하고 다시 눌러 주세요.');break}
+  leave(home+'&story=arrival');break;
  case 'new':case 'continue':case 'read':{
   const dest=destination(bookmark(),!!cafe,resume);
   if(k==='continue'&&dest==='world'){map();break}
@@ -490,7 +469,7 @@ document.addEventListener('keydown',e=>{
  const cls=root.classList[0];
  if(e.key==='Escape'){if(cls==='preparation')map();else if(cls==='journey')title();return}
  if(cls==='title'){
-  const items=[...root.querySelectorAll('.title-actions :is(button:enabled,a)')];
+  const items=[...root.querySelectorAll('.cafe-welcome :is(button:enabled,a)')];
   const i=items.indexOf(document.activeElement);
   if(e.key==='Enter'||e.key===' '){
    if(i<0||e.repeat){e.preventDefault();if(!e.repeat)items[0]?.click()}
@@ -518,5 +497,5 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();ret.pick(zones[(zones.indexOf(district(locationId))+d+zones.length)%zones.length]);
  root.querySelector('.point .on')?.focus({preventScroll:true});cue('paper');
 });
-if(q.get('stage')==='world')map();else title();
+if(q.get('stage')==='world'){map();if(q.get('open')==='prep'&&locationId===q.get('at')&&fieldOrder.includes(locationId)&&!resume)act('prep')}else title();
 if(['log','camp','lookout','forge','members','route'].includes(q.get('open')))act(q.get('open'));

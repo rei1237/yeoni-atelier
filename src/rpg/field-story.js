@@ -11,17 +11,17 @@ const story=(opening,action,win,lost)=>({opening,action,win,lost});
 const pages=[
  // 꽃등 평원
  story([
-  luna('연이 언니! 저 꽃등 밑에 달력 조각이 있어!','surprised'),
-  yeoni('꿀악, 그거 내일 아침 빵이야! …아니, 내일이야!','surprised'),
-  rabbit('어머, 제가 보낸 아이들이 식성이 좀 좋죠?'),
+  luna('연이 언니, 저기! 분명 문을 열었는데 휴업이라고 붙여 놨어!','surprised'),
+  yeoni('꿀악! 루나한테 가게 빚을 떠넘기고 이젠 장사도 못 하게 해?','surprised'),
+  rabbit('어머~ 손님이 끊기면 가게를 싸게 넘겨주실까 해서요.'),
   cat('붉은 사선은 적이 노리는 자리다. 종이 울리기 전에 비켜라.','serious'),
-  yeoni('그림자를 전부 몰아내자. 창가 손님한테 답장 써야지.','letter')
- ],[luna('언니, 의자 다리까지 먹었어!'),yeoni('계산서에 의자 하나 추가할게.')],
- yeoni('꽃등이 켜졌어! 빵 그림에 붙은 이 쇳조각은… 오븐 경첩이잖아?'),
+  yeoni('골목을 막은 용역부터 몰아내자. 창가 손님한테 답장 써야지.','letter')
+ ],[luna('언니, 테이블까지 들고 가!'),yeoni('거기 세워! 그건 루나가 닦아 둔 거야.')],
+ yeoni('휴업 딱지를 다 뗐어! 이번엔 옆집 오븐도 봐 달래.'),
  cat('불이 남은 곳부터 다시 살펴라. 사선 밖에 길이 있다.')),
  story([
-  yun('이게 자네 오븐에서 빼낸 경첩일세. 문도 없는데 혼자 열리는군.'),
-  yeoni('잠깐, 딸깍 소리 날 때마다 가루가 쏟아져!','surprised'),
+  yun('빵집 오븐도 똑같이 휘었군. 내가 고치는 동안 저 뒷문을 부탁하네.'),
+  yeoni('어제 그 딸깍 소리야! 청토끼들이 밀가루 자루까지 끌어내고 있어.','surprised'),
   yun('틀림없는 밀가루야. 발자국이 끊기는 데까지 가 보세.')
  ],[cat('네 손에 묻은 건 뭔가?'),yeoni('반죽이야. 경첩에 빵까지 달려 있었어!')],
  yun('새 경첩을 달았네. 이제 반죽이 부풀어도 문을 붙들 필요 없겠어.'),
@@ -38,7 +38,7 @@ const pages=[
   luna('저 맷돌이 하루만 쉬어도 내일은 문을 못 열어.'),
   cat('나무 틈에 종이가 끼었다. 주문한 사람이 누구지?'),
   yeoni('루나 언니 글씨야. 제일 고운 가루로, 첫 손님 몫이래.','smile')
- ],[yeoni('맷돌을 이쪽으로 돌리면 돼?'),cat('우선 옆에 있는 시커먼 손부터 떼어 내라.')],
+ ],[yeoni('맷돌을 이쪽으로 돌리면 돼?'),cat('맷돌을 잡고 있는 청토끼부터 떼어 내라.')],
  luna('맷돌이 다시 돌아가! 저 소리 들으면서 낮잠 자는 게 참 좋았는데.'),
  cat('틈에 나무를 받쳐 두었다. 손부터 씻고 다시 오지.')),
  story([
@@ -138,13 +138,13 @@ const pages=[
  cat('도장을 찍던 손들이 물러났다. 나루로 가서 장부의 주인을 만나자.'),
  yeoni('손도장은 안 찍었어. 잉크가 묻은 건 이쪽 귀니까.')),
  story([
-  rabbit('오늘 마지막 배랍니다. 한 분에 빵 한 개씩 내셔요.'),
+  rabbit('어머~ 빚은 다 갚으셨다고요? 그럼 수문 통행료로 빵 한 개씩 내셔요.'),
   luna('배에 탄 분들이 다 굶었대. 먹을 걸 전부 내놓으라고?'),
   rabbit('어머, 저도 내일 아침엔 먹고살아야죠.'),
   yeoni('그러면 우리랑 내일을 찾아. 먼저 저 수문부터 열고!'),
   cat('열쇠는 물가에 있다. 청토끼가 길을 막고 있군.')
  ],[cat('밧줄이 팽팽하다. 배가 떠밀린다.'),luna('이쪽 끝은 내가 붙들게!')],
- rabbit('졌네요, 주인님. 이제부터 앞길은 제가 먼저 살펴드릴게요.'),
+ rabbit('주인님, 수문을 열겠습니다. 제 도장을 훔쳐 달아난 용역들도 같이 찾아요.'),
  rabbit('배는 조금 더 붙잡아 두죠. 다음엔 작은 글씨도 읽고 오세요.')),
  story([
   rabbit('주인님, 이 장부 좀 보셔요. 루나 씨한테 빌린 게 세 시간이라는데요.'),
@@ -243,7 +243,7 @@ const pages=[
  cat('밤새 문을 지킨 건 한 마리뿐이었다. 그 녀석에게 차 한 잔이 필요하다.'),
  luna('내 리본도 묶어 놨어. 조금만 더 버텨 줘.')),
  story([
-  guard('저 너머엔 흑월의 심장이 있다. 이 문은 내가 지킨다.','shadow'),
+  guard('청토끼들이 봉인을 갉아먹었다. 저 너머 흑월의 심장은 내가 막는다.','shadow'),
   luna('비석에서 내일 날짜가 지워졌어. 너도 여기 남으면 어떡해!'),
   guard('내가 한 걸음만 물러나도 저것들이 마을까지 간다.','shadow'),
   cat('그럼 한 걸음 비켜라. 네 옆에 설 자리가 필요하다.'),
@@ -324,7 +324,7 @@ const pages=[
  luna('이번엔 문턱에 쟁반을 끼워 놓을게. 나가는 쪽 잊지 마.')),
  story([
   luna('파수꾼한테 온 편지야. 내일 교대하러 올게, 맨날 같은 말이야.'),
-  cat('잉크가 바랬군. 몇 년이나 기다린 거지?'),
+  cat('청토끼들이 편지를 여기 숨겼군. 교대조가 몇 번이나 왔는데.'),
   yeoni('교대하러 왔어. 이제 우리가 성문을 맡을게.')
  ],[cat('성 안쪽에서 문을 잠갔다.'),luna('그래서 아무도 못 돌아온 거야?')],
  luna('집에 가시면서 우물 쪽을 가리키셨어. 달이 저 아래에도 떠 있어.'),
@@ -386,7 +386,7 @@ const pages=[
  yeoni('달이 잠깐 비켜났어. 저 안에 우리가 잃어버린 날짜들이 다 있어!'),
  cat('예약 표지는 아직 서 있다. 다음에는 창문을 활짝 열어 보자.')),
  story([
-  cat('흑월이다. 마지막 칸까지 지워지면 가게에 아침이 오지 않는다.'),
+  cat('용역들이 가게마다 빼앗은 시간이 저 흑월을 키웠다. 더 늦으면 아침이 오지 않는다.'),
   luna('연이 언니, 내일 주문이 하나 남았어. 창가에 따뜻한 차 한 잔.'),
   yeoni('컵은 데워 놨어?','smile'),
   luna('응! 언니가 제일 아끼는 연꽃 잔으로.','smile'),
@@ -409,8 +409,8 @@ function speaker(id,mode,career){
 export function openingLines(mode,career,letter=null,cafe=null){
  const opening=fieldStory(mode).opening.slice();
  if(mode==='garden'){
-  if(!letter||career?.wins?.garden)opening[4]=yeoni('그림자를 모두 몰아내자. 마을에 다시 불을 켜야지.');
-  else if(!letter.paid)opening[4]=yeoni('그림자를 모두 몰아내고 문틈에 있던 편지에 답장을 쓰자.','letter');
+  if(!letter||career?.wins?.garden)opening[4]=yeoni('상인회가 우릴 불렀어. 용역을 몰아내고 가게 앞길을 열자!');
+  else if(!letter.paid)opening[4]=yeoni('용역을 몰아내고 문틈에 있던 편지에 답장을 쓰자.','letter');
  }
  const activity=livingLine(mode,career||{},cafe);
  const at=({road20:2,hunt:1})[mode]||0;
@@ -443,7 +443,7 @@ export function encounterEnding(mode,result,career,next,letter=null){
  let line=result==='win'?entry.win:entry.lost;
  if(mode==='garden'){
   if(result!=='win'&&letter?.part==='journey'&&!career?.wins?.garden)line=cat('편지는 내 모자 안에 있다. 다음엔 붉은 사선 밖에 서라.');
-  if(result==='win'&&letter?.part==='journey')line=yeoni('꽃등이 켜지고 시계가 다시 가! 이제 답장을 쓰러 가자.','smile');
+  if(result==='win'&&letter?.part==='journey')line=yeoni('가게마다 꽃등이 켜졌어! 이제 답장을 쓰러 가자.','smile');
   else if(result==='win'&&career?.wins?.road02)line=yeoni('꽃등이 다시 켜졌어. 이제 마을 사람들이 길을 찾겠다.');
  }
  if(mode==='hunt'&&result==='win'&&career?.recruits?.includes('seohanbi'))line=hanbi('이미 한 차례 넘은 문이군요. 이번엔 함께 돌아가요.');

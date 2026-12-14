@@ -33,7 +33,7 @@ export function currentLetter(store){
 // 원정 직행과 다른 카페의 책갈피에는 손님과의 약속을 소급하지 않는다.
 export function windowLetter(store,meta){
  const m=readMark(store);
- return meta?.devData&&meta.createdAt&&m?.owner===meta.createdAt&&['journey','return','done'].includes(m.part)?m:null;
+ return !m?.direct&&meta?.devData&&meta.createdAt&&m?.owner===meta.createdAt&&['journey','return','done'].includes(m.part)?m:null;
 }
 export function seatedPayment(state){
  // 마감 정산도 paidAtCounter를 내보낸다. 영업 중 착석 손님의 실제 계산만 사용한다.
@@ -41,10 +41,10 @@ export function seatedPayment(state){
 }
 export function windowText(part,index,m){
  if(part==='night'&&!m?.paid)return ({
-  7:'빵 그림이 없어졌어. 내일은 어디다 적지?',
+  7:'휴업이라니? 오늘 막 문을 열었는데!',
   9:'내일 아침, 창가에서 차 한 잔 마셔도 될까요?',
   10:'이름도 없네. 문틈에 이 편지만 두고 갔나 봐.',
-  12:'아직 답도 못 썼는데… 내일이 없으면 저 사람은 언제 와?'
+  12:'답장도 못 했는데… 저 사람들이 손님까지 쫓아내면 어떡해?'
  })[index];
  if(part==='return'&&index===4&&!m?.paid)return '내일 아침 창가를 비워 둘게요. 문을 열고 들어오시면 제가 먼저 인사할게요.';
 }

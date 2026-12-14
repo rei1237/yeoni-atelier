@@ -13,7 +13,7 @@ body.expedition-visit[data-mode][data-cafe-focus=true] #app #topbar{
  display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 8px 2px;width:100%;min-height:48px;border:0
 }
 #app #topbar .cafe-status-main:has(.keeper) .cafe-seal{display:block;flex:0 0 44px;width:44px;height:44px;overflow:hidden;border-radius:50%;border:1px solid var(--thread);background:#ffe7bc}
-.keeper{display:block;background:url(../../assets/illustrated/expedition/yeoni_letter.webp) 66.6666667% 50%/400% 100% no-repeat;width:100%;aspect-ratio:5/6;margin-top:-3px}
+.keeper{display:block;background:url(../../assets/illustrated/badges/yeoni.webp) center/cover no-repeat;width:100%;height:100%}
 #app #topbar .cafe-status-main:has(.keeper) .cafe-clock{flex:1;min-width:0;gap:3px;padding:0}
 #app #topbar .cafe-status-main:has(.keeper) .cafe-clock b{font:700 clamp(16px,4vw,20px)/1.2 var(--display);color:#fff4d9;white-space:nowrap}
 #app #topbar .cafe-status-main:has(.keeper) .cafe-clock small{color:#f6dbb5;font:500 12px/1.2 var(--body);white-space:nowrap}

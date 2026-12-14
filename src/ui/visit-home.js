@@ -7,6 +7,19 @@ import {btn,esc} from './dom.js';
 import {expeditionLink,expeditionVisit} from './expedition-link.js';
 const story=expeditionVisit(globalThis.location?.search)?await import('../rpg/homecoming.js'):null;
 
+const board=story?await import('../rpg/requests.js'):null;
+export function requestCard(state){
+ const q=board?.cafeBoard(state,globalThis.localStorage);
+ if(!q)return '<p>카페 입구에서 지난 의뢰와 전투 지도를 살펴볼 수 있어요.</p>';
+ const url='lab.html?dev=1&amp;stage='+(q.resume?q.id:'world&amp;at='+q.id+'&amp;open=prep');
+ const reward=q.paid?'수령 완료':q.attached?'첫 승리 +'+board.money(q.gold):'기존 전투 이어하기';
+ return '<article class="commission"><header><b>'+q.client+'</b><span>'+reward+'</span></header><h3>'+q.title+'</h3><p>'+q.reason+'</p><a href="'+url+'">'+(q.resume?'전투 이어하기':'의뢰 준비하기')+' 〉</a></article>';
+}
+export function requestBook(state){
+ return '<div class="request-book">'+requestCard(state)+'<p>의뢰는 쉬어도 영업에 지장이 없어요. 의뢰마다 처음 이기고 카페에 돌아오면 금고에 사례금이 들어와요.</p>'+
+ '<p>날쌘 적은 조준, 방패병과 짐꾼은 강타에 약해요. 일반 공격에는 필살 기회가 있어요.</p>'+
+ expeditionLink()+btn({action:'activities.defense',label:'별도 훈련 · 거점 방어전'})+'</div>';
+}
 function pin(v,spot,action,args,label,door=false){
  const {x,y}=cellToPx(v,spot.x,spot.y);
  const width=door?84:44,left=Math.round(x-width/2);
@@ -45,11 +58,12 @@ function walk(s,id,label,desc){
 }
 export function doorstep(s,neo){
  const {trail,destination,memory}=story?.doorStory(s)||{};
- const intro=neo?'발자국이 둘이다. 사냥터로 갈지, 일지에 그려 둔 길로 갈지 골라라.':'다녀오면 우리 창가에 앉자. 거기서 달이 제일 잘 보여.';
+ const intro=neo?'사냥은 내게 맡겨라. 네가 자매들과 가게를 보는 동안 월정석을 모아 오겠다.':'상인들이 문틈에 의뢰를 두고 갔어. 오늘은 가게만 봐도 돼!';
  return `<div class="visit-book">
   <p>${assetIcon('portraits/'+(neo?'neo_cat':'yeoni'))}<span><b>${neo?'영냥이':'연이'}</b>${intro}</span></p>
   ${memory?'<p>'+memory+'</p>':''}
   ${trail?'<a class="expedition-link" href="lab.html?dev=1&amp;stage=world&amp;at='+destination+'">'+trail+' 〉</a>':''}
+  ${btn({action:'sheet.open',args:{sheet:'requests'},label:'주민 방어 의뢰와 사례금'})}
   ${expeditionLink()}
   <nav aria-label="원정 수첩">
    ${route('원정 일지','title','log')}${route('야영지 인연','world','camp')}

@@ -22,8 +22,8 @@ test('꾸미기의 확대·이동·부지 확장 후에도 가구 중심과 터�
   }
  }
 });
-test('카페 대화와 알림은 방문 중인 연이 모습에 맞춘다',()=>{
- assert.equal(cafeBadge('yeoni','home',{}),'yeoni_pig');
+test('일반과 방문 카페의 계산대 대화·알림은 모두 인간형 연이다',()=>{
+ assert.equal(cafeBadge('yeoni','home',{}),'yeoni');
  assert.equal(cafeBadge('yeoni',null,{}),'yeoni');
  assert.equal(cafeBadge('yeoni','home',{outfits:{equipped:{yeoni:{outfit:'dress'}}}}),'yeoni');
  assert.equal(cafeBadge('neo_cat','home',{}),'neo_cat');

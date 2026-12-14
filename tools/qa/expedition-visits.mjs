@@ -34,6 +34,7 @@ async function check(id,ready){
   await p.goto(origin+'/?dev=1&visit='+id);
   await p.locator('#boot-screen').waitFor({state:'hidden'});
   await p.locator(ready?expected[id]:'.locked-room').first().waitFor();
+  if(id==='home'&&ready)await p.locator('[data-sheet=requests]:visible').first().tap();
   const back=p.locator('.expedition-link:visible[href*="stage=world"]');
   assert.equal(await back.count(),1);
   if(ready)assert.equal(await p.locator('.locked-room').count(),0);

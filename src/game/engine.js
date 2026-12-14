@@ -148,6 +148,16 @@ function execute(state, cmd) {
     case 'farm.expand': return farm.expansion(state);
     case 'farm.greenhouse': return farm.expansion(state, true);
     case 'debt.repay': return eco.repay(state, cmd.amount, cmd.requestId);
+    case 'defense.request':{
+      if(!state.meta.devData||state.mode!=='prep'||!verifyRequest)return {ok:false,reason:'카페 영업 준비 중에 정산해 주세요.'};
+      const reward=verifyRequest(state,cmd.proof);
+      if(!reward)return {ok:false,reason:'의뢰 승리 기록을 확인해 주세요.'};
+      const {key,gold}=reward;
+      if(state.ledger.rewards[key])return {ok:true,duplicate:true};
+      state.ledger.rewards[key]={gold,day:state.day};
+      state.gold+=gold;
+      return {ok:true,gold};
+    }
     case 'quest.claim': return eco.claimQuest(state, cmd.questId);
     case 'recruit.complete': return eco.completeRecruit(state, cmd.id);
     case 'cast.story': return eco.castStory(state, cmd.id);
@@ -220,7 +230,8 @@ function normalize(r) {
 }
 
 // 독립 개발 전장은 진입 시에만 규칙을 등록한다. 경영 저장에는 등록할 수 없다.
-let labStep;
+let labStep,verifyRequest;
+export function registerDefenseRequests(verify){verifyRequest=verify}
 export function registerLab(step) { labStep = step; }
 export function dispatch(state, cmd) {
   if ((state?.rulesVersion === 4 && state?.mapId?.startsWith('EXP/') || state?.mapId === 'LAB-01' || state?.mapId === 'GARDEN' || state?.mapId === 'ECLIPSE' || state?.mapId === 'HUNT') && state.profileId === 'dev-lab' && labStep) return labStep(state, cmd);

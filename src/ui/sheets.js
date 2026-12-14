@@ -1,5 +1,5 @@
 import {VISITS,expeditionLink} from './expedition-link.js';
-import {doorstep} from './visit-home.js';
+import {doorstep,requestBook} from './visit-home.js';
 import {defenseSheet} from './cafe-defense.js';
 import {terraceSheet} from './terrace.js';
 import {NOTEBOOK} from './notebook.js';
@@ -88,6 +88,7 @@ export function sheetHtml(state, ui) {
   const s = ui.sheet;
   if (!state || !s) return '';
   switch (s.kind) {
+    case 'requests': return ui.expeditionVisit&&state.mode==='prep'?head('주민 방어 의뢰')+requestBook(state):'';
     case 'visit-neo':
     case 'visit-door': return ui.expeditionVisit&&state.mode==='prep'?head(s.kind==='visit-neo'?'영냥이의 여행 가방':'카페 문을 열면')+doorstep(state,s.kind==='visit-neo'):'';
     case 'visit-locked': return ui.expeditionVisit?head(VISITS[s.id])+lockedRoom(s.reason):'';

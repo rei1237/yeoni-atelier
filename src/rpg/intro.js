@@ -8,7 +8,8 @@ import {fieldStory,openingLines} from './field-story.js';
 import {fieldBook} from './letter.js';
 
 function scenery(number){
- if([1,11,12].includes(number))return 'guides/world-v2';
+ if(number===1)return 'expedition/salon';
+ if([11,12].includes(number))return 'guides/world-v2';
  if([2,3,49].includes(number))return 'backgrounds/crafting';
  if([4,8].includes(number))return 'expedition/duel';
  if([5,6,7,35,36].includes(number))return 'guides/tutorial-farm';
@@ -41,7 +42,7 @@ export function encounterIntro(mode,onRead,career){
  if(mode==='garden'){
   const scene=document.createElement('div');
   scene.className='cafe-props';
-  for(const [key,cls] of [['enemies/shade_blob','ink'],['enemies/shade_bat','bat']]){
+  for(const [key,cls] of [['enemies/blue_rabbit','ink'],['enemies/blue_rabbit','bat']]){
    const src=imageFor(key)?.src;if(!src)continue;
    const el=document.createElement('i');el.className=cls;if(cls==='ink')el.innerHTML=bread;el.style.backgroundImage='url("'+src+'")';scene.append(el);
   }

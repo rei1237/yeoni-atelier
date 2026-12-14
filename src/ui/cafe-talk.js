@@ -187,7 +187,7 @@ export function placeBubbles(list,{width=Infinity,height=Infinity,occupied=[]}={
 
 // 매 프레임: 말풍선 DOM을 맞추고 위치만 옮긴다(HTML UI 200ms 갱신과 분리해 흔들리지 않게).
 export function cafeBadge(who,visit,state){
-  return who==='yeoni'&&visit&&!state?.outfits?.equipped?.yeoni?.outfit?'yeoni_pig':who;
+  return who;
 }
 
 export function syncTalk(layer,state,view,talk,now,bounds={}){

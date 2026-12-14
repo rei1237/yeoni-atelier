@@ -1,3 +1,4 @@
+import {eligible} from './requests.js';
 import {dispatch,registerLab} from '../game/engine.js';
 import {SAVE_KEYS} from '../core/save.js';
 import {expedition,record,replay,step} from './battle.js';
@@ -46,11 +47,15 @@ export function update(cmd){
  if(career!==data.career)write({...data,career});
 }
 export function save(s){
- write({...data,run:record(s),career:s.result==='win'?advance(data.career,{type:'win',state:s}):data.career,
+ const run=record(s),victory=s.result==='win'&&s.prep.requestOwner;
+ const requests=victory?{...data.requests,[s.field]:run}:data.requests;
+ write({...data,...(requests?{requests}:{}),run,career:s.result==='win'?advance(data.career,{type:'win',state:s}):data.career,
   profile:s.result==='win'?s.profile:data.profile});
 }
 export function make(id,prep={}){
- return expedition(id,{...loadout(data.career,today()),...prep,raid:1},613,data.profile);
+ let cafe;try{cafe=read(SAVE_KEYS.dev)}catch{}
+ const owner=eligible(cafe,id,data.career.wins)?{requestOwner:cafe.meta.createdAt}:{};
+ return expedition(id,{...loadout(data.career,today()),...prep,raid:1,...owner},613,data.profile);
 }
 export function current(id){
  if(data.run?.mapId==='EXP/'+id)return replay(data.run);
