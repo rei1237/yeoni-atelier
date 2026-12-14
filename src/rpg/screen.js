@@ -470,7 +470,10 @@ document.addEventListener('keydown',e=>{
   ui.cursor||=ui.preview?.p||pos(s.units[ui.id||group[0]]);tap(ui.cursor);
  }
 });
-new ResizeObserver(()=>draw(canvas,view,ui,ui.beacon?{point:center(ui.beacon)}:{})).observe(canvas);
+// 명령창이 접힐 때 재생 중인 첫 프레임을 정지 자세로 덮지 않는다.
+new ResizeObserver(()=>{
+ if(!busy)draw(canvas,view,ui,ui.beacon?{point:center(ui.beacon)}:{});
+}).observe(canvas);
 // 경로가 표시될 때만 그린다. 정지 상태에서는 프레임을 예약하지 않는다.
 let flowTimer=0;
 function scheduleFlow(){

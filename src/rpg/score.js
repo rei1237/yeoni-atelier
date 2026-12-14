@@ -227,7 +227,7 @@ export function reserveScore(on){
 export function cue(kind){
  if(!ctx||!scoreVolume('sfx')||document.hidden||!Object.hasOwn(effects,kind))return;
  const t=ctx.currentTime;
- const gap=({step:.063,tap:.062,rhythm:.033,hit:.07,paper:.096,door:.82})[kind]||.129;
+ const gap=({paw:.08,hoof:.08,step:.063,tap:.062,rhythm:.033,hit:.07,paper:.096,door:.82})[kind]||.129;
  if(t-(last.get(kind)??-1)<gap||effectsPlaying.size+effects[kind].length>24)return;
  last.set(kind,t);
  if(buffers.has(kind)){

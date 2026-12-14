@@ -1,4 +1,5 @@
 import {costumedBoss} from './crew.js';
+import {drawWalker,drawFooting,restFrame} from './walk-paint.js';
 import {motionRow} from './motion.js';
 import {coord,xy,pos,tile,cost,units} from './board.js';
 import {imageFor} from '../render/assets.js';
@@ -35,7 +36,7 @@ export function draw(canvas,s,ui,fx={}){
  if(left>0)gardenEdges(c,s);
  c.drawImage(terrain(s),0,0);
  c.lineWidth=3;c.strokeStyle='#f7da9b';c.strokeRect(0,0,s.width*100,s.height*100);
- if(!fx.flow)mini(s,r);
+ if(!fx.flow)mini(s,r,fx);
  function label(text,x,y,color='#fff3d1',size=23,bg='#14223bf2'){
   c.font='700 '+size+'px AtelierSans,sans-serif';c.textAlign='center';c.textBaseline='middle';
   const width=c.measureText(text).width+14;
@@ -132,21 +133,31 @@ export function draw(canvas,s,ui,fx={}){
   c.beginPath();c.moveTo(0,0);c.lineTo(0,33);c.lineTo(14,33);c.moveTo(0,18);c.lineTo(10,18);c.stroke();
   c.restore();label('열쇠',x,y+34,'#ffe4a3',21);
  }
+ // 아군을 통과할 때 이동 중인 동료와 발끝을 가리지 않는다.
+ if(fx.move)actors.sort((a,b)=>Number(a.id===fx.move)-Number(b.id===fx.move));
  for(const u of actors){
   const moving=fx.move===u.id, [x,y]=moving?fx.point:center(pos(u));
   if(x*size/100+left < -size||y*size/100+top < -size||x*size/100+left>r.width+size||y*size/100+top>r.height+size)continue;
   if(ui.preview&&u.id===ui.id&&ui.preview.p!==pos(u))continue;
+  const overlap=fx.move&&!moving?Math.max(0,1-Math.hypot(x-fx.point[0],y-fx.point[1])/94):0;
   const img=imageFor((u.enemy&&!costumedBoss(u)?'enemies/':'actors/')+u.form);
   c.save();c.translate(x,y);
 
-  c.lineWidth=4;c.strokeStyle=u.enemy?'#ff8284':'#92fcfb';c.beginPath();c.ellipse(0,27,43,14,0,0,7);c.stroke();c.fillStyle='#09172caf';c.beginPath();c.ellipse(0,28,39,12,0,0,7);c.fill();
+  c.globalAlpha=1-overlap*.78;
+  if(moving)drawFooting(c,fx.stride,u.enemy);
+  if(!moving||fx.stride.moving<1){
+   c.save();
+   if(moving)c.globalAlpha*=1-fx.stride.moving;
+   c.lineWidth=4;c.strokeStyle=u.enemy?'#ff8284':'#92fcfb';
+   c.beginPath();c.ellipse(0,27,43,14,0,0,7);c.stroke();
+   c.fillStyle='#09172caf';c.beginPath();c.ellipse(0,28,39,12,0,0,7);c.fill();c.restore();
+  }
   if(u.id==='eclipse'){
    c.shadowColor='#bd6aff';c.shadowBlur=22;c.strokeStyle='#f1c0ff';c.lineWidth=2;
    c.beginPath();c.arc(0,-8,51,0,7);c.stroke();c.scale(1.19,1.19);
   }
-  c.globalAlpha=1;
   if(ui.id===u.id||ui.targets?.includes(pos(u))){c.shadowColor=u.enemy?'#ef647d':'#b5fff1';c.shadowBlur=8}
-  if(u.acted&&!moving)c.globalAlpha=.68;
+  if(u.acted&&!moving)c.globalAlpha*=.68;
 
   const sequence=!u.enemy&&imageFor('expedition/'+u.id);
   const victory=fx.victory&&!u.enemy,evading=fx.evade===u.id;
@@ -176,23 +187,29 @@ export function draw(canvas,s,ui,fx={}){
     else label(u.name,0,0);
    }
   }else if(img){
-   const dir=moving?fx.dir:u.facing;
-   if(moving||u.enemy){
-    const strip=motionRow(u,(moving?12:16)+dir);
-    c.drawImage(strip,moving?fx.frame*128:0,0,128,128,-65,-75,130,130);
+   const dir=moving?fx.stride.dir:u.facing;
+   if(moving){
+    drawWalker(c,img,u,fx.stride);
+   }else if(u.enemy){
+    const strip=motionRow(u,16+dir);
+    c.drawImage(strip,0,0,128,128,-65,-75,130,130);
    }else{
     const frame=img.width/4;
-    c.drawImage(img,0,dir*frame,frame,frame,-52,-60,104,104);
+    c.drawImage(img,restFrame(u.form)*frame,dir*frame,frame,frame,-52,-66,104,104);
    }
   }else{c.restore();label(u.name,x,y);continue}
   c.restore();
   if(fx.down&&fx.hurt===u.id)continue;
+  if(moving&&fx.stride.moving===1)continue;
+  c.save();
+  c.globalAlpha=moving?1-fx.stride.moving:Math.max(0,1-overlap*2);
   c.fillStyle='#0d1931';c.fillRect(x-38,y+33,76,12);
   c.fillStyle=u.enemy?'#ff8f89':'#85efc7';c.fillRect(x-35,y+36,70*u.hp/u.maxHp,6);
   if(s.objective.holder===u.id)label('열쇠',x-23,y-28,'#ffd785',20);
   if(u.role==='boss'||u.id==='eclipse'||u.enemy&&ui.targets?.includes(pos(u)))label(u.hp,x+25,y+20,'#ffebe5',22,'#892941');
   if(u.acted)label('✓',x+31,y+18,'#bcfbea');
   if(u.bound||u.shield||u.guard||u.aura)label(u.bound?'묶임':u.shield?'막 '+u.shield:u.guard?'방어':'가호',x,y-35,'#fff',19);
+  c.restore();
  }
  // 초상이 겹치는 세로 대열에서는 빈 모서리로 내리고 축소 시 선택 인물만 남긴다.
  if(!fx.move&&!fx.cast&&!fx.hurt&&!fx.victory&&!fx.pulse)for(const u of actors){
@@ -298,7 +315,7 @@ export function draw(canvas,s,ui,fx={}){
 }
 export {center};
 
-function mini(s,r){
+function mini(s,r,fx){
  const m=document.getElementById('mini'),z=10;
  if(!m)return;
  if(m.width!==s.width*z||m.height!==s.height*z){m.width=s.width*z;m.height=s.height*z}
@@ -306,7 +323,8 @@ function mini(s,r){
  for(const p of Object.keys(s.board)){const {x,y}=xy(p);c.fillStyle=tile(s,p)==='#'?'#846e54':tile(s,p)==='~'?'#276c99':'#385f5e';c.fillRect(x*z,y*z,z-1,z-1)}
  c.fillStyle='#12233777';c.fillRect(0,0,m.width,m.height);
  for(const u of units(s)){
-  c.fillStyle=u.enemy?'#ff6362':'#73faff';c.fillRect(u.x*z,u.y*z,z,z);
+  c.fillStyle=u.enemy?'#ff6362':'#73faff';if(fx.move===u.id)c.fillRect((fx.point[0]/100-.5)*z,(fx.point[1]/100-.5)*z,z,z);
+  else c.fillRect(u.x*z,u.y*z,z,z);
  }
  c.lineWidth=3;c.strokeStyle='#fff5c6';
  c.strokeRect(-cam.left*z/cam.size,-cam.top*z/cam.size,r.width*z/cam.size,r.height*z/cam.size);

@@ -2,9 +2,9 @@ import {stageClash,growthCard} from './duel.js';
 import {passive} from './growth.js';
 import {ultimate} from './actions.js';
 import {pos,xy} from './board.js';
+import {stridePlan,facing as direction} from './stride.js';
 import {center} from './paint.js';
 import {battleCue,cue} from './score.js';
-const direction=([x,y],[a,b])=>Math.abs(a-x)>Math.abs(b-y)?a<x?1:2:b<y?3:0;
 const timing={neo:305,yeoni:428,luna:384,yun:472,bat:300};
 export async function animate(view,events,{paint,hint,flash,face,report,pref,skip,enemyTurn}){
  const play=(ms,frame=()=>({}))=>new Promise(resolve=>{
@@ -29,13 +29,22 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    flash.innerHTML=face(u||{id:"neo",form:"neo_cat"})+'<b>달빛 되감기</b><span>자, 한 수 전으로. · 남은 횟수 '+e.left+'</span>';
    await play(850);flash.innerHTML='';
   }else if(e.kind==='move'){
-   for(const p of e.path){
-    if(skip())break;
-    battleCue(e);
-    const a=center(pos(u)),b=center(p);
-    await play(125,t=>({move:u.id,dir:direction(a,b),frame:Math.min(3,Math.floor(t*4)),point:a.map((x,i)=>x+(b[i]-x)*t)}));
-    u.facing=direction(a,b);Object.assign(u,xy(p));
-   }
+   if(!e.path.length)continue;
+   const route=[pos(u),...e.path],plan=stridePlan(u.form,route.map(center));
+   // 분리된 재생 화면에서 이미 소모한 예고선이 도착지에서 거꾸로 이어지지 않게 한다.
+   if(u.enemy)view.intents=view.intents.filter(i=>i.id!==u.id);
+   const sound={gel:'inkStep',hand:'brushStep',pig:'hoof',rabbit:'paw',cat:'paw'};
+   let contacts=0;
+   await play(plan.ms,t=>{
+    const stride=plan.at(t);
+    if(stride.contacts>contacts){
+     if(sound[stride.kind])cue(sound[stride.kind]);else battleCue(e);
+     contacts=stride.contacts;
+    }
+    return {move:u.id,stride,point:stride.point};
+   });
+   u.facing=plan.at(1).dir;
+   Object.assign(u,xy(e.path.at(-1)));
   }else if(e.kind==='action'){
    special=!!e.rank;moveName=e.action;
    if(e.rank){
