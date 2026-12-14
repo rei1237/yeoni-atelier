@@ -1,6 +1,7 @@
 import {imageFor} from '../render/assets.js';
 import {playNovel} from '../ui/novel.js';
 
+import {SAVE_KEYS} from '../core/save.js';
 import {currentLetter,bread} from './bookmark.js';
 import {episode} from './episodes.js';
 import {fieldStory,openingLines} from './field-story.js';
@@ -19,7 +20,9 @@ function scenery(number){
 export function encounterIntro(mode,onRead,career){
  if(!fieldStory(mode))return;
  const {title,number}=episode(mode),scene=scenery(number);
- const beats=openingLines(mode,career,currentLetter(localStorage));
+ let cafe;
+ if(mode==='road06')try{cafe=JSON.parse(localStorage.getItem(SAVE_KEYS.dev))}catch{}
+ const beats=openingLines(mode,career,currentLetter(localStorage),cafe);
  const lab=document.getElementById('lab');lab.inert=true;
  const done=()=>{lab.inert=false;document.getElementById('board').focus({preventScroll:true});onRead?.()};
  playNovel(beats,{duo:true,book:fieldBook(title),onEnd:done,onCancel:done});

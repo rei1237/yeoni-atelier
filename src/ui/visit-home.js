@@ -4,8 +4,8 @@ import {SPOTS} from '../data/layout.js';
 import {bondName,bondOpen,placeLock} from '../game/unlocks.js';
 import {assetIcon} from './asset-html.js';
 import {btn,esc} from './dom.js';
-import {windowLetter,expeditionKey} from '../rpg/bookmark.js';
-import {expeditionLink} from './expedition-link.js';
+import {expeditionLink,expeditionVisit} from './expedition-link.js';
+const story=expeditionVisit(globalThis.location?.search)?await import('../rpg/homecoming.js'):null;
 
 function pin(v,spot,action,args,label,door=false){
  const {x,y}=cellToPx(v,spot.x,spot.y);
@@ -44,14 +44,11 @@ function walk(s,id,label,desc){
   label:`<b>${label}</b><small>${esc(lock||desc)}</small>`});
 }
 export function doorstep(s,neo){
- const letter=windowLetter(globalThis.localStorage,s.meta);
- let wins={};
- try{wins=JSON.parse(localStorage.getItem(expeditionKey))?.career?.wins||{}}catch{}
- const destination=letter?.part==='journey'&&!wins.garden?'garden':wins.garden&&!wins.road02?'road02':null;
- const trail=destination==='garden'?'창가의 편지 · 꽃등 마을':destination==='road02'?'윤달과 휘어진 경첩':'';
+ const {trail,destination,memory}=story?.doorStory(s)||{};
  const intro=neo?'발자국이 둘이다. 사냥터로 갈지, 일지에 그려 둔 길로 갈지 골라라.':'다녀오면 우리 창가에 앉자. 거기서 달이 제일 잘 보여.';
  return `<div class="visit-book">
   <p>${assetIcon('portraits/'+(neo?'neo_cat':'yeoni'))}<span><b>${neo?'영냥이':'연이'}</b>${intro}</span></p>
+  ${memory?'<p>'+memory+'</p>':''}
   ${trail?'<a class="expedition-link" href="lab.html?dev=1&amp;stage=world&amp;at='+destination+'">'+trail+' 〉</a>':''}
   ${expeditionLink()}
   <nav aria-label="원정 수첩">
@@ -60,7 +57,7 @@ export function doorstep(s,neo){
   </nav>
   <h3>재성의 섬</h3>
   ${neo?btn({action:'world.companion',args:{id:'neo'},label:'네오와 대화 · 인연'}):''}
-  ${walk(s,'hunt','영냥이와 사냥','처치 기록으로 원정 공격을 키워요')}
+  ${walk(s,'hunt','영냥이와 사냥','실시간 사냥 · 하루 한 번, 행동력 1')}
   ${walk(s,'farm','강가의 농장','수확한 작물로 원정 도시락을 열어요')}
   ${walk(s,'gear','윤달의 무기 공방','사냥꾼 장비와 기술을 살펴봐요')}
   ${btn({action:'sheet.open',args:{sheet:'fortune'},disabled:!s.ledger.story['ev:fortune'],title:s.ledger.story['ev:fortune']?'연이의 운세 수첩':'두 번째 영업을 마친 뒤 수첩 이야기를 확인하세요',label:s.ledger.story['ev:fortune']?'연이의 운세 수첩':'운세 수첩 · 두 번째 영업 후'})}

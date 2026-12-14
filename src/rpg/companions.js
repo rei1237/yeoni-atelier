@@ -5,7 +5,7 @@ import {pairs} from './bonds.js';
 import {passive} from './growth.js';
 import {names,ultimate} from './actions.js';
 import {glyph} from './glyph.js';
-import {cue} from './score.js';
+import {cue} from '../audio/score.js';
 
 const jobs={neo:'근접 · 예고 차단',yeoni:'마법 · 이동 봉쇄',luna:'회복 · 위치 조정',yun:'근접 · 방어 약화'};
 const skills={

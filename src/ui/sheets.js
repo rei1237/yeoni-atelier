@@ -597,7 +597,7 @@ export function overlayHtml(state, ui) {
   if(ui.exited)return `<div class="dialog exit-farewell"><h2>오늘도 함께해서 고마워요</h2><div class="exit-pig">${assetIcon('portraits/yeoni_pig')}</div><p class="exit-bubble">연이: 오늘 영업도 별 다섯 개! 푹 쉬고 내일 또 와, 꿀악!</p><p class="exit-note">${ui.exitSaved?'<b class="exit-saved">✓ 저장 완료</b>':''}게임과 음악을 멈췄어요. 이제 창을 닫아도 괜찮아요.</p>${btn({action:'game.wake',cls:'primary',label:'메인 화면으로'})}<a class="exit-fortune" href="${FORTUNE_SITE}" target="_blank" rel="noopener noreferrer">가기 전에 꿀꿀 운세에서 오늘 운세 보기 ↗</a></div>`;
   if (ui.confirm) return confirmDialog(ui.confirm);
   if (!state) return titleDialog(ui);
-  if (state.mode === 'hunt' && state.hunt && state.hunt.status !== 'running') return huntResult(state);
+  if (state.mode === 'hunt' && state.hunt && state.hunt.status !== 'running') return huntResult(state,ui.expeditionVisit);
   if (state.mode === 'settlement' && state.lastSettlement) return settlementScreen(state,ui);
   if (state.paused && ui.sheet?.kind!=='tutorial' && (state.mode === 'shift' || state.mode === 'hunt')) return pausedDialog(state);
   if (state.mode === 'hunt' && state.hunt?.status === 'running' && state.hunt.picks?.length) return levelUpDialog(state);
@@ -703,14 +703,14 @@ function stageClearDialog(state) {
     <div class="stack">${c.next ? btn({ action: 'hunt.next', cls: 'primary', label: `다음 단계로 · ${c.stage + 1}단계` }) : c.tired ? '' : c.stage===30 ? '<p class="ok">본편을 마쳤어요. 다음은 끝없이 이어지는 챌린지입니다.</p>' : ''}${btn({ action: 'hunt.retreat', cls: c.next ? '' : 'primary', label: c.tired ? '귀환' : '귀환해서 정산하기' })}</div></div>`;
 }
 
-function huntResult(state) {
+function huntResult(state,visit) {
   const h = state.hunt;
   const bonus=survivalReward(h), name=hunterName(h.hunterId);
   const head2 = h.status === 'down' ? `${name}, 지쳐서 돌아왔어` : h.status === 'retreat' ? (h.cleared ? `${h.cleared}개 단계를 클리어하고 돌아왔어요` : '일찍 돌아왔어요') : '사냥 완료';
   const bag = Object.entries(h.bag).filter(([id, n]) => id === 'moonstone' || n > 0).map(([id, n]) => `<span>${id === 'moonstone' ? '🌙 월정석' : esc(INGREDIENTS[id]?.name || id)}</span><b>${n}</b>`).join('');
   return `<div class="dialog night hunt-result" role="dialog" aria-modal="true">${NIGHT_ORN}<h2>${head2}</h2>${h.hunterId==='neo'?`<div class="hunt-return-art">${assetIcon('ui/neo_cat_tired')}</div>`:''}
     <div class="kv">${bag}<span>생존 추가 월정석</span><b>+${bonus.moonstone}</b><span>생존 재료</span><b>${Object.entries(bonus.items).map(([id,n])=>`${INGREDIENTS[id]?.name} ${n}`).join(' · ')||'1분부터 지급'}</b><span>클리어한 단계</span><b>${h.cleared ? `${h.cleared}개 · ${state.hunter.maxStage}단계까지 열림` : '보스를 쓰러뜨리면 클리어'}</b><span>처치</span><b>${h.kills}</b><span>이번 사냥 레벨</span><b>${h.level ?? 1}</b><span>탐사 성장 경험치</span><b>+${h.careerXP || 0}</b><span>보스 처치</span><b>${h.bossKills || 0}</b><span>사냥 시간</span><b>${fmtTime(h.elapsedMs)}</b></div>
-    <p class="small muted">지쳐도 사냥꾼과 모은 보상은 사라지지 않아요. 귀환 보상은 한 번만 받고, 다음 출발 때 체력을 회복해요. 마을 「청토끼 금융 센터」에서 골드로 바꿀 수 있어요.</p>
+    <p class="small muted">${visit&&h.hunterId==='neo'?'영냥이　오늘 사냥은 여기까지다. 비석 앞 전투는 원정 지도에서 준비해라.<br>':''}지쳐도 사냥꾼과 모은 보상은 사라지지 않아요. 귀환 보상은 한 번만 받고, 다음 출발 때 체력을 회복해요. 마을 「청토끼 금융 센터」에서 골드로 바꿀 수 있어요.</p>
     <div class="stack">${btn({ action: 'hunt.finish', cls: 'primary', label: '월정석 받고 가게로' })}</div></div>`;
 }
 

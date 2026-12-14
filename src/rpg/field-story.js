@@ -1,4 +1,5 @@
 import {SPEAKERS} from '../story/prologue.js';
+import {livingLine} from './homecoming.js';
 import {episode} from './episodes.js';
 
 // 게임 외전 대본. 첫 대화, 전투 중 주고받는 말, 승리 뒤 짧은 후일담, 실패하고 돌아온 일행의 반응.
@@ -86,7 +87,7 @@ const pages=[
  solv('내가 너무 빨랐네. 이번엔 맨 뒤에서 출발할게.')),
  story([
   luna('정류장에 막차 표가 한 장 있어. 주인도 없는데 아직 따뜻해.'),
-  yeoni('이 찻잔 자국, 첫 손님 편지랑 크기가 똑같아.','letter'),
+  yeoni('이 찻잔 자국, 목적지가 우리 가게라는 뜻일까?','letter'),
   cat('표를 들고 있어라. 빈자리를 노리는 녀석들이 온다.')
  ],[yeoni('막차를 놓치면 어떡하지?'),cat('같이 걸어가면 된다.')],
  yeoni('표 뒷면에 열두 번째 종이 울리면 떠난다고 적혀 있어. 아직 안 늦었어!'),
@@ -295,7 +296,7 @@ const pages=[
  // 흑월 변경
  story([
   yeoni('표에 내 이름이 없어. 뒷면엔… 내일도 그 창가에 앉아도 될까요?','letter'),
-  cat('첫 손님과 같은 글씨다. 답장을 받으러 온 모양이군.'),
+  cat('표가 편지 노릇을 하는군. 받는 사람은 우리다.'),
   yeoni('정류장마다 저 손들이 편지를 찢고 있어. 이번엔 내가 전해 줄래.')
  ],[yeoni('가는 편지도 뜯고 오는 편지도 뜯네!'),cat('그럼 우리가 직접 가는 수밖에.')],
  yeoni('기차가 멎으니까 글씨가 마르고 있어. 아틀리에로 가는 주소가 보여!'),
@@ -351,7 +352,7 @@ const pages=[
  luna('우산 두 개는 건졌어. 같이 쓰고 가자.')),
  story([
   cat('객석이 비었다. 무대를 접을까?'),
-  yeoni('아니, 첫 손님이 노래 듣고 싶댔어. 문은 열어 두자.'),
+  yeoni('아직 한 사람 몫의 차가 남아 있어. 문은 열어 두자.'),
   luna('들려? 그림자들 뒤에서 누가 박수를 치고 있어!')
  ],[luna('영냥아, 첫 음 좀 잡아 줘.'),cat('지금 네 목소리면 충분하다.')],
  yeoni('노래가 끝나도 박수가 계속 들려. 문밖에 줄을 서 계셨구나!'),
@@ -381,7 +382,7 @@ const pages=[
   luna('창가 자리가 찼어. 아무도 안 들어왔는데…'),
   cat('검은 달이 유리창에 붙었다. 이대로면 내일 아침에도 저 자리는 캄캄하다.'),
   yeoni('그 자린 예약석이야. 내가 손님한테 답장까지 썼단 말이야!','letter')
- ],[yeoni('영냥아, 봉투 좀 들어 줘.'),cat('찻잔 자국이 빛난다. 그쪽이 제단이다.')],
+ ],[yeoni('영냥아, 창가의 찻잔 좀 들어 줘.'),cat('찻잔 자국이 빛난다. 그쪽이 제단이다.')],
  yeoni('달이 잠깐 비켜났어. 저 안에 우리가 잃어버린 날짜들이 다 있어!'),
  cat('예약 표지는 아직 서 있다. 다음에는 창문을 활짝 열어 보자.')),
  story([
@@ -391,9 +392,9 @@ const pages=[
   luna('응! 언니가 제일 아끼는 연꽃 잔으로.','smile'),
   cat('십자 빛이 닿는 자리를 피해라. 다음 파동은 우리가 서 있던 자리를 친다.'),
   yeoni('그럼 다 같이 내일 문 열자. 영냥아, 첫 인사는 내가 할게!','letter')
- ],[yeoni('편지에 묻은 잉크가 말라 가!'),luna('찻잔 자국만 남겨 줘. 어디로 갈지 알게!')],
- yeoni('아침 여섯 시, 창가에 잔을 놓았어. 어서 와요, 오늘도 기다렸어요.','smile'),
- cat('편지를 읽어 봐라. 저 창가에 누가 올지 떠오를 거다.'))
+ ],[yeoni('달력에 묻은 잉크가 말라 가!'),luna('찻잔 자국만 남겨 줘. 어디로 갈지 알게!')],
+ yeoni('아침 여섯 시, 창가에 빵과 차가 놓였어. 어서 와요, 기다렸어요.','smile'),
+ cat('창가를 봐라. 우릴 기다리는 불빛이 아직 남았다.'))
 ];
 export function fieldStory(mode){
  const e=episode(mode);return e&&pages[e.number-1];
@@ -405,11 +406,23 @@ function speaker(id,mode,career){
  return alias[id]||id;
 }
 // 대화 상대를 바꿀 때 직전 화자는 그 자리에 둔다. 되돌려 읽어도 같은 배치가 남는다.
-export function openingLines(mode,career,letter=null){
+export function openingLines(mode,career,letter=null,cafe=null){
  const opening=fieldStory(mode).opening.slice();
  if(mode==='garden'){
   if(!letter||career?.wins?.garden)opening[4]=yeoni('그림자를 모두 몰아내자. 마을에 다시 불을 켜야지.');
   else if(!letter.paid)opening[4]=yeoni('그림자를 모두 몰아내고 문틈에 있던 편지에 답장을 쓰자.','letter');
+ }
+ const activity=livingLine(mode,career||{},cafe);
+ const at=({road20:2,hunt:1})[mode]||0;
+ if(activity)opening[at]={...opening[at],text:activity};
+ if(mode==='road11')opening[1]=yeoni(letter?'이 찻잔 자국, 문에 남은 편지랑 크기가 똑같아.':'목적지 대신 찻잔 자국이 찍혔네. 우리 가게로 오는 표일까?','letter');
+ if(mode==='road39')opening[1]=cat(letter?'창가를 물어본 편지와 같은 글씨다.':'표가 편지 노릇을 하는군. 받는 사람은 우리다.');
+ if(mode==='road50'&&!letter)opening[0]=yeoni('빵을 반으로 잘랐는데 왜 큰 쪽이 내 접시에 있어?');
+ if(mode==='road51'&&letter?.part!=='done')opening[2]=yeoni('내일은 저기 손님이 앉을 거야. 달한테는 너무 작아!','letter');
+ if(mode==='eclipse'){
+  opening[1]=luna(letter?.part==='done'?'연이 언니, 답장에 적은 창가 기억나? 내일 첫 잔은 거기야.':'연이 언니, 내일 첫 주문이야. 창가에 따뜻한 차 한 잔!');
+  opening[2]=yeoni('둘이 나눈 빵도 가져갈까?','smile');
+  opening[3]=luna('응! 연꽃 잔 옆에 두자.','smile');
  }
  const pair=[opening[0].id,opening.find(l=>l.id!==opening[0].id).id];
  if(pair[1]==='yeoni'||pair[0]==='neo'&&pair[1]!=='shadow_tiger')pair.reverse();

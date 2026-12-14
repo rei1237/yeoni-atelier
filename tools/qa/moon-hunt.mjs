@@ -11,11 +11,13 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
 const dir=process.env.ATELIER_QA_DIR||'tmp/moonhunt',before=process.argv.includes('--before');
 await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
+const boss=process.argv.includes('--boss');
 const errors=[],roster=process.argv.includes('--roster');
 async function check(width,height){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000,reducedMotion:'reduce'});
  const s=createGame({dev:true,seed:613});
  s.ledger.story.prologue=true;s.day=12;s.stats.shiftsCompleted=2;
+ if(boss)s.armory.upgrades.neo={power:30,vitality:30};
  if(roster){
   s.roster.seohanbi={usableFrom:1};s.people.seohanbi={activity:'idle'};
   s.ledger.rewards['stage:neo:30']={};s.ledger.story['ev:bloom']=true;s.hunter.maxStage=31;
@@ -55,7 +57,26 @@ async function check(width,height){
   await tap('.hh-menu .primary');await shot('depart');await tap('[data-action="hunt.depart"]');
   await p.waitForFunction(()=>window.__yeoni.state.hunt?.status==='running');
   await p.keyboard.down('ArrowRight');await p.waitForTimeout(950);await p.keyboard.up('ArrowRight');
-  await shot('live');await tap('[data-action="hunt.retreat"]');await shot('result');await tap('[data-action="hunt.finish"]');
+  await shot('live');
+  if(boss){
+   const until=Date.now()+210000;let seen=false;
+   while(Date.now()<until){
+    const h=await p.evaluate(()=>{const h=__yeoni.state.hunt;return [h.status,h.cleared,h.bossKills,h.elapsedMs,h.hp,h.picks?.length,!!h.boss]});
+    if(h[0]!=='running'||h[1]){console.log('결과',h);break}
+    if(h[5])await tap('[data-action="hunt.pick"]');
+    if(h[6]&&!seen){seen=true;await shot('boss')}
+    await p.waitForTimeout(240);
+   }
+   await shot('chest');
+   for(let i=0;i<10;i++){
+    const choice=p.locator('#overlay [data-action="hunt.chest"],#overlay [data-action="hunt.pick"]').first();
+    if(!await choice.isVisible())break;
+    await choice.tap();await p.waitForTimeout(350);
+   }
+   await shot('clear');
+   assert.ok(await p.evaluate(()=>__yeoni.state.hunt.cleared===1&&__yeoni.state.ledger.rewards['stage:neo:1']));
+   await tap('#overlay [data-action="hunt.retreat"]');
+  }else await tap('[data-action="hunt.retreat"]');await shot('result');await tap('[data-action="hunt.finish"]');
   await p.waitForFunction(()=>window.__yeoni.state.stats.huntsCompleted===1);
   assert.equal(await p.evaluate(key=>localStorage.getItem(key),SAVE_KEYS.normal),'유지');
   console.log(width+' OK');
@@ -63,6 +84,7 @@ async function check(width,height){
 }
 try{
  const sizes=[[1366,768],[390,844],[844,390],[320,568],[360,740],[430,932],[768,1024],[1920,1080]];
+ if(boss)sizes.splice(1);
  if(before||process.argv.includes('--quick'))sizes.length=4;
  while(sizes.length)await Promise.all(sizes.splice(0,2).map(args=>check(...args)));
  assert.deepEqual(errors,[]);

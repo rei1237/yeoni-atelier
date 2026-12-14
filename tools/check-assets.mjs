@@ -1,4 +1,4 @@
-import {samples} from '../src/rpg/soundtrack.js';
+import {samples} from '../src/audio/soundtrack.js';
 import {createHash} from 'node:crypto';
 // 외부 의존성 없이 WebP 컨테이너·크기·알파·문서·모바일 전송량을 검사한다.
 import { execFileSync } from 'node:child_process';

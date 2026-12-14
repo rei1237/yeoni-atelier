@@ -65,7 +65,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   function lessonCard(){
     return `<section class="visit-lesson">
      <h3>꽃길의 첫 방어</h3>
-     <p>루나　연이 언니, 대문에서 발소리가 나! 높은 데서 살펴볼게.</p>
+     <p>루나　연이 언니, 마을 분들이 카페에 부탁을 남겼어. 꽃길로 돌아가는 길을 지켜 달래!</p>
      <ol>${defenseSteps.map(line=>'<li>'+line+'</li>').join('')}</ol>
      ${btn('lesson','의뢰로 돌아가기','class="tc-primary"')}
     </section>`;

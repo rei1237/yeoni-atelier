@@ -1,6 +1,6 @@
 import {availableHeroes,readyToInvite,invitations,waiting,badgeId,jobOf} from './crew.js';
 import {guideCard,rememberGuide} from './guide.js';
-import {scoreScene,scoreControls,cue} from './score.js';
+import {scoreScene,scoreControls,cue} from '../audio/score.js';
 import {readMark,destination,currentLetter,bread} from './bookmark.js';
 import {SAVE_KEYS} from '../core/save.js';
 import {drawRegion} from './region.js';
@@ -9,6 +9,7 @@ import {landscape} from './landscape.js';
 import {meals} from '../data/field-meals.js';
 import {data,make,save,key,sync,update,settings,pref,today} from './save4.js';
 import {district,canVisit,nextBattle,chapterOf,routeNo,groundHint} from './road.js';
+import {lastWin,homeNote,routeNote,recollection} from './homecoming.js';
 import {episode,fieldOrder} from './episodes.js';
 import {fields,ids,difficulties} from './fields.js';
 import {actors,pos,units} from './board.js';
@@ -26,13 +27,13 @@ const groups=[['garden','farm','home','hill'],['river','marsh','mill','camp'],['
 const regions=['꽃등 평원','연화 수계','영월 산맥','흑월 변경'];
 const sites={
  home:['연이의 아틀리에','카페 영업과 손님 지명, 공연과 방어 훈련으로 원정대를 키워요.'],
- farm:['달빛 농장','수확한 작물로 전투 중 한 번 사용할 도시락을 준비해요.'],
- mill:['수차 마을','공연을 마치면 사기가 오르고 전투에서 필살이 발동할 확률이 높아져요.'],
+ farm:['달빛 농장','복숭아씨는 어디서 왔을까요? 농장에서는 수확한 작물로 원정 도시락을 열어요.'],
+ mill:['수차 마을','맨 뒷줄에 분홍 리본이 묶여 있어요. 직접 선곡해 객석 끝까지 노래를 들려주세요.'],
  camp:['별빛 야영지','동료와 이야기를 나눠 인연을 쌓으세요. 나란히 서서 싸울 때 힘이 돼요.'],
  forge:['윤달의 공방','활동으로 모은 광석으로 동료 한 명의 장비를 강화해요.'],
  lookout:['바람 전망대','오늘의 타로를 읽고 원정대 전체를 위한 축복을 하나 골라요.'],
- forest:['검은 숲','사냥으로 전투 훈련을 쌓으세요. 처치한 적 다섯마다 광석이 하나씩 모여요.'],
- ruins:['망각의 유적','방어전 기록으로 부대의 방어력을 높여요.']
+ forest:['검은 숲','실시간 사냥으로 월정석을 모아요. 비석 앞의 턴제 원정과 별개예요.'],
+ ruins:['망각의 유적','카페 손님이 부탁을 남겼어요. 마을로 들어오는 길에 동료를 배치해 주세요.']
 };
 const scenes={home:'tutorial-branches',farm:'tutorial-farm',mill:'music-v2',camp:'tutorial-bonds',forge:'armory',lookout:'fortune-yeoni-v2',forest:'tutorial-hunt',ruins:'tutorial-trail',garden:'world-v2',hill:'tutorial-expand',river:'tutorial-delivery',marsh:'tutorial-shelter',hunt:'hunt',mine:'tutorial-armory',keep:'tutorial-worldcast',eclipse:'fortune'};
 const zones=groups.flat(),region=id=>Math.floor(zones.indexOf(district(id))/4);
@@ -65,8 +66,10 @@ const bookmark=()=>{
  const m=readMark(localStorage);
  return m?.owner?letter||(['night','cafe'].includes(m.part)&&m.owner===JSON.parse(cafe)?.meta?.createdAt?m:null):m;
 };
+const latest=lastWin(localStorage,data.career.wins);
+const memoryAt=place=>latest?'<p class="journey-memory">'+recollection(latest,place)+'</p>':'';
 const windowTrail=letter?.part==='journey'&&!data.career.wins.garden;
-const summary=id=>id==='garden'&&windowTrail?'빵 그림이 꽃등에 걸렸다. 내일 창가를 지키려면 그림자를 모두 물리치자.':episode(id).summary;
+const summary=id=>id==='hunt'?'비석을 지키는 문지기와 맞서는 턴제 전장이다. 자유 사냥은 별도로 진행한다.':id==='garden'&&windowTrail?'빵 그림이 꽃등에 걸렸다. 내일 창가를 지키려면 그림자를 모두 물리치자.':episode(id).summary;
 function leave(url){
  if(locked)return;locked=true;root.setAttribute('aria-busy','true');location.assign(url);
 }
@@ -146,7 +149,7 @@ function info(){
  document.querySelector('#place').innerHTML=guide(id)+'<article><small>'+regions[region(id)]+(f?' · '+routeNo(id)+'전':'')+'　/　'+(f?(wins?difficulties[wins-1]+' 승리':'전투'):'지원 거점')+'</small><h2>'+name(id)+'</h2><p>'+(f?summary(id):sites[id][1])+'</p>'+
  (f?'<strong>적 전멸　·　'+f[2]+' × '+f[3]+'</strong>':'')+'</article><footer>'+
  (id===resume?button('resume','이어하기','accent'):'')+
- (id==='hunt'?visit('hunt','자유 사냥'):'')+
+ (id==='hunt'?visit('hunt','실시간 사냥'):'')+
  ({farm:visit('farm','농장으로'),mill:visit('performance','공연하기'),forest:visit('hunt','사냥하기'),ruins:visit('defense','방어전')}[id]||button(f?'prep':id,f?'출전 준비':'들어가기','primary'))+'</footer>';
 }
 let scale=1,tx=0,ty=0,fieldArt;
@@ -326,7 +329,7 @@ function support(){
 }
 function forge(){
  const p=data.career,ore=p.ore-p.spent,gear=p.gear[smith];
- pop('윤달의 공방　·　광석 '+ore+'개','<div class="smith">'+availableHeroes(data.career).map(k=>button('smith:'+k,badge(k)+memberName(k),smith===k?'on':'')).join('')+'</div>'+
+ pop('윤달의 공방　·　광석 '+ore+'개',memoryAt('forge')+'<div class="smith">'+availableHeroes(data.career).map(k=>button('smith:'+k,badge(k)+memberName(k),smith===k?'on':'')).join('')+'</div>'+
  crafts[smith].map((n,i)=>{
   const lv=gear[i],cost=price(lv),next=[...gear];next[i]++;
   return '<article>'+img('sprites/icons/'+gearIcons(smith)[i],'gearIcon')+'<b>'+n+' +'+lv+'</b>'+button('forgeItem:'+i,cost?'광석 '+cost+'개로 강화':'최고 단계','accent',!cost||cost>ore)+'<p>'+gearLines(gear)[i]+(cost?' → '+gearLines(next)[i]:'')+'</p></article>';
@@ -334,12 +337,12 @@ function forge(){
 }
 function camp(){
  const p=data.career,bonuses=loadout(p,today()).bonds;
- pop('별빛 야영지','<p>인접한 동료 중 가장 높은 인연이 적용돼요. 1·5단계는 공격 +1, 2·4단계는 방어 +1, 3단계는 필살 +3%p가 쌓여요.</p>'+
+ pop('별빛 야영지',memoryAt('camp')+'<p>인접한 동료 중 가장 높은 인연이 적용돼요. 1·5단계는 공격 +1, 2·4단계는 방어 +1, 3단계는 필살 +3%p가 쌓여요.</p>'+
  pairs.map((pair,i)=>button('talk:'+i,pair.split('.').map(k=>badge(k)+memberName(k)).join(' · ')+'<span class="hearts">'+glyph('heart')+(bonuses[pair]||0)+'</span><small>'+(p.ranks[pair]===5?'다시 보기':'대화 '+(p.ranks[pair]||0)+'/5')+'</small>','pair')).join(''),'camp');
 }
 function lookout(){
  const card=dailyCard(today()),bless=data.career.blessing,chosen=bless?.day===today()?bless.choice:null;
- pop('바람 전망대',img('illustrated/tarot/'+String(card.index).padStart(2,'0'),'tarot')+'<h3>'+card.name+'</h3><p>'+card.line+'</p><p>하루에 한 번 선택해요. 오늘 새로 시작한 전투에만 적용돼요.</p>'+'<div class="constellations">'+blessings.map((t,i)=>button('bless:'+i,skill(['aura','crescent','luck'][i])+t+(i===chosen?' · 선택함':''),i===chosen?'on':'',chosen!==null)).join('')+'</div>'+visit('fortune','운세 수첩'),'lookout');
+ pop('바람 전망대','<p>창가에 남은 물음 한 줄. 내일은 어느 길로 가면 좋을까요?</p>'+img('illustrated/tarot/'+String(card.index).padStart(2,'0'),'tarot')+'<h3>'+card.name+'</h3><p>'+card.line+'</p><p>하루에 한 번 선택해요. 오늘 새로 시작한 전투에만 적용돼요.</p>'+'<div class="constellations">'+blessings.map((t,i)=>button('bless:'+i,skill(['aura','crescent','luck'][i])+t+(i===chosen?' · 선택함':''),i===chosen?'on':'',chosen!==null)).join('')+'</div>'+visit('fortune','운세 수첩'),'lookout');
 }
 function chapters(zone){
  const wins=data.career.wins,front=nextBattle(wins);
@@ -355,7 +358,7 @@ function chapters(zone){
  }).join('');
  const count=entries.filter(id=>wins[id]).length;
  pop('원정 이야기 <small>'+count+' / '+entries.length+'</small>', '<div class="route-tabs">'+regions.map((t,i)=>button('chapter:'+i,t,i===page?'on':'')).join('')+'</div>'+
-  '<div class="route-spread">'+(highlighted?'<figure class="route-view">'+guide(highlighted)+'<figcaption><small>'+regions[page]+' · '+routeNo(highlighted)+'전</small><h3>'+episode(highlighted).title+'</h3><p>'+summary(highlighted)+'</p>'+
+  '<div class="route-spread">'+(highlighted?'<figure class="route-view">'+guide(highlighted)+'<figcaption><small>'+regions[page]+' · '+routeNo(highlighted)+'전</small><h3>'+episode(highlighted).title+'</h3><p>'+summary(highlighted)+'</p><small>'+routeNote(highlighted,wins)+'</small>'+
    (highlighted===resume?button('resume','이어하기','primary'):button('episode:'+highlighted,highlighted===front?'출전 준비':'다시 도전','primary'))+'</figcaption></figure>':
    '<p class="route-locked">'+regions[page]+'의 첫 이야기는 '+routeNo(fieldOrder[episode(entries[0]).number-2])+'전 승리 후 열려요.</p>')+
   '<div class="route-entries" tabindex="0" aria-label="'+regions[page]+' 전장 목록">'+rows+'</div></div>');
@@ -395,7 +398,7 @@ function act(op){
   const letters=(cafe||phase&&phase!=='opening'?button('read:opening','강가의 작은 창'):'')+
     (['journey','return','done'].includes(phase)?button('read:night','사라진 내일'):'')+(phase==='done'?button('read:return','창가의 답장'):'');
   pop('원정 기록',(letters?'<h3>다시 읽는 편지</h3>'+letters:'')+(cafe?'<a href="'+home+'">카페로</a>':'')+
-   fieldOrder.map(id=>'<article>'+routeNo(id)+'　'+(canVisit(id,data.career.wins)||ids.includes(id)?name(id):'미개방')+'　'+(difficulties[data.career.wins[id]-1]||'미승리')+'</article>').join(''),'log');break;
+   fieldOrder.map(id=>'<article>'+routeNo(id)+'　'+(canVisit(id,data.career.wins)||ids.includes(id)?name(id):'미개방')+'　'+(difficulties[data.career.wins[id]-1]||'미승리')+(data.career.wins[id]?'<p>'+homeNote(id)+'</p>':'')+'</article>').join(''),'log');break;
  }
  case 'settings':pop('환경 설정',scoreControls()+Object.entries(settings).filter(([k])=>k!=='mute').map(([k,v])=>'<label><input type="checkbox" data-setting="'+k+'" '+(pref[k]?'checked':'')+'>'+v+'</label>').join(''));break;
  case 'close':modal().close();break;
@@ -456,7 +459,7 @@ function act(op){
   break;
  }
  case 'support':support();break;
- case 'home':pop('연이의 아틀리에',guide('home')+'<p>영업을 마치면 원정대의 보급 실적이 쌓여요. 지명 손님과 보낸 시간은 동료들의 인연에 힘을 더해요.</p>'+['home','host','performance','defense'].map((v,j)=>visit(v,['카페 영업','손님 지명','공연','방어전'][j])).join(''),'home');break;
+ case 'home':pop('연이의 아틀리에',guide('home') +memoryAt('home')+'<p>영업을 마치면 원정대의 보급 실적이 쌓여요. 지명 손님과 보낸 시간은 동료들의 인연에 힘을 더해요.</p>'+['home','host','performance','defense'].map((v,j)=>visit(v,['카페 영업','손님 지명','공연','방어전'][j])).join(''),'home');break;
  case 'smith':smith=a;forge();break;
  case 'forge':forge();break;
  case 'forgeItem':update({type:'forge',id:smith,slot:i,level:data.career.gear[smith][i]});if(root.className==='preparation')prep();forge();break;

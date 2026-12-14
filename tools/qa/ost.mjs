@@ -17,11 +17,11 @@ try{
   await p.goto(origin+'/lab.html?dev=1&stage=title');
   await p.evaluate(async mode=>{
    if(mode)localStorage.setItem('yeoni-atelier.dev-expedition.score.v1.ost',mode);
-   window.mix=await import('/src/rpg/score.js');
+   window.mix=await import('/src/audio/score.js');
   },mode);
   if(mode)await p.reload();
   await p.tap('[data-op=settings]');
-  await p.evaluate(async()=>{window.mix=await import('/src/rpg/score.js')});
+  await p.evaluate(async()=>{window.mix=await import('/src/audio/score.js')});
   for(const scene of ['title','prologue','cafe','shift','farm','journey','camp','battle','boss','eclipse','victory','return']){
    await p.evaluate(id=>mix.scoreScene(id),scene);
    await p.waitForFunction(()=>mix.scoreStatus().notes>0);
@@ -34,7 +34,7 @@ try{
    await p.reload();await p.waitForFunction(()=>!!window.__yeoni);
   }
   await p.keyboard.press('Shift');
-  await p.evaluate(async()=>{window.a=await import('/src/ui/audio.js');window.mix=await import('/src/rpg/score.js')});
+  await p.evaluate(async()=>{window.a=await import('/src/ui/audio.js');window.mix=await import('/src/audio/score.js')});
   await p.waitForFunction(()=>mix.scoreStatus().playing);
   assert.deepEqual(requests,[]);console.log(mode,'자동 외부 요청 0');
  }
@@ -48,7 +48,7 @@ try{
  await p.evaluate(()=>{const el=media.find(a=>!a.paused);el.currentTime=el.duration-.3});
  await p.waitForFunction(()=>mix.scoreStatus().playing&&!a.audioStatus().current);
  await pick('yeoni-08');await p.reload();await p.waitForFunction(()=>!!window.__yeoni);await p.keyboard.press('Shift');
- await p.evaluate(async()=>{window.a=await import('/src/ui/audio.js');window.mix=await import('/src/rpg/score.js')});
+ await p.evaluate(async()=>{window.a=await import('/src/ui/audio.js');window.mix=await import('/src/audio/score.js')});
  assert.equal(await p.evaluate(()=>a.audioStatus().current),'');
  await p.route('https://music.code-destiny.com/**',r=>r.abort());
  await pick('yeoni-04');

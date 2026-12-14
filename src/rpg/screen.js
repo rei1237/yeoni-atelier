@@ -1,4 +1,5 @@
 import {attackRange} from './tactical-tiles.js';
+import {rememberWin,recollection,lastWin} from './homecoming.js';
 import {currentLetter} from './bookmark.js';
 import {encounterEnding} from './field-story.js';
 import {waiting,jobOf,badgeId,costumedBoss} from './crew.js';
@@ -20,7 +21,7 @@ import {terrainNames as tileName,terrainLesson,terrainEffects,explain,extraRange
 import {lesson} from './tutor.js';
 import {curtainCall} from './duel.js';
 import {openCompanions} from './companions.js';
-import {cue,battleCue,scoreScene,scoreControls} from './score.js';
+import {cue,battleCue,scoreScene,scoreControls} from '../audio/score.js';
 const battleStyle=document.createElement('link');
 battleStyle.rel='stylesheet';battleStyle.href=new URL('./field-day.css',import.meta.url);
 document.head.append(battleStyle);
@@ -123,7 +124,8 @@ function mealPanel(close){
   pop('<h2>'+item.name+'</h2><p>'+effect(s.packed)+' · 이동과 보호막은 이번 턴만 유지돼요. 행동은 그대로 남아요.</p>'+
    allies(s).map(u=>btn('serve:'+u.id,u.name+' '+u.hp+'/'+u.maxHp,'',!canEat(u,item))).join(''),close);
  }else{
-  pop('<h2>원정 도시락</h2><p>농장에서 수확한 작물로 한 가지를 챙길 수 있어요. 한 전투에 한 번, 동료 한 명에게 사용해요.</p>'+
+  const memory=recollection(lastWin(localStorage,data.career.wins),'meal');
+  pop('<h2>원정 도시락</h2>'+(memory?'<p>'+memory+'</p>':'')+'<p>농장에서 수확한 작물로 한 가지를 챙길 수 있어요. 한 전투에 한 번, 동료 한 명에게 사용해요.</p>'+
    Object.keys(meals).sort((a,b)=>Number(s.recipes.includes(b))-Number(s.recipes.includes(a))).map(id=>
     btn('pack:'+id,CROPS[id].name+' → '+meals[id].name+' · '+effect(id),'dish',!s.recipes.includes(id))).join(''),close+'<a href="/?dev=1&visit=farm">농장으로</a>');
  }
@@ -379,6 +381,7 @@ async function send(cmd){
   return pop('<h2>원정 기록을 저장하지 못했어요.</h2><p>'+e.message+'</p><p>마지막에 저장한 수까지 남아 있어요.</p>',
    btn('close','닫기')+btn('reload','기록 다시 열기','primary'));
  }
+ if(r.state.result==='win')rememberWin(localStorage,mode);
  busy=true;skip=false;modal.close();resetUI();s=r.state;
  if(coaching&&(s.result||r.events.some(e=>e.kind==='enemy')))stopLesson();
  $('coach').hidden=true;readGround(null);

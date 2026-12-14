@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {themeFor,compose,interval} from '../src/rpg/score-notes.js';
-import {effects,battleSound,cafeEffect} from '../src/rpg/score-fx.js';
-import {mixSettings,scoreControls,scoreStatus} from '../src/rpg/score.js';
+import {themeFor,compose,interval} from '../src/audio/score-notes.js';
+import {effects,battleSound,cafeEffect} from '../src/audio/score-fx.js';
+import {mixSettings,scoreControls,scoreStatus} from '../src/audio/score.js';
 import {ids} from '../src/rpg/fields.js';
 
 test('8전장은 일반·강적·흑월 악보를 쓰며 재도전과 철수를 구분한다',()=>{

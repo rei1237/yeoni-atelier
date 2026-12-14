@@ -1,7 +1,7 @@
 import {playNovel,novelActive} from '../ui/novel.js';
 import {imageFor,loadAssetImages} from '../render/assets.js';
 import {PROLOGUE} from '../story/prologue.js';
-import {scoreScene,cue} from './score.js';
+import {scoreScene,cue} from '../audio/score.js';
 import {expeditionKey as key,readMark,writeMark,nextScene,windowText,bread,seatedPayment} from './bookmark.js';
 
 // 04 외전. 강가와 인수 장부는 기존 프롤로그에서 발췌한다.

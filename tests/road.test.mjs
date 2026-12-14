@@ -4,7 +4,7 @@ import {campaignIds,ids,fields,areaOf} from '../src/rpg/fields.js';
 import {canVisit,nextBattle,chapterOf,district} from '../src/rpg/road.js';
 import {episode} from '../src/rpg/episodes.js';
 import {expedition,record,replay} from '../src/rpg/battle.js';
-import {themeFor} from '../src/rpg/score-notes.js';
+import {themeFor} from '../src/audio/score-notes.js';
 
 test('기존 전장 키 여덟 개를 포함한 52개 이야기를 3개 난이도로 재현한다',()=>{
  const maps=new Set(),wins={};

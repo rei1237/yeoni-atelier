@@ -57,7 +57,7 @@ async function wav(name){
 }
 const status=()=>p.evaluate(()=>window.mix.scoreStatus());
 const scene=name=>p.evaluate(name=>mix.scoreScene(name),name);
-const mix=async()=>p.evaluate(async()=>{window.mix=await import('/src/rpg/score.js')});
+const mix=async()=>p.evaluate(async()=>{window.mix=await import('/src/audio/score.js')});
 const op=name=>p.locator('[data-op="'+name+'"]').first().tap();
 const volume=(k,v)=>p.locator('[data-score="'+k+'"]').fill(String(v));
 try{
@@ -130,9 +130,9 @@ try{
  await level('표시 복귀');
  await p.goto(origin+'/',{waitUntil:'domcontentloaded'});await p.waitForLoadState('load');
  await p.waitForSelector('#boot-screen',{state:'hidden'});await p.touchscreen.tap(12,12);
- await p.waitForFunction(async()=> (await import('/src/rpg/score.js?cafe')).scoreStatus().playing);
+ await p.waitForFunction(async()=> (await import('/src/audio/score.js?cafe')).scoreStatus().playing);
  assert.equal(await p.evaluate(()=>localStorage.getItem('yeoni-atelier.cafe.score.v1')),null);
- console.log(await p.evaluate(async()=>[(await import('/src/rpg/score.js?cafe')).scoreStatus(),count,pcm.length]));await level('일반 카페 독립 악보',1100);
+ console.log(await p.evaluate(async()=>[(await import('/src/audio/score.js?cafe')).scoreStatus(),count,pcm.length]));await level('일반 카페 독립 악보',1100);
  assert.deepEqual(errors,[]);
  await writeFile(dir+'/measurements.json',JSON.stringify(measures,null,2));
 }finally{await browser.close()}

@@ -4,7 +4,7 @@ import {ultimate} from './actions.js';
 import {pos,xy} from './board.js';
 import {stridePlan,facing as direction} from './stride.js';
 import {center} from './paint.js';
-import {battleCue,cue} from './score.js';
+import {battleCue,cue} from '../audio/score.js';
 const timing={neo:305,yeoni:428,luna:384,yun:472,bat:300};
 export async function animate(view,events,{paint,hint,flash,face,report,pref,skip,enemyTurn}){
  const play=(ms,frame=()=>({}))=>new Promise(resolve=>{

@@ -117,11 +117,20 @@ try{
   // 동일한 귀환 기록에서 곧장 두 번째 출전, 이어서 다른 격리 탭에서 다음 영업을 확인한다.
   const home=await page.context().storageState();
   await page.locator('[data-sheet="visit-door"]:visible').first().tap();
-  await page.locator('a[href*="at=road02"]').first().tap();
+  await page.locator('a[href*="at=road02"]').first().waitFor();
+  assert.match(await page.locator('.visit-book').innerText(),/딸깍/);
+  await shot('home-note');await page.locator('a[href*="at=road02"]').first().tap();
   await page.waitForSelector('#place');assert.match(await page.locator('#place').innerText(),/휘어진 경첩/);
-  await shot('second-map');await op('prep');await op('deploy');
+  await shot('second-map');
+  for(const id of ['camp','forge']){
+   await op(id);assert.match(await page.locator('dialog[open]').innerText(),/딸깍/);
+   await shot('memory-'+id);await op('close');
+  }
+  await op('prep');await op('deploy');
   await page.waitForURL('**/*stage=road02');await page.locator('.nv-box').waitFor();await shot('second-start');
   await page.locator('[data-nv=end]').tap();await page.locator('#turn').waitFor();
+  await op('meal');assert.match(await page.locator('#modal').innerText(),/딸깍/);
+  await shot('memory-meal');await op('close');
   const morning=await browser.newPage({storageState:home,viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await morning.goto('http://127.0.0.1:5281/?dev=1&visit=home');
   await morning.locator('[data-action="shift.start"]:visible').first().tap();

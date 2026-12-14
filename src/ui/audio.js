@@ -6,7 +6,7 @@ import {expeditionVisit} from './expedition-link.js';
 const queryString=globalThis.location?.search||'';
 const lab=new URLSearchParams(queryString).get('dev')==='1'&&!!globalThis.document?.getElementById?.('lab');
 const visit=!lab&&expeditionVisit(queryString);
-const score=lab||visit?await import('../rpg/score.js'):globalThis.window?await import('../rpg/score.js?cafe'):null;
+const score=lab||visit?await import('../audio/score.js'):globalThis.window?await import('../audio/score.js?cafe'):null;
 const aliases={cafe:'DestinyCafe/Kindness.mp3',dream:'DestinyWar/Dream.mp3',strategy:'DestinyWar/Moonlit Strategy Map.mp3',battle:'DestinyWar/The war.mp3',lion:'DestinyWar/White Lion.mp3',boss:'DestinyWar/The Moonlit War Room.mp3',tea:'DestinyCafe/Moonlit Tea House.mp3',opening:'DEST1NOVA/달빛 운명여행 main title.mp3'};
 export const TRACKS=Object.fromEntries([...MUSIC_CATALOG.map(t=>[t.id,t]),...Object.entries(aliases).map(([id,key])=>[id,MUSIC_CATALOG.find(t=>t.source===key)])]);
 const GROUPS={all:'전체',dest1nova:'DEST1NOVA',yeoni:'연이',lunabloom:'Luna bloom',destinycafe:'운명의 찻집',meditation:'명상'};

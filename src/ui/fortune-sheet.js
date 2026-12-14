@@ -25,7 +25,7 @@ export function fortuneSheet(ui,now=new Date()){
   ${row('서양 별자리',b.sign.name,b.sign.trait,b.sign.edge?'경계일 근처라 태어난 해·시각에 따라 옆 별자리일 수 있어.':'태양이 지나는 황도 12궁 날짜 기준이야.')}
  </section>`:`<p class="fortune-hint">생년월일을 넣으면 사주 일간·띠·별자리 풀이가 더해져요.</p>`;
  return `<h2>달빛 운세 수첩${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2>
- ${ui.expeditionVisit?'':`<img class="fortune-cover" src="${responsiveAssetPath('assets/illustrated/guides/fortune-yeoni-v2.webp')}" alt="연이와 함께 펼치는 달빛 운세 수첩" width="1000" height="563">`}
+ ${ui.expeditionVisit?'<p>연이　창가에 앉으면 무슨 생각이 나? 오늘 가장 마음에 걸리는 일부터 떠올려 봐.</p>':`<img class="fortune-cover" src="${responsiveAssetPath('assets/illustrated/guides/fortune-yeoni-v2.webp')}" alt="연이와 함께 펼치는 달빛 운세 수첩" width="1000" height="563">`}
  <p class="fortune-date">${esc(f.dateKey)} · 오늘 일진 ${esc(f.day.hanja)}(${esc(f.day.hangul)})일 · ${esc(f.day.elementName)} 기운 · 오행의 상징색 ${esc(f.day.color)}</p>
  <section class="fortune-section fortune-tarot fortune-step"><h3>오늘의 타로 한 장</h3>${card}${ui.expeditionVisit?'<aside class="visit-moon"><b>영냥이</b> 같은 날, 같은 생일이면 다시 펼쳐도 같은 카드다. 원정 축복은 별도로 골라라.<a href="lab.html?dev=1&amp;stage=world&amp;open=lookout">바람 전망대에서 축복 고르기 〉</a></aside>':'<p class="fortune-basis">네오: 같은 날, 같은 생일이면 몇 번을 열어도 같은 카드야. 다시 뽑기는 없어.</p>'}</section>
  <section class="fortune-section fortune-step"><h3>나의 생일</h3><label class="fortune-birth">생년월일(양력, 선택)<input type="date" id="fortune-birth" min="1900-01-01" max="${todayKey}" aria-describedby="fortune-birth-help" aria-invalid="${invalid}" value="${esc(parsed?ui.fortuneBirth:'')}"></label>
