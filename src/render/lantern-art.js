@@ -1,0 +1,72 @@
+// 기준 시트 1254px. 행마다 발이 닿는 선과 외곽 장식 여백이 다르다.
+const art=new Map(),events=new EventTarget();
+let pending=false;
+export function artImage(file){
+ const img=new Image();img.decoding='async';
+ img.onload=()=>{
+  if(pending)return;
+  pending=true;
+  requestAnimationFrame(()=>{pending=false;events.dispatchEvent(new Event('loaded'))});
+ };
+ img.src=new URL('../../art/operations/'+file,import.meta.url);
+ return img;
+}
+export function onArtLoaded(draw){events.addEventListener('loaded',draw)}
+export function atlas(id){
+ if(typeof Image==='undefined')return;
+ if(!art.has(id))art.set(id,artImage('../lantern/'+id+'.png'));
+ const i=art.get(id);
+ if(i.complete&&i.naturalWidth)return i;
+}
+export function prop(c,k,x,y,size){
+ const img=atlas('tiles');
+ if(!img)return false;
+ const w=img.width/4,h=img.height/4;
+ c.drawImage(img,k%4*w+3,Math.floor(k/4)*h+3,w-6,h-6,x-size/2,y-size/2,size,size);
+ return true;
+}
+const sheets={neo_cat:'neo',luna:'luna',yeoni_pig:'yeoni',seohanbi_tiger:'hanbi'};
+const rows={shade_hand:0,shade_bat:1,clock:2,'yun@yun_garden':3};
+const frames={
+ idle:[0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0],
+ walk:[5,6,7,8,9,8,7,6],attack:[10,11,11,12,13,13,14,10],
+ special:[15,16,16,17,17,18,18,19],hit:[20,21,21,20,0],
+ guard:[0,4,4,4,0],fall:[20,21,22,23,24,24],happy:[1,3,3,3,0]
+};
+const edges={
+ hanbi:[0,256,494,733,979,1230],neo:[0,248,493,739,986,1240],
+ yeoni:[0,251,504,742,995,1235],luna:[0,251,498,739,988,1240],
+ horde:[0,244,478,723,960,1215],cast:[0,310,614,904,1254],shades:[0,314,627,940,1254]
+};
+const cuts={
+ 'hanbi2':[0,251,489,724,1001,1254],'hanbi4':[0,255,489,715,971,1254],
+ 'horde4':[0,254,509,750,996,1254],'cast3':[0,308,598,935,1254],
+ 'luna2':[0,251,497,738,995,1254],'luna4':[0,250,484,731,980,1254]
+};
+function frame(c,id,n,flip,x,y,size){
+ const img=atlas(id);
+ if(!img)return false;
+ const cols=id==='cast'||id==='shades'?4:5,i=n%cols,j=Math.floor(n/cols);
+ const xs=cuts[id+j],ys=edges[id],l=xs?xs[i]:i*1254/cols,r=xs?xs[i+1]:(i+1)*1254/cols;
+ const w=r-l,h=ys[j+1]-ys[j],ratio=size/(1254/cols),scale=img.width/1254;
+ c.save();c.translate(x,y);if(flip)c.scale(-1,1);
+ c.drawImage(img,(l+2)*scale,(ys[j]+2)*scale,(w-4)*scale,(h-4)*scale,-w*ratio/2,-h*ratio,w*ratio,h*ratio);
+ c.restore();return true;
+}
+const pick=(a,t)=>a[Math.min(a.length-1,Math.floor(Math.max(0,t)*a.length))];
+export function perform(c,form,dir,clip,t,x,y,size){
+ const sheet=sheets[form],row=rows[form];
+ if(sheet&&frames[clip]){
+  return frame(c,sheet,pick(frames[clip],t),dir===1,x,y+size*.035,size*.84);
+ }
+ if(row==null)return false;
+ // 4열 원화의 접촉·낙하를 기존 네 방향 중간 동작과 연결한다.
+ const col=clip==='idle'?0:clip==='fall'&&t>.52?3:
+  clip==='walk'&&dir%3&&t<.16?1:['attack','special'].includes(clip)&&t>.38&&t<.74?2:-1;
+ return col>=0&&frame(c,row===3?'cast':'shades',row*4+col,dir===1,x,y+size*.04,size*.86);
+}
+const infected={shambler:0,runner:1,brute:2,spitter:2,splitter:3,gunner:3,hulk:3,boss1:4};
+export function zombie(c,id,dir,clip,t,x,y,size){
+ const col=clip==='fall'?(t<.32?3:4):clip==='hit'?3:clip==='attack'?2:t<.5?0:1;
+ return frame(c,'horde',infected[id]*5+col,dir<0,x,y+size*.06,size*1.05);
+}

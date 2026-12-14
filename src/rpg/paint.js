@@ -1,3 +1,4 @@
+import {prop} from '../render/lantern-art.js';
 import {animated} from './reels.js';
 import {scenery,marker} from './field-guide.js';
 import {costumedBoss} from './crew.js';
@@ -141,11 +142,12 @@ export function draw(canvas,s,ui,fx={}){
  }
  if(s.objective.ground){
   const [x,y]=center(s.objective.ground);
+  if(!prop(c,15,x,y-6,75)){
   c.save();c.translate(x,y-8);c.fillStyle='#342644c9';c.beginPath();c.arc(0,0,39,0,7);c.fill();c.rotate(.7);c.shadowColor='#ffcc4a';c.shadowBlur=18;
   c.strokeStyle='#ffda73';c.lineWidth=10;c.lineCap='round';
   c.beginPath();c.arc(0,-18,16,0,7);c.stroke();
   c.beginPath();c.moveTo(0,0);c.lineTo(0,33);c.lineTo(14,33);c.moveTo(0,18);c.lineTo(10,18);c.stroke();
-  c.restore();label('열쇠',x,y+34,'#ffe4a3',21);
+  c.restore()}label('열쇠',x,y+34,'#ffe4a3',21);
  }
  // 아군을 통과할 때 이동 중인 동료와 발끝을 가리지 않는다.
  if(fx.move)actors.sort((a,b)=>Number(a.id===fx.move)-Number(b.id===fx.move));

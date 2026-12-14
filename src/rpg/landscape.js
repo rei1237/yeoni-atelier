@@ -1,3 +1,4 @@
+import {atlas,prop} from '../render/lantern-art.js';
 import {grid} from './tactical-tiles.js';
 import {district} from './road.js';
 import {imageFor} from '../render/assets.js';
@@ -50,7 +51,7 @@ export function gardenEdges(c,s){
 let last,layer;
 export function landscape(s,cellSize=100,illustrated=false,focus=false){
  const scale=cellSize>118?Math.min(2,Math.sqrt(820/(s.width*s.height))):1;
- const key=[illustrated,focus,scale,s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
+ const key=[!!atlas('tiles'),illustrated,focus,scale,s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
  if(key===last)return layer;
  last=key;
  const region=district(s.field);
@@ -211,6 +212,12 @@ export function landscape(s,cellSize=100,illustrated=false,focus=false){
  for(const [p] of Object.entries(s.board)){
   const {x,y}=xy(p),t=tile(s,p);
   c.save();c.translate(x*100+50,y*100+50);
+  const icon={'#':0,h:1,r:2,f:3,m:4,v:5,b:6,g:7,w:14}[t];
+  if(icon!=null&&atlas('tiles')){
+   if('bvg'.includes(t))water('~');
+   prop(c,icon,0,0,t==='#'?102:96);
+   c.restore();continue;
+  }
   if(t==='#')fence();
   if(t==='m')shrine();
   if('~bvxg'.includes(t))water(t);
