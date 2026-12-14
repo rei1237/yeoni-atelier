@@ -1,0 +1,86 @@
+[
+  {
+    "level": 12,
+    "order": "none",
+    "wins": 25,
+    "tries": 25,
+    "gate": 4.72
+  },
+  {
+    "level": 12,
+    "order": "bell",
+    "wins": 25,
+    "tries": 25,
+    "gate": 4.96
+  },
+  {
+    "level": 12,
+    "order": "supply",
+    "wins": 25,
+    "tries": 25,
+    "gate": 5.96
+  },
+  {
+    "level": 12,
+    "order": "mixed",
+    "wins": 25,
+    "tries": 25,
+    "gate": 4.96
+  },
+  {
+    "level": 16,
+    "order": "none",
+    "wins": 10,
+    "tries": 25,
+    "gate": 0.48
+  },
+  {
+    "level": 16,
+    "order": "bell",
+    "wins": 22,
+    "tries": 25,
+    "gate": 1.92
+  },
+  {
+    "level": 16,
+    "order": "supply",
+    "wins": 25,
+    "tries": 25,
+    "gate": 2.64
+  },
+  {
+    "level": 16,
+    "order": "mixed",
+    "wins": 18,
+    "tries": 25,
+    "gate": 2.44
+  },
+  {
+    "level": 20,
+    "order": "none",
+    "wins": 1,
+    "tries": 25,
+    "gate": 0.04
+  },
+  {
+    "level": 20,
+    "order": "bell",
+    "wins": 1,
+    "tries": 25,
+    "gate": 0.04
+  },
+  {
+    "level": 20,
+    "order": "supply",
+    "wins": 0,
+    "tries": 25,
+    "gate": 0
+  },
+  {
+    "level": 20,
+    "order": "mixed",
+    "wins": 2,
+    "tries": 25,
+    "gate": 0.12
+  }
+]

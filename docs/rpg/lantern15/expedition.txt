@@ -1,0 +1,104 @@
+garden 시드 win 4 12
+garden 일반 고정 win 5 14
+road02 시드 win 4 12
+road02 일반 고정 win 4 12
+road03 시드 win 4 11
+road03 일반 고정 win 4 11
+road04 시드 win 6 16
+road04 일반 고정 win 6 16
+road05 시드 win 5 14
+road05 일반 고정 win 5 14
+road06 시드 win 5 15
+road06 일반 고정 win 6 16
+hill 시드 win 4 10
+hill 일반 고정 win 4 11
+road08 시드 win 4 12
+road08 일반 고정 win 5 15
+road09 시드 win 5 15
+road09 일반 고정 win 6 16
+road10 시드 win 4 11
+road10 일반 고정 win 4 12
+road11 시드 win 6 16
+road11 일반 고정 win 6 16
+road12 시드 win 5 15
+road12 일반 고정 win 5 15
+road13 시드 win 5 15
+road13 일반 고정 win 6 17
+marsh 시드 win 4 12
+marsh 일반 고정 win 5 13
+road15 시드 win 6 16
+road15 일반 고정 win 6 16
+road16 시드 win 5 13
+road16 일반 고정 win 5 13
+road17 시드 win 5 14
+road17 일반 고정 win 6 16
+river 시드 win 6 17
+river 일반 고정 win 6 16
+road19 시드 win 5 13
+road19 일반 고정 win 5 14
+road20 시드 win 5 13
+road20 일반 고정 win 5 14
+road21 시드 win 6 16
+road21 일반 고정 win 6 16
+road22 시드 win 5 13
+road22 일반 고정 win 5 14
+road23 시드 win 6 16
+road23 일반 고정 win 6 16
+road24 시드 win 6 17
+road24 일반 고정 win 6 17
+mine 시드 win 7 20
+mine 일반 고정 win 7 20
+road26 시드 win 7 19
+road26 일반 고정 win 7 19
+road27 시드 win 6 16
+road27 일반 고정 win 6 18
+road28 시드 win 5 13
+road28 일반 고정 win 5 15
+road29 시드 win 7 20
+road29 일반 고정 win 7 19
+road30 시드 win 6 16
+road30 일반 고정 win 7 19
+road31 시드 win 7 19
+road31 일반 고정 win 8 22
+hunt 시드 win 6 17
+hunt 일반 고정 win 6 18
+road33 시드 win 6 17
+road33 일반 고정 win 7 19
+road34 시드 win 7 19
+road34 일반 고정 win 7 19
+road35 시드 win 7 20
+road35 일반 고정 win 8 22
+road36 시드 win 5 13
+road36 일반 고정 win 5 13
+road37 시드 win 7 19
+road37 일반 고정 win 8 22
+road38 시드 win 7 19
+road38 일반 고정 win 7 20
+road39 시드 win 7 19
+road39 일반 고정 win 7 21
+road40 시드 win 6 17
+road40 일반 고정 win 6 17
+road41 시드 win 7 19
+road41 일반 고정 win 7 20
+road42 시드 win 7 19
+road42 일반 고정 win 8 22
+keep 시드 win 7 19
+keep 일반 고정 win 8 22
+road44 시드 win 6 16
+road44 일반 고정 win 6 17
+road45 시드 win 6 17
+road45 일반 고정 win 7 20
+road46 시드 win 7 19
+road46 일반 고정 win 8 22
+road47 시드 win 8 22
+road47 일반 고정 win 7 21
+road48 시드 win 7 19
+road48 일반 고정 win 6 17
+road49 시드 win 7 19
+road49 일반 고정 win 7 21
+road50 시드 win 6 17
+road50 일반 고정 win 7 19
+road51 시드 win 7 19
+road51 일반 고정 win 7 21
+eclipse 시드 win 8 23
+eclipse 일반 고정 win 9 25

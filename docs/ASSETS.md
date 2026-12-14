@@ -886,3 +886,7 @@ src/rpg/motion.js가 128px 셀, 가로 8칸 세로 20칸의 전투 시트를 만
 ## 2026-12-15 · art/operations
 기존 assets 목록과 별도 경로다. garden.png는 꽃등 마을, regions.png는 지역 소개, riverside.png와 moonrise.png는 각각 네 곳의 지면이다. neo.png는 티타임 세 표정, neo-walk.png는 네 방향 × 네 자세다. 사용자가 지정한 D:/CodeDestiny-Build의 neo_human_shirt 및 neo_human_profile1 설정화를 참고해 새로 그렸다. 의상 수동 선택 및 그릇을 든 작업은 기존 전용 원화를 사용한다.
 cast 아래 25종 × 앞·좌·우·뒤 네 방향 WebP를 tools/qa/pack-operations.mjs로 만든다. 한 장은 8열 8행, 256px 셀(세 수문장은 384px)이다. 행 우선으로 대기 6, 보행 8, 공격 10, 피격 5, 방어와 회피 6, 쓰러짐 10, 특수기 12칸을 채운다. src/rpg/reels.js가 필요한 방향만 요청한다. 정원 경비에서도 runner-0의 보행 칸을 쓴다. 원본 패키지와 검수 증거는 별개다. [실제 화면](rpg/operations15.md)
+
+## 2026-12-15 전장 원화
+
+별도 로컬 묶음 art/lantern은 src/render/lantern-art.js가 요청 시 읽는다. neo·yeoni·luna·hanbi는 5×5, cast와 shades는 4×4, tiles는 4×4, horde는 5×5 PNG다. 사용자가 지정한 D:/CodeDestiny-Build/서한비 캐릭터.png를 hanbi의 기준으로 삼았다. 좀비는 assets/illustrated/tactics의 rabbit1·2·3, boss-01 원본과 보충 컷을 섞는다. 새 의상으로 만든 청토끼 시안은 폐기했다. 일반 청토끼는 기존 blue_rabbit_hd를 쓴다. 배포용 assets/의 합계에 이 로컬 원화와 음원은 포함되지 않는다.

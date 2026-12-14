@@ -25,3 +25,7 @@
 
 - tools/qa/ost.mjs에서 신규·0·1의 자동 미디어 요청 0건, 이후 음악실 명시 선택 여섯 곡의 재생과 디코딩, 끝·새로고침·실패 후 복귀를 확인했다.
 - score.mjs 및 --field의 AudioDestination 앞 PCM과 청취 범위는 [검수 기록](continuity15.md)에 구분한다.
+
+## 2026-12-15 전장
+
+destinycafe-05 Moonlit Tea House를 D:/CodeDestiny-Build/music-release/2026-11-16/02_Moonlit Tea House.mp3에서 art/lantern/moonlit-tea-house.mp3로 복사했다. SHA256 d65f67385dbf31264707a0b04225bf7d7fdd26b6d136041fd36488129ca2d4cb. 제작 기록과 99.32초 청취에서 가사와 보컬이 없음을 확인했다. 원정용 battle·boss·eclipse의 공통 악보 경로에서 로컬 파일을 디코드해 반복하고, 불러오지 못하면 합성 악보를 쓴다. 음악실 수동 선곡과 공연 권한은 유지한다. [출력](lantern15/tea-house.wav)

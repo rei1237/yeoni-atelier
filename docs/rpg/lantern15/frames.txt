@@ -1,0 +1,2 @@
+RAF samples 301 median 16.69999999999891 p95 16.80000000000109
+{ receipts: [], errors: [], missing: [] }

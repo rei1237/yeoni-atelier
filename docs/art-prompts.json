@@ -1,4 +1,12 @@
 [
+  {"id":"lantern/cast","sourceFile":"exec-2713ee0a-cfb9-4873-9679-43f2b137c397.png","tool":"image_gen built-in","prompt":"동료 4인 정면·달리기·공격·쓰러짐. 윤달 및 주요 동료 동작의 기준 원화"},
+  {"id":"lantern/shades","sourceFile":"exec-f488e040-5432-48d2-9878-4abc352289d8.png","tool":"image_gen built-in","prompt":"먹빛 손, 박쥐, 태엽, 검은 호랑이 4열 시트. 그림자 3종만 사용"},
+  {"id":"lantern/tiles","sourceFile":"exec-86a1e140-5a12-4740-80ed-8d59c9f0c044.png","tool":"image_gen built-in","prompt":"금빛 정원 지형·단상·건물·시설·열쇠 등 4×4 투명 시트"},
+  {"id":"lantern/hanbi","sourceFile":"exec-69dbbd1f-f9de-4c71-9fd1-d21c4bfc2fcd.png","tool":"image_gen built-in","prompt":"서한비 캐릭터.png의 검은 호랑이, 붉은 문양과 눈, 금장 망토와 꼬리 장식. 표정·걷기·앞발 공격·분홍 불꽃·피격과 쓰러짐 5×5"},
+  {"id":"lantern/luna","sourceFile":"exec-6be0b6bc-67a9-4bc5-8eb6-833142496b3a.png","tool":"image_gen built-in","prompt":"루나의 리본, 빵 바구니와 황금 별. 표정·걷기·공격·시전·피격과 쓰러짐 5×5"},
+  {"id":"lantern/neo","sourceFile":"exec-eda19ed0-5464-484e-bd6d-c40bc7ab3627.png","tool":"image_gen built-in","prompt":"영냥이의 별무늬 모자와 초승달. 표정·걷기·공격·시전·피격과 쓰러짐 5×5"},
+  {"id":"lantern/yeoni","sourceFile":"exec-abda188b-8407-4c6b-b0e6-7993691e9dcc.png","tool":"image_gen built-in","prompt":"꽃돼지 연이의 연꽃과 보라색 스카프. 표정·걷기·공격·시전·피격과 쓰러짐 5×5"},
+  {"id":"lantern/horde","sourceFile":"exec-682fa2cd-e9fa-4b96-9d9e-74807ddbda04.png","tool":"image_gen built-in","prompt":"기존 rabbit1·2·3 및 boss-01 좀비 캐릭터를 유지하고 양발 교대, 접촉, 피격과 쓰러짐을 보강한 5×5"},
   {"id":"expedition/window","sourceFile":"exec-597611b7-528d-4604-ac15-680255b166f2.png","tool":"image_gen built-in","prompt":"등나무 아치창 아래 편지를 든 연이와 영냥이, 찻잔과 일지"},
   {"id":"expedition/duel","sourceFile":"exec-597611b7-528d-4604-ac15-680255b166f2.png","tool":"image_gen built-in","prompt":"등나무와 물레방아가 있는 마을의 빈 돌길"},
   {"id":"expedition/victory","sourceFile":"exec-597611b7-528d-4604-ac15-680255b166f2.png","tool":"image_gen built-in","prompt":"석양이 지는 호숫가에서 푸른 리본을 든 세 동료"},
