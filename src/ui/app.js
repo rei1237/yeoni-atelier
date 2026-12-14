@@ -1,3 +1,4 @@
+import {bindBench,paintBench} from './hand-cook.js';
 import {catCafeActive} from '../game/cat-cafe-rules.js';
 import {cafeReply,replyAt,clearReply} from './reactions.js';
 import {expeditionVisit,expeditionLink} from './expedition-link.js';
@@ -149,7 +150,9 @@ function resize() {
   const r = el.stage.getBoundingClientRect();
   document.documentElement.style.setProperty('--cafe-stage-height', `${r.height}px`);
   cssW = Math.max(1, el.stage.clientWidth); cssH = Math.max(1, el.stage.clientHeight);
-  dpr = canvasDpr(cssW, cssH, window.devicePixelRatio, mobileAssetTier(window));
+  const screenDpr=window.devicePixelRatio||1;
+  const crisp=ui.expeditionVisit&&cssW>=870&&state?.mode!=='hunt';
+  dpr = canvasDpr(cssW,cssH,crisp?Math.max(screenDpr,Math.min(1.5,Math.sqrt(2300000/(cssW*cssH)))):screenDpr,mobileAssetTier(window));
   canvasWidth = Math.round(cssW * dpr); canvasHeight = Math.round(cssH * dpr);
   el.canvas.style.width = `${cssW}px`; el.canvas.style.height = `${cssH}px`;
   view = computeView(cssW, cssH,{...ui.camera,...stageBounds()});
@@ -782,6 +785,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();el.panel.querySelector('[data-action="decor.rotate"]')?.click();
  }
 });
+bindBench(el.sheet,ui,sound);
 const actorHits=[];
 let response;
 el.stage.addEventListener('click',e=>{
@@ -792,8 +796,9 @@ el.stage.addEventListener('click',e=>{
  const {id}=hit;
  const rect=el.canvas.getBoundingClientRect();
  const cat=id==='neo'&&catCafeActive(state);
- const message=cafeReply(id,state.staff?.[id],state.mode==='shift',cat);
- response={id,at:performance.now()};
+ const at=performance.now(),taps=response?.id===id&&at-response.at<4500?response.taps+1:0;
+ const message=cafeReply(id,state.staff?.[id],state.mode==='shift',cat,taps);
+ response={id,at,taps};
  replyAt(el.canvas,hit.x*rect.width/cssW,(hit.y-hit.height*.58)*rect.height/cssH,message,motionPreference.matches);
  unlockAudio();sound('tap');
 });
@@ -1016,7 +1021,7 @@ function draw(t) {
   // 방어 지도는 HTML 시트로 그린다. 흐리게 가린 카페 캔버스는 마지막 장면을 유지한다.
   if(ui.sheet?.kind==='defense')return;
   drawNumbers(t);
-  if(ui.craft?.step===1){const marker=document.querySelector('.heat-track i');if(marker)marker.style.left=craftHeat(ui.craft,t)+'%';}
+  if(ui.craft?.step===1)paintBench(ui.craft,craftHeat(ui.craft,t));
   if (state && ui.sheet?.kind === 'farm') drawFarm(state, t, ui);
   if(ui.screen){drawInlinePortraits(t);drawWorldMarker(t);return;}
   if (state && ui.sheet?.kind === 'outfits') drawDressroom(state, ui, t);
@@ -1026,6 +1031,7 @@ function draw(t) {
   if (el.canvas.height !== canvasHeight) el.canvas.height = canvasHeight;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = true; // 고해상도 일러스트 축소
+  if(ui.expeditionVisit&&cssW>=870&&state?.mode!=='hunt')ctx.imageSmoothingQuality='high';
   if (state?.mode === 'hunt' && state.hunt) {
     if (ui.huntMap && t-lastHuntMapDraw>=250) { drawHuntMap(document.querySelector('.hunt-map-canvas'),getHuntWorld(state)); lastHuntMapDraw=t; }
     drawHunt(ctx, state, getHuntWorld(state), cssW, cssH, { t, reducedMotion:motionPreference.matches, joy: joystick.state.joy, rect: el.canvas.getBoundingClientRect() });

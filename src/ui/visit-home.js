@@ -16,8 +16,10 @@ export function requestCard(state){
  return '<article class="commission"><header><b>'+q.client+'</b><span>'+reward+'</span></header><h3>'+q.title+'</h3><p>'+q.reason+'</p><a href="'+url+'">'+(q.resume?'전투 이어하기':'의뢰 준비하기')+' 〉</a></article>';
 }
 export function requestBook(state){
- return '<div class="request-book">'+requestCard(state)+'<p>의뢰는 쉬어도 영업에 지장이 없어요. 의뢰마다 처음 이기고 카페에 돌아오면 금고에 사례금이 들어와요.</p>'+
+ return '<div class="request-book">'+requestCard(state)+'<p>영업만 해도 괜찮아요. 각 의뢰에서 처음 이기고 돌아오면 상인회가 모은 사례금을 카페 금고에 넣어 드려요.</p>'+
  '<p>날쌘 적은 조준, 방패병과 짐꾼은 강타에 약해요. 일반 공격에는 필살 기회가 있어요.</p>'+
+ '<details class="bounty"><summary>상인회 특별 의뢰와 사례금</summary>'+
+ board.specialRequests().map(q=>'<p><span>'+q.title+'</span><b>'+(state.ledger.rewards[board.receiptKey(q.id)]?'수령 완료':board.money(q.gold))+'</b></p>').join('')+'</details>'+
  expeditionLink()+btn({action:'activities.defense',label:'별도 훈련 · 거점 방어전'})+'</div>';
 }
 function pin(v,spot,action,args,label,door=false){
@@ -58,9 +60,11 @@ function walk(s,id,label,desc){
 }
 export function doorstep(s,neo){
  const {trail,destination,memory}=story?.doorStory(s)||{};
+ const hunt=walk(s,'hunt','영냥이와 사냥','실시간 사냥 · 하루 한 번, 행동력 1');
  const intro=neo?'사냥은 내게 맡겨라. 네가 자매들과 가게를 보는 동안 월정석을 모아 오겠다.':'상인들이 문틈에 의뢰를 두고 갔어. 오늘은 가게만 봐도 돼!';
  return `<div class="visit-book">
   <p>${assetIcon('portraits/'+(neo?'neo_cat':'yeoni'))}<span><b>${neo?'영냥이':'연이'}</b>${intro}</span></p>
+  ${neo?hunt:''}
   ${memory?'<p>'+memory+'</p>':''}
   ${trail?'<a class="expedition-link" href="lab.html?dev=1&amp;stage=world&amp;at='+destination+'">'+trail+' 〉</a>':''}
   ${btn({action:'sheet.open',args:{sheet:'requests'},label:'주민 방어 의뢰와 사례금'})}
@@ -71,7 +75,7 @@ export function doorstep(s,neo){
   </nav>
   <h3>재성의 섬</h3>
   ${neo?btn({action:'world.companion',args:{id:'neo'},label:'네오와 대화 · 인연'}):''}
-  ${walk(s,'hunt','영냥이와 사냥','실시간 사냥 · 하루 한 번, 행동력 1')}
+  ${neo?'':hunt}
   ${walk(s,'farm','강가의 농장','수확한 작물로 원정 도시락을 열어요')}
   ${walk(s,'gear','윤달의 무기 공방','사냥꾼 장비와 기술을 살펴봐요')}
   ${btn({action:'sheet.open',args:{sheet:'fortune'},disabled:!s.ledger.story['ev:fortune'],title:s.ledger.story['ev:fortune']?'연이의 운세 수첩':'두 번째 영업을 마친 뒤 수첩 이야기를 확인하세요',label:s.ledger.story['ev:fortune']?'연이의 운세 수첩':'운세 수첩 · 두 번째 영업 후'})}

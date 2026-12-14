@@ -1,6 +1,6 @@
 // 카페 방어전에서 불러온 편성만 적용한다. 원정 v4의 이전 명령에는 이 표식이 없다.
 const kinds={
- cheongtokki:{trait:'느슨한 계약서 뭉치',weak:'smash'},
+ cheongtokki:{trait:'겹겹이 두른 장부',weak:'smash'},
  seohanbi_tiger:{trait:'빠른 도약',weak:'aim'},
  heukwol_fragment:{trait:'단단한 달 껍질',weak:'smash'},
  runner:{name:'청토끼 날쌘발',color:'#c83c44',trait:'날쌘 발',weak:'aim'},

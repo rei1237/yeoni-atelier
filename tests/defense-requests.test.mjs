@@ -12,7 +12,7 @@ registerDefenseRequests(verifiedReward);
 test('방어 의뢰 52건 · 의뢰별 사연과 특별 사례금',()=>{
  const all=fieldOrder.map(request);
  assert.equal(new Set(all.map(q=>q.reason)).size,52);
- assert.ok(all.every(q=>q.client&&q.gold>=100000));
+ assert.ok(all.every(q=>q.client&&q.reason&&q.gold>=100000));
  assert.deepEqual(all.filter(q=>q.boss).map(q=>q.gold),[2000000,4000000,10000000]);
 });
 test('새 카페의 의뢰 승리만 한 번 정산하고 금고와 원장을 함께 복원한다',()=>{

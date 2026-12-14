@@ -6,14 +6,14 @@ const lines={
  neo:['문은 내가 열어 둘게.','잠깐 쉬어도 돼.','다음 잔은 내가 나를게.'],
  neo_cat:['문 앞은 내가 지킨다.','수상한 귀가 보이는군.','계산대는 네게 맡기겠다.']
 };
-export function cafeReply(id,worker,open,cat){
+export function cafeReply(id,worker,open,cat,taps=0){
  const key=id==='neo'&&cat?'neo_cat':id;
  if(open&&key!=='neo_cat'){
   if(worker?.carry)return id==='luna'?'언니, 이 잔부터 나를게!':id==='luna_sis'?'뜨거워요. 먼저 지나갈게요.':'식기 전에 가져갈게!';
   if(worker?.action==='clean')return id==='luna_sis'?'이 자리는 곧 비워 드릴게요.':'여기만 닦으면 돼!';
   if(key==='luna_sis'&&worker?.action==='cook')return '오븐에서 막 꺼내는 중이에요.';
  }
- return lines[key]?.[open?2:0]||'오늘도 잘 부탁해요!';
+ return lines[key]?.[(taps+(open?2:0))%3]||'오늘도 잘 부탁해요!';
 }
 const field={
  yeoni:['창가 자리는 지켜야지!','꿀악! 내가 먼저 갈게.','잠깐만, 숨 좀 돌릴게.'],

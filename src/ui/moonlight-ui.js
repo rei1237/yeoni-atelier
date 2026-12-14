@@ -1,6 +1,7 @@
 // 공통 조작 기호. 도트 아이콘이 있으면 도트(10-29 메인 화면 도트 통일), 없으면 20px 선 아이콘.
 import {pixelIcon,PIXEL_ICON_NAMES} from './pixel-icons.js';
 const paths={
+ moon:'<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/><path d="m17 3 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>',
  music:'<path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/>',
  heart:'<path d="M12 21 3.8 13A5.5 5.5 0 0 1 12 5.7 5.5 5.5 0 0 1 20.2 13Z"/>',
  leaf:'<path d="M20 3C7 2 2 8 5 16c7 5 16-1 15-13ZM4 21 16 8M9 16v-5m0 5h5"/>',

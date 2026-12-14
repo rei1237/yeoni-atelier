@@ -33,7 +33,56 @@ export function sunRoom(ctx,v,salon){
   ctx.strokeStyle=offset<.3?'#ae6237a8':'#fff1b49c';ctx.lineWidth=offset<.3?2:1;
   ctx.strokeRect(v.ox-offset*X,v.oy+2*T,(cols+offset*2)*X,(rows-2.5)*T);
  }
+ if(v.w>=830&&cols===12&&rows===16){
+  // 주방에서 내려오는 낮빛과 매장 문양은 바닥 재질에만 얹는다.
+  const glow=ctx.createLinearGradient(0,v.oy,0,v.oy+12*T);
+  glow.addColorStop(0,'#fff6ca4a');glow.addColorStop(1,'#fff6ca00');
+  ctx.fillStyle=glow;
+  for(const j of [2.25,4.65,7.1,9.55])for(const pane of [0,.76]){
+   const x=v.ox+(j+pane)*X;
+   ctx.beginPath();ctx.moveTo(x,v.oy+.5*T);ctx.lineTo(x+.67*X,v.oy+.5*T);
+   ctx.lineTo(x-3.33*X,v.oy+12*T);ctx.lineTo(x-4*X,v.oy+12*T);ctx.fill();
+  }
+  const radius=Math.min(X*1.96,T*4);
+  ctx.translate(v.ox+X*9.6,v.oy+T*8.6);
+  ctx.scale(radius/160,radius/244);
+  ctx.globalAlpha=.74;
+  ctx.drawImage(medallion(),-168,-168,336,336);
+ }
  ctx.restore();
+}
+// 재사용할 세공 무늬만 두 배 크기로 굽는다. 가구나 이동 경로를 차지하지 않는다.
+let motif;
+function medallion(){
+ if(motif)return motif;
+ motif=document.createElement('canvas');motif.width=motif.height=672;
+ const c=motif.getContext('2d'),turn=Math.PI*2;
+ c.translate(336,336);c.scale(2,2);
+ function ring(r,w,color){
+  c.beginPath();c.arc(0,0,r,0,turn);c.lineWidth=w;c.strokeStyle=color;c.stroke();
+ }
+ function petal(y,w,h,fill,edge){
+  c.beginPath();c.moveTo(0,y);c.bezierCurveTo(-w,y-h*.41,-w*.45,y-h*.8,0,y-h);
+  c.bezierCurveTo(w*.45,y-h*.8,w,y-h*.41,0,y);c.closePath();
+  c.fillStyle=fill;c.fill();c.strokeStyle=edge;c.lineWidth=1.45;c.stroke();
+ }
+ const gold='#ffda93',ivory='#fff2c9',walnut='#9a4d2f',wine='#883d32',green='#39625a';
+ ring(145,29,walnut);ring(145,22,green);ring(145,17,'#284941');
+ ring(160,2,gold);ring(156,2,ivory);ring(134,2,gold);ring(127,2,walnut);ring(124,1.5,ivory);
+ for(let j=0;j<48;j++){
+  petal(-138,7,14,j%2?gold:'#d99e50',ivory);
+  c.rotate(turn/48);
+ }
+ for(let j=0;j<12;j++){
+  petal(-47,33,73,'#a35e3a99',ivory);petal(-58,19,50,'#f6db95ad',walnut);
+  c.rotate(turn/24);petal(-73,12,26,green,gold);c.rotate(turn/24);
+ }
+ ring(50,9,wine);ring(54,1.7,ivory);ring(46,1.7,gold);
+ for(let j=0;j<8;j++){
+  petal(-5,17,37,ivory,walnut);c.rotate(turn/8);
+ }
+ ring(8,12,wine);ring(14,2,gold);
+ return motif;
 }
 export function floorShadow(ctx,p,size){
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(size,size*.24);

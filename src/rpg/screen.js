@@ -169,7 +169,7 @@ function duel(a,pv,after){
   const [x,y]=center(pv.p),[tx,ty]=center(pos(target));
   cam.x=(x+tx)/2;cam.y=(y+ty)/2;
  }
- return '<div class="numbers"><span>일반 피해<b>'+a.chance.amount[0]+'</b></span><span>'+ultimate(actor,a.action)+'<b>'+(a.chance.F?a.chance.amount[1]:Object.hasOwn(tactics,a.action)?'없음':'휴식')+'</b></span><span>받을 피해<b>'+loss+'</b></span></div>';
+ return '<div class="numbers"><span>예상 피해<b>'+a.chance.amount[0]+'</b></span><span>'+ultimate(actor,a.action)+'<b>'+(a.chance.F?a.chance.amount[1]:Object.hasOwn(tactics,a.action)?'없음':'휴식')+'</b></span><span>받을 피해<b>'+loss+'</b></span></div>';
 }
 const skillList=u=>jobOf(u.id)==='yeoni'?(!s.bridge?['bind']:['bridge','bind']):jobOf(u.id)==='neo'?['cut']:jobOf(u.id)==='yun'?['break']:['heal','pull'];
 const skillName=u=>['neo','yun'].includes(jobOf(u.id))?'전투 기술':'마법';

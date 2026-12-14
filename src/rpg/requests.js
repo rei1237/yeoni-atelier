@@ -69,6 +69,7 @@ const cases={
  eclipse:'용역들이 빼앗은 영업 시간이 흑월을 키웠어요. 마지막 달력까지 삼키기 전에 멈춰 주세요.'
 };
 const bosses={river:2000000,hunt:4000000,eclipse:10000000};
+export const specialRequests=()=>Object.keys(bosses).map(request);
 export const receiptKey=id=>'defense-request:'+id;
 export function request(id){
  const e=episode(id);if(!e)return;

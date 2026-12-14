@@ -150,12 +150,16 @@ export function drawCafe(ctx, state, v, opts = {}) {
     }
   }
 
+  // 넓은 매장의 정면 계산대. 서비스 칸과 손님 대기열은 레이아웃 원본을 따른다.
+  const frontDesk=salon&&layout.id==='entrance-left'&&v.w>=830&&!state.interior.draft;
+  const desk=frontDesk?{key:'counter',x:counterFoot(layout,'yeoniHome').x+.18-(offset+1.7*T)/X,
+    y:12.45,w:3.4,h:2.42,frontY:12.45,depth:14.48}:layout.counterArt;
   // 고정 설비
   if(salon)counterRun(ctx,v,layout.counterArt?9:12);
   for (const fx of FIXTURES) {
     if (fx.wall) continue;
     const b = cellsBox(fx.cells), p = P(b.x, b.y);
-    if(fx.id==='counter'&&layout.counterArt){const a=layout.counterArt;drawObjectImage(ctx,'objects',a.key||(!luxurious?'basic_counter':'counter'),P(a.x,a.y).x+offset,P(a.x,a.y).y,T*a.w,T*a.h);continue;}
+    if(fx.id==='counter'&&desk){const a=desk;drawObjectImage(ctx,'objects',a.key||(!luxurious?'basic_counter':'counter'),P(a.x,a.y).x+offset,P(a.x,a.y).y,T*a.w,T*a.h);continue;}
     if (!drawObjectImage(ctx, 'objects', !luxurious && ASSETS.objects[`basic_${fx.id}`] ? `basic_${fx.id}` : fx.id, p.x+b.w*offset-T*.25, p.y, b.w*T+T*.5, T*1.9)) {
       ctx.fillStyle = fx.color;
       roundRect(ctx, p.x + 2, p.y + 2, b.w * T - 4, b.h * T - 4, T * 0.15); ctx.fill();
@@ -170,7 +174,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
   const sizeFactor=Math.min(1.6,Math.sqrt(X/T));
   // 계산대 앞판은 직원의 다리 앞, 손님의 몸 뒤다. 상판 위 손과 얼굴은 가리지 않는다.
   const cashier=FIXTURES.find(f=>f.id==='counter'),cb=cellsBox(cashier.cells),cp=P(cb.x,cb.y);
-  pieces.push({depth:layout.counterArt?.depth??SPOTS.yeoniHome.y+1,paint:()=>{ctx.save();ctx.beginPath();if(layout.counterArt){const a=layout.counterArt,p=P(a.x,a.y);ctx.rect(p.x+offset,P(0,a.frontY).y,T*a.w,T*(a.y+a.h-a.frontY));ctx.clip();drawObjectImage(ctx,'objects',a.key||(!luxurious?'basic_counter':'counter'),p.x+offset,p.y,T*a.w,T*a.h);}else{ctx.rect(cp.x+cb.w*offset-T*.25,cp.y+T*1.05,cb.w*T+T*.5,T*.85);ctx.clip();drawObjectImage(ctx,'objects',!luxurious?'basic_counter':'counter',cp.x+cb.w*offset-T*.25,cp.y,cb.w*T+T*.5,T*1.9);}ctx.restore();}});
+  pieces.push({depth:desk?.depth??SPOTS.yeoniHome.y+1,paint:()=>{ctx.save();ctx.beginPath();if(desk){const a=desk,p=P(a.x,a.y);ctx.rect(p.x+offset,P(0,a.frontY).y,T*a.w,T*(a.y+a.h-a.frontY));ctx.clip();drawObjectImage(ctx,'objects',a.key||(!luxurious?'basic_counter':'counter'),p.x+offset,p.y,T*a.w,T*a.h);}else{ctx.rect(cp.x+cb.w*offset-T*.25,cp.y+T*1.05,cb.w*T+T*.5,T*.85);ctx.clip();drawObjectImage(ctx,'objects',!luxurious?'basic_counter':'counter',cp.x+cb.w*offset-T*.25,cp.y,cb.w*T+T*.5,T*1.9);}ctx.restore();}});
   const tablesByUid = new Map((state.tables || []).map(tb => [tb.uid, tb])),tableSurfaces=new Map();
   const tight=tightSeating(editing?state.interior.draft.furniture:state.interior.furniture,editing);
   const narrowGuests=new Set((state.tables||[]).filter(tb=>tb.customerId&&tight.chairs.has(tb.chairUid)).map(tb=>tb.customerId));
@@ -240,7 +244,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
     pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot-bounce,size:T*actorSize,idleMotion:!a.seated&&!editing&&!state.paused,reducedMotion:opts.reducedMotion,t})});
     const h=T*actorSize*(a.seated?.77:.88),w=T*actorSize*.49;
     bodies.push({x:p.x,y:foot-h,w,h});
-    if(a.o.name)tags.push({text:a.o.name,x:p.x,y:foot+4,up:foot-h-26,bodyW:w,color:a.o.tagColor});
+    if(a.o.name)tags.push({text:a.o.name,x:p.x,y:frontDesk&&worker==='yeoni'&&a.y>12?P(0,desk.y+desk.h).y+1:foot+4,up:foot-h-26,bodyW:w,color:a.o.tagColor});
   }
   pieces.sort((a,b)=>a.depth-b.depth);for(const piece of pieces)piece.paint();
   // 접시는 테이블 상판 위로 이동한다. 직원의 발 깊이로 정렬하면 상판에 가려진다.

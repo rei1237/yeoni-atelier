@@ -1,0 +1,31 @@
+/* 도구와 판정선은 모두 같은 좌표계를 쓴다. */
+body.expedition-visit #sheet-wrap #sheet .cook-sheet .hand-bench{
+ --level:0%;--sweet:#ffe090;position:relative;width:100%;height:clamp(155px,30dvh,290px);
+ border-radius:8px;border:2px solid #e4be83;box-shadow:inset 0 0 32px #3b130d88;
+ background:radial-gradient(ellipse at top,#69402acc,#2a1715ed),url(../../assets/illustrated/guides/cook.webp) center/cover;
+ color:#fff5da;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;overflow:hidden;
+ & strong{position:absolute;bottom:5%;left:0;width:100%;text-align:center;font:700 clamp(14px,1.1vw,18px)/1.4 var(--display);pointer-events:none}
+ & .hand-tool{position:absolute;inset:12% 12% 24%;pointer-events:none}
+ & .hand-mark{position:absolute;z-index:3;opacity:.85}
+ &[data-grade=perfect] .hand-mark{filter:drop-shadow(0 0 6px #ffe677)}
+ &[data-grade=perfect].working strong{color:#ffe199}
+ &.knead{cursor:ew-resize;background:repeating-linear-gradient(0deg,#ffce9f09 0 2px,transparent 2px 7px),radial-gradient(ellipse at top,#a36036,#46201b)}
+ &.knead .hand-mark{inset:0 auto 0 50%;transform:translateX(-50%);width:var(--band);border-inline:1px dashed #a6dfbf;background:linear-gradient(90deg,#16956d39 25%,#fece6220 25% 75%,#16956d39 75%),linear-gradient(90deg,transparent 49.4%,#ffd669 49.4% 50.6%,transparent 50.6%)}
+ & .dough{position:absolute;left:0;top:18%;height:64%;width:calc(28% + var(--level)*.72);border-radius:45% 32% 47% 40%;box-shadow:inset -4px -7px 8px #a75b23a3,inset 3px 6px 9px #fff1be,0 6px 6px #2e0f0a69;background:radial-gradient(#ab6339ab 1px,transparent 1.5px) 0 0/23px 19px,#f1bd79}
+ & .roll{position:absolute;left:var(--level);top:-8%;height:116%;width:9%;border-radius:20%;transform:translateX(-50%);z-index:2;filter:drop-shadow(5px 4px 2px #37161180)}
+ & .roll:before,& .roll i{content:"";position:absolute;inset:0 30%;border-radius:10px;background:linear-gradient(90deg,#45180b,#b3632f,#431609)}
+ & .roll i{inset:16% 0;border-radius:24%;background:linear-gradient(90deg,#71340e,#efb768 32%,#f7cb87 42%,#b16129 81%,#6b300f);border-block:3px solid #ffcd88}
+ & .glass{position:absolute;inset:0 28%;border:3px solid #fff4d5;border-top-width:2px;border-bottom-width:7px;border-radius:6% 6% 30% 30%;overflow:hidden;background:#fffee329;box-shadow:0 9px 14px #12060688}
+ & .glass span{position:absolute;left:9%;top:8%;height:67%;width:6%;background:#fff8;border-radius:100%}
+ & .liquid{position:absolute;bottom:0;width:100%;height:var(--level);background:linear-gradient(#fff3c9 0 5%,#ecd1aa 8%,transparent 11%),linear-gradient(90deg,#54221077,transparent 60%,#40170055),var(--ink,#c0753c)}
+ & .stream{display:none;position:absolute;top:-22%;bottom:var(--level);width:6%;left:47%;background:linear-gradient(90deg,#f1d3a8,var(--ink),#fffbce);border-radius:0 0 8px 8px}
+ &.working .stream{display:block}
+ &.pour .hand-mark{inset:50% 20% auto;transform:translateY(-50%);height:var(--band);border-block:1px dashed #a6dfbf;background:linear-gradient(#16956d39 25%,#fece6220 25% 75%,#16956d39 75%),linear-gradient(transparent calc(50% - 1px),#ffd669 calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
+}
+
+@media(min-width:1001px) and (min-height:650px){
+ body.expedition-visit #app #sheet-wrap:has(.cook-sheet),body.expedition-visit #sheet-wrap:has(.cook-sheet){align-items:center!important;justify-content:center!important}
+ body.expedition-visit #sheet-wrap #sheet:has(.cook-sheet){margin-block:auto;padding-block:20px;background:linear-gradient(156deg,#254e47,#102d30);--ink-night:#173630;--gold:#ffdd9c}
+ body.expedition-visit #sheet-wrap #sheet .cook-sheet .cook-stage{height:clamp(220px,30dvh,290px)}
+ body.expedition-visit #sheet-wrap #sheet .cook-sheet .cook-stage .cook-dish img{max-width:100px}
+}

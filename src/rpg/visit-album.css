@@ -47,7 +47,7 @@ body.expedition-visit #sheet-wrap #sheet:has(.ledger,.rota,.cook-sheet){
   & .rota-core{background:linear-gradient(#24122213,#44221854),url(../../assets/illustrated/guides/tutorial-cook.webp) center/cover;border-radius:5px;padding:0 0 10px}
   & .rota-core>div{display:flex;flex:1;flex-direction:column;align-items:center;min-width:0;position:relative}
   & .shift-portrait{display:block;height:clamp(108px,36dvh,365px);width:auto;max-height:34vw;aspect-ratio:5/6;background:0% 50%/400% 100% no-repeat;filter:drop-shadow(0 4px 8px #2710075c)}
-  & .shift-portrait.yeoni{background-image:url(../../assets/illustrated/expedition/yeoni_letter.webp);background-position-x:33.333%}
+  & .shift-portrait.yeoni{background-image:url(../../assets/illustrated/talking/yeoni.webp);background-position-x:33.333%}
   & .shift-portrait.luna{background-image:url(../../assets/illustrated/talking/luna.webp);background-position-x:33.333%}
   & .shift-portrait.luna_sis{background-image:url(../../assets/illustrated/talking/luna_sis.webp);background-position-x:33.333%}
   & .rota-core b{display:block;position:relative;margin-top:-8px;padding:6px 3px;width:90%;border-radius:5px;

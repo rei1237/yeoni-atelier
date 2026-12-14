@@ -88,6 +88,38 @@ export function landscape(s,cellSize=100){
   c.beginPath();for(let y=-40;y<H+40;y+=14)c.lineTo(road(y)+rnd()*12,y);
   stroke(path+'20',240-j*28);
  }
+ // 돌 사이가 길의 곡선을 따라가도록 한 줄씩 반 칸 엇갈리게 깐다.
+ // 지형 소품의 난수 순서와 판정에는 영향을 주지 않는다.
+ const groundSeed=seed;
+ if(lawn||region==='keep'||region==='river'){
+  const stones=dark?['#736684','#575875','#6b657f']:region==='river'?['#bdb398','#e7cfaa','#aeae9a']:['#e0c88e','#efdaa3','#e4bc89','#eed69f'];
+  c.save();c.globalAlpha=lawn?.55:.46;
+  for(let y=-36,row=0;y<H+32;y+=28,row++){
+   for(let i=-2;i<=2;i++){
+    const dx=(i+row%2*.5)*48;
+    if(Math.abs(dx)>89||Math.abs(dx)>65&&rnd()<.34)continue;
+    const x=road(y+14)+dx+4+rnd()*3;
+    c.beginPath();c.roundRect(x-22,y+2,42+rnd()*5,22+rnd()*4,4+rnd()*7);
+    c.fillStyle=stones[Math.floor(rnd()*stones.length)];c.fill();
+    stroke(dark?'#21253b88':'#87512554',1.6);
+    c.beginPath();c.moveTo(x-16,y+5);c.lineTo(x+14,y+5);stroke('#fff3d98c',1.6);
+   }
+  }
+  c.restore();
+ }
+ if(lawn){
+  const shade=c.createLinearGradient(0,0,W,0);
+  for(const [at,col] of [[0,'#144b3c77'],[.17,'#1a482d19'],[.5,'#ffe7a300'],[.84,'#0e341321'],[1,'#23432b72']])shade.addColorStop(at,col);
+  c.fillStyle=shade;c.fillRect(0,0,W,H);
+  for(let j=0;j<40;j++){
+   const x=j%2?rnd()*96:W-rnd()*96,y=rnd()*H;
+   for(let k=0;k<13;k++){
+    const a=rnd()*6.28,r=rnd()*27;
+    oval(x+Math.cos(a)*r,y+Math.sin(a)*r,2.3,4.3,k%3?'#fff2cc94':flower+'b0',a);
+   }
+  }
+ }
+ seed=groundSeed;
  for(let i=0;i<W*H/(lawn?430:210);i++){
   const x=rnd()*W,y=rnd()*H,q=rnd();
   if(Math.abs(x-road(y))<85+rnd()*32){

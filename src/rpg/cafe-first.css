@@ -44,3 +44,6 @@
 
 #lab.title .cafe-welcome footer{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:10px}
 #lab.title .cafe-welcome footer :is(a,button){font:500 13px var(--body);color:#735035;margin:0;line-height:44px}
+
+#lab .deploy-rules .request-pay{color:#ffe193;font-size:clamp(14px,1.16vw,19px)}
+#lab p.request-pay{text-align:center;margin:4px auto}
