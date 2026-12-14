@@ -3,6 +3,14 @@
 2026-12-13 · game/lab01-20261213 · 시작 eb4f5590a5e579f2c9750cbd99ad9c9eaa30d7f3
 Kit (1) / Yeoni-RPG-V3.md 기준 sourceHash 7b686d55d4f60c191050421464386e1bcd7b67e9e31a16b9cfc1e44797a26441 (키트 기준, 정본 재검사는 05). 경영 저장 v3 유지.
 
+## 2026-12-14 · 창가 카페와 52전 통합판
+
+[기본 실행](http://127.0.0.1:5281/lab.html?dev=1&stage=title) · [실제 화면과 측정](salon04.md) · [최신 인수인계](../handoff/atelier-launch-audio-2026-12-14.md)
+
+- 4514a4e 카페 인테리어, 배치와 공통 버튼. 98bdee6 연꽃 변신 부하 대응. f448e17 바탕화면 실행기. 682113b [음악과 효과음](SOUNDTRACK.md).
+- [창가의 약속](episodes.md) 52전. 기존 8전과 추가 44전, 영입과 정찰. [튜토리얼과 전술 검수](guide-balance.md). 이야기 대화에서는 장면 순번을 숨겼다. 지도에서 진척을 확인할 수 있다.
+- npm test 678건 통과, 원정 시드·일반 고정 104경로 승리 및 재생 일치. 일반 카페 19,915,550바이트, 전체 51,989,957바이트. 실물 모바일과 청감은 미검증. 아래 이전 기록의 8전은 당시 기준이다.
+
 ## 00 · 격리
 - origin/main d3f7231 대비 최근 통합본의 공연·방어·섬 이동, 그림 변경을 보존했다. 별도 작업본 atelier-release와 D:/Development/yeoni-atelier의 미커밋 파일은 손대지 않았다. Node 24.18.0, 기존 npm test 593/593, node tools/check-assets.mjs 574/574.
 - src/ui/app.js → src/game/engine.js dispatch/route와 tick, core/frame-loop.js·joystick.js·save.js, story/events.js에 연결된 시간·경제·이야기는 LAB에서 구동하지 않는다. src/game/tactics.js의 시간 기반 배치·정산, cafe-defense.js, hunt.js, 카드 운세는 별개. src/render/assets.js의 manifest.ready 캐시와 core/rng.js를 재사용한다. 기존 cafe-view.js의 카메라와 독립된 고정 격자.

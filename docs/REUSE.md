@@ -131,3 +131,7 @@ Code Destiny 로컬 원본의 공개 프로필·라이트노벨 이미지·운�
 ## 2026-12-14 전투 시트와 서체
 - 운명의 연대기 로컬 작업본 D:/Development/codedestiny-worktrees/card-rpg-lobby-20261122-093405/public/images/card-rpg/battle에서 yeon-motion, neo-motion, ln-sequence, yun-sequence WebP를 읽어 tools/qa/pack-expedition.mjs로 80px 셀에 패킹했다. 타 저장소 쓰기 및 코드 반입 없음. 기존 카페 시작 이미지와 분리한다.
 - Pretendard Variable 1.3.9와 Google Fonts Noto Serif KR의 로컬 서브셋은 Atelier Sans와 Atelier Myeong으로 이름을 바꿨다. assets/fonts/OFL.txt 및 OFL-NotoSerifKR.txt 참조.
+
+## 2026-12-14 창가 카페와 장면 음악
+
+승인받은 카페 방향에 맞춰 제작한 배경과 직접 작성한 금선 테두리는 통합판 전용이다. 버튼 효과음 네 개의 CC0 원문은 assets/audio/interface/License.txt에 보존했다. 외부 스트리밍 여섯 곡의 날짜와 확인 범위는 [장면 음악 기록](rpg/SOUNDTRACK.md)에 남겼다.

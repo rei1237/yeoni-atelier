@@ -73,4 +73,3 @@ body.expedition-visit #overlay .closing-slip .settle-tile b{color:#174e4e}
  :is(#lab,#novel,body.expedition-visit) :is(button.primary,.decor-card,.decor-tools button,.nv-tools button,.scale button):active:not(:disabled){translate:0 1px}
 }
 :is(#lab,#novel,body.expedition-visit) button:is(:disabled,[aria-disabled=true]):not(.hit){filter:saturate(.32);cursor:default}
-

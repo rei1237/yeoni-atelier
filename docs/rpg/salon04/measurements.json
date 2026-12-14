@@ -1,0 +1,66 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "stageHeight": 502,
+    "fps": 59.5,
+    "canvasBytes": 783120,
+    "clipped": []
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "stageHeight": 288,
+    "fps": 60.4,
+    "canvasBytes": 368640,
+    "clipped": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "stageHeight": 332,
+    "fps": 60.1,
+    "canvasBytes": 698528,
+    "clipped": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "stageHeight": 710,
+    "fps": 60.5,
+    "canvasBytes": 2638360,
+    "clipped": []
+  },
+  {
+    "width": 360,
+    "height": 740,
+    "stageHeight": 398,
+    "fps": 60.2,
+    "canvasBytes": 573120,
+    "clipped": []
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "stageHeight": 590,
+    "fps": 60.5,
+    "canvasBytes": 1014800,
+    "clipped": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "stageHeight": 682,
+    "fps": 60.9,
+    "canvasBytes": 2095104,
+    "clipped": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "stageHeight": 1022,
+    "fps": 60.1,
+    "canvasBytes": 5649616,
+    "clipped": []
+  }
+]
