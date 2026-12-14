@@ -34,6 +34,20 @@ async function check(width,height,end){
  const tap=sel=>p.locator(sel).first().tap();
  const menu='[data-sheet="manage"]:visible';
  const shot=async name=>{
+  // 개발 서버가 바쁠 때 글꼴과 얼굴 시트가 오기 전에 빈 무대를 찍지 않는다.
+  await p.evaluate(async()=>{
+   await document.fonts.ready;
+   const art=[...document.querySelectorAll('.notebook-menu img,.rota-core img')];
+   for(const el of document.querySelectorAll('.shift-portrait,.rota-core,.closing-art,.cook-stage')){
+    const url=getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+    if(!url)throw Error('일러스트 경로 누락 '+el.className);
+    const img=new Image();img.src=url;art.push(img);
+   }
+   if(art.length)await Promise.race([
+    Promise.all(art.map(img=>img.decode())),
+    new Promise((_,reject)=>setTimeout(()=>reject(Error('시안 검사용 그림 디코딩 지연')),12000))
+   ]);
+  });
   await p.screenshot({path:dir+'/'+width+'-'+name+'.png'});
   const metrics=await p.locator('#sheet-wrap:not([hidden]) #sheet,#overlay:not([hidden]) .settle-screen').first().evaluate(e=>[e.scrollWidth-e.clientWidth,e.scrollTop,e.scrollHeight-e.clientHeight,document.activeElement?.dataset.action]);
   console.log(width,name,...metrics);

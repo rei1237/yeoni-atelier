@@ -93,7 +93,7 @@ body.expedition-visit{
  & .rh-pads button{font:700 19px var(--display);background:#171731}
  & .rh-line [data-judge]{color:#a1ffdd;font:700 18px var(--display)}
  & .rh-line [data-score]{font:700 15px var(--body);color:#ffdca5}
- & .hh-hero{background:url(../../assets/illustrated/expedition/window.webp) 9% center/cover;border:1px solid #ddb66f}
+ & .hh-hero{background:url(../../assets/illustrated/expedition/duel.webp) 90% center/cover;border:1px solid #ddb66f}
  & .hunt-face{background:#192c43;border-radius:50%;overflow:hidden;border:1px solid #f1cb83}
  & .hunt-face img{image-rendering:auto}
  & .hunt-clock b{color:#ffe6b1;font-family:var(--display)}
