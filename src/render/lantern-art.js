@@ -1,3 +1,4 @@
+import {act,allySheets} from './ensemble.js';
 // 기준 시트 1254px. 행마다 발이 닿는 선과 외곽 장식 여백이 다르다.
 const art=new Map(),events=new EventTarget();
 let pending=false;
@@ -25,14 +26,7 @@ export function prop(c,k,x,y,size){
  c.drawImage(img,k%4*w+3,Math.floor(k/4)*h+3,w-6,h-6,x-size/2,y-size/2,size,size);
  return true;
 }
-const sheets={neo_cat:'neo',luna:'luna',yeoni_pig:'yeoni',seohanbi_tiger:'hanbi'};
 const rows={shade_hand:0,shade_bat:1,clock:2,'yun@yun_garden':3};
-const frames={
- idle:[0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0],
- walk:[5,6,7,8,9,8,7,6],attack:[10,11,11,12,13,13,14,10],
- special:[15,16,16,17,17,18,18,19],hit:[20,21,21,20,0],
- guard:[0,4,4,4,0],fall:[20,21,22,23,24,24],happy:[1,3,3,3,0]
-};
 const edges={
  hanbi:[0,256,494,733,979,1230],neo:[0,248,493,739,986,1240],
  yeoni:[0,251,504,742,995,1235],luna:[0,251,498,739,988,1240],
@@ -55,9 +49,10 @@ function frame(c,id,n,flip,x,y,size){
 }
 const pick=(a,t)=>a[Math.min(a.length-1,Math.floor(Math.max(0,t)*a.length))];
 export function perform(c,form,dir,clip,t,x,y,size){
- const sheet=sheets[form],row=rows[form];
- if(sheet&&frames[clip]){
-  return frame(c,sheet,pick(frames[clip],t),dir===1,x,y+size*.035,size*.84);
+ const sheet=allySheets[form],row=rows[form];
+ if(sheet){
+  const img=atlas(sheet);
+  return !!img&&act(c,img,sheet,dir,clip,t,x,y,size);
  }
  if(row==null)return false;
  // 4열 원화의 접촉·낙하를 기존 네 방향 중간 동작과 연결한다.

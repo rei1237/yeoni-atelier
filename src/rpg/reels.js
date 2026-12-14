@@ -36,7 +36,7 @@ function originalRabbit(c,dir,clip,t,x,y,size){
 }
 export function animated(c,u,dir,clip,t,x,y,size){
  if(u.form==='blue_rabbit')return originalRabbit(c,dir,clip,t,x,y,size);
- if(!(clip==='walk'&&(dir===0||dir===3))&&perform(c,u.form,dir,clip,t,x,y,size))return true;
+ if(!(u.form!=='seohanbi'&&clip==='walk'&&(dir===0||dir===3))&&perform(c,u.form,dir,clip,t,x,y,size))return true;
  const img=reel(u,dir);
  if(!img)return false;
  const k=offset[clip]+Math.min(clips[clip]-1,Math.floor(Math.max(0,t)*clips[clip])),d=img.width/8;

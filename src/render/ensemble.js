@@ -1,0 +1,64 @@
+// 1254 단위 원화 좌표. 행 경계, 발 기준선과 타격 중심을 따로 두어 이펙트가 커져도 몸이 밀리지 않는다.
+export const allySheets={
+ neo_cat:'neoAlly',luna:'lunaAlly',yeoni_pig:'yeoniAlly',seohanbi_tiger:'hanbiAlly',
+ seohanbi:'hanbiAlly','yun@yun_garden':'yun',yun:'yun',museong:'museong',moka:'moka'
+};
+const layout={
+ hostess:{
+  rows:[0,250,499,744,991,1254],feet:[242,489,735,981,1229],
+  columns:[52,280,501,723,944,1170],origin:[170,392,613,834,1058]
+ },
+ yun:{
+  rows:[0,213,414,618,824,1017,1254],
+  0:[0,249,442,638,832,1032,1254],1:[0,241,442,638,832,1040,1254],
+  2:[0,216,414,614,853,1073,1254],3:[0,207,422,630,852,1070,1254],
+  4:[0,193,405,591,795,1024,1254],5:[0,220,415,611,826,1020,1254],
+  anchors:[[149,352,545,737,932,1127],[145,348,542,741,945,1151],[121,319,520,723,937,1147],[111,305,496,699,920,1132]]
+ },
+ museong:{
+  rows:[0,215,425,618,815,1018,1254],
+  2:[0,203,396,587,810,1040,1254],3:[0,207,408,618,835,1056,1254],4:[0,198,398,587,795,1024,1254]
+ },
+ moka:{
+  rows:[0,208,411,624,832,1039,1254],
+  2:[0,200,411,624,854,1065,1254],4:[0,201,414,610,833,1037,1254]
+ },
+ hanbiAlly:{
+  rows:[0,224,427,622,820,1016,1254],
+  2:[0,220,425,633,833,1035,1254],4:[0,216,415,603,808,1020,1254],5:[0,220,423,621,820,1020,1254]
+ },
+ neoAlly:{rows:[0,214,407,614,816,1021,1254],feet:[197,388,592,797,1001,1227],4:[0,199,398,591,811,1037,1254]},
+ lunaAlly:{rows:[0,205,410,616,820,1019,1254],feet:[192,392,599,803,1002,1223],2:[0,201,414,619,844,1050,1254]},
+ yeoniAlly:{rows:[0,207,406,616,821,1022,1254],feet:[197,392,600,808,1004,1228],4:[0,209,418,627,814,1028,1254]}
+};
+const uniform=[0,209,418,627,836,1045,1254];
+const clips={
+ walk:[6,7,8,9,10,11],attack:[12,13,13,14,15,16,16,17,12],
+ special:[18,19,20,20,21,21,22,22,23,18],hit:[24,25,25,24,5],
+ guard:[30,31,31,32,32],happy:[32,33,34,35,35,34,33,4],fall:[24,25,26,27,28,29,29,29]
+};
+const gestures={welcome:[5,6,7,8,9,8,9,7,6,5],cashier:[10,11,12,12,13,13,14],bow:[15,16,17,17,18,19,19]};
+const pick=(list,t)=>list[Math.min(list.length-1,Math.floor(Math.max(0,t)*list.length))];
+export function pose(c,img,id,k,flip,x,y,size){
+ const d=layout[id],cols=id==='hostess'?5:6,i=k%cols,j=Math.floor(k/cols);
+ const xs=d[j]||d.columns||uniform,l=xs[i]+2,r=xs[i+1]-2,top=d.rows[j]+2,bottom=d.rows[j+1]-2;
+ const anchor=d.anchors?.[j]?.[i]??d.origin?.[i]??(l+r)/2;
+ const foot=d.feet?.[j]??bottom-(j===5?23:12),ratio=size/(1254/cols);
+ const sx=img.width/1254,sy=img.height/1254;
+ c.save();c.translate(x,y);if(flip)c.scale(-1,1);
+ c.drawImage(img,l*sx,top*sy,(r-l)*sx,(bottom-top)*sy,(l-anchor)*ratio,(top-foot)*ratio,(r-l)*ratio,(bottom-top)*ratio);
+ c.restore();return true;
+}
+export function act(c,img,id,dir,clip,t,x,y,size){
+ const k=clip==='idle'?(t>.73&&t<.79?2:0):pick(clips[clip]||[0],t);
+ return pose(c,img,id,k,dir===1,x,y,size*.88);
+}
+export function counter(c,img,o,t,age,x,y,size,still){
+ if(!img||o.outfitId||o.accents?.length||o.carry||o.servicePose||o.cooking||o.closing||o.cleaning||!['idle','react'].includes(o.state))return false;
+ const g=o.gesture,phase=t%16000;
+ if(!g&&o.facing!=='down')return false;
+ const k=still?0:age<1000?pick(gestures.welcome,age/1000):
+  gestures[g?.kind]?pick(gestures[g.kind],g.age/1040):
+  phase>13900?pick([20,21,22,22,22,23,24],(phase-13900)/2100):phase%4200<145?2:phase%4200<850?4:0;
+ return pose(c,img,'hostess',k,false,x,y,size*.95);
+}

@@ -1,3 +1,5 @@
+import {counter} from './ensemble.js';
+import {atlas} from './lantern-art.js';
 import {counterRun,sunRoom,floorShadow} from './hall.js';
 import {drawCafeFloor} from './cafe-floor.js';
 import {tightSeating} from './seat-spacing.js';
@@ -241,7 +243,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
     const age=worker&&opts.response?.id===worker?performance.now()-opts.response.at:Infinity;
     const bounce=!opts.reducedMotion&&age<320?Math.sin(Math.PI*age/320)*T*.14:0;
     if(worker&&opts.actorHits)opts.actorHits.push({id:worker,x:p.x,y:foot-T*actorSize*.44,width:T*actorSize*.61,height:T*actorSize*.84});
-    pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot-bounce,size:T*actorSize,idleMotion:!a.seated&&!editing&&!state.paused,reducedMotion:opts.reducedMotion,t})});
+    pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>a.key==='yeoni'&&counter(ctx,atlas('hostess'),a.o,t,age,p.x,foot-bounce,T*actorSize,opts.reducedMotion||editing||state.paused)||drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot-bounce,size:T*actorSize,idleMotion:!a.seated&&!editing&&!state.paused,reducedMotion:opts.reducedMotion,t})});
     const h=T*actorSize*(a.seated?.77:.88),w=T*actorSize*.49;
     bodies.push({x:p.x,y:foot-h,w,h});
     if(a.o.name)tags.push({text:a.o.name,x:p.x,y:frontDesk&&worker==='yeoni'&&a.y>12?P(0,desk.y+desk.h).y+1:foot+4,up:foot-h-26,bodyW:w,color:a.o.tagColor});
