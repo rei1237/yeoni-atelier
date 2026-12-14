@@ -112,10 +112,16 @@ body.expedition-visit #boot-screen{background:#13233b;color:#fff2cf}
 #novel.postcard .nv-transformation{
  position:absolute;inset:calc(52px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);pointer-events:none;
  display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;z-index:5;
- background:linear-gradient(#111a3820,#15153166 56%,#0e132ccc);padding:0 16px 12px
+ background:linear-gradient(transparent,#1515313d 56%,#0e132cc9);padding:0 0 14px
 }
-#novel.postcard .nv-transformation canvas{width:100%;height:100%;object-fit:contain}
+#novel.postcard .nv-transformation canvas{width:100%;height:100%;object-fit:contain;max-width:none;min-height:0}
+#novel.postcard.transforming .nv-bg{filter:brightness(.7) saturate(.84)}
+#novel.postcard.transforming .nv-tools{z-index:6}
+#novel.postcard .nv-transformation::before{
+ content:'';position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(108deg,transparent 33%,#feeacd0d 41%,transparent 45%,#fae9d70e 48%,transparent 57%)
+}
 #novel.postcard .nv-transformation p{
- color:#fff1cb;text-shadow:0 2px 6px #000;margin:0;max-width:26em;text-align:center;
+ color:#fff1cb;text-shadow:0 2px 6px #000;margin:0 16px;max-width:26em;text-align:center;
  font:600 clamp(16px,2.1vw,24px)/1.6 var(--display);word-break:keep-all;text-wrap:balance
 }
