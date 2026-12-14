@@ -60,7 +60,9 @@ async function delayed(){
  await p.goto(title);await p.locator('.old-portrait .lost-window .pig i').waitFor();
  await p.locator('[data-op=new]').focus();await p.keyboard.press('Enter');await p.locator('.postcard').waitFor();
  await p.keyboard.press('Enter');await p.keyboard.press('Enter');
- await p.locator('.chapter-name').filter({hasText:'2 /'}).waitFor();
+ await p.locator('.nv-name').filter({hasText:'영냥이'}).waitFor();
+ assert.equal(await p.locator('.chapter-name').innerText(),'강가의 작은 창');
+ await p.locator('.nv-text').filter({hasText:'루나가 울고 있군'}).waitFor();
  await p.waitForTimeout(900);await shot(p,'390-fallback');await p.close();
 }
 try{

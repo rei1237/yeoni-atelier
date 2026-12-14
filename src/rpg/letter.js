@@ -78,7 +78,8 @@ export function paid(state,toast){
  if(m?.owner!==state.meta.createdAt||m.part!=='cafe'||m.paid)return;
  save({...m,paid:true});cue('letter');toast('창가 손님이 편지를 남겼어요. 마감 후 함께 열어 봐요.','good',3900);
 }
-function bookFor(part,m){
+export function fieldBook(title){return bookFor(null,null,title)}
+function bookFor(part,m,field){
  let root,prop,modal,speed,sheet;
  const face='expedition/yeoni_letter';
  loadAssetImages(undefined,{keys:[face]}).then(keys=>{if(keys.includes(face))sheet=imageFor(face)});
@@ -114,14 +115,15 @@ function bookFor(part,m){
    const name=b.inspect;
    root.classList.toggle('ink-moon',!!b.eclipse);
    root.classList.toggle('inspecting',!!name);
-   prop.innerHTML='<div class="chapter-name">'+names[part]+'　·　'+(index+1)+' / '+chapters[part].length+'</div>'+
+   prop.innerHTML='<div class="chapter-name">'+(field||names[part])+'</div>'+
     (name?'<button data-nv="inspect">'+icons[name]+'<strong>'+actions[name]+'</strong></button>':b.eclipse?'<i class="waxing"></i>':'');
    if(b.sound)cue(b.sound);
-   scoreScene(part==='night'?(index>=6?'anomaly':'prologue'):part==='return'?'return':'prologue');
+   if(!field)scoreScene(part==='night'?(index>=6?'anomaly':'prologue'):part==='return'?'return':'prologue');
   },
   hint(){prop.querySelector('button')?.focus({preventScroll:true})},
   inspect(b){cue(b.inspect==='letter'?'letter':'paper');root.querySelector('.nv-box').focus({preventScroll:true})},
   confirm(done){
+   if(field)return done();
    modal.querySelector('button').onclick=()=>modal.close();
    modal.lastElementChild.onclick=()=>{modal.close();done()};modal.showModal();
   },
