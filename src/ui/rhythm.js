@@ -1,4 +1,5 @@
 import {expeditionLink} from './expedition-link.js';
+import {rhythmSteps} from './visit-lessons.js';
 import {activityVolume,cafeSound} from './audio.js';
 import {PERFORMANCE_TRACKS,DIFFICULTIES,chartFor} from '../data/rhythm-charts.js';
 import {createPlay,advancePlay,applyInput,WINDOWS,summarizePlay} from '../game/rhythm.js';
@@ -73,7 +74,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     $('.rh-head').insertAdjacentHTML('afterend','<section class="visit-lesson" hidden><h3>첫 박자를 맞춰 봐</h3>'+
       '<p>연이　짧은 음은 아래 판정선에 닿을 때 한 번, 꼬리가 있는 음은 끝까지 눌러 줘!</p>'+
       '<p>왼쪽부터 D · F · J · K 또는 네 칸을 눌러요. 오차가 '+WINDOWS.Perfect+'ms 안이면 Perfect, '+WINDOWS.Great+'ms 안이면 Great, '+WINDOWS.Good+'ms 안이면 Good이에요.</p>'+
-      '<p>박자가 어긋나면 속도·음량·보정에서 터치 박자를 측정해요. 끝까지 연주한 기록은 원정 사기에 반영돼요.</p>'+button('guide','선곡으로')+'</section>');
+      '<p>'+rhythmSteps[2]+'</p>'+button('guide','선곡으로')+'</section>');
   }
   const heading=()=>'<header class="rh-head"><div><span>'+ (monthly?'월간 콘서트':'달빛 무대')+'</span><h2>'+(phase==='select'?'공연 선곡':track.name)+'</h2></div>'+button('exit','카페로')+'</header>';
   function message(text){

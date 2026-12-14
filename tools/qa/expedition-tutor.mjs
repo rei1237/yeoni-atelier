@@ -54,6 +54,16 @@ async function check(width,height){
    assert.match(await p.locator('#coach').innerText(),/멈출 수 없다/);
   }
   await tile('D10');await guide('act');await snap('route');
+  if(width===390){
+   await tap('skills');await guide('skill');
+   assert.equal(await p.locator('#opts .next-step').getAttribute('data-op'),'cancel');
+   await tap('cancel');await guide('act');
+   await tap('unit:yeoni');await guide('move');await tile('F10');
+   await tap('skills');await tap('act:bind');await guide('aim');
+   assert.match(await p.locator('#coach').innerText(),/묶을 적/);await snap('bind');
+   await tap('cancel');await guide('skill');await tap('cancel');
+   await tap('unit:neo');await guide('move');await tile('D10');await guide('act');
+  }
   await tap('cancel');await guide('move');await tile('D10');await guide('act');
   await tap('act:attack');await guide('aim');await snap('aim');
   await tap('cancel');await guide('act');await tap('act:attack');await guide('aim');

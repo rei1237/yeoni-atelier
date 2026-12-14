@@ -8,6 +8,22 @@ export function suggestedStep(s,unit,stops){
   dist(p,pos(v))<=reach(s,unit,p)&&damage(s,unit,v,p)>0
  )).sort((a,b)=>Number(danger.has(a.p))-Number(danger.has(b.p))||a.cost-b.cost)[0]?.p;
 }
+// 공격까지 한 번에 닿지 않으면 현재 예고에서 벗어나며 거리를 줄이는 칸을 표시한다.
+function approach(s,u,stops){
+ const danger=new Set(s.intents.flatMap(i=>i.cells)); // 경로가 다시 열리면 공격할 칸도 피한다.
+ const enemies=units(s).filter(v=>v.enemy).map(pos);
+ const nearest=p=>Math.min(...enemies.map(q=>dist(p,q)));
+ const now=nearest(pos(u));
+ return Object.values(stops).filter(({p})=>!danger.has(p)&&nearest(p)<now)
+  .sort((a,b)=>nearest(a.p)-nearest(b.p)||a.cost-b.cost)[0]?.p;
+}
+const targetHint={
+ attack:'빛나는 적을 골라라. 확정 전에 피해를 볼 수 있다.',
+ bind:'움직임을 묶을 적을 골라라.',
+ heal:'빛나는 동료 중 치료할 대상을 골라라.',
+ pull:'당겨 올 동료가 설 자리를 골라라.',
+ pass:'건네받을 동료를 골라라.'
+};
 export function lesson(s,ui){
  if(s.result)return null;
  const cue=(step,line,op=null,p=null)=>({step,line,op,p});
@@ -27,13 +43,30 @@ export function lesson(s,ui){
  }
  if(!pv){
   const p=suggestedStep(s,u,ui.stops);
-  const place=p===pos(u)?'제자리에서 행동해도 닿는다.':p?'금빛 표식 '+p+'에서 공격할 수 있다.':'발자국을 눌러 다가가라.';
+  if(!p){
+   const to=approach(s,u,ui.stops);
+   const help=to?to+' 쪽으로 다가가자.':'발자국을 눌러 자리를 잡아라.';
+   return cue('move',(ui.note?'거긴 멈출 수 없다. ':'아직 공격은 닿지 않는다. ')+help,null,to);
+  }
+  const place=p===pos(u)?'제자리에서 행동해도 닿는다.':'금빛 표식 '+p+'에서 공격할 수 있다.';
   return cue('move',ui.note?'거긴 멈출 수 없다. '+place:place+' 붉은 사선을 조심해라.',p===pos(u)?'stay':null,p);
  }
- if(ui.choice)return cue('confirm',ui.choice.action==='attack'?'일반 피해와 받을 피해를 봐라. 확정해야 움직인다.':'결정했나? 확정 전엔 취소할 수 있다.','confirm');
- if(ui.aim||ui.skills)return cue('skill','밝은 칸의 기술을 골라라. 취소해도 차례는 남는다.');
- if(ui.action)return cue('aim','테두리가 빛나는 대상을 골라라. 피해를 먼저 보자.',null,ui.targets[0]);
+ if(ui.choice){
+  const risk=ui.projection?.intents.flatMap(i=>i.hits).filter(h=>h.p===pv.p).reduce((n,h)=>n+h.amount,0);
+  if(risk)return cue('confirm','그 자리엔 적의 공격이 닿는다. 취소하면 다른 길을 고를 수 있다.','confirm');
+  return cue('confirm',ui.choice.action==='attack'?'일반 피해와 받을 피해를 봐라. 확정해야 움직인다.':'결정했나? 확정 전엔 취소할 수 있다.','confirm');
+ }
+ if(ui.aim)return cue('skill','같은 칸에 쓸 수 있는 행동이 여럿이다. 하나를 골라라.');
+ // 기술창이 열린 채 대상 선택 단계가 되므로 ui.action이 먼저다.
+ if(ui.action)return cue('aim',targetHint[ui.action]||'표식이 뜬 칸을 골라라.',null,ui.targets[0]);
+ if(ui.skills){
+  const skill=pv.actions.find(a=>!['attack','wait','pass'].includes(a.action));
+  return skill?cue('skill','밝게 표시된 기술을 골라라. 확정 전엔 취소해도 된다.','act:'+skill.action)
+   :cue('skill','여기선 쓸 기술이 없다. 취소를 눌러 행동을 다시 골라라.','cancel');
+ }
  if(pv.actions.some(a=>a.action==='attack'))return cue('act','이 길로 가겠나? 공격을 누르고 적을 골라라.','act:attack');
  if(pv.actions.some(a=>a.action!=='wait'&&a.action!=='pass'))return cue('skill','여기선 기술을 쓸 수 있다. 공격하려면 자리를 바꿔라.','skills');
- return cue('wait','여기선 공격이 닿지 않는다. 취소하거나 대기로 방어해라.','cancel');
+ if(pv.state.intents.some(i=>i.hits.some(h=>h.p===pv.p&&h.amount>0)))
+  return cue('wait','그 칸은 적이 노리고 있다. 취소하고 사선 밖을 살펴라.','cancel');
+ return cue('wait','아직 공격이 닿지 않는다. 대기를 고르면 이 자리에서 방어한다.','act:wait');
 }

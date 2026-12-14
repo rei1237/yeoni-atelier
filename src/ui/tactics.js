@@ -1,4 +1,5 @@
 import {expeditionLink} from './expedition-link.js';
+import {defenseSteps} from './visit-lessons.js';
 import {activityVolume} from './audio.js';
 import {CLOCK,MAPS,PIECES,ENEMIES,DIRECTIONS,terrain,stats,upgradeCost,MAX_RANK,firstBonus,rewardBase,scheduleFor,isHero} from '../data/tactics.js';
 import {canDeploy,deployCost} from '../game/tactics.js';
@@ -64,10 +65,8 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   function lessonCard(){
     return `<section class="visit-lesson">
      <h3>꽃길의 첫 방어</h3>
-     <p>루나　연이 언니, 대문에서 발소리가 나! 난 길 위에 서 있을게.</p>
-     <ol><li>편성 화면에서 영냥이를 골라요. 빗금이 있는 칸은 지금 가진 배치 포인트로 놓을 수 있어요.</li>
-     <li>금빛 고지를 누르고 적이 올 길을 향해 방향을 골라요. 범위를 확인하고 배치를 확정해요.</li>
-     <li>루나는 길에서 적을 막아요. 습격을 시작하고 마지막 웨이브까지 카페의 HP를 지켜요.</li></ol>
+     <p>루나　연이 언니, 대문에서 발소리가 나! 높은 데서 살펴볼게.</p>
+     <ol>${defenseSteps.map(line=>'<li>'+line+'</li>').join('')}</ol>
      ${btn('lesson','의뢰로 돌아가기','class="tc-primary"')}
     </section>`;
   }

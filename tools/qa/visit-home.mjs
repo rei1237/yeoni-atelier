@@ -50,7 +50,37 @@ async function check(id,width,height){
    assert.equal(await p.evaluate(()=>document.activeElement.dataset.action),'guide.next');
    assert.ok((await p.locator('.visit-instruction small').innerText()).includes('2 / 2'));
    await p.keyboard.press('Enter');
+   const progress=()=>p.evaluate(()=>window.__yeoni.state.tutorials);
+   const before=await progress();
+   const menu='[data-sheet="manage"]:visible';
+   if(!await p.locator(menu).count())await tap('button.ledger-menu');
+   await tap(menu);
+   for(const id of ['performance','tactics','opening']){
+    await tap('.notebook-menu [data-sheet="tutorial"]');
+    const selector=p.locator('#guide-selector');
+    assert.equal(await selector.inputValue(),'firstday');
+    await selector.selectOption(id);
+    const instruction=p.locator('.visit-instruction');
+    assert.match(await instruction.innerText(),/1 \/ 3/);
+    await tap(act('guide.next'));
+    await p.locator('.visit-guide img').evaluateAll(els=>Promise.all(els.map(el=>el.decode())));
+    await shot('guide-'+id);
+    assert.equal(await p.locator('#sheet').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+    await tap(act('guide.back'));await tap(act('guide.next'));
+    if(id==='performance')await p.keyboard.press('Escape');
+    else{
+     await tap(act('guide.next'));
+     assert.equal(await p.locator('.visit-guide '+act('guide.next')).innerText(),'다 읽었어요');
+     await tap(act('guide.next'));
+    }
+    await p.locator('.notebook-menu').first().waitFor();
+    assert.deepEqual(await progress(),before);
+   }
+   await p.keyboard.press('Escape');
+   if(await p.locator('.cafe-drawer:visible').count())await tap(act('cafe.drawer.close'));
    await tap('.cafe-opening '+act('shift.start'));await shot('opening');
+   assert.equal(await p.locator('#guide-selector').count(),0);
+   assert.match(await p.locator('.visit-instruction').innerText(),/1 \/ 3/);
    for(let i=0;i<3;i++)await tap(act('guide.next'));
    await p.locator('.visit-order '+act('order.quick')).waitFor({timeout:30000});
    await shot('order');await tap('.visit-order '+act('order.quick'));
@@ -93,6 +123,9 @@ async function check(id,width,height){
    await tap(t('prepare'));await shot('deploy');
    await tap('.tc-legal');await tap('[data-dir="east"]');await shot('aim');await tap(t('confirm'));
    await p.waitForFunction(()=>window.__yeoni.state.activity.battle.units[0]?.dir==='east');
+   await tap('[data-tac="piece"][data-id="luna"]');
+   await tap('.tc-legal');await tap('[data-dir="south"]');await tap(t('confirm'));
+   await p.waitForFunction(()=>window.__yeoni.state.activity.battle.units[1]?.id==='luna');
    await tap(t('launch'));await p.waitForFunction(()=>window.__yeoni.state.activity.battle.turn>=10);
    await tap(t('pause'));await shot('defense-live');
    if(full){
@@ -146,7 +179,7 @@ async function check(id,width,height){
  }finally{await p.close()}
 }
 try{
- const cases=[['home',390,844],['guide',320,568],['performance',320,568],['defense',360,740],['hunt',430,932],['home',844,390],['performance',768,1024]];
+ const cases=[['home',390,844],['guide',320,568],['guide',844,390],['performance',320,568],['defense',360,740],['hunt',430,932],['home',844,390],['performance',768,1024]];
  const queue=full?[['performance',320,568],['defense',360,740]]:cases.filter(([id])=>process.argv.length===2||process.argv.includes(id));
  while(queue.length)await Promise.all(queue.splice(0,2).map(args=>check(...args)));
  assert.deepEqual(errors,[]);

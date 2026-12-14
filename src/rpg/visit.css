@@ -197,6 +197,21 @@ body.expedition-visit[data-mode] #sheet{
 .expedition-visit #sheet .visit-guide h2{font-size:clamp(18px,4vw,23px);margin:4px 0}
 .expedition-visit #sheet .visit-guide .guide-picture{aspect-ratio:16/8.5;max-height:30dvh;border-radius:4px;margin:4px 0 14px}
 .expedition-visit #sheet .visit-guide img{image-rendering:auto}
+.expedition-visit #sheet .visit-guide .guide-picture{position:relative;width:100%}
+.expedition-visit #sheet .guide-picture>.pixel-icon{height:100%;max-height:none;border-radius:0}
+.expedition-visit #sheet .guide-pieces,.expedition-visit #sheet .guide-score{position:absolute;inset:0;display:flex;justify-content:center;gap:6%;background:#281b2b59;color:#ffeec9}
+.expedition-visit #sheet .guide-pieces span{display:grid;justify-items:center;grid-template-rows:minmax(0,1fr) 27px;width:42%;height:100%}
+.expedition-visit #sheet .guide-pieces img{object-fit:contain;width:100%;height:100%}
+.expedition-visit #sheet .guide-pieces b{background:#232332e8;border-top:1px solid #c69b50;width:100%;font:700 13px/25px var(--body);text-align:center}
+.expedition-visit #sheet .guide-score{gap:1px}
+.expedition-visit #sheet .guide-score b{position:relative;display:flex;justify-content:center;align-items:flex-end;font:700 16px/30px var(--body);width:19%;background:linear-gradient(transparent 0,#15214091 44%,#122746de calc(100% - 32px),#fae597 calc(100% - 32px) calc(100% - 30px),#211e3ee6 calc(100% - 30px))}
+.expedition-visit #sheet .guide-score b::after{content:"";position:absolute;bottom:calc(30px + 40%);width:82%;height:6px;border:1px solid #ffe59f;background:#a7ddf7;border-radius:4px}
+.expedition-visit #sheet .guide-score b:nth-child(2)::after{bottom:32px;background:#ef9191}
+.expedition-visit #sheet .guide-score b:nth-child(3)::after{bottom:calc(30px + 18%);height:36%;background:#86edd6}
+.expedition-visit #sheet .guide-score b:nth-child(4)::after{bottom:calc(30px + 53%)}
+.expedition-visit #sheet .guide-index{display:flex;grid-column:1/-1;align-items:center;gap:12px;margin:4px 0 8px;font:700 14px var(--body);color:var(--visit-red)}
+.expedition-visit #sheet .guide-index select{min-width:0;flex:1;min-height:44px;border:1px solid #b99760;border-radius:4px;font:700 15px var(--body);color:#492d25;background:#fff9ea;padding:6px}
+.expedition-visit #sheet .visit-guide:has(.guide-index) .guide-picture{max-height:min(22dvh,184px)}
 .expedition-visit #sheet .visit-instruction small{font:700 13px var(--body);color:var(--visit-red)}
 .expedition-visit #sheet .visit-instruction p{font:700 16px/1.7 var(--display);word-break:keep-all;min-height:5.1em}
 .expedition-visit #sheet .visit-guide footer{display:flex;flex-direction:row-reverse;gap:8px}

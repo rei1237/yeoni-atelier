@@ -38,7 +38,7 @@ import {TEMP as GAME_TEMP} from '../config/balance.temp.js';
 import {showHelpFeedback} from './help-feedback.js';
 import { cafeSound,unlockAudio,setAudioScene,setStagePlayback,audioAction,sound,audioStatus,startShiftMusic } from './audio.js';
 import {tableCookingOrders} from '../game/table-cooking.js';
-import { GUIDES,guideForContext } from './tutorials.js';
+import { guidePage,guideForContext } from './tutorials.js';
 import { FORTUNE_BIRTH_KEY } from './fortune-sheet.js';
 import { btn } from './dom.js';
 import { TEMP } from '../config/balance.temp.js';
@@ -433,7 +433,7 @@ const ACTIONS = {
   'chatter.close':()=>{ui.chatter=null;},
   'audio.change': d => audioAction(d.key,d.value),
   'guide.select': d => {ui.guideId=d.id;ui.guideStep=0;ui.sheet={kind:'tutorial'};},
-  'guide.next':()=>{const g=GUIDES[ui.guideId||'cook'];if((ui.guideStep||0)<g.steps.length-1)ui.guideStep=(ui.guideStep||0)+1;else finishGuide(true);},
+  'guide.next':()=>{const {step,g}=guidePage(ui);if(step<g.steps.length-1)ui.guideStep=step+1;else finishGuide(true);},
   'guide.back':()=>{ui.guideStep=Math.max(0,(ui.guideStep||0)-1);},
   'guide.close':()=>finishGuide(),
   'fortune.flip':({slot})=>{ui.fortuneFlip=ui.expeditionVisit?(slot||'1'):true;},
@@ -454,7 +454,13 @@ const ACTIONS = {
   'farm.expand': () => run({ type: 'farm.expand' }),
   'farm.greenhouse': () => run({ type: 'farm.greenhouse' }),
   // 화면 전용
-  'sheet.open': d => { if(d.sheet==='terrace')loadTerraceArt();if(d.sheet==='worldcast'&&!worldMeetingAccess(state).unlocked){toast(worldMeetingAccess(state).hint);return;} if(d.sheet==='interior'||d.sheet==='grounds'){ACTIONS['decor.open']({space:d.sheet==='grounds'?'outdoor':''});return;}if(d.sheet==='town'&&state?.mode==='shift'){toast(ISLAND_SHIFT_LOCK);return;}if(d.sheet==='town'&&!d.tab){navigateScreen('world');return;}if(d.sheet==='quests'){ui.questReturn=ui.screen==='world'?'world':null;ui.questDetail=false;navigateScreen('quests');return;}ui.tablePop=null;ui.sheet = { kind: d.sheet, tab: d.tab, no:n(d.no) }; if (d.sheet === 'hunt') ui.huntMenu = d.menu || 'title'; if (d.sheet === 'fortune') loadFortuneBirth(); if (d.sheet === 'town' && d.tab) maybeVisit(d.tab); },
+  'sheet.open': d => {
+    if(ui.expeditionVisit&&d.sheet==='tutorial'){
+      ui.reviewBack=ui.sheet;
+      ui.guideStep=0;
+      ui.guideId=state.mode==='shift'?'cook':'firstday';
+    }
+    if(d.sheet==='terrace')loadTerraceArt();if(d.sheet==='worldcast'&&!worldMeetingAccess(state).unlocked){toast(worldMeetingAccess(state).hint);return;} if(d.sheet==='interior'||d.sheet==='grounds'){ACTIONS['decor.open']({space:d.sheet==='grounds'?'outdoor':''});return;}if(d.sheet==='town'&&state?.mode==='shift'){toast(ISLAND_SHIFT_LOCK);return;}if(d.sheet==='town'&&!d.tab){navigateScreen('world');return;}if(d.sheet==='quests'){ui.questReturn=ui.screen==='world'?'world':null;ui.questDetail=false;navigateScreen('quests');return;}ui.tablePop=null;ui.sheet = { kind: d.sheet, tab: d.tab, no:n(d.no) }; if (d.sheet === 'hunt') ui.huntMenu = d.menu || 'title'; if (d.sheet === 'fortune') loadFortuneBirth(); if (d.sheet === 'town' && d.tab) maybeVisit(d.tab); },
   'town.tab': d => { if (ui.sheet) ui.sheet.tab = d.tab; maybeVisit(d.tab); },
   'sheet.close': () => { if(ui.sheet?.kind==='tutorial')finishGuide();else ui.sheet = ui.sheet?.kind==='rankup'?ui.sheet.back:null; },
   'overlay.settlement': () => {},
@@ -1106,7 +1112,19 @@ function beginCraft(menuId,orderId=null){
  ui.cafeDrawer=null;ui.tablePop=null;ui.craft=newCraft(menuId,orderId);ui.craft.assist=motionPreference.matches;ui.sheet={kind:'craft'};
 }
 
-function finishGuide(proceed=false){const back=ui.guideReturn,action=ui.guideAction;ui.guideReturn=null;ui.guideAction=null;run({type:'tutorial.seen',id:ui.guideId==='firstday'?'firstdayintro':ui.guideId||'cook'});ui.sheet=back?.kind?back:null;if(proceed&&action)ACTIONS[action]();}
+function finishGuide(proceed=false){
+  const back=ui.guideReturn,action=ui.guideAction;
+  ui.guideReturn=null;ui.guideAction=null;
+  // 수첩에서 읽은 내용은 첫 실습을 소진하거나 영업·배달을 시작하지 않는다.
+  if(ui.expeditionVisit&&!back){
+    ui.sheet=ui.reviewBack||null;
+    ui.reviewBack=null;
+    return;
+  }
+  run({type:'tutorial.seen',id:ui.guideId==='firstday'?'firstdayintro':ui.guideId||'cook'});
+  ui.sheet=back?.kind?back:null;
+  if(proceed&&action)ACTIONS[action]();
+}
 function exchangeQty(){return Math.min(ui.exchangeQty??100,state?.moonstone||0);}
 function setExchangeQty(q){ui.exchangeQty=Math.max(0,Math.floor(q)||0);const i=document.getElementById('exchange-qty');if(i)i.value=String(exchangeQty()||'');}
 document.addEventListener('input',e=>{if(e.target.id==='exchange-qty'){ui.exchangeQty=Math.max(0,Math.floor(Number(e.target.value))||0);render(true);}});

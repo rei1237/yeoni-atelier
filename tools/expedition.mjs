@@ -1,11 +1,11 @@
 import {expedition,command,step,record,replay,preview} from '../src/rpg/battle.js';
-import {ids} from '../src/rpg/fields.js';
+import {campaignIds as ids} from '../src/rpg/fields.js';
 import {units,pos,allies,dist,reachable,cost,neighbors,tile,damage} from '../src/rpg/board.js';
 import {actions} from '../src/rpg/actions.js';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 // 실제 이동과 행동만 보내는 회귀용 자동 플레이. 게임 화면에 정답을 노출하지 않는다.
-export function trial(id,seed=613,normal=false,prep={}){
+export function trial(id,seed=613,normal=false,prep={},avoidRisk=true){
  let s=expedition(id,prep,seed);
  const roll=normal?()=>9999:undefined;
  const send=c=>{const r=step(s,c,roll);assert.ok(r.ok);s=r.state};
@@ -20,7 +20,7 @@ export function trial(id,seed=613,normal=false,prep={}){
     if(p===s.key)continue;
     const sample={...s,history:[],commandLog:[]};
     const pv=preview(sample,u.id,p),copy=pv.state,v=copy.units[u.id];
-    const risk=copy.intents.flatMap(i=>i.hits).filter(h=>h.p===p).reduce((n,h)=>n+h.amount,0);
+    const risk=avoidRisk?copy.intents.flatMap(i=>i.hits).filter(h=>h.p===p).reduce((n,h)=>n+h.amount,0):0;
     for(const a of pv.actions){
      if(!['attack','wait','heal','cut'].includes(a.action))continue;
      const target=copy.units[a.target],amount=a.chance?.amount?.[0]||0;

@@ -1,3 +1,4 @@
+import {defenseSteps,rhythmSteps} from './visit-lessons.js';
 import {assetIcon} from './asset-html.js';
 import { btn,esc } from './dom.js';
 import { ASSETS, responsiveAssetPath } from '../render/assets.js';
@@ -75,19 +76,56 @@ export function journeyHtml(s,ui){
  const step=firstDayStep(s);
  if(ui?.expeditionVisit&&step&&s.mode==='shift')return serviceGuide(s,step);
  return step?`<section class="first-day-guide" aria-label="첫날 실습 안내"><details><summary><small>연이의 첫날 · ${s.mode==='prep'?'영업 준비':'첫 영업'}</small><b>${esc(step.title)}</b><span>안내 보기</span></summary><p>${esc(step.text)}</p></details>${btn({action:step.action,args:step.args||{},cls:'primary',label:step.label})}</section>`:'';}
+// 카페 영업 중 청토끼 방어와 별도 의뢰판의 전술 게임은 규칙과 조작이 다르다.
+const extras={
+ performance:{title:'달빛 무대 · 리듬 공연',image:'backgrounds/host_opening',steps:rhythmSteps},
+ tactics:{title:'방어 의뢰판 · 동료 배치',image:'backgrounds/farm_ground',steps:defenseSteps}
+};
+function illustration(id,step){
+ if(id==='tactics'){
+  const pair=step===2?['luna','bamboo']:['neo_cat','luna'];
+  return '<div class="guide-pieces">'+pair.map(k=>{
+   const barrier=k==='bamboo',asset=barrier?ASSETS.objects[k]:ASSETS.portraits[k];
+   return `<span><img src="${responsiveAssetPath(asset.path)}" alt=""><b>${barrier?'방책 · 길':(k==='luna'?'루나':'영냥이')+' · 고지'}</b></span>`;
+  }).join('')+'</div>';
+ }
+ if(id==='performance')return '<div class="guide-score" aria-hidden="true">'+[...'DFJK'].map(k=>'<b>'+k+'</b>').join('')+'</div>';
+ return '';
+}
+const chapters=[
+ ['처음 여는 카페',['firstday','opening','cook','batch','serve','restock','delivery','staffing','host','defense']],
+ ['원정과 외출',['lab','world','farm','hunt','armory','performance','tactics','fortune','kfp','trail','huntmusic']],
+ ['동료와 성장',['bonds','personal','signatures','growth','catcafe','outfits','worldcast','shelter']],
+ ['가게와 마을',['recipe','shop','decorate','expand','branches','finance','exchange','quests','music','terrace','localroom']]
+];
+const visitGuides={...GUIDES,...extras};
+function reviewIndex(id){
+ const groups=chapters.map(([name,keys])=>`<optgroup label="${name}">${keys.map(k=>
+  `<option value="${k}"${id===k?' selected':''}>${esc(visitGuides[k].title)}</option>`).join('')}</optgroup>`).join('');
+ return `<label class="guide-index">다시 보기<select id="guide-selector">${groups}</select></label>`;
+}
+export function guidePage(ui){
+ const book=ui.expeditionVisit?visitGuides:GUIDES;
+ const id=Object.hasOwn(book,ui.guideId)?ui.guideId:'cook';
+ const g=book[id],step=Math.min(ui.guideStep||0,g.steps.length-1);
+ return {id,g,step};
+}
 export function tutorialSheet(ui) {
- const id=GUIDES[ui.guideId]?ui.guideId:'cook',g=GUIDES[id],step=Math.min(ui.guideStep||0,g.steps.length-1);
+ const {id,g,step}=guidePage(ui);
  const [group,key]=g.image.includes('/')?g.image.split('/'):['guides',g.image];
  const picture=ASSETS[group]?.[key]?.path;
- if(ui.expeditionVisit&&ui.guideReturn){
+ if(ui.expeditionVisit){
+  const review=!ui.guideReturn;
   const lines=VISIT_LINES[id]||g.steps;
+  const last=review?'다 읽었어요':id==='opening'?'영업 시작하기':id==='restock'?'배달 열기':'직접 해보기';
   return `<section class="visit-guide" data-key="guide-${id}">
-   <h2><span>${esc(g.title)}</span>${btn({action:'guide.close',cls:'close ghost',label:'×',title:'안내 닫기'})}</h2>
-   <div class="guide-picture">${picture?`<img class="pixel-icon" src="${esc(responsiveAssetPath(picture))}" alt="">`:''}</div>
+   <h2><span>${review?'아틀리에 길잡이':esc(g.title)}</span>${btn({action:'guide.close',cls:'close ghost',label:'×',title:'안내 닫기'})}</h2>
+   ${review?reviewIndex(id):''}
+   <div class="guide-picture">${picture?`<img class="pixel-icon" src="${esc(responsiveAssetPath(picture))}" alt="">`:''}${illustration(id,step)}</div>
    <div class="visit-instruction" aria-live="polite">
     <small>아틀리에 수첩　${step+1} / ${g.steps.length}</small>
     <p data-key="page-${step}">${esc(lines[step])}</p>
-    <footer>${btn({action:'guide.next',cls:'primary',label:step<g.steps.length-1?'다음':id==='opening'?'영업 시작하기':id==='restock'?'배달 열기':'직접 해보기'})}
+    <footer>${btn({action:'guide.next',cls:'primary',label:step<g.steps.length-1?'다음':last})}
     ${step?btn({action:'guide.back',label:'이전'}):''}</footer>
    </div>
   </section>`;
@@ -97,8 +135,10 @@ export function tutorialSheet(ui) {
 
 // 첫 안내의 장수는 기존 가이드의 완료 조건과 일치시킨다.
 export const VISIT_LINES={
+ lab:['영냥이　동료를 고르고 발자국을 눌러라. 붉은 사선은 적이 노릴 자리다.','공격을 눌러 적을 고르면 피해가 보여요. 확정 전엔 취소로 돌아가요.','턴 제한 없이 적을 모두 물리쳐요. 영냥이 없이도 한 전투에 다섯 번, 패배 직후에도 되감을 수 있어요.'],
+ restock:['연이　찬장이 텅 비었네. 모카한테 배달을 부탁하자!','떨어진 재료 채우기를 누르면 부족한 재료를 5개까지 담아요. 묶음이나 ＋5로 더 담을 수 있어요.','한 번 주문할 때마다 배달비가 붙어요. 재료와 총액을 확인하고 주문해요.'],
  firstday:['연이　계산은 내가 맡을게! 먼저 아래의 영업 시작하기를 눌러 줘.','준비 중에는 동료를 눌러 대화하고 입구에서 외출해요. 영업을 열면 첫날 안내가 주문부터 정리까지 따라와요.'],
- opening:['루나　연이 언니, 손님이 오면 테이블에 주문표를 달아 둘게! 메뉴를 눌러 재료를 골라 줘.','루나 언니　준비가 끝나면 제가 만들게요. 완성된 음식은 전달하기를 누르면 루나가 가져가요.','연이　계산은 나한테 맡겨. 손님이 떠나면 빈자리를 눌러 정리를 부탁해 줘!'],
+ opening:['루나　연이 언니, 손님이 오면 테이블에 주문표를 달아 둘게! 메뉴를 눌러 재료를 골라 줘.','루나 언니　준비가 끝나면 제가 만들게요. 완성된 음식을 누르면 루나가 가져가요.','연이　계산은 나한테 맡겨. 손님이 떠나면 빈자리를 눌러 정리를 부탁해 줘!'],
  farm:['꽃돼지 연이　빈 밭을 골라 씨앗을 심자. 비가 오면 물뿌리개는 쉬어도 돼!','영업이 끝나면 작물이 자라요. 수확하면 주방에 재료가 쌓이고 작물별 원정 도시락이 열려요.'],
  hunt:['영냥이　화면을 끌어 적을 피해라. 공격은 내게 맡기고 별조각을 모아라.','우두머리를 쓰러뜨리면 다음 단계가 열려요. 돌아오면 처치 기록이 원정 훈련에 반영돼요.'],
  fortune:['연이　요즘 자주 떠오르는 장면이 있어? 그 마음을 떠올리며 카드를 한 번 눌러 봐.','생일을 입력하면 일간과 띠, 별자리 풀이도 보여요. 생일을 기억할지는 직접 고를 수 있어요.','영냥이　카드는 네 마음을 들여다보는 거다. 전투에 쓸 축복은 바람 전망대에서 따로 골라라.'],
