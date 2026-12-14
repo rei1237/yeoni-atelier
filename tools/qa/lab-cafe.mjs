@@ -38,6 +38,10 @@ for(const dev of [false,true]){
  await p.locator('[data-action="activities.defense"]').first().waitFor();
  await shot(p,dev?'dev':'cafe');
  if(!process.argv.includes('--before')){
+  await tap('.activity-board [data-sheet=companions]');
+  await tap('.crew-guide summary');
+  assert.match(await p.locator('.crew-guide').innerText(),/윤달/);
+  await p.keyboard.press('Escape');
   await tap('[data-action="activities.defense"]');
   await p.locator('[data-tac="prepare"]').waitFor();
   assert.equal(await p.locator(lab).count(),Number(dev));

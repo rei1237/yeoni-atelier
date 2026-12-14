@@ -36,8 +36,9 @@ try{
    await tap('swap:yeoni');assert.match(await op('slot:1').innerText(),/연이/);
    await tap('diff:2');await tap('diff:0');
    const spot=p.locator('.positions button').last();
-   const pick=await spot.innerText();await spot.tap();
-   assert.ok((await op('slot:1').innerText()).includes(pick));
+   await spot.tap();
+   assert.match(await spot.innerText(),/연이/);
+   assert.equal(await spot.getAttribute('aria-pressed'),'true');
    for(const id of ['detail','survey','lineup']){
     await tap('tab:'+id);await p.waitForTimeout(340);
     assert.ok(await p.locator('.roster').evaluate(r=>r.scrollWidth<=r.clientWidth+1));

@@ -8,6 +8,7 @@ import {btn} from './dom.js';
 export function defenders(state,{practice=false,lobby=false}={}){
  const allies=Object.keys(PIECES).filter(id=>isHero(id)&&available(state,id,practice));
  const candidates=recruitView(state).filter(r=>isHero(r.id)&&!allies.includes(r.id));
+ const invitations=candidates.filter(r=>r.status==='available').length;
  const quest=hiddenGuestQuest(state);
  const list=candidates.map(r=>{
   const hidden=r.id==='seohanbi';
@@ -20,6 +21,6 @@ export function defenders(state,{practice=false,lobby=false}={}){
    (ready?'카페에서 만날 수 있어요':r.status==='recruited'?'다음 영업부터 함께해요':goal)+'</small></div>'+
    (meet?btn({action:'recruit.event',args:{id:r.id},label:'초대하기',title:(hidden?'봉인된 초대장':r.name)+' 만남 이벤트 보기'}):'')+'</li>';
  }).join('');
- return '<details class="crew-guide"><summary>거점 방어대 '+allies.length+'명　'+(list?'합류 조건':'역할 보기')+'</summary><ul>'+
+ return '<details class="crew-guide"><summary>거점 방어대 '+allies.length+'명　'+(invitations?'초대 가능 '+invitations+'명':list?'합류 조건':'역할 보기')+'</summary><ul>'+
   allies.map(id=>'<li><b>'+PIECES[id].name+'</b>'+PIECES[id].role+'</li>').join('')+list+'</ul></details>';
 }

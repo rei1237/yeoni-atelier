@@ -1,7 +1,9 @@
+import {completeRecruit} from '../src/game/economy.js';
+import {HANBI_BEATS} from '../src/data/hunt-stages.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame} from '../src/game/state.js';
-import {tacticsCommand,stepBattle,advanceBattle,canDeploy,covers} from '../src/game/tactics.js';
+import {available,tacticsCommand,stepBattle,advanceBattle,canDeploy,covers} from '../src/game/tactics.js';
 import {invasion,threat,MAPS,terrain,ENEMIES,PIECES} from '../src/data/tactics.js';
 import {serialize,deserialize} from '../src/core/save.js';
 function setup(level=1){
@@ -165,4 +167,26 @@ test('윤달의 인접 보호, 무성의 광역 정지, 모카의 박자와 회�
  assert.ok(b.enemies.length===2&&b.enemies.every(e=>e.stunUntil>b.turn&&e.slowUntil>b.turn));
  const saved=deserialize(serialize(s)).state.activity.battle;
  assert.deepEqual(saved.roster,b.roster);assert.deepEqual(saved.units,b.units);
+});
+
+test('일반 카페의 만남이 끝나야 방어대에 합류하고 봉인 단서만으로는 서한비가 열리지 않는다',()=>{
+ const s=createGame({dev:false});
+ for(const id of ['yun','moka','museong','seohanbi']){
+  assert.equal(available(s,id,true),false);
+  assert.equal(completeRecruit(s,id).ok,false);
+ }
+ s.day=1+3*s.calendar.turnsPerMonth;
+ s.yunQuest={status:'complete'};s.museongEncounter=true;
+ for(const id of ['yun','moka','museong']){
+  assert.equal(completeRecruit(s,id).ok,true,id);
+  assert.equal(available(s,id),true);
+ }
+ for(const beat of HANBI_BEATS){
+  assert.equal(completeRecruit(s,'seohanbi').ok,false);
+  s.ledger.story['hanbi:'+beat.storyId]=true;
+ }
+ assert.equal(available(s,'seohanbi'),false);
+ assert.equal(completeRecruit(s,'seohanbi').ok,true);
+ const loaded=deserialize(serialize(s)).state;
+ for(const id of ['yun','moka','museong','seohanbi'])assert.ok(available(loaded,id));
 });

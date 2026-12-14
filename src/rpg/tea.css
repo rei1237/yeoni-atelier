@@ -1,6 +1,34 @@
-body.expedition-visit[data-mode] #app #panel .house-desk .visit-stops{grid-template-columns:repeat(4,minmax(0,1fr))}
-body.expedition-visit[data-mode] #app #panel .house-desk .visit-stops button{font-size:clamp(12px,.96vw,16px)}
-body.expedition-visit[data-mode] #app #panel .house-desk .visit-stops button svg{display:none}
+/* 카페의 활동은 아이콘과 짧은 이름을 짝지어 세로에서도 한 줄로 표시한다. */
+body.expedition-visit[data-mode] #app #panel .house-desk .visit-stops{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#164546;
+ padding:4px;border:1px solid #aa8146;border-radius:14px 4px;box-shadow:0 3px 8px #64431f26;
+ & button{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+  font-size:clamp(13px,1vw,16px);color:#fff5df;background:none;border:0;border-radius:6px;
+  box-shadow:none;line-height:1.25;min-height:48px;text-shadow:none;
+ }
+ & button+button{border-left:1px solid #ffe4a92e}
+ & button img{width:clamp(25px,2.35vw,38px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 1px 2px #112c2d)}
+ & button:is(:hover,:focus-visible){background:#276260;outline:1px solid #f7d08d;outline-offset:-2px}
+}
+body.expedition-visit[data-mode] #app #panel .day-book button.day-crew{
+ width:100%;display:flex;align-items:center;gap:8px;margin:8px auto;padding:6px 11px;
+ font-size:14px;color:#184d45;background:#eef2dd;border:1px solid #c4cfaa;box-shadow:none;border-radius:7px;
+ & span:last-child{margin-left:auto}
+ & .day-faces{display:flex;padding-left:6px}
+ & img{margin-left:-7px;width:34px;height:34px;border-radius:50%;background:#fffcf1;border:1px solid #af986a;object-fit:contain}
+ &:hover{background:#e0ebcf}
+}
+body.expedition-visit[data-mode] #app #panel .house-desk .host-prep{
+ gap:5px;align-items:center;
+ & button{background:none;box-shadow:none;color:#684736;border:0;padding:4px 9px;font-weight:700}
+ & button:hover{text-decoration:underline}
+ & b{color:#81583c;font-size:13px}
+}
+#app #panel .house-letter .commission{border-radius:4px 14px 4px 14px;background:linear-gradient(110deg,#fffdf7,#fff2d5)}
+@media(orientation:landscape) and (max-height:550px){
+ body.expedition-visit[data-mode] #app #panel .house-desk .visit-stops button img{display:none}
+}
 #sheet .tea-scene{position:relative;isolation:isolate;overflow:hidden;min-height:310px;background:linear-gradient(90deg,#102c3b33,#112b3fd9 40%,#102637f7),url(../../art/operations/garden.png) center/cover;color:#fff5e2;border-radius:6px 22px;border:1px solid #deb979;box-shadow:inset 0 0 0 3px #152d4299}
 #sheet .neo-bust{position:absolute;inset:0 auto 0 0;width:37%;z-index:-1;background:url(../../art/operations/neo.png) left 45%/300% auto no-repeat;animation:tea-arrive .32s ease-out;mask-image:linear-gradient(90deg,#000 87%,transparent)}
 #sheet [data-mood="1"] .neo-bust{background-position:50% 45%}

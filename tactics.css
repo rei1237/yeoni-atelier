@@ -96,3 +96,11 @@ body .tc-room.lantern .tc-card span:not(.tc-face){font-size:clamp(11px,1.1vw,14p
  body .tc-room.lantern .tc-panel{max-height:calc(100svh - 87px);overflow:auto}
  body .tc-room.lantern .tc-card :is(.tc-face,.tc-object){width:30px}
 }
+
+@media(max-height:550px) and (orientation:landscape),(max-width:520px){
+ body .tc-room.lantern .tc-deck:has(:nth-child(6)){
+  display:flex;min-height:90px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;
+  padding-bottom:3px;overscroll-behavior-x:contain;
+ }
+ body .tc-room.lantern .tc-deck:has(:nth-child(6)) .tc-card{flex:0 0 max(61px,17%);scroll-snap-align:start}
+}

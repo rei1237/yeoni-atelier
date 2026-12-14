@@ -26,7 +26,7 @@ async function test([width,height]){
  try{
   await p.goto(title);
   await p.evaluate(({k,s})=>{localStorage.setItem(k.dev,s);localStorage.setItem(k.normal,'normal')},{k:SAVE_KEYS,s:serialize(state)});
-  await p.reload();await p.locator('[data-op=continue]').tap();
+  await p.reload();await p.locator('[data-op=cafe]').tap();
   await p.locator('.ledger-menu').waitFor();await p.locator('#boot-screen').waitFor({state:'hidden'});
   await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);
   await shot(p,width+'-counter');
@@ -47,7 +47,7 @@ async function test([width,height]){
    await p.setViewportSize({width:844,height:390});await p.waitForTimeout(350);
    await p.setViewportSize({width,height});await p.waitForTimeout(350);
    await p.locator('.ledger-menu').tap();await p.locator('.ledger-tools [data-action="game.title"]').tap();
-   await p.locator('[data-op=continue]').waitFor();
+   await p.locator('[data-op=cafe]').waitFor();
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),SAVE_KEYS.normal),'normal');
   }
  }catch(e){errors.push(width+' '+e.message);await shot(p,width+'-counter-error')}finally{await p.close()}
@@ -57,7 +57,7 @@ async function delayed(){
  await p.route('**/yeoni_letter.webp',r=>r.abort());
  await p.route('**/window.webp',r=>r.abort());
  await p.route('**/river_night.webp',async r=>{await new Promise(resolve=>setTimeout(resolve,800));await r.continue()});
- await p.goto(title);await p.locator('.old-portrait .lost-window .pig i').waitFor();
+ await p.goto(title);await p.locator('.old-portrait .cafe-illustration img').waitFor();
  await p.locator('[data-op=new]').focus();await p.keyboard.press('Enter');await p.locator('.postcard').waitFor();
  await p.keyboard.press('Enter');await p.keyboard.press('Enter');
  await p.locator('.nv-name').filter({hasText:'영냥이'}).waitFor();

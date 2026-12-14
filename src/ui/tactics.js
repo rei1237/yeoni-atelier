@@ -174,7 +174,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     const b=state.activity?.battle,model=showLobby||!b?previewFor():b;
     draw(b);
     const key=signature(b);if(!dirty&&key===lastKey)return;dirty=false;lastKey=key;
-    const focus=focusKey(document.activeElement),scroll=panel.scrollTop;
+    const focus=focusKey(document.activeElement),scroll=panel.scrollTop,deckLeft=q('.tc-deck')?.scrollLeft||0;
     q('h2').textContent=MAPS[model.map].name;
     q('.tc-notice').textContent=notice;
     const current=b&&!showLobby;
@@ -196,6 +196,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       if(current&&b.phase==='fighting'&&b.gate<=2)q('.tc-notice').textContent='입구가 위험해요! '+(notice||'길에 방책을 세우거나 동료의 기술을 써 보세요.');
     }
     panel.scrollTop=scroll;
+    const deck=q('.tc-deck');if(deck)deck.scrollLeft=deckLeft;
     if(focus){const el=[...panel.querySelectorAll('[data-tac]')].find(el=>focusKey(el)===focus);if(el)el.focus({preventScroll:true});}
   }
   function updatePreview(){preview=null;dirty=true;render();}
@@ -226,7 +227,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
           const existing=isHero(piece)&&b.units.find(actor=>actor.id===piece);
           if(existing){unitId=existing.uid;selection={x:existing.x,y:existing.y};}
           else if(deployCost(b,piece)>b.dp)notice='배치 포인트가 '+(deployCost(b,piece)-b.dp)+' 더 필요해요.';
-          else notice=PIECES[piece].tile==='high'?'금빛 단상를 누르세요.':'강조된 길을 누르세요.';
+          else notice=PIECES[piece].tile==='high'?'금빛 고지를 누르세요.':'강조된 길을 누르세요.';
         }
         break;
       case 'dir':dir=el.dataset.dir;break;
@@ -259,8 +260,8 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     }
     dirty=true;render();
     if(expedition){
-      if(op==='tile')panel.scrollTop=panel.scrollHeight;
-      if(['prepare','confirm','cancel','retry','launch','piece','lobby'].includes(op))panel.scrollTop=0;
+      if(op==='tile'||op==='piece'&&unitId)q('.tc-detail')?.scrollIntoView({block:'nearest'});
+      if((op==='piece'&&!unitId)||['prepare','cancel','retry','launch','lobby'].includes(op))panel.scrollTop=0;
       if(op==='lesson')q('[data-tac="lesson"]')?.focus({preventScroll:true});
     }
   }

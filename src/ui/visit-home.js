@@ -13,14 +13,14 @@ export function requestCard(state){
  if(!q)return '<p>카페 입구에서 지난 의뢰와 전투 지도를 살펴볼 수 있어요.</p>';
  const url='lab.html?dev=1&amp;stage='+(q.resume?q.id:'world&amp;at='+q.id+'&amp;open=prep');
  const reward=q.paid?'수령 완료':q.attached?'첫 승리 +'+board.money(q.gold):'기존 전투 이어하기';
- return '<article class="commission"><header><b>'+q.client+'</b><span>'+reward+'</span></header><h3>'+q.title+'</h3><p>'+q.reason+'</p><a href="'+url+'">'+(q.resume?'전투 이어하기':'의뢰 준비하기')+' 〉</a></article>';
+ return '<article class="commission"><header><b>턴제 의뢰　'+q.client+'</b><span>'+reward+'</span></header><h3>'+q.title+'</h3><p>'+q.reason+'</p><a href="'+url+'">'+(q.resume?'전투 이어하기':'의뢰 준비하기')+' 〉</a></article>';
 }
 export function requestBook(state){
  return '<div class="request-book">'+requestCard(state)+'<p>영업만 해도 괜찮아요. 각 의뢰에서 처음 이기고 돌아오면 상인회가 모은 사례금을 카페 금고에 넣어 드려요.</p>'+
  '<p>날쌘 적은 조준, 방패병과 짐꾼은 강타에 약해요. 일반 공격에는 필살 기회가 있어요.</p>'+
  '<details class="bounty"><summary>상인회 특별 의뢰와 사례금</summary>'+
  board.specialRequests().map(q=>'<p><span>'+q.title+'</span><b>'+(state.ledger.rewards[board.receiptKey(q.id)]?'수령 완료':board.money(q.gold))+'</b></p>').join('')+'</details>'+
- expeditionLink()+btn({action:'activities.defense',label:'별도 훈련 · 거점 방어전'})+'</div>';
+ expeditionLink()+btn({action:'activities.defense',label:'거점 방어전 · 실시간 배치'})+'</div>';
 }
 function pin(v,spot,action,args,label,door=false){
  const {x,y}=cellToPx(v,spot.x,spot.y);

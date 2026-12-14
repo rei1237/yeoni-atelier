@@ -278,3 +278,17 @@
   .start-map i{font:650 14px var(--body);background:#116974;color:white;border-radius:50%;display:inline-grid;place-items:center;width:21px;height:21px;margin-right:6px}
  }
 }
+
+#lab.preparation .deployment h3 [data-op=contacts]{
+ order:2;color:#1a5550;background:#fff9ee;border:1px solid #b39869;box-shadow:none;
+ font:700 14px var(--body);padding:5px 10px;min-height:44px;border-radius:8px
+}
+#lab.preparation .deployment .swaps button.bench{background:#eaf4e8;border-color:#71a196}
+#lab.preparation .deployment .swaps .bench small{color:#17514c}
+#lab.preparation .deployment button:not(:disabled):is(:hover,:focus-visible){outline:2px solid #2a7768;outline-offset:-2px}
+dialog .contacts{list-style:none;padding:0;margin:0}
+dialog .contacts li{display:flex;gap:12px;align-items:center;padding:9px 2px;border-top:1px solid #d1b68b}
+dialog .contacts li>div{flex:1}
+dialog .contacts small{display:block;font-size:14px;line-height:1.55}
+dialog .contacts li :is(.badge,i){width:46px;aspect-ratio:1;object-fit:contain;border-radius:50%;background:#f7e4bd}
+dialog .contacts li i{display:grid;place-items:center;color:#75464c;font-size:22px}

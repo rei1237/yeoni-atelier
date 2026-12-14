@@ -228,6 +228,18 @@ function squadSlots(s){
   return button('pos:'+p,(k?badge(k):'<i aria-hidden="true"></i>')+(index<0?'빈칸':memberName(k)),index===slot?'on':'');
  }).join('');
 }
+const roleOf=k=>({yeoni:'원거리',luna:'지원',neo:'기동',yun:'전열'})[jobOf(k)];
+function recruitList(){
+ const career=data.career,roster=availableHeroes(career);
+ const contacts=Object.entries(invitations).map(([id,guest])=>{
+  const joined=roster.includes(id),ready=readyToInvite(career,id);
+  const secret=id==='seohanbi'&&!ready&&!joined;
+  const status=joined?'합류 완료':ready?'초대할 수 있어요':name(guest.after)+' 승리 후 초대';
+  const invite=ready?button('invite:'+id,'초대','accent'):joined&&!crew.team.includes(id)?button('swap:'+id,'교대'):'';
+  return '<li>'+(secret?'<i>?</i>':badge(id))+'<div><b>'+(secret?'검은 호랑이':guest.name+' · '+roleOf(id))+'</b><small>'+status+'</small></div>'+invite+'</li>';
+ });
+ pop('원정 동료','<p>원정에서 받은 초대장은 여기서 열어요. 교대하면 '+(slot+1)+'번 '+memberName(crew.team[slot])+' 자리에 들어와요.</p><ul class="contacts">'+contacts.join('')+'</ul>');
+}
 function prep(){
  const activeOp=root.contains(document.activeElement)?document.activeElement.dataset.op:null;
  const previous=root.querySelector('.roster');
@@ -246,26 +258,26 @@ function prep(){
  '<div class="formation" aria-label="출전 순서">'+crew.team.map((k,i)=>{
   const member=s.units[k];
   return button('slot:'+i,'<span class="formation-picture">'+img('illustrated/portraits/'+badgeId(member.form),'formation-art')+'</span>'+
-   '<span class="formation-tag"><small>Lv.'+member.level+'</small>'+member.name+' <span class="position">'+side(s,crew.starts[i])+'</span></span>'+
+   '<span class="formation-tag"><small>Lv.'+member.level+'</small>'+member.name+' <span class="position">'+roleOf(k)+'</span></span>'+
    '<span class="formation-hp">HP '+member.hp+' / '+member.maxHp+'<i class="hp-rule"><i style="width:'+100*member.hp/member.maxHp+'%"></i></i></span>',slot===i?'on':'');
  }).join('')+'</div>'+
  '<div class="deployment"><div class="line-status" aria-live="polite"><b>'+u.name+'</b><span>공격 '+u.atk+'</span><span>방어 '+u.def+'</span><span>이동 '+u.move+'</span></div>'+
- '<h3>동료 교대</h3><div class="swaps">'+availableHeroes(data.career).map(k=>{
+ '<h3>'+(slot+1)+'번 '+u.name+' 교대'+button('contacts','동료 합류 조건')+'</h3><div class="swaps">'+[...crew.team,...availableHeroes(data.career).filter(k=>!crew.team.includes(k))].map(k=>{
   const i=crew.team.indexOf(k);
-  return button('swap:'+k,badge(k)+'<span>'+memberName(k)+'</span><small>'+(i<0?'대기':side(s,crew.starts[i]))+'</small>',i<0?'bench':'',id===k);
+  return button('swap:'+k,badge(k)+'<span>'+memberName(k)+'</span><small>'+(i<0?'교대':(i+1)+'번')+'</small>',i<0?'bench':'',id===k);
  }).join('')+'</div>'+
  '<h3>시작 위치</h3><div class="positions">'+squadSlots(s)+'</div>'+
  '<p class="basket">'+glyph('meal')+'<span>도시락　'+(s.recipes.map(k=>meals[k].name).join(' · ')||'농장에서 수확해 준비하세요')+'</span>'+glyph('moon')+'<span>축복　'+(blessings[s.prep.blessing]||'선택 전')+'</span></p>'+
- '<div class="start-map"><div><canvas aria-label="선택한 출발 칸과 아군 배치"></canvas><div><strong>'+u.name+' · '+side(s,crew.starts[slot])+'</strong><p>'+crew.team.map((k,i)=>'<span><i>'+(i+1)+'</i>'+memberName(k)+'　'+side(s,crew.starts[i])+'</span>').join('')+'</p></div></div></div></div></div>'+
+ '<div class="start-map"><div><canvas aria-label="선택한 출발 칸과 아군 배치"></canvas><div><strong>'+u.name+' · '+(slot+1)+'번 선택'+'</strong><p>'+crew.team.map((k,i)=>'<span><i>'+(i+1)+'</i>'+memberName(k)+'　'+roleOf(k)+'</span>').join('')+'</p></div></div></div></div></div>'+
  '<div class="survey"><canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>적군 '+enemies.length+'명 · 숫자는 아군 순서</p>'+(p.wins.river?button('scout',badge('cheongtokki')+'청토끼의 첫 턴 정찰','accent'):'')+'<div class="scouts">'+enemies.map(e=>'<span>'+e.name+'　HP '+e.hp+'　공격 '+e.atk+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');
  root.querySelector('.deploy-rules').insertAdjacentHTML('afterend',guideCard('prep'));
  const roster=root.querySelector('.roster');
  roster.scrollTop=top;
  roster.querySelector('.deployment').scrollTop=panelTop;
  for(const b of root.querySelectorAll('.formation button,.positions button,.deploy-rules button,nav button'))b.setAttribute('aria-pressed',b.classList.contains('on'));
- for(const b of root.querySelectorAll('.positions button')){
+ for(const [index,b] of root.querySelectorAll('.positions button').entries()){
   const p=b.dataset.op.split(':')[1],occupant=crew.team[crew.starts.indexOf(p)];
-  b.setAttribute('aria-label',side(s,p)+' · '+(occupant?memberName(occupant):'비어 있음'));
+  b.setAttribute('aria-label','출발 자리 '+(index+1)+' · '+(occupant?memberName(occupant):'비어 있음'));
  }
  if(activeOp){
   const next=[...root.querySelectorAll('button')].find(b=>b.dataset.op===activeOp);
@@ -399,7 +411,10 @@ function act(op){
  }
  case 'slot':slot=i;prep();break;
  case 'diff':crew.difficulty=i;prep();break;
+ case 'contacts':recruitList();break;
  case 'pos':case 'swap':{
+  if(k==='swap'&&!availableHeroes(data.career).includes(a))return;
+  if(modal().open)modal().close();
   const items=k==='swap'?crew.team:crew.starts,j=items.indexOf(a);
   if(j>=0)items[j]=items[slot];items[slot]=a;prep();break;
  }
@@ -420,7 +435,7 @@ function act(op){
   if(root.classList.contains('preparation'))prep();
   else root.querySelector('[data-op=members]').innerHTML=guestLabel();
   pop(invitations[a].name+' 합류','<p>'+badge(a)+' 출전 준비에서 자리를 고르고 새 동료와 교대할 수 있어요.</p>'+
-   button('book:'+a,'동료 수첩','accent')+(waiting(data.career).length?button('members','다른 초대장'):''));break;
+   (root.classList.contains('preparation')?button('swap:'+a,(slot+1)+'번으로 교대','accent'):'')+button('book:'+a,'동료 수첩','accent')+(waiting(data.career).length?button('members','다른 초대장'):''));break;
  }
  case 'members':{
   const guests=waiting(data.career);
