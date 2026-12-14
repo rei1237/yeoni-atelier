@@ -14,6 +14,8 @@
 .hall-top .glyph,.companion-hall h3,.portrait-sign small,.signature .glyph{color:var(--champagne)}
 #lab .companion-hall button{background:var(--panel);border:1px solid var(--edge-gold);min-width:44px;color:#fff0d3;margin:0}
 #lab .hall-top button{margin-left:auto}
+.portrait-rail:has(button:nth-child(5)){overflow:auto;justify-content:flex-start;min-height:0;min-width:0}
+.portrait-rail button{flex-shrink:0}
 .portrait-rail{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1vh,14px)}
 #lab .portrait-rail button{display:grid;grid-template-columns:44% auto;justify-content:stretch;padding:0;text-align:left;gap:6px;font:700 clamp(16px,1.5vw,25px) var(--display);border-radius:7px;overflow:hidden}
 .portrait-rail small{display:block;font:500 14px var(--body);color:#f5cf90}
@@ -26,7 +28,8 @@
 .portrait-sign{text-shadow:0 2px 6px #0c0c2e,0 1px 7px black}
 .portrait-sign h2{font-size:clamp(24px,4vh,52px)}
 .full-portrait{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 7px #05082099)}
-.portrait-stage:not([data-cast=yun]) .full-portrait{height:120%;align-self:end}
+.portrait-stage:is([data-cast=neo],[data-cast=yeoni],[data-cast=luna]) .full-portrait{height:120%;align-self:end}
+.ties p{grid-column:1/-1}
 @media(prefers-reduced-motion:no-preference){
  .companion-hall:not(.quiet) .full-portrait{animation:reveal .26s ease-out}
 }
@@ -59,6 +62,7 @@
 }
 @media(orientation:portrait),(max-width:680px){
  .companion-hall{grid-template-columns:100%;grid-template-rows:auto auto minmax(0,1fr);gap:6px;padding-inline:7px;padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ .portrait-rail:has(button:nth-child(5)){grid-auto-columns:max(90px,24%)}
  .portrait-rail{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:4px}
  #lab .portrait-rail button{font:650 14px var(--body);gap:2px;grid-template-columns:40% auto}
  .portrait-rail small,.portrait-rail p,.hall-top small{display:none}

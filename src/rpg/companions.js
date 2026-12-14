@@ -1,3 +1,4 @@
+import {jobOf,badgeId} from './crew.js';
 import {actors} from './board.js';
 import {equipment,crafts} from './career.js';
 import {pairs} from './bonds.js';
@@ -8,15 +9,16 @@ import {cue} from './score.js';
 
 const jobs={neo:'근접 · 예고 차단',yeoni:'마법 · 이동 봉쇄',luna:'회복 · 위치 조정',yun:'근접 · 방어 약화'};
 const skills={
- neo:[['cut','crescent','인접한 종지기나 흑월의 공격 예고를 끊어요.']],
+ neo:[['cut','crescent','인접한 종지기나 우두머리의 공격 예고를 끊어요.']],
  yeoni:[['bind','aura','세 칸 안의 적을 묶어요.'],['bridge','orbit','연화 나루에서 끊긴 다리를 이어요.']],
  luna:[['heal','heal','두 칸 안의 아군을 회복해요.'],['pull','bell','두 칸 떨어진 동료를 한 칸 당겨요.']],
  yun:[['break','paw','인접한 적의 방어를 낮추고 발을 묶어요.']]
 };
-const face=id=>id==='yun'?'yun':actors[id][1];
+const face=id=>id==='yun'?'yun':badgeId(actors[id]?.[1]||id);
 const image=(path,cls='')=>'<img alt="" class="'+cls+'" src="assets/'+path+'.webp">';
 const badge=id=>image('illustrated/badges/'+face(id));
-export const gearIcons=id=>[id==='neo'||id==='yun'?'claw_glove':'crescent_wand',id==='yun'?'scale_vest':'fluff_cape','tech_charm'];
+export const gearIcons=key=>iconsFor(jobOf(key));
+const iconsFor=id=>[id==='neo'||id==='yun'?'claw_glove':'crescent_wand',id==='yun'?'scale_vest':'fluff_cape','tech_charm'];
 export function gearLines(g){
  const e=equipment(g);
  return ['공격 +'+e.atk+' · 기량 +'+e.skill,'방어 +'+e.def+' · HP +'+e.hp,'행운 +'+e.luck+' · 필살 +'+e.crit+'%p'];
@@ -24,8 +26,8 @@ export function gearLines(g){
 
 // 명단 선택은 실제 출전 위치를 바꾸지 않는다. 전투 중에는 시작 시점의 장비와 인연을 표시한다.
 export function companionInfo(s,id){
- const u=s.units[id];
- if(!u||u.enemy||!Object.hasOwn(jobs,id))return null;
+ const u=s.units[id],job=jobOf(id);
+ if(!u||u.enemy||!Object.hasOwn(jobs,job))return null;
  const gear=s.prep.gear?.[id]||[0,0,0];
  const icons=gearIcons(id),lines=gearLines(gear);
  const links=pairs.map(pair=>{
@@ -33,9 +35,9 @@ export function companionInfo(s,id){
   if(!list.includes(id))return null;
   return {id:list.find(k=>k!==id),level:s.bonds[pair]||0};
  }).filter(Boolean).sort((a,b)=>b.level-a.level);
- return {u,role:jobs[id],links,gear:crafts[id].map((name,i)=>({name,level:gear[i],line:lines[i],icon:icons[i]})),
-  moves:skills[id].map(([type,icon,line])=>({name:names[type],icon,line})),
-  finisher:[...new Set([u.finisher,ultimate(u,'attack'),...skills[id].map(([type])=>ultimate(u,type))])]};
+ return {u,role:jobs[job],links,gear:crafts[id].map((name,i)=>({name,level:gear[i],line:lines[i],icon:icons[i]})),
+  moves:skills[job].map(([type,icon,line])=>({name:names[type],icon,line})),
+  finisher:[...new Set([u.finisher,ultimate(u,'attack'),...skills[job].map(([type])=>ultimate(u,type))])]};
 }
 function overview(s,id,battle){
  const {u,role,links,gear,moves,finisher}=companionInfo(s,id);
@@ -60,7 +62,7 @@ function overview(s,id,battle){
   '<div class="skill-book"><h3>'+glyph('skills')+'기술</h3>'+
   moves.map(m=>line(skillIcon(m.icon),m.name,m.line)).join('')+
   line(skillIcon('luck'),u.level>=3?'특성 습득':'Lv. 3 특성',passive[id])+'</div>'+
-  '<div class="bond-book"><h3>'+glyph('heart')+'인연</h3><div class="ties">'+links.map(v=>
+  '<div class="bond-book"><h3>'+glyph('heart')+'인연</h3><div class="ties">'+(!links.length?'<p>야영지 인연 대화가 없는 동료예요.</p>':'')+links.map(v=>
    '<div>'+badge(v.id)+'<span>'+actors[v.id][0]+'</span><em>Lv. '+v.level+'</em></div>').join('')+'</div></div></div>'+
   '<div class="book-tabs" role="group" aria-label="상세 항목">'+[['stats','능력'],['gear','장비'],['skill','기술'],['bond','인연']].map(([code,name])=>'<button data-page-id="'+code+'" aria-pressed="'+(code==='stats')+'">'+name+'</button>').join('')+'</div></div>';
 }
@@ -75,7 +77,7 @@ export function openCompanions(dialog,{state,ids,selected,battle=false,reduce=fa
   '<div class="hall-top">'+glyph('moon')+'<h2>동료 수첩</h2><small>'+(battle?'전투 중인 부대':'다음 출전 기준')+'</small>'+
   '<button data-leave>'+glyph('cancel')+'닫기</button></div>'+
   '<div class="portrait-rail" aria-label="동료 선택" role="group">'+
-  ids.map(id=>'<button data-member="'+id+'">'+badge(id)+'<span>'+actors[id][0]+'<small>Lv. '+state.units[id].level+'</small></span></button>').join('')+
+  ids.map(id=>'<button data-member="'+id+'">'+badge(id)+'<span>'+state.units[id].name+'<small>Lv. '+state.units[id].level+'</small></span></button>').join('')+
   '<p>방향키로 동료 선택<br>Esc로 닫기</p></div><div class="unit-page" aria-live="polite"></div></div>';
  const rows=Array.from(dialog.querySelectorAll('[data-member]')),page=dialog.querySelector('.unit-page');
  function turnPage(key){
@@ -89,7 +91,7 @@ export function openCompanions(dialog,{state,ids,selected,battle=false,reduce=fa
   for(const b of rows){
    const chosen=b.dataset.member===id;
    b.setAttribute('aria-pressed',String(chosen));b.tabIndex=chosen?0:-1;
-   if(chosen&&focus)b.focus({preventScroll:true});
+   if(chosen&&focus){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest',inline:'nearest'})}
   }
   page.dataset.id=id;page.innerHTML=overview(state,id,battle);page.scrollTop=0;turnPage(section);
  }
@@ -119,4 +121,5 @@ export function openCompanions(dialog,{state,ids,selected,battle=false,reduce=fa
  select(current);
  if(!dialog.open)dialog.showModal();
  rows[ids.indexOf(current)].focus({preventScroll:true});
+ rows[ids.indexOf(current)].scrollIntoView({block:'nearest',inline:'nearest'});
 }

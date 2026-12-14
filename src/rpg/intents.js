@@ -32,7 +32,7 @@ export function plan(s){
    continue;
   }
   if(id==='bell'){
-   if(s.round%2)s.intents.push({id,path:[],cells:neighbors(pos(u)),reason:'홀수 라운드 울림'});
+   if(s.round%2)s.intents.push({id,path:[],cells:neighbors(pos(u)),reason:u.form==='cheongtokki'?'홀수 턴 장부 봉인':u.form==='seohanbi_tiger'?'홀수 턴 포효':'홀수 라운드 울림'});
    continue;
   }
   if(s.field){

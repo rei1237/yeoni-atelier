@@ -1,3 +1,4 @@
+import {costumedBoss} from './crew.js';
 import {motionRow} from './motion.js';
 import {coord,xy,pos,tile,cost,units} from './board.js';
 import {imageFor} from '../render/assets.js';
@@ -137,7 +138,7 @@ export function draw(canvas,s,ui,fx={}){
  for(const u of actors){
   const moving=fx.move===u.id, [x,y]=moving?fx.point:center(pos(u));
   if(x*size/100+left < -size||y*size/100+top < -size||x*size/100+left>r.width+size||y*size/100+top>r.height+size)continue;
-  const img=imageFor((u.enemy?'enemies/':'actors/')+u.form);
+  const img=imageFor((u.enemy&&!costumedBoss(u)?'enemies/':'actors/')+u.form);
   c.save();c.translate(x,y);
   if(fx.down&&fx.hurt===u.id)c.globalAlpha=1-fx.t;
   c.lineWidth=4;c.strokeStyle=u.enemy?'#ff8284':'#92fcfb';c.beginPath();c.ellipse(0,27,43,14,0,0,7);c.stroke();c.fillStyle='#09172caf';c.beginPath();c.ellipse(0,28,39,12,0,0,7);c.fill();
@@ -191,7 +192,7 @@ export function draw(canvas,s,ui,fx={}){
   c.fillStyle='#0d1931';c.fillRect(x-38,y+33,76,12);
   c.fillStyle=u.enemy?'#ff8f89':'#85efc7';c.fillRect(x-35,y+36,70*u.hp/u.maxHp,6);
   if(s.objective.holder===u.id)label('열쇠',x-23,y-28,'#ffd785',20);
-  if(u.id==='eclipse'||u.enemy&&ui.targets?.includes(pos(u)))label(u.hp,x+25,y+20,'#ffebe5',22,'#892941');
+  if(u.role==='boss'||u.id==='eclipse'||u.enemy&&ui.targets?.includes(pos(u)))label(u.hp,x+25,y+20,'#ffebe5',22,'#892941');
   if(u.acted)label('✓',x+31,y+18,'#bcfbea');
   if(u.bound||u.shield||u.guard||u.aura)label(u.bound?'묶임':u.shield?'막 '+u.shield:u.guard?'방어':'가호',x,y-35,'#fff',19);
  }
@@ -199,7 +200,7 @@ export function draw(canvas,s,ui,fx={}){
  if(!fx.move&&!fx.cast&&!fx.hurt&&!fx.victory&&!fx.pulse)for(const u of actors){
   if(u.enemy||u.hp<=0||size<36&&u.id!==ui.id)continue;
   if(ui.preview&&ui.id===u.id&&ui.preview.p!==pos(u))continue;
-  const plate=imageFor('portraits/'+u.form);
+  const face=imageFor('badges/'+u.form),plate=face||imageFor('portraits/'+u.form);
   if(!plate)continue;
   const [x,y]=center(pos(u)),above=coord(u.x,u.y-1);
   const crowded=y*size/100+top<size||occupied.has(above)||ui.beacon===above||ui.preview?.p===above||s.objective.holder===u.id;
@@ -211,7 +212,7 @@ export function draw(canvas,s,ui,fx={}){
   c.fillStyle=u.acted?'#5e6068':active?'#fff3cb':'#514257';c.fill();
   c.strokeStyle=active?'#fffbe4':'#f8cb96';c.lineWidth=3;c.stroke();
   c.clip();if(u.acted)c.globalAlpha=.65;
-  const person=u.id==='yun',w=plate.width*(person?.51:.8),dx=(plate.width-w)/2,dy=person?0:plate.height*.21;
+  const person=u.id==='yun',w=face?Math.min(face.width,face.height):plate.width*(person?.51:.8),dx=(plate.width-w)/2,dy=face?(face.height-w)/2:person?0:plate.height*.21;
   c.drawImage(plate,dx,dy,w,w,-R,-R,R*2,R*2);
   c.restore();
  }
@@ -257,7 +258,7 @@ export function draw(canvas,s,ui,fx={}){
  if(fx.special&&fx.b){
   const [x,y]=fx.b,phase=fx.castT??fx.t,r=phase*85;
   c.save();c.translate(x,y);c.globalAlpha=Math.sin(Math.PI*phase);
-  const color={neo:'#93eaff',yeoni:'#ff9aad',luna:'#fff4b6',yun:'#ffcb6a'}[fx.cast];
+  const color={neo:'#93eaff',yeoni:'#ff9aad',luna:'#fff4b6',yun:'#ffcb6a'}[fx.cast]||'#d4b2fc';
   c.shadowColor=color;c.shadowBlur=10;c.strokeStyle='#fffdf3';c.lineWidth=4;c.fillStyle=color;
   for(let j=0;j<12;j++){
    c.rotate(Math.PI/6);

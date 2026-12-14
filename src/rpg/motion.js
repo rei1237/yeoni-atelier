@@ -1,3 +1,4 @@
+import {costumedBoss} from './crew.js';
 import {drawFoe,foePose} from './foes.js';
 import {imageFor} from '../render/assets.js';
 // 공격·피격·소멸·보행·대기 순으로 각 4방향(앞·좌·우·뒤).
@@ -6,7 +7,7 @@ const cache=new Map();
 export const frameSize=128;
 export const motionBytes=()=>[...cache.values()].reduce((total,row)=>total+row.width*row.height*4,0);
 export function motionRow(u,row){
- const key=u.form+':'+row;
+ const key=(u.enemy?'enemy:':'ally:')+u.form+':'+row;
  if(cache.has(key)){
   const data=cache.get(key);
   cache.delete(key);cache.set(key,data);return data;
@@ -30,7 +31,8 @@ export function sheet(u){
  return atlas;
 }
 function makeRow(u,row,columns){
- const src=imageFor((u.enemy?'enemies/':'actors/')+u.form);
+ const foe=u.enemy&&!costumedBoss(u);
+ const src=imageFor((foe?'enemies/':'actors/')+u.form);
  if(!src)return null;
  const atlas=document.createElement('canvas');
  atlas.width=frameSize*columns;atlas.height=frameSize;
@@ -39,13 +41,13 @@ function makeRow(u,row,columns){
  for(let i=0;i<columns;i++){
   const attack=row<4,down=row>=8&&row<12,hurt=row>=4&&row<8,walk=row>=12&&row<16,dir=row%4,t=i/7;
   const neo=attack&&u.id==='neo'&&imageFor('actors/neo_cat_attack');
-  const img=neo||src,w=img.width/4,h=img.height/(u.enemy?3:4);
-  const sy=u.enemy?(attack&&u.id!=='bell'?2:walk?1:0):dir;
+  const img=neo||src,w=img.width/4,h=img.height/(foe?3:4);
+  const sy=foe?(attack&&u.id!=='bell'?2:walk?1:0):dir;
   const sx=attack?Math.floor(i/2):walk?i%4:!hurt&&!down&&u.enemy?Math.floor(i/2):0;
   const scale=neo?1:.99;
   c.save();c.translate(i*160,0);c.beginPath();c.rect(0,0,160,160);c.clip();
   c.save();c.translate(80,139);
-  const drawn=u.enemy&&(dir!==0||down||u.form==='blue_rabbit');
+  const drawn=foe&&(dir!==0||down||u.form==='blue_rabbit');
   if(drawn){
    if(down)c.globalAlpha=1-t*t;
    drawFoe(c,u.form,foePose(row,i));

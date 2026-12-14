@@ -1,8 +1,10 @@
+import {extraHeroes,jobOf} from './crew.js';
 import {randInt} from '../core/rng.js';
 import {actors,allies} from './board.js';
 export const stats=['maxHp','atk','def','skill','speed','luck'];
 export const statNames=['체력','공격','방어','기량','속도','행운'];
 export const passive={yun:'갑옷 깨기로 방어 2 감소',yeoni:'첫 개통 때 인접 동료 방어 +1',neo:'끊기 후 한 칸 이동',luna:'첫 회복량 +2'};
+for(const key of extraHeroes)passive[key]=passive[jobOf(key)];
 export function initGrowth(s){
  s.initialProfile=structuredClone(s.profile);s.ledger={};s.levels=[];
  for(const u of allies(s)){
@@ -23,7 +25,7 @@ export function gain(s,u,xp,events){
  events.push({kind:'xp',id:u.id,amount:xp});
  while(u.xp>=100&&u.level<30){
   u.xp-=100;u.level++;u.growthIndex++;
-  const rates=actors[u.id][11],before=stats.map(k=>u[k]);
+  const rates=actors[jobOf(u.id)][11],before=stats.map(k=>u[k]);
   const hits=rates.map((rate,i)=>draw(u,i)<rate||u.bonus.includes(i));
   if(!hits.some(Boolean))hits[rates.indexOf(Math.max(...rates))]=true;
   u.bonus=[];

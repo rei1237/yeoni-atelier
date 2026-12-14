@@ -1,3 +1,4 @@
+import {jobOf} from './crew.js';
 import {randInt} from '../core/rng.js';
 import {units,allies,pos,dist,damage,reach,vacant,direction} from './board.js';
 import {support} from './bonds.js';
@@ -28,24 +29,24 @@ const lines={
  luna:{attack:'어둠을 밝혀 줘, 달빛이여!',heal:'달빛이여, 모두를 지켜 줘!',pull:'내 목소리를 따라와!'}
 };
 export function actions(s,u){
- const list=[];
+ const list=[],job=jobOf(u.id);
  function add(action,v=null,to=null,base=0){
   const chance=['wait','pass'].includes(action)?null:odds(s,u,v,base,action==='heal');
   list.push({action,target:v?.id??null,to,chance});
  }
  add('wait');
  const bridge=s.field?s.bridge:!s.clear?'D5':null;
- if(bridge&&u.id==='yeoni'&&!s.boardChanges.bridge&&dist(pos(u),bridge)<=3)add('bridge',null,bridge);
+ if(bridge&&job==='yeoni'&&!s.boardChanges.bridge&&dist(pos(u),bridge)<=3)add('bridge',null,bridge);
  for(const v of units(s)){
   const d=dist(pos(u),pos(v));
   if(v.enemy){
-   if(u.id==='yun'&&d===1&&u.cool<s.round&&!v.bound)add('break',v,null,Math.max(1,damage(s,u,v)-1));
+   if(job==='yun'&&d===1&&u.cool<s.round&&!v.bound)add('break',v,null,Math.max(1,damage(s,u,v)-1));
    if(d<=reach(s,u)&&damage(s,u,v))add('attack',v,null,damage(s,u,v));
-   if(u.id==='yeoni'&&d<=3&&!v.bound)add('bind',v);
-   if(u.id==='neo'&&d===1&&['bell','eclipse'].includes(v.id)&&u.cool<s.round&&s.intents.some(i=>i.id===v.id))add('cut',v,null,damage(s,u,v));
+   if(job==='yeoni'&&d<=3&&!v.bound)add('bind',v);
+   if(job==='neo'&&d===1&&['bell','eclipse'].includes(v.id)&&u.cool<s.round&&s.intents.some(i=>i.id===v.id))add('cut',v,null,damage(s,u,v));
   }else{
    if(d===1&&s.objective.holder===u.id)add('pass',v);
-   if(u.id==='luna'&&d<=2){
+   if(job==='luna'&&d<=2){
     if(v.hp<v.maxHp)add('heal',v,null,5+Math.floor((u.level-1)/2)+(u.level>=3&&!u.usedHeal?2:0));
     if(d===2)for(const to of vacant(s,pos(v)))if(dist(pos(u),to)===1)add('pull',v,to);
    }
@@ -65,7 +66,7 @@ export function perform(s,u,a,events,arrive,roll){
  const look=v?pos(v):to;
  if(look&&look!==pos(u))u.facing=direction(pos(u),look);
  const special=rank===1;
- events.push({kind:'action',id,action,target,to,chance,rank,line:special?lines[id][action]:''});
+ events.push({kind:'action',id,action,target,to,chance,rank,line:special?(jobOf(id)===id?lines[id][action]:u.finisher+'!'):''});
  function heal(w,n){
   const amount=Math.min(w.maxHp-w.hp,n);
   w.hp+=amount;
@@ -81,7 +82,7 @@ export function perform(s,u,a,events,arrive,roll){
     v.def=Math.max(0,v.def-(u.level>=3?2:1));
    }else if(action==='cut'){
     u.cool=s.round+1;s.intents=s.intents.filter(i=>i.id!==target);base=16;link=u.level>=3;
-   }else link=!!v.bound&&id!=='yeoni';
+   }else link=!!v.bound&&jobOf(id)!=='yeoni';
    break;
   }
   case 'wait':u.guard=true;break;

@@ -1,8 +1,10 @@
 import {heroes} from './fields.js';
+import {invitations,extraHeroes,canDeploy,readyToInvite} from './crew.js';
 import {pairs,ranks} from './bonds.js';
 import {recipes} from '../data/field-meals.js';
 // TEMP · 기존 카페 장부는 읽기만 한다. 정산 실적의 최고치와 사용한 광석만 보관한다.
 export const crafts={
+ ...Object.fromEntries(extraHeroes.map(id=>[id,invitations[id].gear])),
  yeoni:['홍련 지팡이','연화 예복','꽃비 장식'],
  neo:['월영 발톱','밤안개 망토','초승달 부적'],
  luna:['은월 마도서','새벽 로브','별빛 리본'],
@@ -43,8 +45,12 @@ export function progress(base,c){
   p.visits=Math.max(p.visits,Object.keys(a.ledger?.tips||{}).length);
   p.recipes=[...new Set([...p.recipes,...recipes(a)])];
   p.ore=Math.max(p.ore,Math.floor(p.points[2]/5)+2*sum('stage:')+p.points[0]+p.points[3]+p.points[4]+Math.floor(p.points[1]/3));
+ }else if(c.type==='invite'){
+  if(!readyToInvite(p,c.id))return base;
+  p.recruits=[...(p.recruits||[]),c.id];
+  p.gear[c.id]??=[0,0,0];
  }else if(c.type==='forge'){
-  if(!heroes.includes(c.id)||![0,1,2].includes(c.slot))return base;
+  if(!canDeploy(p,c.id)||![0,1,2].includes(c.slot))return base;
   const lv=p.gear[c.id][c.slot],n=price(lv);
   if(!n||lv!==c.level||p.ore-p.spent<n)return base;
   p.spent+=n;p.gear[c.id][c.slot]++;
@@ -63,7 +69,7 @@ export function progress(base,c){
 export function loadout(p,day){
  const bonds=ranks(p.ranks);
  for(const k of Object.keys(bonds))bonds[k]=Math.min(5,bonds[k]+Math.min(2,Math.floor(p.visits/5)));
- return {recipes:p.recipes,bonds,gear:p.gear,boost:benefits(p.points),blessing:p.blessing?.day===day?p.blessing.choice:null};
+ return {...(p.recruits?.length?{recruits:[...p.recruits]}:{}),recipes:p.recipes,bonds,gear:p.gear,boost:benefits(p.points),blessing:p.blessing&&p.blessing.day===day?p.blessing.choice:null};
 }
 export function train(s){
  const {boost=[0,0,0,0,0],gear={},blessing}=s.prep;

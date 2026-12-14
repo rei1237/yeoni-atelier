@@ -46,6 +46,8 @@
 .formation .hp-rule{width:92%;height:8px}
 #lab.preparation .deployment{display:grid;gap:5px;background:var(--lacquer);padding:7px 12px;border:1px solid var(--foil);border-radius:7px;width:min(100%,1100px)}
 #lab.preparation .deployment>div{display:flex;align-items:center;justify-content:center;gap:5px}
+#lab.preparation .deployment .swaps:has(button:nth-child(6)){flex-wrap:wrap;min-width:0}
+#lab.preparation .deployment:has(.swaps button:nth-child(6)){grid-template-columns:1fr}
 #lab.preparation .deployment h3{margin:0;color:var(--foil);font-size:16px;min-width:68px}
 #lab.preparation .deployment button{padding:2px 6px}
 #lab.preparation .deployment .basket{grid-column:1/-1;margin:0;font-size:14px;color:#f5d6a1}
