@@ -127,3 +127,12 @@ node tools/qa/lab-cafe.mjs
 
 - [적군·부가 활동·타이틀 전후 및 검사 결과](review04/README.md). 시작 caa05f4, 적군 610750c, 농장 정리 8d2268d, 부가 화면 71eaea2. 꽃돼지 연이와 영냥이의 타이틀은 `lab.html?dev=1&stage=title`에서 확인한다. 일반 카페와 원정 v4 저장 형식, 동료 형태와 전투 수치를 유지했다. 05 이후 본편, 공개 배포와 유료 호출은 범위 밖이다.
 - 기존 PowerShell 환경에서 `node tools/qa/expedition-poses.mjs`와 `node tools/qa/expedition-title.mjs`를 추가 실행한다. npm test 638/638, node tools/check-assets.mjs 574/574와 원정 4종, node tools/expedition.mjs 16/16 승리. Chrome에서 flow, river, support, outcome, visits, lab-cafe 통과. 에셋 51,037,803바이트, 카페 런타임 19,915,550바이트. 배포 전에는 실물 기기에서 장시간 동작과 터치 영역, 메모리를 확인한다.
+
+## 2026-12-14 · 04 창가의 편지 통합판
+
+[실행](http://127.0.0.1:5281/lab.html?dev=1&stage=title) · [화면과 40개 검수 항목](premium-review.md) · [설계·출처](premium-design.md) · [화면별 프롬프트](premium-prompts.md) · [인수인계](../handoff/atelier-premium-rebuild-2026-12-14.md)
+
+- 첫 주문·편지·귀환과 책갈피 68486dd, 2785209. 개발 전용 원화 2407c4f, 창가 타이틀·대화창·야영지 찻잔 한 개로 교정 47b3f60.
+- [카페와 생활](cafe04.md) 2add7a5, 225bc9e, d1aa971, 3e197b8. [원정과 동료](battle04.md) 68b4324. [결투·성장](duel04.md) 7283080, 28f3411. [장면 음향](score.md) 49b96c0, e38b299. 자동 검수 기록 78d02b2.
+- npm test 659건 통과. node tools/expedition.mjs 8개 전장 16경로 승리. node tools/check-assets.mjs 일반 574키와 원정 10키. 전체 51,968,724바이트, 일반 런타임 19,915,550바이트.
+- 별도 Chrome 저장으로 첫 주문에서 전장 4턴 승리·답장·일상 복귀까지 확인했다. 기존 v4와 일반 저장은 유지한다. 실제 스마트폰 장시간 성능과 음향, 사람의 플레이 평가는 남아 있다.
