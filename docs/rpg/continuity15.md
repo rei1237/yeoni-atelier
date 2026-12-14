@@ -37,3 +37,32 @@ bookmark와 letter, app에서 영업 중 계산한 착석 손님과 마감 정�
 - field-story.js는 수확·구매·공연·방어·사냥 이력에 따라 출발 대사를 갈라 쓴다. 첫 편지 없이 시작해도 뒤에서 갑자기 답장을 썼다고 하지 않는다. 운세·공연·방어 의뢰·사냥 입구와 귀환에 각 활동의 사연을 붙였다. 농장 수확 이력으로 작물 종류를 추측하지 않는다.
 - expedition-story로 52전 174마디를 표본별로 재생했다. road와 expedition-visits에서 순서와 활동별 입구, 잠금과 귀환을 확인했다. 일반 lab-cafe에서 원정 모듈 요청을 발견해 악보를 src/audio로 옮기고 귀환 장면을 원정에서만 불러온다. 일반 카페와 음악 4종을 다시 통과했다.
 - moon-hunt --boss는 별도 장비 표본으로 실시간 실행했다. 첫 정산 검사에서 희귀 상자가 앞을 막았다. 상자를 먼저 받도록 검사 입력을 수정한 뒤 75.87초에 처치 1회, 보상 장부와 정산 완료 1회, 일반 저장 보존을 확인했다. 사냥 규칙은 그대로다.
+
+생활과 원정 35c84e2.
+
+## 7 · 직접 본 화면과 출력
+
+|경로|변경 전|변경 후|
+|---|---|---|
+|첫 영업과 마감|계산 여부를 대사에서 구별하지 않았다.|[계산 후 쪽지](continuity15/promise.png) · [계산 없이 마감](continuity15/unpaid.png)|
+|꽃등 마을|[기존 지도](continuity15/before-map.png)|[빵 그림의 행방](continuity15/map.png)|
+|귀환|[기존 답장](continuity15/before-reply.png)|[답장](continuity15/reply.png) · [경첩 소리](continuity15/hinge.png) · [다음 영업](continuity15/morning.png)|
+|다음 원정|귀환 뒤 나루를 먼저 예고했다.|[카페 문](continuity15/door.png) · [야영지](continuity15/camp.png) · [두 번째 출전](continuity15/second.png)|
+|전장|[제보 원본](portrait-report-2026-12-15.png) · [필드 배지 보완 전](continuity15/before-zoom.png)|[폭 871](continuity15/orders.png) · [125% 확대](continuity15/zoom.png)|
+|특수 지형|이동 안내 위주|[회복진](continuity15/heal.png) · [고지](continuity15/high.png) · [가로 화면 수첩](continuity15/book.png)|
+|사냥|보스 처치 뒤 상자가 떠서 검사 중단|[상자 획득과 귀환 후 정산](continuity15/hunt.png)|
+
+전장 보행은 [기준 녹화](stride04/walk.webm)와 [회귀 녹화](continuity15/walk.webm), [측정](continuity15/stride.json)을 남겼다. 같은 렌더러에서 여섯 이동 경로의 끝 칸을 대조했다. 무음 녹화이며 마지막 배지 위치 조정 직전이다. 이동 중에는 배지가 사라진다. 125% 확대에서 영냥이의 행동 직후 하단 연이는 온전히 보였으나 필드 배지가 머리와 겹쳤다. 위험 표식과 얼굴 중앙을 피하도록 위치를 옮겼다. 처음에는 확대 전 좌표를 잘라 하단이 빠졌다. 임시 프로필에서 Chrome 화면 전체로 다시 찍고 육안 확인했다.
+
+[전장 출력 WAV](continuity15/field.wav)는 Chrome의 출력 직전 신호다. 첫 공격 RMS 0.024416, 전체 음소거·음악과 환경음 0·공연으로 전환한 악보·일반 카페 이전 음량 0에서 피크 0을 기록했다. 기존 일반 카페에서 음량을 0으로 저장하면 새 믹서가 생기기 전까지 악보와 환경음도 0으로 시작한다. 마지막 전장 표본도 앞 12.18초를 12kHz로 줄여 들었다. 짧은 건반과 타격음, 바람 소리, 음 사이의 쉼이 들렸다. 무보컬 판단은 14개 악보의 합성 경로와 자동 외부 재생 차단에 근거한다. 보컬이 있을 수 있는 직접 선곡과 공연은 별도다.
+
+### 재현 범위
+
+로컬 5281에 PLAYWRIGHT_PATH, CHROME_PATH와 별도 ATELIER_QA_DIR, ATELIER_PREVIEW를 지정했다. 아래 이름은 node tools/qa/이름.mjs에 해당하고 옵션은 파일명 뒤에 붙인다. 모든 검사를 모든 화면 크기에서 반복한 것은 아니다.
+
+- 실제 게임 입력은 Chrome에서 Playwright로 터치·클릭·키보드를 조작했다. letter 직후 같은 폴더의 저장을 쓰는 expedition-return으로 첫 영업부터 두 번째 출전까지 확인했다. 개발 배속과 전투 추천 명령을 썼다. 첫 답장 후의 다음 영업은 같은 귀환 저장의 별도 복사본이다. window-letter로 무조리 마감을 확인했다.
+- 전장은 terrain, expedition-tutor, expedition-flow, expedition-clash, expedition-poses, expedition-evasion, expedition-outcome, expedition-river, expedition-support, expedition-verdict, expedition-stride --video, expedition-zoom을 사용했다. 회전, 중복 확정, 되감기, 재진입, 키보드 조작과 350ms WebP 지연을 포함한다. Chrome 확대 설정은 Playwright가 만든 빈 임시 프로필에서만 바꿨다.
+- 이야기와 생활은 letter --sizes, expedition-story, road, expedition-visits, lab-cafe, moon-hunt, moon-hunt --quick --roster, moon-hunt --boss를 사용했다. 사냥 보스는 영냥이 공격·체력 강화를 각 30으로 둔 표본이다. 52개 전장 대화는 개별 진입 검사다. 104승은 엔진 자동 경로이고 사람이 52전을 연속 플레이한 기록은 없다.
+- 소리는 score, score --field, ost, rhythm-cafe를 사용했다. 가시성 변화는 브라우저 이벤트로 모사했다. 임시 프로필 밖의 시스템 음량과 사용자 저장은 건드리지 않았다.
+- 기본 화면은 320×568, 360×740, 390×844, 430×932, 768×1024, 844×390, 1366×768, 1920×1080이다. 초상은 871×1024, 1024×871, 폭 680·681 및 1100·1101과 실제 Chrome 확대 125%도 비교했다.
+- 실물 휴대폰에서의 장시간 성능과 스피커 청감, 새 플레이어가 약속과 출전 이유, 귀환 변화를 자기 말로 설명할 수 있는지와 재미는 미확인이다.

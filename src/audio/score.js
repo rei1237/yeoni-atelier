@@ -12,7 +12,13 @@ export function mixSettings(input,oldMute=false){
  return value;
 }
 function read(){
- try{return mixSettings(JSON.parse(localStorage.getItem(key)),!cafeOnly&&localStorage.getItem('yeoni-atelier.dev-expedition.v4.mute')==='1')}
+ try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  // 일반 카페의 이전 음량 0을 새 장면 음악과 환경음에도 반영한다.
+  if(cafeOnly&&!saved&&Number(JSON.parse(localStorage.getItem('yeoni-atelier.audio.v1'))?.volume)===0)
+   return mixSettings({music:0,air:0});
+  return mixSettings(saved,!cafeOnly&&localStorage.getItem('yeoni-atelier.dev-expedition.v4.mute')==='1');
+ }
  catch{return mixSettings()}
 }
 const mix=read();

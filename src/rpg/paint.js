@@ -212,7 +212,7 @@ export function draw(canvas,s,ui,fx={}){
   if(u.bound||u.shield||u.guard||u.aura)label(u.bound?'묶임':u.shield?'막 '+u.shield:u.guard?'방어':'가호',x,y-35,'#fff',19);
   c.restore();
  }
- // 초상이 겹치는 세로 대열에서는 빈 모서리로 내리고 축소 시 선택 인물만 남긴다.
+ // 얼굴 중앙과 오른쪽 위험 표식을 비우고, 세로 대열에서는 초상을 안쪽으로 줄인다.
  if(!fx.move&&!fx.cast&&!fx.hurt&&!fx.victory&&!fx.pulse)for(const u of actors){
   if(u.enemy||u.hp<=0||size<36&&u.id!==ui.id)continue;
   if(ui.preview&&ui.id===u.id&&ui.preview.p!==pos(u))continue;
@@ -221,8 +221,10 @@ export function draw(canvas,s,ui,fx={}){
   const [x,y]=center(pos(u)),above=coord(u.x,u.y-1);
   const crowded=y*size/100+top<size||occupied.has(above)||ui.beacon===above||ui.preview?.p===above||s.objective.holder===u.id;
   const active=ui.id===u.id;
-  const R=crowded?20:active?30:27;
-  c.save();c.translate(x+(crowded?29:ui.stops?.[above]?27:0),y-(crowded?30:57));
+  const key=s.objective.holder===u.id;
+  if(key&&danger.has(pos(u)))continue;
+  const R=crowded?16:active?23:20;
+  c.save();c.translate(x+(key?38:-38),y-(crowded?31:48));
   c.beginPath();c.moveTo(-R,0);c.lineTo(0,-R);c.lineTo(R,0);c.lineTo(0,R);c.closePath();
   c.lineJoin='round';c.strokeStyle=active?'#ffdb52':'#231a2d';c.lineWidth=active?10:7;c.stroke();
   c.fillStyle=u.acted?'#5e6068':active?'#fff3cb':'#514257';c.fill();

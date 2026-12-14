@@ -82,6 +82,7 @@ player.addEventListener('playing',()=>clearTimeout(timeout));
 player.addEventListener('error',failed);
 player.addEventListener('ended',()=>{if(manual){manual=null;sync()}});
 globalThis.window?.addEventListener?.('pagehide',()=>{manual=null;player.pause();clearTimeout(timeout)});
+globalThis.window?.addEventListener?.('pageshow',e=>{if(e.persisted)sync()});
 globalThis.document?.addEventListener('visibilitychange',sync);
 if(!lab&&score){score.onMixChange(sync);route()}
 function resetShuffle(){bag=MUSIC_CATALOG.filter(t=>t.id!==TRACKS[current]?.id).map(t=>t.id);shuffleReady=true;}
@@ -123,7 +124,7 @@ export function audioAction(key,value){
  if(key==='seek'){if(Number.isFinite(player.duration)&&player.duration>0)player.currentTime=Math.max(0,Math.min(player.duration,Number(value)||0));return;}
  if(key==='shuffle'){settings.shuffle=!settings.shuffle;history=[];forward=[];resetShuffle();}
  if(key==='music'||key==='sfx')settings[key]=!settings[key];
- if(key==='shiftMusic'){const v=value??(settings.shiftMusic&&settings.music?'off':'play');settings.shiftMusic=v!=='off';settings.music=settings.shiftMusic;} // on: 다음 영업부터, play: 지금도 재생, off: 끔
+ if(key==='shiftMusic'){const v=value??(settings.shiftMusic&&settings.music?'off':'play');settings.shiftMusic=v!=='off';settings.music=settings.shiftMusic;} // 영업 전·중 같은 장면 음악 설정을 쓴다.
  if(key==='volume'||key==='sfxVolume')settings[key]=Math.max(0,Math.min(1,Number(value)||0));
  if(master)master.gain.value=settings.sfx?settings.sfxVolume:0;
  if(key==='track'&&(value==='auto'||TRACKS[value])){const now=TRACKS[current]?.id;if(settings.shuffle&&now&&now!==TRACKS[value]?.id)history.push(now);forward=[];selectTrack(value);settings.music=true;shuffleReady=false;}

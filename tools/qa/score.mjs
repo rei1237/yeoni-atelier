@@ -132,7 +132,11 @@ try{
  await p.waitForSelector('#boot-screen',{state:'hidden'});await p.touchscreen.tap(12,12);
  await p.waitForFunction(async()=> (await import('/src/audio/score.js?cafe')).scoreStatus().playing);
  assert.equal(await p.evaluate(()=>localStorage.getItem('yeoni-atelier.cafe.score.v1')),null);
- console.log(await p.evaluate(async()=>[(await import('/src/audio/score.js?cafe')).scoreStatus(),count,pcm.length]));await level('일반 카페 독립 악보',1100);
+ await level('일반 카페 독립 악보',1100);
+ await p.evaluate(()=>localStorage.setItem('yeoni-atelier.audio.v1',JSON.stringify({volume:0,track:'yeoni-08'})));
+ await p.reload();await p.waitForSelector('#boot-screen',{state:'hidden'});await p.touchscreen.tap(12,12);
+ await p.waitForFunction(async()=> (await import('/src/audio/score.js?cafe')).scoreStatus().playing);
+ await p.waitForTimeout(650);await level('일반 카페 이전 음량 0',500,true);
  assert.deepEqual(errors,[]);
  await writeFile(dir+'/measurements.json',JSON.stringify(measures,null,2));
 }finally{await browser.close()}
