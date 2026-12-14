@@ -1,6 +1,8 @@
 import {statNames,passive} from './growth.js';
 import {fields} from './fields.js';
 import {imageFor,hdImageFor} from '../render/assets.js';
+import {badgeId,costumedBoss} from './crew.js';
+import {motionRow} from './motion.js';
 import {drawClash} from './duel-canvas.js';
 
 if(typeof document!=='undefined'){
@@ -9,12 +11,20 @@ if(typeof document!=='undefined'){
  document.head.append(style);
 }
 
-const portrait=u=>'<img alt="" src="assets/illustrated/portraits/'+(u.id==='yun'?'yun':u.form)+'.webp">';
+const portrait=u=>'<img alt="" src="assets/illustrated/portraits/'+(u.id==='yun'?'yun':badgeId(u.form))+'.webp">';
 const lines={
  neo:['이제 네 찻잔까지 지킬 수 있겠군.','다음 잔은 내가 사겠다. 물 말고, 차로.'],
  yeoni:['꿀악! 아까보다 지팡이가 가벼워졌어!','오늘의 나한테는 별 다섯 개야!'],
  luna:['언니, 봤어? 나 이번엔 안 울었어!','다들 무사해서 정말 다행이야.'],
- yun:['빈틈이 보이는군. 다음은 내게 맡기게.','자네들 덕에 한 수 배웠군.']
+ yun:['빈틈이 보이는군. 다음은 내게 맡기게.','자네들 덕에 한 수 배웠군.'],
+ luna_sis:['반죽을 치댄 보람이 있네요.','루나야, 이제 무거운 쪽은 언니가 들게.'],
+ moka:['한 바퀴 더 뛰고 올까?','이제 배달도 더 빨리 다녀오겠어!'],
+ solv:['내 박자에 맞춰. 발이 가벼워질 거야.','여기서부터는 내가 앞에 설게.'],
+ bambi:['숨을 길게 들이쉬고… 한 소절 더!','이 목소리, 맨 뒤까지 닿았을까?'],
+ lune:['나한테도 조명이 하나 켜졌어.','다들 발밑을 봐. 내가 밝혀 뒀어.'],
+ museong:['이젠 둘이 기대도 끄떡없겠군.','한 걸음 더 가 보지.'],
+ raven:['한 박자 먼저 들렸다.','놈이 숨을 들이쉴 때가 기회다.'],
+ seohanbi:['제게도 지킬 자리가 생겼군요.','이번에는 놓치지 않겠어요.']
 };
 export function growthCard(u,e){
  const line=lines[u.id][e.level%2];
@@ -31,7 +41,7 @@ export function curtainCall(modal,s,group){
  if(s.result!=='win')return;
  const banner=modal.querySelector('.victory');
  banner.querySelector('h2').innerHTML='<strong>승리</strong>'+fields[s.mapId.slice(4)][1];
- if(group.includes('yun')){
+ if(group.some(id=>!['yeoni','neo','luna'].includes(id))){
   banner.classList.add('alternate');
   banner.insertAdjacentHTML('beforeend','<div class="trio">'+group.map(id=>portrait(s.units[id])).join('')+'</div>');
  }
@@ -47,7 +57,11 @@ export function stageClash(flash,attacker,defender,e,options){
  const actor=swipe||imageFor('expedition/'+ally.id);
  const enemyKey='enemies/'+foe.form;
  const monster=hdImageFor(enemyKey,2)||imageFor(enemyKey);
- if(!actor||!monster)return;
+ // 원정 전용 시트가 없는 새 동료와 수문장은 전장과 같은 방향별 시트를 쓴다.
+ const side=(unit,dir,attack)=>motionRow(unit,(attack?0:e.dodge||!e.amount?16:e.amount===unit.hp?8:4)+dir);
+ const left=!actor&&side(ally,2,attacker===ally);
+ const right=costumedBoss(foe)&&side(foe,1,attacker===foe);
+ if(!actor&&!left||!monster&&!right)return;
  const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
  if(!c)return;
  flash.dataset.scene='duel';
@@ -56,7 +70,7 @@ export function stageClash(flash,attacker,defender,e,options){
  flash.append(canvas);
  const hud=flash.querySelector(defender.enemy?'.adversary':'.ally');
  const gauge=hud.querySelector('i'),label=hud.querySelector('small');
- const state={attacker,defender,actor,monster,swipe,e,...options};
+ const state={attacker,defender,actor,monster,swipe,left,right,e,...options};
  let changed=false;
  function frame(t,impact){
   const w=canvas.clientWidth,h=canvas.clientHeight;

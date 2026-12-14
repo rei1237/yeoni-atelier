@@ -127,6 +127,33 @@ try{
   }
   console.log(width,'아군 타격 · 적 타격 · 성장 표시 확인');
  }
+ // 실전에서 발생한 새 동료와 두 수문장의 접촉을 같은 방향 프레임으로 복원한다.
+ await page.setViewportSize({width:844,height:390});
+ const team=['moka','museong','raven'],prep={team,recruits:team},attacks=new Set();
+ for(const id of ['river','hunt']){
+  let state=expedition(id,prep);
+  for(const c of trial(id,613,false,prep).commandLog){
+   const {state:after,events}=step(state,c);
+   for(const e of events.filter(e=>e.kind==='hit'&&[e.id,e.target].includes('bell'))){
+    const ok=await page.evaluate(async({units,e})=>{
+     const {stageClash}=await import('/src/rpg/duel.js');
+     const {loadAssetImages}=await import('/src/render/assets.js');
+     const a=units[e.id],d=units[e.target],f=document.getElementById('flash');
+     window.clash?.close();
+     await loadAssetImages(undefined,{keys:['actors/'+a.form,'actors/'+d.form]});
+     const scene=window.clash=stageClash(f,a,d,e,{skill:'attack'});
+     scene.frame(.1,true);
+     return f.dataset.contact==='true'&&f.innerText.includes((d.hp-e.amount)+'/'+d.maxHp);
+    },{units:state.units,e});
+    assert.ok(ok,id+' '+e.id+' → '+e.target);
+    attacks.add(e.id);
+    await page.waitForTimeout(320);await shot(id+'-'+e.id);
+   }
+   state=after;
+  }
+ }
+ assert.deepEqual(attacks,new Set([...team,'bell']));
+ await page.evaluate(()=>window.clash.close());
  assert.deepEqual(await read(),saved);
  assert.deepEqual(errors,[]);
  console.log('실제 첫 공격·적 차례·성장·승리·화면 회전·저장 불변 확인');

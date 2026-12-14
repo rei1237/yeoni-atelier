@@ -49,6 +49,14 @@ function trail(c,color,p,cast,special){
  }
  c.restore();
 }
+function strip(c,row,index,x,y,size,alpha){
+ const n=row.width/row.height;
+ if(!n)return;
+ const cell=Math.min(index,n-1)*row.height;
+ c.save();c.globalAlpha=alpha;
+ c.drawImage(row,cell,0,row.height,row.height,x-size*.57,y-size*.99,size*1.14,size*1.14);
+ c.restore();
+}
 function sprite(c,img,[row,i],enemy,x,y,size,opacity){
  const w=img.width/(enemy?4:8),h=img.height/(enemy?3:10);
  c.save();c.globalAlpha=opacity;c.translate(x,y);
@@ -75,11 +83,15 @@ export function drawClash(c,w,h,state,t,impact){
  if(impact&&!block&&!dodge&&!quiet)c.translate(Math.sin(t*34)*clamp(1-t*3)*(special?5:2.8),0);
  const shadow=(x,a)=>ellipse(c,x,base,size*.39,size*.067,'rgba(36,14,24,'+.47*a+')');
  shadow(left,foe?alpha:1);shadow(right,foe?1:alpha);
- if(state.swipe){
+ const attackIndex=impact?4+Math.min(3,Math.floor(5*t)):Math.min(3,Math.floor(4*t));
+ const hurtIndex=Math.min(7,Math.floor(p*8));
+ if(state.left)strip(c,state.left,foe?hurtIndex:attackIndex,left,base-(foe?jump:altitude),size,foe?alpha:1);
+ else if(state.swipe){
   const dx=actor.width/4,dy=actor.height/4;
   c.drawImage(actor,Math.floor(ally[1]/2)*dx,2*dy,dx,dy,left-size*.67,base-altitude-size*1.045,size*1.34,size*1.117);
  }else sprite(c,actor,ally,false,left,base-(foe?jump:altitude),size,foe?alpha:1);
- sprite(c,monster,enemy,true,right,base-(foe?altitude:jump)-(flying?.11*size:0),size,foe?1:alpha);
+ if(state.right)strip(c,state.right,foe?attackIndex:hurtIndex,right,base-(foe?altitude:jump),size,foe?1:alpha);
+ else sprite(c,monster,enemy,true,right,base-(foe?altitude:jump)-(flying?.11*size:0),size,foe?1:alpha);
  const contactX=foe?margin+size*.255:w-margin-size*.255;
  const x=cast&&!impact?(foe?w-margin:margin)*(1-lunge)+contactX*lunge:contactX;
  const y=base-size*.42;

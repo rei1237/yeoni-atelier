@@ -22,9 +22,7 @@ export function exchange(s,events){
   const [a,b]=story.action;
   if(s.units[a.id]?.hp&&s.units[b.id]?.hp){
    s.ledger['talk/'+s.field]=true;
-   // 세부 사건과 같은 말을 두 번 하지 않는다.
-   const echo={garden:'chair',river:'key',eclipse:'half'}[s.field];
-   if(echo)s.ledger['talk/'+echo]=true;
+   if(s.field==='garden')s.ledger['talk/chair']=true;
    events.push({kind:'talk',id:a.id,a:a.text,other:b.id,b:b.text});return;
   }
  }

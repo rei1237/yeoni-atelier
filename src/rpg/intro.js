@@ -7,15 +7,13 @@ import {fieldBook} from './letter.js';
 
 function scenery(number){
  if([1,11,12].includes(number))return 'guides/world-v2';
- if([2,3,4,49].includes(number))return 'guides/cook';
- if([5,6,7,8,35,36].includes(number))return 'guides/tutorial-farm';
- if([9,10,14,24,34].includes(number))return 'guides/tutorial-trail';
- if([25,26].includes(number))return 'guides/armory';
- if([27,28,37].includes(number))return 'expedition/campfire';
- if([29,30,31,32].includes(number))return 'guides/tutorial-hunt';
- if([33,45,50,51].includes(number))return 'expedition/window';
+ if([2,3,49].includes(number))return 'backgrounds/crafting';
+ if([4,8].includes(number))return 'expedition/duel';
+ if([5,6,7,35,36].includes(number))return 'guides/tutorial-farm';
+ if([9,10,14,24,25,26,29,30,31,32,34].includes(number))return 'guides/tutorial-trail';
+ if([33,37,45,50,51].includes(number))return 'backgrounds/atelier_lit';
  if([43,42,40].includes(number))return 'guides/tutorial-branches';
- if([20,21,22,47,48].includes(number))return 'guides/music-v2';
+ if([20,21,22,27,28,47,48].includes(number))return 'guides/music-v2';
 }
 export function encounterIntro(mode,onRead,career){
  if(!fieldStory(mode))return;
@@ -32,6 +30,7 @@ export function encounterIntro(mode,onRead,career){
  if(mode==='eclipse'){
   const eye=document.createElement('i');
   eye.className='black-moon';
+  eye.style.top='max(19vh,148px)';
   eye.style.backgroundImage='url("'+imageFor('enemies/heukwol_fragment')?.src+'")';
   document.querySelector('#novel .nv-bg').after(eye);
  }
