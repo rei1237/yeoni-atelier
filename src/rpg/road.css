@@ -1,0 +1,14 @@
+#lab.journey .scale [data-op=route]{background:#75354a;color:#fff1d6;border-color:#edbc82}
+#lab .route-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:12px 0}
+#lab .route-tabs button{padding:4px;font-size:14px;min-width:0}
+#lab .route-view{display:grid;grid-template-columns:36% 1fr;background:#162d44;color:#fff3d3;align-items:stretch;border:1px solid #cba069;margin:10px 0}
+#lab .route-view img{height:100%;width:100%;object-fit:cover;min-height:0}
+#lab .route-view figcaption{padding:12px;text-align:left}
+#lab .route-view :is(h3,p){color:inherit}
+#lab .route-view p{font-size:14px;line-height:1.5;margin:7px 0}
+#lab .route-entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:4px}
+#lab .route-entries button{display:grid;grid-template-columns:2em 1fr auto;text-align:left;gap:4px;min-height:47px;align-items:center;padding:6px 10px;font-size:15px}
+#lab .route-entries b{font:700 19px var(--display);border-right:1px solid #cda16e}
+#lab .route-entries small{font-size:12px}
+@media(max-width:450px){#lab .route-view{grid-template-columns:27% 1fr}#lab .route-tabs button{font-size:13px}}
+@media(max-width:390px){#lab.journey .scale button{padding-inline:6px;font-size:13px}#lab.journey .scale{left:4px;gap:2px}}

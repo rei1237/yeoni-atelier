@@ -3,7 +3,7 @@ import {SAVE_KEYS} from '../core/save.js';
 import {expedition,record,replay,step} from './battle.js';
 import {newCareer,progress,loadout} from './career.js';
 import {bondKey,ranks} from './bonds.js';
-import {ids} from './fields.js';
+import {ids,campaignIds} from './fields.js';
 export const key='yeoni-atelier.dev-expedition.v4';
 export const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
 const read=k=>JSON.parse(localStorage.getItem(k));
@@ -30,7 +30,7 @@ export let data;
 try{
  raw=localStorage.getItem(key);
  data=raw===null?migrate():JSON.parse(raw);
- if(!data.career.gear||data.run&&!ids.includes(data.run.mapId.slice(4)))throw Error();
+ if(!data.career.gear||data.run&&!campaignIds.includes(data.run.mapId.slice(4)))throw Error();
 }catch{
  document.querySelector('#lab').innerHTML='<article>원정 기록을 열 수 없어요. 기존 저장은 보존했어요. <a href="/?dev=1">카페로</a></article>';
  throw Error('원정 기록 확인 필요');

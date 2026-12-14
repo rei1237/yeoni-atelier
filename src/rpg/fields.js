@@ -1,5 +1,8 @@
 // 04 원정용 전장. 지형·배치는 진입할 때 만들고 저장에는 이름과 출전 정보만 남긴다.
-import {actors,spawnUnits,coord,xy,pos,neighbors} from './board.js';
+import {episode,fieldOrder} from './episodes.js';
+import {district,chapterOf,roadTile,roadFormation} from './road.js';
+import {canDeploy,extendPool,fieldBoss} from './crew.js';
+import {spawnUnits,coord,xy,pos,neighbors} from './board.js';
 export const heroes=['yeoni','neo','luna','yun'];
 export const fields={
  garden:['꽃등 마을','꽃등 마을 방어전',12,16,'farm_ground','청토끼가 보낸 그림자들이 꽃등을 물어뜯고 있다. 마을에 들어온 적을 모두 물리치자.'],
@@ -13,13 +16,19 @@ export const fields={
 };
 export const ids=Object.keys(fields);
 export const difficulties=['일반','어려움','고난도'];
-export const areaOf=k=>ids.indexOf(k)%4;
+export const campaignIds=fieldOrder;
+export const areaOf=k=>ids.includes(k)?ids.indexOf(k)%4:chapterOf(episode(k).number);
+for(const id of campaignIds){
+ if(ids.includes(id))continue;
+ const {title,summary}=episode(id),[,,w,h,bg]=fields[district(id)];
+ fields[id]=[title,title,w,h,bg,summary];
+}
 export function terrain(id){
  const [,,width,height]=fields[id],cx=width/2-1,cy=height/2-1,area=areaOf(id);
- const board={};
+ const board={},n=id.startsWith('road')?episode(id).number:0;
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   let t='.';
-  const nx=x-cx,ny=y-cy,z=(x*13+y*17+x*y*7+ids.indexOf(id)*11)%41;
+  const nx=x-cx,ny=y-cy,z=(x*13+y*17+x*y*7+(n||ids.indexOf(id))*11)%41;
   if(z===0||z===9)t='h';
   if(z===8||z===10||z===11)t='r';
   if(z===6||z===29)t='f';
@@ -28,7 +37,7 @@ export function terrain(id){
   if((id==='marsh'&&z%6===1)||(area>=2&&z===23))t='w';
   if(Math.abs(nx)===3&&Math.abs(ny)===3)t='m';
   if(id==='river'&&ny===0)t=x===2||x===width-3?'b':nx===0?'x':nx===2?'g':'~';
-  board[coord(x,y)]=t;
+  board[coord(x,y)]=n?roadTile(n,nx,ny,t):t;
  }
  const at=(dx,dy)=>coord(cx+dx,cy+dy);
  const setup=[at(0,4),at(-1,4),at(1,4),at(0,5),at(-2,4),at(2,4)];
@@ -41,10 +50,11 @@ export function buildField(id,prep){
  const difficulty=[0,1,2].includes(prep.difficulty)?prep.difficulty:0;
  const crew=prep.team||(['hunt','mine'].includes(id)?['neo','yun','luna']:['neo','yeoni','luna']);
  const starts=prep.starts||[setup[1],setup[0],setup[2]];
- if(!Array.isArray(crew)||crew.length!==3||new Set(crew).size!==3||crew.some(k=>!heroes.includes(k))||
+ if(!Array.isArray(crew)||crew.length!==3||new Set(crew).size!==3||crew.some(k=>!canDeploy(prep,k))||
   !Array.isArray(starts)||starts.length!==3||new Set(starts).size!==3||starts.some(p=>!setup.includes(p)))throw Error('출전 배치를 확인하세요.');
  const base=spawnUnits(true),extra=spawnUnits(false),night=spawnUnits(true,true);
  const pool={...base,yun:spawnUnits(true,false,true).yun,rabbit:{...extra.right,name:'푸른 척후병'},eclipse:night.eclipse};
+ extendPool(pool,id,prep);
  const units={};
  function add(k,kind,p,role){
   const u={...pool[kind],...xy(p),id:k,actorId:k,role};
@@ -61,12 +71,22 @@ export function buildField(id,prep){
  }
  crew.forEach((k,i)=>add(k,k,starts[i],'ally'));
  const nightBoss=id==='eclipse';
+ if(id.startsWith('road')){
+  const n=episode(id).number,[post,l,r,wing,rear]=roadFormation(n,at);
+  if(n>4&&n%4!==0)add('bell','bell',post,'sentry');
+  add('left',n%3===1?'bat':'left',l,'rush');
+  add('right',n%5===0?'bat':'right',r,'rush');
+  add('bat','bat',wing,'flank');
+  add('hand','hand',rear,'guard');
+ }else{
  if(nightBoss)add('eclipse','eclipse',at(0,-2),'boss');
  else if(id!=='hill'&&id!=='marsh')add('bell','bell',at(0,-1),'sentry');
  add('left',id==='hill'?'bat':'left',at(-2,1),'rush');
  add('right',id==='river'?'rabbit':id==='hill'?'bat':'right',at(3,1),'rush');
  add('bat','bat',at(-4,-2),'flank');
  add('hand','hand',at(2,-3),'guard');
+ }
+ if(fieldBoss(id)&&units.bell)units.bell.role='boss';
  if(area||id==='hill')add('scout',area===3?'hand':'bat',at(4,-5),'guard');
  if(area>=2)add('west','hand',at(-3,-5),'guard');
  if(difficulty)add('ambush','bat',at(-4,3),'flank');

@@ -1,4 +1,4 @@
-import {buildField,ids} from './fields.js';
+import {buildField,campaignIds as ids} from './fields.js';
 import {train} from './career.js';
 import {meals} from '../data/field-meals.js';
 import {ranks} from './bonds.js';

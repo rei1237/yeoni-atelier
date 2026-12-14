@@ -29,6 +29,7 @@ const lines={
 const stages={world:'journey',prep:'journey',preparation:'journey',garden:'battle',river:'battle',hill:'battle',marsh:'battle',hunt:'boss',mine:'boss',keep:'boss'};
 export function themeFor(scene,result){
  if(result)return result==='win'?'victory':'defeat';
+ if(/^road[0-9]{2}$/.test(scene))return 'battle';
  return Object.hasOwn(themes,scene)?scene:Object.hasOwn(stages,scene)?stages[scene]:'journey';
 }
 export const interval=id=>30/themes[id][0];

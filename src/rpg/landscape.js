@@ -1,3 +1,4 @@
+import {district} from './road.js';
 import {imageFor} from '../render/assets.js';
 import {tile,xy} from './board.js';
 
@@ -17,11 +18,12 @@ export function landscape(s){
  const key=[s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
  if(key===last)return layer;
  last=key;
- const [base,path,flower,texture]=palette[s.field];
- const dark=['hunt','mine','keep','eclipse'].includes(s.field);
+ const region=district(s.field);
+ const [base,path,flower,texture]=palette[region];
+ const dark=['hunt','mine','keep','eclipse'].includes(region);
  layer=document.createElement('canvas');
  const W=layer.width=s.width*100,H=layer.height=s.height*100,c=layer.getContext('2d');
- let seed=Object.keys(palette).indexOf(s.field)+123;
+ let seed=Object.keys(palette).indexOf(region)+123+(Number(s.field.slice(4))||0);
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  function oval(x,y,w,h,fill,angle=0){
   c.fillStyle=fill;c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);c.fill();
@@ -66,7 +68,7 @@ export function landscape(s){
  }
  function fence(){
   oval(0,19,49,19,'#2e272c55');
-  const stone=s.field==='keep'||s.field==='mine';
+  const stone=region==='keep'||region==='mine';
   for(const [x,y,w,h] of [[-50,-10,100,11],[-50,8,100,10],...[-41,-13,15,39].map(x=>[x,-27,12,58])]){
    const g=c.createLinearGradient(x,y,x+(w>h?0:w),y+(w>h?h:0));
    (stone?['#c8b69d','#837b79','#474454']:['#ffdb94','#b16d3c','#623b31']).forEach((v,i)=>g.addColorStop(i/2,v));
@@ -140,10 +142,10 @@ export function landscape(s){
    for(let j=0;j<26;j++)oval(-35+rnd()*70,-33+rnd()*66,9+rnd()*6,4,j%4?'#644859':'#c99a8f');
    art('crops/rice-2',-23,6,40,63,.78);
   }
-  if(t==='h'&&!['mine','eclipse'].includes(s.field))outcrop();
+  if(t==='h'&&!['mine','eclipse'].includes(region))outcrop();
   else if(t==='h'){
    oval(1,27,45,13,'#22384970');
-   c.filter=s.field==='eclipse'?'none':'saturate(.38) sepia(.4) brightness(1.5)';
+   c.filter=region==='eclipse'?'none':'saturate(.38) sepia(.4) brightness(1.5)';
    art('objects/hunt_obsidian',0,-2,101,96);
    c.filter='none';
   }

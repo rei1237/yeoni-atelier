@@ -12,7 +12,7 @@
  const q=new URLSearchParams(location.search);
  if(q.get('dev')!=='1')location.replace('/');
  else {
-  const {ids}=await import('./src/rpg/fields.js');
+  const {campaignIds:ids}=await import('./src/rpg/fields.js');
   await import(ids.includes(q.get('stage'))?'./src/rpg/screen.js':'./src/rpg/journey.js');
  }
 </script>
