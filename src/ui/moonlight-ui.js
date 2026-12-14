@@ -15,5 +15,9 @@ const paths={
  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
  book:'<path d="M12 5c-3-2-6-2-9-1v16c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v16"/>',
 };
+paths.home='<path d="M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10"/>';
+paths.bag='<path d="M4 8h16l1 13H3zM8 10V6a4 4 0 1 1 8 0v4"/>';
+paths.more='<path d="M4 6h16M4 12h16M4 18h16"/>';
+export const inkIcon=key=>`<svg class="ml-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[key]||paths.cup}</svg>`;
 const PIXEL_ALIAS={music:'note'};
-export const uiIcon=key=>PIXEL_ICON_NAMES.includes(PIXEL_ALIAS[key]||key)?pixelIcon(PIXEL_ALIAS[key]||key,'ml-icon'):`<svg class="ml-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[key]||paths.cup}</svg>`;
+export const uiIcon=key=>PIXEL_ICON_NAMES.includes(PIXEL_ALIAS[key]||key)?pixelIcon(PIXEL_ALIAS[key]||key,'ml-icon'):inkIcon(key);

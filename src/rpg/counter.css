@@ -106,4 +106,30 @@ body.expedition-visit[data-mode][data-cafe-focus=true] #app #panel .house-desk{
  #app #panel:has(.house-desk) .cafe-drawer:not([hidden]){position:fixed;top:68px;bottom:12px;left:auto;right:10px;width:min(410px,95vw);max-height:calc(100dvh - 80px);z-index:35}
 }
 @media(orientation:landscape) and (max-width:1000px){#app #topbar:has(.keeper) .status-label{display:none}}
-
+/* 햇살이 드는 홀과 주문 전표 */
+.house-letter{display:none}
+body.expedition-visit[data-cafe-focus=true] #app{--desk:#131e33;--cream:#fff6e4;--thread:#daba79}
+body.expedition-visit[data-cafe-focus=true]{background:#151d31}
+body.expedition-visit[data-cafe-focus=true] #app #stage,
+body.expedition-visit[data-cafe-focus=true] #app #stage #view{background:linear-gradient(#11202a7a,#23192291),url(../../assets/illustrated/backgrounds/farm.webp) center/cover}
+#app #panel .house-desk .cafe-open{flex:1}
+#app #panel .house-desk .cafe-actions button.cafe-nav-item{font-family:var(--display)}
+#app #panel .house-desk .visit-order{border:1px solid var(--thread);border-radius:6px;background:#fff5de;padding:3px 5px;display:flex}
+#app #panel .house-desk .visit-order details{flex:1;min-width:0}
+#app #panel .house-desk .visit-order img{width:clamp(36px,12vw,65px);aspect-ratio:1;object-fit:contain}
+#app #panel .house-desk .visit-order button{background:#8a3549;color:#fff3da;border:1px solid #72203a;box-shadow:inset 0 0 0 2px #e2b77488}
+@media(orientation:landscape) and (min-width:700px){
+ body.expedition-visit[data-mode][data-cafe-focus=true] #app:not([hidden]){max-width:none;grid-template-columns:minmax(0,1fr) clamp(318px,32vw,538px)}
+ body.expedition-visit[data-mode][data-cafe-focus=true] #app #panel:has(.house-desk){border:0;border-left:2px solid #d4ac68;background:var(--cream)}
+ #app #panel .house-letter{display:flex;min-height:0;flex:1;flex-direction:column}
+ .window-seat{flex:1;min-height:0;position:relative;overflow:hidden;background:linear-gradient(#18234011,transparent 65%,#27172233),url(../../assets/illustrated/expedition/window.webp) center 55%/cover}
+ .owner-note{background:var(--cream);color:var(--desk);font:600 clamp(15px,1.3vw,20px)/1.55 var(--display);margin:8px 14px;padding:12px 14px;border:1px solid #cfaa6e;outline:1px solid #d7b78090;outline-offset:3px}
+ .owner-note b{font-size:.88em;color:#843a46}
+ .owner-note p{margin:3px 0}
+ #app #panel .house-desk .cafe-opening .cafe-open{min-height:54px;font:700 20px var(--display)}
+}
+@media(max-height:590px){.house-letter .owner-note{display:none}}
+@media(max-height:470px) and (orientation:landscape){
+ #app #panel .house-desk .cafe-opening .cafe-open{min-height:44px;font-size:15px}
+ #app #panel .house-desk .visit-order img{width:35px}
+}

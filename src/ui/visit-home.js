@@ -29,7 +29,7 @@ export function visitSpots(state,v){
   if(id==='yeoni'){
    html+=pin(v,pos,'sheet.open','data-sheet="quests"','연이 · 오늘의 부탁 노트');
   }else if(id==='neo'){
-   html+=pin(v,pos,'sheet.open','data-sheet="visit-neo"','영냥이 · 사냥과 전투 준비');
+   html+=pin(v,pos,'sheet.open','data-sheet="visit-neo"','네오와 영냥이 · 사냥과 전투 준비');
   }else if(bondOpen(state,id)){
    html+=pin(v,pos,'world.companion',`data-id="${id}"`,bondName(state,id)+' · 대화와 인연');
   }
@@ -56,7 +56,7 @@ export function doorstep(s,neo){
   ${walk(s,'hunt','영냥이와 사냥','처치 기록으로 원정 공격을 키워요')}
   ${walk(s,'farm','강가의 농장','수확한 작물로 원정 도시락을 열어요')}
   ${walk(s,'gear','윤달의 무기 공방','사냥꾼 장비와 기술을 살펴봐요')}
-  ${btn({action:'sheet.open',args:{sheet:'fortune'},label:'연이의 운세 수첩'})}
+  ${btn({action:'sheet.open',args:{sheet:'fortune'},disabled:!s.ledger.story['ev:fortune'],title:s.ledger.story['ev:fortune']?'연이의 운세 수첩':'두 번째 영업을 마친 뒤 수첩 이야기를 확인하세요',label:s.ledger.story['ev:fortune']?'연이의 운세 수첩':'운세 수첩 · 두 번째 영업 후'})}
   ${btn({action:'sheet.open',args:{sheet:'town'},label:'섬 지도 펼치기'})}
  </div>`;
 }

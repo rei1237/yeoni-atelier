@@ -1,3 +1,4 @@
+import {assetIcon} from './asset-html.js';
 import { btn,esc } from './dom.js';
 import { ASSETS, responsiveAssetPath } from '../render/assets.js';
 import {firstDayStep} from '../game/first-day.js';
@@ -112,6 +113,7 @@ function serviceGuide(s,step){
  const order=s.orders[step.args?.id];
  const now=step.id==='order'?'주문표':step.id==='serve'||serving?'전달':step.id==='clean'?'정리':job?'조리':s.stats.served?'계산':'입장';
  return `<section class="first-day-guide visit-order" aria-label="첫날 실습 안내">
+ ${order?.menuId?assetIcon('icons/'+order.menuId):''}
  <details><summary aria-live="polite"><small>첫 영업　·　${now}</small>
  <b>${order?.tableNo?order.tableNo+'번 · ':''}${esc(title)}</b><span>안내 보기</span></summary>
  <p>${esc(step.text)}</p></details>

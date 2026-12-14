@@ -146,6 +146,10 @@ export function continueOpening(){
 export function huntIntro(beats){
  const scene=beats.slice();
  if(mark()?.part==='done')scene[1]={...scene[1],t:'답장을 문에 끼워 놓고 돌아온 연이는 매출 장부를 펼쳤다. 빚 1억의 동그라미들은 여전히 사이가 좋았다.'};
+ scene.splice(-4,4,
+  line(cat,'식기 전에 먹고 가겠다. 준비가 되면 나를 불러라.'),
+  {s:'sys',t:'달빛 사냥터가 열렸어요. 카페의 네오에게 말을 걸어 출발을 준비하세요.'},
+  {s:'sys',t:'영냥이는 게임 속 하루에 한 번 사냥을 떠날 수 있어요. 출발할 때 행동력 1을 써요.'});
  return scene;
 }
 export function interlude(state,refresh){

@@ -119,6 +119,7 @@ function setPlaySpeed(v){ui.playSpeed=[1,2,3].includes(v)?v:1;try{storage.setIte
 const ui = { huntMap:true, playSpeed:savedSpeed(), camera:{zoom:1,x:0,y:0}, dev: DEV, hostDemo:HOST_DEMO, speed: 1, sheet: null, confirm: null, selectedSlot: null, recruitEvent: null, combo: [], discovery: null, ending: null, storageOk, hasSave: hasSave(storage, SAVE_KEY) };
 ui.expeditionVisit=SAVE_KEY===SAVE_KEYS.dev?expeditionVisit(location.search):null;
 if(ui.expeditionVisit){
+ loadAssetImages(undefined,{keys:['expedition/salon']});
  const sheet=document.createElement('link');sheet.rel='stylesheet';
  sheet.href='src/rpg/visit.css';document.head.append(sheet);
  const counter=sheet.cloneNode();counter.href='src/rpg/counter.css';document.head.append(counter);
@@ -347,7 +348,7 @@ function maybeStory() {
   if (!beats) { run({ type: 'story.seen', id }, { keepQuiet: true }); return; }
   ui.sheet = null;
   const started=state;let ended=false;
-  const done = (skip=false) => {if(ended||state!==started)return;ended=true;ui.storyHold=true;try{const stay=!!ui.expeditionVisit&&id==='ev:hunt';const result=completeStory(id,cmd=>run(cmd),{skip:skip||stay});if(result.ok&&!result.duplicate&&result.destination==='hunt'&&stay)toast('달빛 사냥터가 열렸어요. 영냥이에게 말을 걸면 출발을 준비해요.','good',4200);else if(result.ok&&!result.duplicate&&result.destination==='hunt'){navigateScreen(result.entry?.ok?null:'world');ui.sheet=result.entry?.ok?null:{kind:'hunt'};ui.huntMenu='title';} if(result.ok&&!result.duplicate&&(result.destination==='finance'||result.destination==='gear'))goStoryPlace(result.destination); if(result.ok&&!result.duplicate&&result.destination==='fortune'){loadFortuneBirth();ui.sheet={kind:'fortune'};} if (result.ok&&id.startsWith('ending:')) ui.ending = id.slice(7);}finally{ui.storyHold=false;} render(true); }; // 끝난 이야기의 행선지를 다 열 때까지 다음 이야기를 틀지 않는다
+  const done = (skip=false) => {if(ended||state!==started)return;ended=true;ui.storyHold=true;try{const stay=!!ui.expeditionVisit&&id==='ev:hunt';const result=completeStory(id,cmd=>run(cmd),{skip:skip||stay});if(result.ok&&!result.duplicate&&result.destination==='hunt'&&stay)toast('달빛 사냥터가 열렸어요. 네오에게 말을 걸어 출발을 준비하세요.','good',4200);else if(result.ok&&!result.duplicate&&result.destination==='hunt'){navigateScreen(result.entry?.ok?null:'world');ui.sheet=result.entry?.ok?null:{kind:'hunt'};ui.huntMenu='title';} if(result.ok&&!result.duplicate&&(result.destination==='finance'||result.destination==='gear'))goStoryPlace(result.destination); if(result.ok&&!result.duplicate&&result.destination==='fortune'){loadFortuneBirth();ui.sheet={kind:'fortune'};} if (result.ok&&id.startsWith('ending:')) ui.ending = id.slice(7);}finally{ui.storyHold=false;} render(true); }; // 끝난 이야기의 행선지를 다 열 때까지 다음 이야기를 틀지 않는다
   // 이야기 속 선택지는 분위기용: 상태를 바꾸지 않고 고른 답의 박자만 잇는다. 건너뛰어도 본 것으로 친다.
   const onChoose = (cid, beat) => ({ ok: true, beats: beat?.choices?.find(c => c.id === cid)?.beats || [] });
   playNovel(ui.expeditionVisit&&id==='ev:hunt'?letter.huntIntro(beats):beats, { onEnd:()=>done(false), onCancel:()=>done(true), onChoose });
@@ -435,7 +436,7 @@ const ACTIONS = {
   'guide.next':()=>{const g=GUIDES[ui.guideId||'cook'];if((ui.guideStep||0)<g.steps.length-1)ui.guideStep=(ui.guideStep||0)+1;else finishGuide(true);},
   'guide.back':()=>{ui.guideStep=Math.max(0,(ui.guideStep||0)-1);},
   'guide.close':()=>finishGuide(),
-  'fortune.flip':()=>{ui.fortuneFlip=true;},
+  'fortune.flip':({slot})=>{ui.fortuneFlip=ui.expeditionVisit?(slot||'1'):true;},
   'hunt.start': () => { ui.sheet = { kind: 'hunt' }; },
   // 10-29 사냥터 전체화면: 페이지 전체를 띄우고, 다시 누르면 창 모드로
   'hunt.fullscreen': () => { const on=!document.fullscreenElement;const p=on?document.documentElement.requestFullscreen({navigationUI:'hide'}):document.exitFullscreen();ui.huntFullscreen=on;p?.catch?.(()=>toast('이 브라우저에서는 전체화면을 열 수 없어요.','bad')); },
@@ -986,7 +987,7 @@ function draw(t) {
   const draft = state.interior.draft;
   let problemUids;
   if (draft) problemUids = new Set(interiorPreview(state).problems.map(p => p.uid).filter(Boolean));
-  const occupied=drawCafe(ctx, state, view, { selectedUid: draft?.selected ?? null, problemUids, focusArea: draft ? ui.decorArea : null, showAreas: draft && ui.decorTab==='expand', t, reducedMotion:motionPreference.matches, tagAvoid: ui.tagAvoid });
+  const occupied=drawCafe(ctx, state, view, { courtyard:!!ui.expeditionVisit&&!draft,selectedUid: draft?.selected ?? null, problemUids, focusArea: draft ? ui.decorArea : null, showAreas: draft && ui.decorTab==='expand', t, reducedMotion:motionPreference.matches, tagAvoid: ui.tagAvoid });
   for (const tb of state.tables) tablePx[tb.no] = cellToPx(view, tb.table.x + 0.5, tb.table.y);
   return occupied;
 }

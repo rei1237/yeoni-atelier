@@ -96,11 +96,14 @@ export function drawCafe(ctx, state, v, opts = {}) {
   const layout=cafeLayout(state,true),{spots:SPOTS,fixtures:FIXTURES,reserved:RESERVED}=layout;
   const T = v.tile, t = opts.t || 0;
   const P = (x, y) => cellToPx(v, x, y);
-  ctx.fillStyle = '#eadbc8'; ctx.fillRect(0, 0, v.w, v.h);
+  if(opts.courtyard)ctx.clearRect(0,0,v.w,v.h);
+  else{ctx.fillStyle = '#eadbc8'; ctx.fillRect(0, 0, v.w, v.h);}
 
   const luxurious=atmosphere(state)>=20;
-  const backdrop=imageFor((REMODELS[exteriorOf(state).theme]||REMODELS.original).interior);
-  if(backdrop&&v.cols===12&&v.rows===16)ctx.drawImage(backdrop,v.ox-T*1.1,v.oy-T*3,T*14.2,T*19);
+  const salon=opts.courtyard&&exteriorOf(state).theme==='original'&&imageFor('expedition/salon');
+  const backdrop=salon||imageFor((REMODELS[exteriorOf(state).theme]||REMODELS.original).interior);
+  if(salon&&v.cols===12&&v.rows===16)ctx.drawImage(salon,v.ox-T*1.45,v.oy-T*2.25,T*14.9,T*18.25);
+  else if(backdrop&&v.cols===12&&v.rows===16)ctx.drawImage(backdrop,v.ox-T*1.1,v.oy-T*3,T*14.2,T*19);
   if(!(backdrop && v.cols===12 && v.rows===16 && !state.interior.draft))drawCafeFloor(ctx,v);
   // 증축 경계와 안내판은 가구 편집 중에만 표시한다.
   const open = state.interior.areas || [];
@@ -173,7 +176,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
     for(const c of footprint){const p=P(c.x,c.y);
       if(c.kind==='table'){
         // 인접 상판은 원본 비율을 유지한 채 자기 칸 중심에 맞춘다. 번호와 접시도 같은 좌표계를 쓴다.
-        const size=tight.tables.has(f.uid)?T*.55:T;
+        const size=tight.tables.has(f.uid)?T*.55:opts.courtyard?T*1.12:T;
         const origin=size===T?p:{x:p.x+(T-size)/2,y:p.y+(T-size)/2};
         tableSurfaces.set(f.uid,{origin,size});
         pieces.push({depth:c.y+1.1,paint:()=>drawTable(ctx,state,origin,size,f,tablesByUid.get(f.uid),t,luxurious,stageRain,v)});
@@ -215,6 +218,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
   const serviceDishes=[];
   for(const a of actors){
     const p=P(a.x,a.y),blend=a.seatBlend,seatSize=a.narrowSeat?1.55:2.2;
+    if(opts.courtyard&&a.key==='yeoni'&&!a.o.outfitId&&!a.o.cooking)a.key='yeoni_pig';
     const actorSize=(blend==null?(a.seated?seatSize:1.8):1.8+(seatSize-1.8)*blend)*ACTOR_SCALE;
     const foot=p.y+T*(blend==null?(a.seated?-.10:.32):.32+(-.10+17/128*seatSize*ACTOR_SCALE-.32)*blend);
     if(a.key==='bambi'&&a.o.servicePose?.kind==='serve'){
