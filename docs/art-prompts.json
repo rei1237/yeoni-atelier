@@ -1,4 +1,9 @@
 [
+  {"id":"expedition/window","sourceFile":"exec-597611b7-528d-4604-ac15-680255b166f2.png","tool":"image_gen built-in","prompt":"등나무 아치창 아래 편지를 든 연이와 영냥이, 찻잔과 일지"},
+  {"id":"expedition/duel","sourceFile":"exec-597611b7-528d-4604-ac15-680255b166f2.png","tool":"image_gen built-in","prompt":"등나무와 물레방아가 있는 마을의 빈 돌길"},
+  {"id":"expedition/victory","sourceFile":"exec-597611b7-528d-4604-ac15-680255b166f2.png","tool":"image_gen built-in","prompt":"석양이 지는 호숫가에서 푸른 리본을 든 세 동료"},
+  {"id":"expedition/campfire","sourceFile":"exec-597611b7-528d-4604-ac15-680255b166f2.png","tool":"image_gen built-in","prompt":"호숫가 모닥불 옆 연이와 영냥이"},
+  {"id":"expedition/salon","sourceFile":"exec-2692f627-93dd-4721-9d35-af43e6ea281f.png","tool":"image_gen built-in","prompt":"등나무로 장식한 호숫가 카페, 사선으로 햇살이 비치는 빈 대리석 바닥"},
   {"id":"expedition/yeoni_letter","tool":"image_gen built-in","sourceFile":"연이 프로필1.png","prompt":"연꽃·보라 스카프·접힌 귀를 유지한 꽃돼지 연이 가슴 초상. 미소, 눈 감기, 두 앞발로 작은 편지를 안고 영냥이를 바라보는 별도 그림, 웃음. 투명 2×2 정렬.","normalization":"tools/qa/pack-yeoni.mjs · 480×576 네 컷"},
   {"id":"expedition/yeoni","sourceFile":"public/images/card-rpg/battle/yeon-motion.webp","prompt":"운명의 연대기 자체 원화 재사용. 전투용 8열 10행 WebP로 패킹."},
   {"id":"expedition/neo","sourceFile":"public/images/card-rpg/battle/neo-motion.webp","prompt":"운명의 연대기 자체 원화 재사용. 전투용 8열 10행 WebP로 패킹."},

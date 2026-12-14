@@ -860,6 +860,11 @@ src/rpg/motion.js가 128px 셀, 가로 8칸 세로 20칸의 전투 시트를 만
 ## 개발 원정 전용 연속 자세
 | 키 | 크기 | 상태 |
 |---|---|---|
+| expedition/window | 828×462 | 완료 |
+| expedition/duel | 828×462 | 완료 |
+| expedition/victory | 828×462 | 완료 |
+| expedition/campfire | 828×462 | 완료 |
+| expedition/salon | 816×1088 | 완료 |
 | expedition/yeoni | 640×800 | 완료 |
 | expedition/neo | 640×800 | 완료 |
 | expedition/luna | 640×800 | 완료 |
