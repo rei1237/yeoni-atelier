@@ -106,3 +106,37 @@ body.expedition-visit{
  body.expedition-visit .rh-line button{padding-inline:8px}
 }
 
+/* 작은 화면에서는 작물 정보와 작업을 먼저, 도시락과 납품은 그 아래에 둔다. */
+body.expedition-visit #sheet-wrap #sheet:has(.visit-farm){
+ & .farm-tools{display:flex;flex-direction:column;gap:5px}
+ & .farm-tools .seed-shelf{width:100%}
+ & .farm-tools .seed-shelf .crop-card{min-height:120px}
+ & .farm-tools>:is(.card,.farm-feedback){order:2}
+ & .farm-tools>p{margin:2px 0}
+ & .farm-tools .farm-action-dock p{margin:0 0 4px}
+ & .farm-tools:has(.harvest-sample) .farm-action-dock{padding:2px 0}
+ & .farm-harvest-all{margin:4px 0}
+ & .farm-header+p{margin:5px 0}
+ & .farm-harvest-all button{padding-block:4px}
+ & .farm-playfield{margin:0;min-height:0}
+}
+@media(max-width:799px){
+ body.expedition-visit #sheet-wrap #sheet:has(.visit-farm){
+  padding-inline:9px;
+  & .farm-playfield .farm-board{padding:53px 10px 14px;row-gap:10px}
+  & .farm-playfield .soil-bed{height:78px}
+  & .farm-playfield .plot-sign{padding-block:2px;line-height:1.25}
+  & .farm-tools:has(.harvest-sample){display:grid;grid-template-columns:1fr auto;padding:9px 10px}
+  & .farm-tools:has(.harvest-sample)>:not(.harvest-sample,h3){grid-column:1/-1}
+  & .harvest-sample{margin:0;font-size:12px;gap:5px}
+  & .harvest-sample img{width:36px;height:36px}
+  & .harvest-sample progress{width:90px;height:10px}
+ }
+}
+body.expedition-visit[data-mode=hunt] #app{
+ & #topbar .hunt-health meter::-webkit-meter-bar{height:100%;background:#342733}
+ & #topbar .hunt-health meter::-webkit-meter-optimum-value{background:#e65c74}
+ & #topbar .hunt-vitals :is(meter,progress){height:12px;box-sizing:border-box}
+ & #panel .hunt-quickslots>button{background:#132237;border-color:#b99b68;color:#ffeabd}
+ & #panel .hunt-quickslots>button .supply-art img{image-rendering:auto}
+}

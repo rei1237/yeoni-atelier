@@ -7,7 +7,7 @@ const SIZE=80, origin={x:22,y:35}, width=604,height=542;
 const pos=p=>({x:origin.x+(p.x+.5)*SIZE,y:origin.y+(p.y+.5)*SIZE});
 const styles={cafe:['#f2dcac','#9d785a','#d3b68d'],forest:['#e2d6ad','#695f51','#bcab88'],garden:['#d7c2eb','#665d78','#a09ab5']};
 const color={moon:'#e7ceff',heal:'#a5ffd1',guard:'#9eccff',hit:'#ffa4a2',bolt:'#ffe2a0',acid:'#c4f774',bell:'#b4f4ed',shock:'#ffc87b',warn:'#ff7c6c',leak:'#ff796b',overflow:'#ffbc78',place:'#f8e8b6',slash:'#e4daf6'};
-export function mountField(canvas){
+export function mountField(canvas,expedition=false){
   const g=canvas.getContext('2d'),art=new Map();
   function img(path){
     if(!art.has(path)){const i=new Image();i.src=path;art.set(path,i);}
@@ -25,6 +25,20 @@ export function mountField(canvas){
   function cellType(map,x,y,selected,inRange){
     const kind=terrain(map,x,y),p=pos({x,y}),l=p.x-SIZE/2+3,top=p.y-SIZE/2+3;
     if(kind==='rock'&&!selected&&!inRange)return;
+    if(expedition&&kind==='high'){
+      // 금선과 연꽃으로 배치 가능한 고지를 흙길, 장식과 구분한다.
+      g.save();g.translate(p.x,p.y);
+      g.fillStyle='#5e432ed9';g.beginPath();g.roundRect(-35,-30,70,70,8);g.fill();
+      g.fillStyle=selected?'#ffefba':inRange?'#8bd8cb':'#b59271';g.strokeStyle='#fff1bb';g.lineWidth=2;
+      g.beginPath();g.roundRect(-34,-36,68,68,7);g.fill();g.stroke();
+      g.strokeStyle=selected?'#764326':'#ffedc8';g.lineWidth=1.7;g.strokeRect(-27,-29,54,54);
+      for(const a of [-1.1,-.55,0,.55,1.1]){
+        g.save();g.translate(0,11);g.rotate(a);g.beginPath();g.moveTo(0,0);
+        g.quadraticCurveTo(-11,-16,0,-30);g.quadraticCurveTo(11,-16,0,0);
+        g.stroke();g.restore();
+      }
+      g.restore();return;
+    }
     if(kind==='high'){
       g.fillStyle='#51443acc';g.beginPath();g.roundRect(l,top+5,SIZE-6,SIZE-6,9);g.fill();
       g.fillStyle='#c9b792';g.fillRect(l+9,top+3,SIZE-23,4);
@@ -127,7 +141,14 @@ export function mountField(canvas){
       roads(b.map);
       for(let y=0;y<6;y++)for(let x=0;x<7;x++)cellType(b.map,x,y,pick?.x===x&&pick?.y===y,pick&&covers(pick,{x,y},pick.range,pick.dir,pick.omni));
       if(pick&&DIRECTIONS[pick.dir]){
-        const p=pos(pick),[x,y]=DIRECTIONS[pick.dir];g.strokeStyle='#fff1aa';g.lineWidth=4;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x+x*29,p.y+y*29);g.stroke();
+        const p=pos(pick),[x,y]=DIRECTIONS[pick.dir];
+        if(expedition){
+          g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(y,x));
+          g.fillStyle='#fff5c4';g.strokeStyle='#173638';g.lineWidth=2;
+          g.beginPath();g.moveTo(56,0);g.lineTo(33,-12);g.lineTo(33,12);g.closePath();g.fill();g.stroke();
+          g.restore();
+        }
+        g.strokeStyle='#fff1aa';g.lineWidth=4;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x+x*29,p.y+y*29);g.stroke();
       }
       for(const e of b.enemies){
         if(!(e.windup>b.turn))continue;

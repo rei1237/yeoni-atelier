@@ -1,7 +1,7 @@
 import {expeditionLink} from './expedition-link.js';
 import {activityVolume,cafeSound} from './audio.js';
 import {PERFORMANCE_TRACKS,DIFFICULTIES,chartFor} from '../data/rhythm-charts.js';
-import {createPlay,advancePlay,applyInput,WINDOWS} from '../game/rhythm.js';
+import {createPlay,advancePlay,applyInput,WINDOWS,summarizePlay} from '../game/rhythm.js';
 import {audibleTime,inputTime} from './rhythm-clock.js';
 import {stageField} from './rhythm-field.js';
 import {startCalibration} from './rhythm-calibration.js';
@@ -31,6 +31,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   media.preload='auto';media.volume=activityVolume('music',options.volume/100);media.playsInline=true;
   const host=document.createElement('section');host.className='rh-stage';root.append(host);
   let track=PERFORMANCE_TRACKS[0],difficulty='normal',phase='select',run=null,play=null,log=[],raf=0,timer=0,loadTimer=0,generation=0,field=null,context=null,node=null,closed=false;
+  let scoredPlay,scoredPoints;
   let lastPaint=-1,playedUntil=0,info='',receipt=state.activity?.receipt||null,stopCalibration=null;
   const keyOwners=new Map(),pressed=new Map();
   const $=q=>host.querySelector(q);
@@ -94,7 +95,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   }
   function showField(){
     phase='loading';
-    host.innerHTML=heading()+'<div class="rh-session"><div class="rh-line"><span>'+DIFFICULTIES[difficulty]+'</span><strong data-combo>0 COMBO</strong><output data-judge aria-label="판정"></output>'+button('pause','잠시 멈춤')+'</div><progress class="rh-progress" aria-label="연주 진행" max="'+play.chart.end+'" value="0"></progress><div class="rh-board"><canvas aria-label="네 레인과 판정선"></canvas><div class="rh-curtain" role="status"></div></div><div class="rh-pads" aria-label="리듬 레인">'+['D','F','J','K'].map((k,i)=>'<button type="button" data-lane="'+i+'" aria-label="'+(i+1)+'번 레인 '+k+'">'+k+'</button>').join('')+'</div><p class="rh-message" role="status">두 엄지 또는 D · F · J · K로 연주하세요.</p></div>';
+    host.innerHTML=heading()+'<div class="rh-session"><div class="rh-line"><span>'+DIFFICULTIES[difficulty]+'</span>'+(expedition?'<b data-score aria-label="점수">0</b>':'')+'<strong data-combo>0 COMBO</strong><output data-judge aria-label="판정"></output>'+button('pause','잠시 멈춤')+'</div><progress class="rh-progress" aria-label="연주 진행" max="'+play.chart.end+'" value="0"></progress><div class="rh-board"><canvas aria-label="네 레인과 판정선"></canvas><div class="rh-curtain" role="status"></div></div><div class="rh-pads" aria-label="리듬 레인">'+['D','F','J','K'].map((k,i)=>'<button type="button" data-lane="'+i+'" aria-label="'+(i+1)+'번 레인 '+k+'">'+k+'</button>').join('')+'</div><p class="rh-message" role="status">두 엄지 또는 D · F · J · K로 연주하세요.</p></div>';
     field=stageField($('canvas'),expedition);
     redraw(0);cover('음원을 준비하고 있어요.');
   }
@@ -115,6 +116,10 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     if(!field||!play)return;
     field.draw(play,ms+options.display,options.speed,pressed);
     const combo=$('[data-combo]'),judge=$('[data-judge]'),bar=$('.rh-progress');
+    if(expedition&&(scoredPlay!==play||scoredPoints!==play.earned)){
+      scoredPlay=play;scoredPoints=play.earned;
+      $('[data-score]').textContent=summarizePlay(play).score.toLocaleString('ko-KR');
+    }
     const c=play.combo+' COMBO';if(combo.textContent!==c)combo.textContent=c;
     const j=play.last&&ms-play.last.at<430?play.last.judge:'';
     if(judge.textContent!==j)judge.textContent=j;

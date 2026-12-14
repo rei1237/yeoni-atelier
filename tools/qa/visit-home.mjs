@@ -67,7 +67,9 @@ async function check(id,width,height){
    await tap('.visit-entrance');await shot('door');
    await tap('[data-action="visit.walk"][data-id="farm"]');
    await p.locator('.farm-playfield').waitFor();
-   await tap('.farm-cell[data-index="1"]');await tap(act('farm.harvest'));
+   await tap('.farm-cell[data-index="1"]');
+   await p.locator('.harvest-sample').waitFor();await shot('ripe');
+   await tap(act('farm.harvest'));
    await p.waitForFunction(()=>window.__yeoni.state.farm.harvests===1);
    await tap('.farm-cell[data-index="2"]');await tap(act('farm.plant'));
    await tap(act('farm.water'));await tap(act('farm.tend'));
@@ -120,7 +122,10 @@ async function check(id,width,height){
     for(const note of notes){
      await p.waitForFunction(at=>Number(document.querySelector('.rh-progress')?.value)>=at-90,note.at);
      await p.keyboard.press(['KeyD','KeyF','KeyJ','KeyK'][note.lane]);
-     if(note.id===3)await shot('rh-live');
+     if(note.id===3){
+      assert.ok(Number((await p.locator('[data-score]').innerText()).replaceAll(',',''))>0);
+      await shot('rh-live');
+     }
     }
     await p.locator('.rh-result').waitFor();await shot('rh-result');
     const receipt=await p.evaluate(()=>window.__yeoni.state.activity.receipt);

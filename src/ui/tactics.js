@@ -7,7 +7,10 @@ const tileName={entry:'출현구',exit:'보호 목표',rock:'장식 지형',high
 const dirName={north:'위',east:'오른쪽',south:'아래',west:'왼쪽'};
 const btn=(op,label,attrs='')=>`<button type="button" data-tac="${op}" ${attrs}>${label}</button>`;
 const option=(id,name,selected)=>`<option value="${id}" ${selected?'selected':''}>${name}</option>`;
-const art=id=>{const p=PIECES[id];return p.actor?`<span class="tc-face" style="background-image:url('assets/illustrated/actors/${p.actor}.webp')"></span>`:`<img class="tc-object" src="assets/illustrated/objects/${p.object}.webp" alt="">`;};
+const art=(id,visit=false)=>{
+  const p=PIECES[id];
+  if(visit&&p.actor)return `<img class="tc-portrait" src="assets/illustrated/portraits/${id==='seohanbi'?id:p.actor}.webp" alt="">`;
+  return p.actor?`<span class="tc-face" style="background-image:url('assets/illustrated/actors/${p.actor}.webp')"></span>`:`<img class="tc-object" src="assets/illustrated/objects/${p.object}.webp" alt="">`;};
 export function mountDefense(root,{state,send,exit,expedition=false}){
   let map=state.activity.battle?.map||'cafe',level=state.activity.battle?.level||Math.min(20,(state.defenseProgress?.highest||0)+1);
   let practice=false,showLobby=!state.activity.battle,piece='neo',selection=null,unitId=null,dir='north',notice='',confirmLeave=false,options=false,train=false;
@@ -17,7 +20,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const markup=`<section class="tc-room" aria-label="방어 의뢰판"><header class="tc-head"><div><small>연이의 아틀리에 · 방어 의뢰판</small><h2></h2></div><div class="tc-tools">${btn('options','설정')}${btn('exit','카페로')}</div></header><div class="tc-status" aria-label="전투 현황"></div><div class="tc-work"><div class="tc-front"><div class="tc-board"><canvas aria-label="전술 전장"></canvas><div class="tc-grid" aria-label="전장 타일"></div></div><div class="tc-legend">금빛 고지 · 황토색 길 · 붉은 출현구 · 푸른 보호 목표</div></div><section class="tc-panel" aria-label="전술 조작"></section></div><p class="tc-notice" role="status"></p></section>`;
   root.innerHTML=markup;
-  const q=s=>root.querySelector(s),panel=q('.tc-panel'),grid=q('.tc-grid'),status=q('.tc-status'),field=mountField(q('canvas'));
+  const q=s=>root.querySelector(s),panel=q('.tc-panel'),grid=q('.tc-grid'),status=q('.tc-status'),field=mountField(q('canvas'),expedition);
   function action(op,fields={}){
     const b=state.activity?.battle;
     const r=send({type:'tactics.'+op,sessionId:state.activity?.id,runId:b?.runId,...fields});
@@ -98,7 +101,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       const placed=expedition&&isHero(k)&&b.units.some(actor=>actor.id===k);
       const need=deployCost(b,k)-b.dp;
       const badge=placed?'배치됨':cd?cd+'초':expedition&&need>0?need+' 부족':deployCost(b,k)+' DP';
-      return btn('piece',`${art(k)}<span>${PIECES[k].name}</span><small>${badge}</small>`,`class="tc-card" data-id="${k}" aria-pressed="${!u&&k===id}"`);
+      return btn('piece',`${art(k,expedition)}<span>${PIECES[k].name}</span><small>${badge}</small>`,`class="tc-card" data-id="${k}" aria-pressed="${!u&&k===id}"`);
     }).join('');
     const directions=Object.keys(DIRECTIONS).map(k=>btn('dir',dirName[k],`data-dir="${k}" aria-pressed="${dir===k}"`)).join('');
     const placeCheck=v&&canDeploy(b,id,v.x,v.y);

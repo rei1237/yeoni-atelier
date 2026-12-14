@@ -97,8 +97,13 @@ async function sample(width,height){
    await p.locator('.hh-back').tap();
    await p.locator('.hh-logo').waitFor();
   }else if(id==='fortune'){
-   await p.locator('[data-action="fortune.flip"]').tap();
+   const cards=p.locator('[data-action="fortune.flip"]'), slot=width%3;
+   assert.equal(await cards.count(),3);
+   await cards.nth(slot).tap();
    await p.locator('.fortune-card.is-open').waitFor();
+   assert.equal(await p.locator('.fortune-card.is-open').count(),1);
+   assert.ok(await p.locator('.fortune-card').nth(slot).evaluate(e=>e.classList.contains('is-open')));
+   assert.equal(await cards.count(),0);
    await shot('tarot');
   }else if(id==='defense'){
    await p.locator(sel).tap();

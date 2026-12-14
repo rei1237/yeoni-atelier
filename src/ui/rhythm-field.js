@@ -36,16 +36,26 @@ export function stageField(canvas,expedition=false){
     for(const [actor,state,pos] of [['neo_stage',fever?'dance':'sing',.49],['yeoni_cheer',fever?'cheer':'clap',.66]]){
       drawActor(c,actor,{x:w*pos,y:stage-1,size:stage*.91,state,animationFrame:frame,t:ms,reducedMotion:reduce});
     }
-    c.fillStyle=fever?'#32233b':'#1f2538';c.fillRect(0,stage,w,h-stage);
+    c.fillStyle=expedition?(fever?'#432037aa':'#161b32bb'):fever?'#32233b':'#1f2538';c.fillRect(0,stage,w,h-stage);
     for(let i=0;i<13;i++){
       const x=(i+.4)*w/13,bob=fever&&!reduce?Math.sin(ms/250+i)*2:0;
       c.fillStyle='#26273b';c.beginPath();c.ellipse(x,stage+3+bob,6,7,0,0,Math.PI*2);c.fill();
       if(fever){c.strokeStyle=lamp[i%4];c.lineWidth=2;c.beginPath();c.moveTo(x+5,stage);c.lineTo(x+8,stage-8+bob);c.stroke();}
     }
+    // 바닥의 판정선에서는 화면 아래 네 입력 면과 레인의 폭이 일치한다.
+    const scale=y=>expedition ? .53+.47*Math.max(0,Math.min(1,(y-top)/(judge-top))):1;
+    const project=(lane,y)=>w*.5+(lane-2)*laneW*scale(y);
     for(let l=0;l<4;l++){
       const x=6+l*laneW;
-      c.fillStyle=pressed.has(l)?'#59425d':l%2?'#2b2e44':'#24293e';
-      c.fillRect(x+1,top,laneW-2,judge-top+8);
+      if(expedition){
+        c.fillStyle=pressed.has(l)?lamp[l]+'6a':l%2?'#201d398c':'#131833bf';
+        c.strokeStyle=lamp[l]+'9c';c.beginPath();
+        c.moveTo(project(l,top),top);c.lineTo(project(l+1,top),top);
+        c.lineTo(x+laneW,judge);c.lineTo(x,judge);c.closePath();c.fill();c.stroke();
+      }else{
+        c.fillStyle=pressed.has(l)?'#59425d':l%2?'#2b2e44':'#24293e';
+        c.fillRect(x+1,top,laneW-2,judge-top+8);
+      }
       c.fillStyle=lamp[l];c.fillRect(x+3,judge,laneW-6,3);
     }
     const yFor=at=>judge-((at-ms)/travel)*(judge-top);
@@ -56,12 +66,25 @@ export function stageField(canvas,expedition=false){
       const y=s==='holding'||s==='recontact'?judge:yFor(n.at);
       const tail=n.end===null?y:Math.max(top-8,yFor(n.end));
       if(y<top-15||tail>h+16)continue;
-      const x=6+(n.lane+.1)*laneW,width=laneW*.8;
-      if(n.end!==null){c.fillStyle=lamp[n.lane]+'99';c.fillRect(x+width*.25,tail,width*.5,Math.max(0,y-tail));}
+      const x=project(n.lane+.1,y),width=laneW*.8*scale(y);
+      if(n.end!==null){
+        c.fillStyle=lamp[n.lane]+'99';
+        c.beginPath();c.moveTo(project(n.lane+.3,tail),tail);c.lineTo(project(n.lane+.7,tail),tail);
+        c.lineTo(x+width*.75,y);c.lineTo(x+width*.25,y);c.closePath();c.fill();
+      }
       c.fillStyle=lamp[n.lane];c.beginPath();c.roundRect(x,y-4,width,10,4);c.fill();
       c.fillStyle='#fff4df';c.fillRect(x+width*.1,y-3,width*.8,2);
     }
     c.restore();
+    if(expedition&&play.last&&play.time-play.last.at<360){
+      c.save();
+      c.font='bold '+Math.round(Math.min(30,w*.079))+'px AtelierMyeong,serif';
+      c.textAlign='center';c.fillStyle=play.last.judge==='Miss'?'#ffabb1':'#beffed';
+      c.strokeStyle='#19132a';c.lineWidth=4;
+      const y=top+(judge-top)*.25;
+      c.strokeText(play.last.judge.toUpperCase(),w/2,y);c.fillText(play.last.judge.toUpperCase(),w/2,y);
+      c.restore();
+    }
     // 실제 판정된 레인만 반응한다. 표시 보정으로 타격 순간이 앞당겨지지 않게 재생 시각을 쓴다.
     if(expedition&&play.last&&play.last.judge!=='Miss'&&!reduce){
       const age=play.time-play.last.at;
