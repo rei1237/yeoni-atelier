@@ -1,4 +1,3 @@
-import { btn } from './dom.js';
 // 12×12 도트 아이콘(메인 화면 버튼). 글자 한 칸이 도트 한 칸이고, 같은 색이 이어지는 칸은 한 사각형으로 합친다.
 // c 는 버튼 글자색(currentColor)을 따른다. 꽃·달 팔레트: 자두 윤곽·장미·아이보리·금·세이지.
 const INK = Object.freeze({ k: '#4a2638', r: '#b85a6e', p: '#eaa6b4', i: '#fff6e6', g: '#e2bd6c', G: '#a87c3a', m: '#f6e7b8', S: '#5f7a5c', l: '#a9c49a', b: '#8fb3cf', B: '#5e86a8', c: 'currentColor' });
@@ -45,6 +44,3 @@ export function pixelIcon(name, cls = '') {
   return svg;
 }
 export const PIXEL_ICON_NAMES = Object.freeze(Object.keys(ICONS));
-
-// 메인 화면 도트 버튼: 왼쪽 아이콘 · 글자 · (선택) 오른쪽 아이콘
-export const pxBtn = (action, cls, icon, label, tail = '') => btn({ action, cls: `px-btn ${cls}`, label: `${pixelIcon(icon)}<span class="px-label">${label}</span>${tail ? pixelIcon(tail, 'px-tail') : ''}` });

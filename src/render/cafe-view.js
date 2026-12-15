@@ -29,6 +29,22 @@ import { drawActor, roundRect, drawObjectImage, drawFood, nameTag } from './spri
 
 export function cafeBounds(state){const a=state?.interior?.areas||[];return {cols:a.includes('east_wing')||a.includes('garden_wing')?20:12,rows:Math.max(a.includes('garden_wing')?24:16,...AREAS.filter(x=>x.branchMin&&a.includes(x.id)).map(x=>x.rect[3]+1))};}
 // 10-29 무대 키우기: 배우는 발 위치는 그대로 두고 10% 크게 그린다.
+let hallImage;
+function sunlitHall(){
+ if(typeof Image==='undefined')return null;
+ if(!hallImage){
+  hallImage=new Image();
+  hallImage.decoding='async';
+  hallImage.src=new URL('../../art/salon/sunroom.png',import.meta.url);
+ }
+ return hallImage.complete&&hallImage.naturalWidth?hallImage:null;
+}
+
+export function wideCafeHall(state,bounds,w,h){
+ return !!state&&w>=h*.92&&bounds.cols===12&&bounds.rows===16
+  &&!state.interior.draft&&['prep','shift'].includes(state.mode);
+}
+
 const ACTOR_SCALE=1.1;
 export function computeView(w,h,camera={}){
  const cols=camera.cols||12,rows=camera.rows||16;
@@ -105,9 +121,10 @@ export function drawCafe(ctx, state, v, opts = {}) {
   else{ctx.fillStyle = '#eadbc8'; ctx.fillRect(0, 0, v.w, v.h);}
 
   const luxurious=atmosphere(state)>=20;
-  const salon=opts.courtyard&&exteriorOf(state).theme==='original'&&imageFor('expedition/salon');
+  const wide=!opts.courtyard&&v.pitch&&sunlitHall(); // 그림 로드 중에는 기존 실내를 유지한다.
+  const salon=wide||opts.courtyard&&exteriorOf(state).theme==='original'&&imageFor('expedition/salon');
   const backdrop=salon||imageFor((REMODELS[exteriorOf(state).theme]||REMODELS.original).interior);
-  if(salon)sunRoom(ctx,v,salon);
+  if(salon)sunRoom(ctx,v,salon,wide?196:176);
   else if(backdrop&&v.cols===12&&v.rows===16)ctx.drawImage(backdrop,v.ox-T*1.1,v.oy-T*3,T*14.2,T*19);
   if(!salon&&!(backdrop && v.cols===12 && v.rows===16 && !state.interior.draft))drawCafeFloor(ctx,v);
   // 증축 경계와 안내판은 가구 편집 중에만 표시한다.
@@ -183,13 +200,13 @@ export function drawCafe(ctx, state, v, opts = {}) {
   for(const f of list){
     const def=FURNITURE[f.defId];if(isFloorDef(def))continue;
     if(salon&&!isFloorDef(def))floorShadow(ctx,P(f.x+.5,f.y+.94),T*sizeFactor*(def.table ? .94:.58));
-    if(def.chair){const k=T*sizeFactor,p=P(f.x+.5,f.y+1);p.x-=k/2;p.y-=k;pieces.push({depth:f.y+.65,paint:()=>drawChair(ctx,p,k,f.rot,luxurious)});if((state.tables||[]).some(tb=>tb.chairUid===f.uid&&tb.customerId))pieces.push({depth:f.y+.94,paint:()=>drawChairBack(ctx,p,k,f.rot)});continue;}
+    if(def.chair){const k=T*(wide?Math.min(1.32,sizeFactor):sizeFactor),p=P(f.x+.5,f.y+1);p.x-=k/2;p.y-=k;pieces.push({depth:f.y+.65,paint:()=>drawChair(ctx,p,k,f.rot,luxurious)});if((state.tables||[]).some(tb=>tb.chairUid===f.uid&&tb.customerId))pieces.push({depth:f.y+.94,paint:()=>drawChairBack(ctx,p,k,f.rot)});continue;}
     if(!def.table){const cells=furnitureCells(f);pieces.push({depth:Math.max(...cells.map(c=>c.y))+1,paint:()=>{if(!drawWhole(ctx,f,P,T,X))for(const c of cells)drawDecor(ctx,f.defId,def,P(c.x,c.y),T);}});continue;}
     const footprint=furnitureCells(f);if(def.table&&footprint.filter(c=>c.kind==='table').length>1){const box=cellsBox(footprint.map(c=>[c.x,c.y])),p=P(box.x,box.y),k=(Math.max(box.w,box.h)+.9)/1.9,origin={x:p.x+(box.w*X-k*T)/2,y:p.y+(box.h-k)*T/2};tableSurfaces.set(f.uid,{origin,size:T*k});pieces.push({depth:box.y+box.h+.1,paint:()=>drawTable(ctx,state,origin,T*k,f,tablesByUid.get(f.uid),t,luxurious,stageRain,v)});continue;}
     for(const c of footprint){const p=centered(c.x,c.y);
       if(c.kind==='table'){
         // 인접 상판은 원본 비율을 유지한 채 자기 칸 중심에 맞춘다. 번호와 접시도 같은 좌표계를 쓴다.
-        const size=tight.tables.has(f.uid)?T*.55:opts.courtyard?T*Math.min(1.75,1.12*Math.sqrt(X/T)):T;
+        const size=tight.tables.has(f.uid)?T*.55:salon?T*Math.min(1.75,1.12*Math.sqrt(X/T)):T;
         const origin=size===T?p:{x:p.x+(T-size)/2,y:p.y+(T-size)/2};
         tableSurfaces.set(f.uid,{origin,size});
         pieces.push({depth:c.y+1.1,paint:()=>drawTable(ctx,state,origin,size,f,tablesByUid.get(f.uid),t,luxurious,stageRain,v)});

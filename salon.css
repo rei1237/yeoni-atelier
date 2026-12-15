@@ -1,0 +1,247 @@
+/* 카페 기본 모드만 적용한다. 원정의 카운터와 배치 편집기는 별도 레이아웃을 사용한다. */
+body[data-salon=on][data-cafe-focus=true]{
+ --pine:#153c3d;--wine:#8a324c;--line:#dfc9a8;--paper:#fff9ee;
+ background:#10292b;color:#392d2a;
+ & #app{background:var(--pine);font-family:var(--salon-body)}
+ & #topbar{
+  color:#fffaec;background:linear-gradient(115deg,#142f35,#1b4645 60%,#153636);
+  border:0;box-shadow:inset 0 -1px #dfbb76;
+  & :is(button,.cafe-clock,.cafe-gold){font-family:var(--salon-body);letter-spacing:0}
+  & .cafe-seal{background:transparent;color:var(--salon-gold);box-shadow:none;border:0}
+  & .cafe-seal svg{width:30px;height:30px}
+  & .cafe-clock b{font:19px/1.2 var(--salon-serif);color:#fff7e5}
+  & .cafe-clock small{color:#edd7ad;font-size:12px}
+  & .cafe-gold{color:#ffda86;font-size:17px;font-variant-numeric:tabular-nums}
+  & button{border:1px solid #f2d28e57;background:#fff9db0b;border-radius:10px;color:#fff5d8;box-shadow:none}
+  & .cafe-status-details button{background:none;border:0;border-radius:0;border-right:1px solid #e4c07b38}
+  & .cafe-status-details small{color:#e2e8da}
+  & .cafe-status-details button b{font-weight:600;color:#fff8ec}
+  & .status-symbol{background:none;box-shadow:none}
+  & .status-symbol svg{color:#ffcf80;width:19px;height:19px}
+  & .status-popularity svg,& .status-yeoni svg{color:#ffb9bc}
+  & .status-atmosphere svg{color:#aeebbf}
+  & button:hover{background-color:#ffffff17}
+ }
+ & #panel{
+  font-family:var(--salon-body);border:0;background:linear-gradient(130deg,#fffaf0,#f7e9d4);
+  scrollbar-color:#c29b70 transparent;scrollbar-width:thin;
+  & :is(button,small,b,span){font-family:inherit;letter-spacing:0}
+  & .cafe-commandbar{border:0;background:none}
+  & .cafe-commandbar:before{content:none}
+  & .activity-board{display:flex;gap:6px;background:none;padding:0;border:0}
+  & .activity-board button{display:flex;flex:1;justify-content:center;align-items:center;gap:5px;
+   color:#4b3027;background:linear-gradient(135deg,#fffdf7,#f8e6c8);padding:2px;
+   border:1px solid #d7b785;border-radius:12px;box-shadow:inset 0 0 0 2px #fff7e3;min-height:44px;font-weight:700}
+  & .activity-board img{width:35px;height:35px;object-fit:contain;filter:drop-shadow(0 2px 2px #56270b33)}
+  & .cafe-opening .cafe-open{
+   display:flex;justify-content:center;gap:8px;align-items:center;width:100%;min-height:54px;font:19px/1.3 var(--salon-serif);
+   color:#fff9ed;background:linear-gradient(135deg,#b95167,#8b2948);border-radius:11px;
+   border:1px solid #8c3344;box-shadow:inset 0 0 0 3px #942f4850,inset 0 0 0 4px #f7ce89a8,0 4px 9px #52192226;
+  }
+  & .cafe-open .ml-icon{color:#ffe1a4;width:24px;height:24px}
+  & .cafe-refill{border:1px solid #e1b488;background:#fff0db;color:#853528;border-radius:10px;box-shadow:none}
+  & .cafe-actions{border-top:1px solid var(--line);background:none}
+  & .cafe-actions .cafe-nav-item,& .cafe-utility{border:0;background:none;color:var(--pine);box-shadow:none;border-radius:9px}
+  & .cafe-actions .cafe-nav-item.selected{background:var(--pine);color:#ffefc9}
+  & .cafe-live-line{color:#6e4636;font-size:14px}
+  & .cafe-drawer{border:1px solid var(--line);background:#fffaf1;box-shadow:0 4px 14px #6e42171a;border-radius:12px}
+  & .cafe-drawer>header{background:#f6e3c6;color:#4b3027}
+  & .cafe-todo>button{border-radius:11px;min-height:52px}
+  & .first-day-guide{border-radius:11px;border:1px solid #b5c9b5;background:#f2f7e8;color:#254442;box-shadow:none}
+ }
+ & .service-ledger{display:none}
+ & #panel button:disabled{opacity:.62}
+ & #panel button:enabled:hover{filter:brightness(1.04);box-shadow:0 0 0 2px #b87a47}
+ & :is(#panel,#topbar) button:focus-visible{outline:3px solid #d48b29;outline-offset:-2px}
+}
+@media(min-width:900px) and (min-height:501px){
+ body[data-salon=on][data-mode][data-cafe-focus=true]{
+  --gutter:clamp(10px,1vw,18px);
+  & #app{max-width:2048px;grid-template-columns:minmax(0,1fr) clamp(346px,28vw,482px);
+   grid-template-rows:clamp(62px,7.7vh,82px) minmax(0,1fr);height:100dvh;
+   padding:0 var(--gutter) var(--gutter);gap:var(--gutter);background:linear-gradient(135deg,#173d3e,#102629)}
+  & #stage,& #panel{border-radius:16px;box-shadow:0 0 0 1px #edc983cf,0 8px 16px #121a1a40;overflow-x:hidden}
+  & #stage{overflow:hidden}
+  & #topbar{
+   margin-inline:calc(-1 * var(--gutter));padding-inline:1.7vw;gap:12px;
+   & .cafe-clock b{font-size:clamp(17px,1.5vw,24px)}
+   & .status-label{font-size:13px}
+   & .cafe-status-details button{flex:0 1 146px;padding:0 6px;gap:7px}
+   & .cafe-status-details b{font-size:clamp(15px,1.2vw,19px)}
+   & .cafe-status-main>button{min-width:50px;min-height:42px}
+   & .cafe-gold{font-size:clamp(17px,1.3vw,22px);margin-right:6px}
+  }
+  & #panel{
+   --pad:clamp(13px,1.2vw,23px);padding:var(--pad);gap:clamp(9px,1.3vh,16px);overflow-y:auto;
+   & .cafe-opening,& .service-ledger{order:-2;gap:12px}
+   & .service-ledger,& .cafe-opening>span{
+    display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;
+    image-rendering:auto;margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;min-height:clamp(86px,12vh,138px);
+    padding:8px 6%;color:#fffaee;border-bottom:2px solid #d6ad66;
+    background:linear-gradient(90deg,#193431 5%,#163533d1 36%,transparent 76%),url("art/salon/welcome.png") 69% 19%/cover;
+   }
+   & .service-ledger{width:auto;margin-inline:calc(-1 * var(--pad));margin-top:calc(-1 * var(--pad))}
+   & :is(.service-ledger,.cafe-opening)>:is(b,span b){color:#fff9e9}
+   & :is(.service-ledger,.cafe-opening>span) b{font:clamp(21px,1.65vw,28px)/1.5 var(--salon-serif);color:#fff7d9}
+   & :is(.service-ledger,.cafe-opening>span) small{font-size:15px;color:#ffdd9b}
+   & .cafe-refill,& .cafe-todo,& .first-day-guide,& .cafe-start-reason{order:-1}
+   & .activity-board{order:2;gap:8px}
+   & .activity-board button{font-size:15px;min-height:clamp(50px,6.9vh,72px)}
+   & .activity-board img{width:clamp(34px,3.2vw,52px);height:clamp(34px,3.2vw,52px)}
+   & .cafe-actions{order:1;padding:8px 0;border-block:1px solid var(--line)}
+   & .cafe-actions .cafe-nav-item{gap:6px;min-height:54px;padding-inline:1px}
+   & .cafe-actions .cafe-nav-item span{font-size:clamp(12px,.92vw,15px);font-weight:600}
+   & .cafe-notebook-shortcuts{padding:3px 0}
+   & .cafe-notebook-shortcuts header{flex-direction:row;align-items:center;gap:9px;margin-bottom:10px}
+   & .cafe-notebook-shortcuts header:after{content:"";height:1px;background:var(--line);flex:1}
+   & .cafe-notebook-shortcuts header b{font:18px var(--salon-serif);color:#582735}
+   & .cafe-notebook-shortcuts header small{display:none}
+   & .cafe-notebook-shortcuts>div{gap:8px}
+   & .cafe-notebook-shortcuts .cafe-shortcut{min-height:60px;border:1px solid #e0c9aa;
+    border-radius:12px;background:#fffdf6ab;box-shadow:0 2px 5px #77341009}
+   & .cafe-shortcut img{width:36px;height:36px;image-rendering:auto;object-fit:contain}
+   & .cafe-shortcut b{font-size:14px;color:#3a2928}
+   & .cafe-shortcut small{font-size:12px;line-height:1.45;color:#735545}
+   & .cafe-shortcut.locked{opacity:1;background:transparent;border-style:dashed}
+   & .cafe-utility-line{border-top:1px solid var(--line);padding:10px 0 0;gap:5px}
+   & .cafe-regular-tools{gap:8px}
+   & .cafe-utility{font-size:14px}
+  }
+ }
+}
+@media(max-height:815px) and (min-width:900px){
+ body[data-salon=on][data-cafe-focus=true] #app #panel{
+  gap:8px;
+  & .cafe-notebook-shortcuts .cafe-shortcut{min-height:48px;padding:4px 6px}
+  & .cafe-actions .cafe-nav-item{min-height:45px}
+  & .cafe-actions{padding:4px 0}
+  & .cafe-opening>span,& .service-ledger{min-height:72px}
+  & .cafe-opening .cafe-open{min-height:48px}
+ }
+}
+@media(max-width:899px),(max-height:500px){
+ body[data-salon=on][data-cafe-focus=true] #app{
+  & #panel .activity-board button{font-size:14px;min-height:42px}
+  & #panel .activity-board img{width:29px;height:29px}
+  & #panel .cafe-opening .cafe-open{font:16px var(--salon-serif);gap:4px;padding-inline:4px}
+  & #topbar .cafe-clock b{font-size:16px}
+  & #topbar .cafe-gold{font-size:15px}
+  & #topbar .cafe-clock small{font-size:11px}
+ }
+}
+body[data-salon=on] :is(#overlay,#sheet-wrap):not([hidden]){font-family:var(--salon-body)}
+body[data-salon=on] #sheet-wrap .sheet-dim{background:#0d2328a8;backdrop-filter:blur(5px)}
+body[data-salon=on] #sheet-wrap #sheet{border:1px solid #eac48e;box-shadow:0 22px 62px #24181855;border-radius:18px;background:#fff9ee}
+body[data-salon=on] #sheet-wrap #sheet h2{font-family:var(--salon-serif);color:#442928}
+@media(prefers-reduced-motion:no-preference){
+ body[data-salon=on] #app :is(#panel,#topbar) button{transition:box-shadow .16s,background-color .16s,transform .16s}
+ body[data-salon=on] #app :is(#panel,#topbar) button:enabled:active{transform:scale(.97)}
+}
+
+/* 조리와 배달 */
+body[data-salon=on] #sheet-wrap #sheet{
+ & :is(.delivery-bundle,.delivery-bubble,.delivery-alert,.notebook-link){border-radius:12px}
+ & :is(.pixel-icon,.cook-stage,.cook-dish img,.cook-station img){image-rendering:auto}
+ & :is(.cook-sheet,.delivery-intro,.delivery-bundles) button{font-family:var(--salon-body)}
+ & .cook-stage{
+  background:linear-gradient(#6e3b1542,#ffe0a632),url("art/salon/sunroom.png") 50% 65%/120% auto;
+  border-radius:16px;box-shadow:inset 0 0 0 1px #8e592866;
+  &:before{background:linear-gradient(#5524091c,#ffe69e30),url("art/salon/sunroom.png") center top/auto 550%;height:46%}
+  &:after{top:46%;background:#95612e99;height:2px}
+  & .cook-moon{display:none}
+  & .cook-station,& .cook-dish{opacity:1;transform:none;animation:none;bottom:11%}
+  & .cook-station .pixel-icon,& .cook-dish .pixel-icon{transform:none;animation:none}
+  & .cook-caption{color:#432923;background:#fff9ed;border:1px solid #d4ae74;box-shadow:0 3px 8px #4b261739}
+  & .cook-ingredients li{background:#fff8ec;box-shadow:0 1px 4px #56270733}
+ }
+ & .cook-sheet>h3{font:17px var(--salon-serif);color:#5c3030}
+ & .cook-sheet>.primary.big,& [data-action="delivery.order"]{
+  background:linear-gradient(125deg,#aa4961,#842741);color:#fff8e8;border:1px solid #853648;
+  border-radius:12px;box-shadow:inset 0 0 0 3px #9f3444,inset 0 0 0 4px #f8cf91b0,0 4px 8px #631c3026;
+ }
+ & .craft-steps li.current i{background:#195049}
+}
+@media(min-width:901px) and (min-height:620px){
+ body[data-salon=on] #sheet-wrap:has(.cook-sheet){align-items:center}
+ body[data-salon=on] #sheet-wrap #sheet:has(.cook-sheet){padding:26px 28px;width:min(660px,97vw);max-height:96dvh}
+ body[data-salon=on] #sheet-wrap #sheet .cook-stage{height:clamp(194px,30vh,300px)}
+}
+@media(min-width:900px) and (max-height:815px){
+ body[data-salon=on][data-cafe-focus=true] #app #panel{
+  & .cafe-shortcut>span{gap:1px}
+  & .cafe-shortcut small{font-size:11px;line-height:1.25}
+  & .cafe-utility-line{padding:3px 0;gap:2px}
+  & .cafe-notebook-shortcuts>div{gap:6px}
+  & .cafe-notebook-shortcuts header{margin-bottom:4px}
+  & .cafe-opening{gap:7px}
+  & .cafe-utility{min-height:36px}
+  & .activity-board button{min-height:46px}
+ }
+}
+body[data-salon=on][data-cafe-focus=true] #app #panel{
+ & .cafe-shortcut .pixel-icon,& .activity-board img{image-rendering:auto;border-radius:8px}
+ & .cafe-shortcut:last-child:nth-child(odd){grid-column:1/-1}
+ & .cafe-shortcut:last-child:nth-child(odd)>span{display:flex;align-items:baseline;gap:10px}
+ & .cafe-opening>span,& .service-ledger{background-size:cover,auto 210%;background-position:center,right 19%;background-repeat:no-repeat;background-color:#193431}
+}
+/* 방어 의뢰 */
+body .tc-room.lantern{
+ --deep:#123538;--trim:#cba56a;font-family:var(--salon-body);box-shadow:0 16px 58px #0819185e;
+ & .tc-head{
+  background:linear-gradient(90deg,#102e32 10%,#143438a3 59%,#102e32),url("art/salon/garden.png") 50% 12%/cover;
+  color:#fffaea;image-rendering:auto;
+ }
+ & .tc-head h2{font-family:var(--salon-serif);color:#fffbeb}
+ & .tc-tools button{background:#0f3437ab;border-color:#d5b57796;color:#ffefcd}
+ & .tc-status:not(.tc-crisis){background:#153a3c;color:#fdf3d9;border:0;box-shadow:inset 0 -1px #c69c5a82}
+ & .tc-status:not(.tc-crisis) :is(b,small){color:#ffda93}
+ & .tc-panel{background:linear-gradient(140deg,#fffdf7,#f7ead4)}
+ & .tc-panel>h3{font:20px/1.45 var(--salon-serif);color:#432a29}
+ & .tc-panel .tc-letter{color:#19504e;border-radius:8px;background:#e4eee2;border:1px solid #b2cdbe}
+ & .tc-letter button{background:#fffdf5;border-color:#acb49d;color:#183e3b}
+ & .tc-post{border:1px solid #e3cda2;padding-right:clamp(52px,6vw,84px);border-radius:10px;
+  background:url("assets/illustrated/objects/moon_lamp.webp") right 8px center/auto 80% no-repeat,linear-gradient(125deg,#fff1d1,#fffdf5);
+  image-rendering:auto}
+ & .tc-post b{color:#9a384d}
+ & .tc-selects label{color:#694133;font-weight:600}
+ & .tc-selects select{font-size:15px;background-color:#fffdfa;border-color:#d5bd9b;border-radius:9px}
+ & .tc-pay{background:#153f42;color:#ffdda1;border:1px solid #c0a267}
+ & .tc-pay small{color:#fffbeb}
+ & .tc-panel .tc-primary{border:1px solid #832e49;color:#fff8e7;background:linear-gradient(120deg,#ac4a63,#812a47);border-radius:11px;box-shadow:inset 0 0 0 3px #802f485c,inset 0 0 0 4px #ffd69099}
+ & .tc-opponents button{background:linear-gradient(#fffcf3,#efe1c3);border-color:#cdb990}
+ & .tc-opponents button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #f3c679;background:#213f47}
+ & .tc-opponents .tc-counter{color:#583933}
+ & .tc-front{background:linear-gradient(#102d33,#123d3c);align-self:stretch}
+ & .tc-legend{color:#f6dda6}
+}
+@media(min-width:990px) and (min-height:750px){
+ body .tc-room.lantern{
+  width:min(96vw,calc(100svh * 1.48),1540px);margin-block:auto;
+  & .tc-head{padding:12px 24px}
+  & .tc-panel:has([data-tac=prepare]){padding:clamp(14px,1.45vw,28px);gap:clamp(8px,1.4vh,18px);max-height:calc(100svh - 140px);overflow:auto}
+  & .tc-panel>button[data-tac=prepare]{min-height:52px;font:19px var(--salon-serif)}
+  & .tc-panel>h3{font-size:22px}
+  & .tc-panel .tc-opponents>div{gap:7px}
+  & .tc-opponents button{width:min(12%,70px)}
+  & .tc-post{padding-block:15px}
+  & .tc-board{max-width:min(100%,calc((100svh - 209px)*1.11))}
+ }
+}
+
+/* 좁은 가로 화면은 수첩에서 보조 활동을 연다. 주문과 조작은 항상 먼저 보인다. */
+@media(orientation:landscape) and (max-height:500px){
+ body[data-salon=on][data-mode][data-cafe-focus=true] #app #panel{
+  & .cafe-notebook-shortcuts{display:none}
+  & .cafe-actions .cafe-nav-item{min-height:48px}
+  & .cafe-opening .cafe-open{min-height:45px}
+  & .cafe-todo,& .cafe-refill{order:-1}
+  & .activity-board{order:2}
+ }
+}
+@media(min-width:900px) and (min-height:501px){
+ body[data-salon=on][data-mode][data-cafe-focus=true] #panel:has(.cafe-drawer:not([hidden])){
+  & .activity-board,& .first-day-guide{display:none}
+  & .cafe-drawer{flex:1 1 auto;min-height:240px;display:flex;flex-direction:column}
+  & .cafe-drawer-body{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c4a57d transparent}
+ }
+}

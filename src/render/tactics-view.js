@@ -8,14 +8,14 @@ import {imageFor} from './assets.js';
 
 const SIZE=80, origin={x:22,y:35}, width=604,height=542;
 const pos=p=>({x:origin.x+(p.x+.5)*SIZE,y:origin.y+(p.y+.5)*SIZE});
-const styles={cafe:['#f2dcac','#9d785a','#d3b68d'],forest:['#e2d6ad','#695f51','#bcab88'],garden:['#d7c2eb','#665d78','#a09ab5']};
+const styles={cafe:['#f2dcac','#9d785a','#d3b68d'],forest:['#e2d6ad','#695f51','#bcab88'],garden:['#85a6ae','#1a3641','#d1b272']};
 const color={beat:'#ffe48c',feather:'#bc83ff',moon:'#e7ceff',heal:'#a5ffd1',guard:'#9eccff',hit:'#ffa4a2',bolt:'#ffe2a0',acid:'#c4f774',bell:'#b4f4ed',shock:'#ffc87b',warn:'#ff7c6c',leak:'#ff796b',overflow:'#ffbc78',place:'#f8e8b6',slash:'#e4daf6'};
 export function mountField(canvas,expedition=false){
   let g=canvas.getContext('2d'),moment=0,stamp='';
   const art=new Map(),groundLayer=document.createElement('canvas');
   // 배경, 길과 고지는 원화가 도착하거나 화면 크기가 변할 때만 다시 굽는다.
   function base(map){
-    const stampNow=[map,canvas.width,atlas('tiles')?.width,imageFor('backgrounds/farm_ground')?.width,
+    const stampNow=[map,map==='garden'&&img('art/salon/garden.png')?.width,canvas.width,atlas('tiles')?.width,imageFor('backgrounds/farm_ground')?.width,
       img('assets/illustrated/tactics/atelier-moonlit-field.svg')?.width].join();
     if(stamp!==stampNow){
       groundLayer.width=canvas.width;groundLayer.height=canvas.height;
@@ -59,11 +59,12 @@ export function mountField(canvas,expedition=false){
   }
   function roads(map){
     const m=MAPS[map],shade=styles[map];
-    const ground=imageFor('backgrounds/farm_ground'),wood=img('assets/illustrated/tactics/atelier-moonlit-field.svg');
+    const moonGarden=map==='garden'&&img('art/salon/garden.png');
+    const ground=moonGarden||imageFor('backgrounds/farm_ground'),wood=img('assets/illustrated/tactics/atelier-moonlit-field.svg');
     g.fillStyle=m.color;g.fillRect(0,0,width,height);
     if(ground){
       g.save();
-      if(map==='garden')g.filter='saturate(.67) brightness(.6)';
+      if(map==='garden'&&!moonGarden)g.filter='saturate(.67) brightness(.6)';
       if(map==='forest')g.filter='saturate(.65) brightness(.76)';
       g.drawImage(ground,0,0,ground.width,ground.height,0,-15,width,height+30);g.restore();
     }
@@ -71,8 +72,8 @@ export function mountField(canvas,expedition=false){
       g.drawImage(wood,0,0,width,height);
     }
     const tint=g.createLinearGradient(0,0,width,height);
-    tint.addColorStop(0,map==='garden'?'#19184faf':map==='forest'?'#15392950':'#e9b37716');
-    tint.addColorStop(1,map==='garden'?'#704f793d':map==='forest'?'#3f302936':'#cd875028');
+    tint.addColorStop(0,map==='garden'?'#19184f35':map==='forest'?'#15392950':'#e9b37716');
+    tint.addColorStop(1,map==='garden'?'#071d3433':map==='forest'?'#3f302936':'#cd875028');
     g.fillStyle=tint;g.fillRect(0,0,width,height);
     g.lineJoin='round';g.lineCap='round';
     for(const [n,stroke] of [[60,'#3c322682'],[55,shade[1]],[48,shade[2]],[39,shade[0]]]){
@@ -92,7 +93,7 @@ export function mountField(canvas,expedition=false){
         g.save();g.translate(x,y);if(vertical)g.rotate(Math.PI/2);
         const split=((x+y)%7)-3;
         for(const [top,h] of [[-20,20+split],[split,20-split]]){
-          g.fillStyle=(x+y+top)%3?'#fff6d65e':'#93593816';
+          g.fillStyle=(x+y+top)%3?'#fff6d635':'#593c3016';
           g.strokeStyle='#8364354d';g.lineWidth=1;
           g.beginPath();g.roundRect(-9,top+1,18,h-2,4);g.fill();g.stroke();
         }

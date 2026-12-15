@@ -16,6 +16,8 @@ const paths={
  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
  book:'<path d="M12 5c-3-2-6-2-9-1v16c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v16"/>',
 };
+paths.pad='<path d="M7 6h10c3 0 4 4 5 11 0 3-3 3-6-1H8c-3 4-6 4-6 1C3 10 4 6 7 6ZM6 11h4M8 9v4m7-2h.2M18 9h.2"/>';
+paths.spark='<path d="M12 2Q11 11 2 12q9 1 10 10 1-9 10-10-9-1-10-10Z"/>';
 paths.home='<path d="M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10"/>';
 paths.bag='<path d="M4 8h16l1 13H3zM8 10V6a4 4 0 1 1 8 0v4"/>';
 paths.more='<path d="M4 6h16M4 12h16M4 18h16"/>';

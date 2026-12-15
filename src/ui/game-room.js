@@ -1,5 +1,5 @@
 import {btn} from './dom.js';
-import {pxBtn} from './pixel-icons.js';
+import {pxBtn} from './title-button.js';
 import {LOCAL_GAMES,isLocalHost} from '../game/local-room.js';
 export const localRoomLinks=(host=globalThis.location?.hostname)=>isLocalHost(host)?`<h3>로컬 아틀리에 체험</h3><p class="small">각 체험은 따로 저장돼요. 준비된 진행 상태에서 시작하며, 같은 항목을 다시 열면 이어할 수 있어요.</p><div class="game-room-links">${LOCAL_GAMES.map(g=>`<a href="?dev=1&room=${g.id}" target="_blank" rel="noopener noreferrer"><b>${g.name}</b><span>${g.hint}</span></a>`).join('')}</div>`:'';
 export const MINI_GAMES=Object.freeze([{image:'killer',name:'꽃돼지 청토끼 슬레이어!',url:'https://killerflowerpig.vercel.app/'},{image:'flying',name:'날아라 꽃돼지!',url:'https://flyingflowerpig.vercel.app/'}]);

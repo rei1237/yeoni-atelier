@@ -28,6 +28,14 @@ colors:
   nv-ink: "rgba(232, 228, 217, 0.92)"
   nv-glass: "rgba(6, 8, 22, 0.86)"
 typography:
+  salonBody:
+    fontFamily: '"SalonText", "Malgun Gothic", sans-serif'
+    fontSize: "14px"
+    lineHeight: 1.5
+  salonTitle:
+    fontFamily: '"SalonDisplay", serif'
+    fontSize: "22px"
+    lineHeight: 1.4
   display:
     fontFamily: '"Yeoni UI", "Malgun Gothic", sans-serif'
     fontSize: "25px"
@@ -329,3 +337,10 @@ components:
 
 ## 04 개발 원정 전용 · 2026-12-14
 lab.html의 원정 화면은 src/rpg/type.css의 토큰을 따른다. 제목은 Atelier Myeong 700, 문장과 지도·전투 수치는 Atelier Sans 400~800 및 tabular-nums. 모바일 설명 14px, 주요 명령 16px를 기본으로 둔다. 명령과 지점에 선 아이콘, 전장 양편에는 적색과 청록의 진영 표시를 쓴다. 배치나 예측에 필요한 수치와 지형은 전투 생성 결과에서 읽는다. 실제 전장과 편성의 축소도는 동일한 지형을 쓴다. 세로는 동료·편성·적군 정보 탭, 가로는 동시 비교로 구성한다. 기존 일반 카페와 운세의 시각 규칙은 유지한다.
+
+## 2026-12-15 일반 카페와 방어 의뢰
+
+- 첫 화면은 연이가 차를 건네는 그림 왼쪽에 게임 이름과 이어하기를 놓는다. 세로 화면에서는 그림 아래에 메뉴를 놓고, 설정까지 한 번에 스크롤한다.
+- 일반 영업의 상태줄은 짙은 청록 #153c3d, 정보 영역은 크림 #fff9ee, 주요 실행 버튼은 장미 #8a324c, 강조선은 금색 #f5d391을 쓴다. 같은 색 체계를 배달과 방어 의뢰에 이어 쓴다.
+- 영업 정보와 메뉴에 SalonText(AtelierSans.woff2), 장면 제목과 첫 동작에 SalonDisplay(AtelierMyeong.woff2)를 쓴다. 금액과 주문 수를 제목 그림과 겹치지 않게 왼쪽에 둔다.
+- 준비 중에는 영업 시작과 재료 부족을, 영업 중에는 진행 중인 주문을 먼저 보여 준다. 가로 휴대폰에서는 수첩 바로가기 대신 수첩을 열어 공간을 확보한다.

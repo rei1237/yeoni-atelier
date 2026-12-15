@@ -1,5 +1,5 @@
 import {btn} from './dom.js';
-import {uiIcon} from './moonlight-ui.js';
+const badge=file=>'<img alt="" src="assets/illustrated/'+file+'.webp">';
 
 export function activityBoard(visit=false,shift=false){
  if(visit){
@@ -13,9 +13,9 @@ export function activityBoard(visit=false,shift=false){
    stop('activities.performance',null,'badges/moka','공연','리듬 공연')+'</nav>';
  }
  return '<nav class="activity-board" aria-label="카페 의뢰판과 무대">'+
-   (shift?'':btn({action:'sheet.open',args:{sheet:'companions'},title:'동료와 인연 · 방어대 합류 조건',label:uiIcon('crew')+'<span>동료</span>'}))+
-   btn({action:'activities.defense',label:uiIcon('book')+'<span>방어전</span>'})+
-   btn({action:'activities.performance',label:uiIcon('music')+'<span>공연</span>'})+'</nav>';
+   (shift?'':btn({action:'sheet.open',args:{sheet:'companions'},title:'동료와 인연 · 방어대 합류 조건',label:badge('badges/luna')+'<span>동료</span>'}))+
+   btn({action:'activities.defense',label:badge('objects/moon_lamp')+'<span>방어전</span>'})+
+   btn({action:'activities.performance',label:badge('badges/moka')+'<span>공연</span>'})+'</nav>';
 }
 
 export function wallNotices(view,visit=false){

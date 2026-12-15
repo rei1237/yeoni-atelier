@@ -20,14 +20,14 @@ export function counterRun(ctx,v,end){
  }
  ctx.restore();
 }
-export function sunRoom(ctx,v,salon){
+export function sunRoom(ctx,v,salon,split=176){
  const {tile:T,cols,rows}=v,X=v.pitch||T;
  const left=Math.min(0,v.ox-X*.72),w=Math.max(v.w-left,(cols+1.44)*X);
  const top=Math.min(0,v.oy-T*(v.wall||3)),back=v.oy+.46*T-top;
  // 창틀과 마룻바닥의 경계는 기기 비율과 관계없이 주방 바로 뒤에 맞춘다.
  const sw=Math.min(salon.width,Math.max(485,w/back*180)),sx=(salon.width-sw)/2;
- ctx.drawImage(salon,sx,0,sw,176,left,top,w,back+1);
- ctx.drawImage(salon,0,176,salon.width,salon.height-176,left,top+back,w,Math.max(T*(rows-.4),v.h-top-back+1));
+ ctx.drawImage(salon,sx,0,sw,split,left,top,w,back+1);
+ ctx.drawImage(salon,0,split,salon.width,salon.height-split,left,top+back,w,Math.max(T*(rows-.4),v.h-top-back+1));
  ctx.save();
  for(const offset of [.24,.35]){
   ctx.strokeStyle=offset<.3?'#ae6237a8':'#fff1b49c';ctx.lineWidth=offset<.3?2:1;
@@ -46,7 +46,7 @@ export function sunRoom(ctx,v,salon){
   const radius=Math.min(X*1.96,T*4);
   ctx.translate(v.ox+X*9.6,v.oy+T*8.6);
   ctx.scale(radius/160,radius/244);
-  ctx.globalAlpha=.74;
+  ctx.globalAlpha=split===176?.74:.29;
   ctx.drawImage(medallion(),-168,-168,336,336);
  }
  ctx.restore();

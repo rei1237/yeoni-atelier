@@ -62,7 +62,7 @@ import { loadAssetImages, imageFor, ASSETS, mobileAssetTier } from '../render/as
 document.addEventListener('error',e=>{const img=e.target;if(img instanceof HTMLImageElement){const src=img.getAttribute('src');if(src?.startsWith('assets/mobile/'))img.src=src.replace('assets/mobile/','assets/');}},true);
 import { huntAssets } from '../render/hunt-assets.js';
 import { talkingKey } from '../render/sprite-renderer.js';
-import { cafeBounds, computeView, cellToPx, pxToCell, drawCafe, canvasDpr } from '../render/cafe-view.js';
+import { cafeBounds, wideCafeHall, computeView, cellToPx, pxToCell, drawCafe, canvasDpr } from '../render/cafe-view.js';
 import { AREAS } from '../data/layout.js';
 import { gardenItem } from '../game/grounds.js';
 import { decorDirty, purchaseGate, placedNote } from './decor-screen.js';
@@ -145,17 +145,25 @@ let lastUi = 0;
 const tablePx = {}; // 마감 뒤에도 떠오르는 숫자 위치를 알 수 있게 테이블 화면 좌표를 기억
 
 // 증축 미리보기 중에는 고른 구역까지 무대를 넓혀 보여 준다.
-function stageBounds(){const b={...cafeBounds(state),panorama:!!ui.expeditionVisit&&state?.mode!=='hunt'&&(!state?.exterior?.theme||state.exterior.theme==='original')},a=state?.interior.draft&&AREAS.find(x=>x.id===ui.decorArea);return a?{...b,cols:Math.max(b.cols,a.rect[2]+1),rows:Math.max(b.rows,a.rect[3]+1)}:b;}
+function stageBounds(){
+ const bounds=cafeBounds(state);
+ const wideHall=wideCafeHall(state,bounds,cssW,cssH);
+ const original=!state?.exterior?.theme||state.exterior.theme==='original';
+ const b={...bounds,panorama:(!!ui.expeditionVisit||wideHall)&&state?.mode!=='hunt'&&original};
+ const a=state?.interior.draft&&AREAS.find(x=>x.id===ui.decorArea);
+ return a?{...b,cols:Math.max(b.cols,a.rect[2]+1),rows:Math.max(b.rows,a.rect[3]+1)}:b;
+}
 function resize() {
   const r = el.stage.getBoundingClientRect();
   document.documentElement.style.setProperty('--cafe-stage-height', `${r.height}px`);
   cssW = Math.max(1, el.stage.clientWidth); cssH = Math.max(1, el.stage.clientHeight);
   const screenDpr=window.devicePixelRatio||1;
-  const crisp=ui.expeditionVisit&&cssW>=870&&state?.mode!=='hunt';
+  const bounds=stageBounds();
+  const crisp=(ui.expeditionVisit||bounds.panorama)&&cssW>=870&&state?.mode!=='hunt';
   dpr = canvasDpr(cssW,cssH,crisp?Math.max(screenDpr,Math.min(1.5,Math.sqrt(2300000/(cssW*cssH)))):screenDpr,mobileAssetTier(window));
   canvasWidth = Math.round(cssW * dpr); canvasHeight = Math.round(cssH * dpr);
   el.canvas.style.width = `${cssW}px`; el.canvas.style.height = `${cssH}px`;
-  view = computeView(cssW, cssH,{...ui.camera,...stageBounds()});
+  view = computeView(cssW, cssH,{...ui.camera,...bounds});
   lastUi = 0;
 }
 new ResizeObserver(resize).observe(el.stage);
@@ -986,6 +994,7 @@ function render(force = false) {
   if (!force && now - lastUi < 200) return;
   document.body.dataset.mode=state?.mode||'title';
   document.body.dataset.editing=state?.interior?.draft?'true':'false';
+  document.body.dataset.salon=ui.expeditionVisit?'off':'on';
   document.body.dataset.cafeFocus=['prep','shift'].includes(state?.mode)&&!state.interior.draft?'true':'false';
   if(!state||state.mode==='hunt')ui.screen=null;
   if(state?.mode!=='hunt')ui.huntMap=true;
