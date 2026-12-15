@@ -283,3 +283,13 @@ Playwright에서 클릭, 키보드, 터치로 조작하고 저장과 캡처를 �
 - 자동 검사 24개 경로 모두 네 번째 영업 직후 월말 이자로 잔액이 0G가 됐다. 이어지는 방어 보상으로 다시 영업 자금을 확보할 수 있었다. 기존 1억 빚과 이자 규칙은 유지했다. 카페 수익만으로 장기 상환할 수 있는지는 검증하지 않았다. 브라우저 플레이는 두 번째 영업까지이며 5년 경영 전체와 실기기 성능은 확인하지 않았다.
 - normal-review로 1536×980, 390×844, 844×390에서 구매 취소와 장부 확인 전후 잔액을 대조했다. 별도의 개발용 회귀 검사로 expedition-stride, expedition-clash, lantern-defense, moon-hunt --quick을 실행했다. expedition-clash는 8개 크기에서 확인했다. 방어 표본 301회의 프레임 간격 중앙값 16.7ms, 95백분위 16.8ms다. 사용자 저장이나 일반 플레이 수치와 분리된 측정이다.
 - 재현하려면 ATELIER_QA_DIR에 빈 검수 폴더를 지정하고 tools/qa의 normal-shift.mjs, normal-defense.mjs를 차례로 실행한다. 이어서 normal-shift.mjs return을 실행한다. ATELIER_BULK=1은 일괄 담기, ATELIER_RETURN=1은 동료 재배치, ATELIER_RESPONSIVE=1은 19단계의 모바일 비교를 켠다. normal-review.mjs는 같은 폴더의 return.json과 day2.json을 사용한다. 도구는 격리된 Chrome에서만 실행한다.
+
+## 2026-12-15 · 카페 화면 개편 · 44c8eb7
+
+- 이전 버전 50809ee의 [일반 영업 준비](salon/before.png)와 [달빛 정원](career/scout.png). 같은 일반 저장으로 확인한 [새 영업 준비](salon/hall-pc.png), [시작 화면](salon/continue-laptop.png), [방어 의뢰](salon/briefing-pc.png), [20단계 진행](salon/stage-20.png).
+- 모바일의 [이어하기](salon/continue-small.png), [세로 영업](salon/hall-phone.png), [가로 영업](salon/hall-landscape.png), [조리](salon/service-phone.png), [배치](salon/deck-phone.png). 360×740, 390×844, 844×390은 Chrome 뷰포트다. 실제 단말의 터치 감도는 확인하지 않았다.
+- PC에서는 영업 준비와 주문을 오른쪽에 배치했다. 기본 홀의 넓은 화면만 가로 간격을 조정한다. 첫 검수에서 노트북의 등받이가 번호를 덮어 상판과 의자의 크기를 조정했다. 타이틀 메뉴의 이중 스크롤을 없애고 1366×768과 844×390에서 일반 영업 준비 패널 높이가 화면 안에 들어오는지 확인했다. 첫날 안내나 주문이 많아지면 패널을 스크롤할 수 있다.
+- 격리된 헤드리스 Chrome에서 Playwright가 실제 게임 버튼을 조작했다. 화면은 캡처로 직접 검토했다. 사람의 수동 완주 기록은 아니다. 일반 저장 18단계에서 normal-defense.mjs win-18을 시작해 달빛 정원 19, 20단계를 각각 HP 6, 유출 0, 1426G, 1487G로 통과하고 카페에 복귀했다. 이전 일반 복귀 저장으로 normal-shift.mjs return에서 영업을 한 회 진행했다. 주문 60건, 매출 23577G, 결산 결과 22538G, 잔액 43045G였다. 이 두 검사는 서로 다른 복제본으로 실행했다.
+- 최종 UI로 salon-ui.mjs에서 새 게임 1920×1080, 이어하기, 직원 서랍, 정원 편성, 모카 배달, 영업 시작과 첫 주문을 확인했다. normal-review.mjs에서 배달 취소와 결산 장부를 열고 잔액이 그대로인지 확인했다. 별도의 lantern-defense.mjs 회귀 검사에서 오류와 누락 0건, 프레임 간격 301개 중앙값 16.7ms, 95백분위 16.8ms였다. 측정값은 해당 실행 환경에 한정한다.
+- npm.cmd test 722개 통과. node tools/check-assets.mjs 574/574, node tools/expedition.mjs 104회 승리. art/salon의 PNG 세 장은 등록 에셋 집계 밖이며 실제 화면으로 확인했다. impeccable detect에서 나온 글꼴 별칭 두 건을 DESIGN.md에 기록했다. 색·글자 크기 등 권고 176건은 일괄 적용하지 않았다. 검사 후 재측정은 하지 않았다.
+- 오디오·전투 규칙·성장·경제·저장 형식은 바꾸지 않았다. 이번 화면 검수는 음원 청취를 포함하지 않는다. 사냥·리듬·농장·턴제 원정의 개별 화면은 이 변경 범위에 들어가지 않는다.
