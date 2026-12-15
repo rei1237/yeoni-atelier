@@ -293,3 +293,16 @@ Playwright에서 클릭, 키보드, 터치로 조작하고 저장과 캡처를 �
 - 최종 UI로 salon-ui.mjs에서 새 게임 1920×1080, 이어하기, 직원 서랍, 정원 편성, 모카 배달, 영업 시작과 첫 주문을 확인했다. normal-review.mjs에서 배달 취소와 결산 장부를 열고 잔액이 그대로인지 확인했다. 별도의 lantern-defense.mjs 회귀 검사에서 오류와 누락 0건, 프레임 간격 301개 중앙값 16.7ms, 95백분위 16.8ms였다. 측정값은 해당 실행 환경에 한정한다.
 - npm.cmd test 722개 통과. node tools/check-assets.mjs 574/574, node tools/expedition.mjs 104회 승리. art/salon의 PNG 세 장은 등록 에셋 집계 밖이며 실제 화면으로 확인했다. impeccable detect에서 나온 글꼴 별칭 두 건을 DESIGN.md에 기록했다. 색·글자 크기 등 권고 176건은 일괄 적용하지 않았다. 검사 후 재측정은 하지 않았다.
 - 오디오·전투 규칙·성장·경제·저장 형식은 바꾸지 않았다. 이번 화면 검수는 음원 청취를 포함하지 않는다. 사냥·리듬·농장·턴제 원정의 개별 화면은 이 변경 범위에 들어가지 않는다.
+
+## 2026-12-15 · 사냥터와 농장, 공연, 턴제 전장
+
+7da945b에서 시작해 556a45a에 구현했다. [작업 기록과 재현 방법](../handoff/atelier-trips-2026-12-15.md). 브라우저 항목은 격리한 Chrome에 Playwright로 마우스·키보드·터치 입력을 보낸 결과다. 사람이 직접 조작하거나 청취한 평가와 구분한다.
+
+| 활동 | 변경 전 | 변경 후 | 확인한 내용 |
+| --- | --- | --- | --- |
+| 영냥이 사냥터 | [초반](trips/before-1366-live.png) | [정원](trips/1366-live.png) · [세로](trips/390-live.png) · [보스](trips/1366-boss.png) | 일반 저장에서 출발·이동·일시정지. moon-hunt 8개 화면 크기에서 귀환. 별도 --boss는 영냥이 공격·체력 강화 30으로 수프 사용, 1단계 처치와 [보상](trips/1366-clear.png) 확인. 55단계 이후 원화는 일반 성장으로 도달하지 않았다. |
+| 농장 | [심기](trips/before-plant.png) | [새싹](trips/plant.png) · [납품](trips/normal-farm.png) · [물 주기](trips/normal-water.png) | normal-shift에서 일반 3·4일차에 각각 70건과 42건 서빙. 4월 잔액 0G에서 찻잎 3개 납품으로 350G, 밀을 심고 326G. 건조한 날 물을 준 뒤 85%, 돌보면 100%로 표시. 별도 lab-farm은 결산 함수를 1순 진행한 뒤 [수확](trips/harvest.png)·냉차·이동 효과와 재접속을 확인했다. |
+| 공연 | [무대](trips/before-rhythm-6.png) | [PC](trips/normal-concert.png) · [모바일](trips/rhythm-6.png) · [연습](trips/rehearsal.png) · [가로](trips/rehearsal-wide.png) | 일반 6콤보. rhythm-cafe 개발 저장은 음원 실패, 완곡, 5·13마디에서 한 음씩 건너뛴 결과과 복습, 재접속·중복 정산 방지 확인. 마지막 실행은 883,333점, 39콤보, 169G였다. |
+| 턴제 전장 | [꽃등](trips/before-garden-ready.png) | [첫 전장](trips/garden-ready.png) · [도착 예고](trips/road02-probe.png) · [흑월](trips/eclipse-ready.png) · [세로](trips/390-predict.png) · [가로](trips/844-move.png) | 개발 원정의 operation-play, expedition-clash, expedition-tutor에서 5개 전장 진입, 3턴 증원, 매복·정찰, 첫 공격, 적 차례, 승리 및 회전 확인. |
+
+자동 검사로 npm.cmd test 727개, node tools/check-assets.mjs 574/574, node tools/expedition.mjs 52전 두 조건 104회 승리. PNG 여섯 장은 별도로 경로·크기를 확인했다. impeccable detect는 seasons.css와 recital-review.js에서 패턴 경고 0건, 색상과 글자 크기 등 권고 113건으로 기존 카페 화면과 맞춘 값을 유지했다. 저장·성장·경제·연주 판정·전투 규칙·오디오는 바꾸지 않았다.
