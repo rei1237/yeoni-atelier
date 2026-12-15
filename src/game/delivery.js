@@ -37,3 +37,14 @@ export function bundleItems(s,id){
  if(b.items)return {...b.items};
  return Object.fromEntries(shortIngredients(s).map(ing=>[ing,Math.max(1,5-(s.stock[ing]||0))]));
 }
+
+// 하루치 재고를 가늠할 수 있도록 기본 재료만 목표량까지 담는다. 최종 주문은 기존 견적을 거친다.
+export function pantryTopUp(s,cart={}){
+ const items={...cart};
+ for(const {id,basic} of Object.values(INGREDIENTS)){
+   if(!basic)continue;
+   const qty=Math.max(0,15-(s.stock[id]||0));
+   if(qty>(items[id]||0))items[id]=qty;
+ }
+ return items;
+}

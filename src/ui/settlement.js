@@ -59,6 +59,7 @@ export function settlementScreen(state,ui={}) {
       <div class="settle-bar out"><span style="width:${pct(s.ingredientCost, v.income)}%"></span></div>
       <div class="settle-legend"><span><i class="cost"></i>재료비 −${won(s.ingredientCost)}</span></div></div>`
     : '';
+  const note=s.referrals?.tips?`<p class="small settle-note"><b>소개 손님 ${s.referrals.count}팀 · 받은 팁 중 ${won(s.referrals.tips)}</b>${esc(referralNote(s.referrals,s.day))}</p>`:'';
   const tiles = [
     ['☕', '서빙 완료', `${s.servedCount}건`],
     ['🌸', '서빙률', v.rate == null ? '—' : `${Math.round(v.rate * 100)}%`],
@@ -81,8 +82,8 @@ export function settlementScreen(state,ui={}) {
       <div class="settle-stamp" aria-label="${v.label}"><span class="stars" aria-hidden="true">${'★'.repeat(v.stars)}${'☆'.repeat(3 - v.stars)}</span><b>${v.label}</b></div>
       ${v.best ? '<p class="settle-ribbon">최고 기록 달성!</p>' : v.first ? '<p class="settle-ribbon">첫 영업 완료!</p>' : ''}
     </section>
-    ${visit?`<dl class="closing-totals"><dt>판매</dt><dd>${won(s.sales)}</dd><dt>재료비</dt><dd>${s.ingredientCost?'−':''}${won(s.ingredientCost)}</dd>${host?`<dt>지명료</dt><dd>${won(s.hostFees||0)}</dd>`:''}<dt>보유 골드</dt><dd>${won(s.gold)}</dd></dl>`:`<div class="settle-talk">${assetIcon('portraits/yeoni')}<p><b>연이</b>${esc(line)}</p></div>`}
-    ${s.referrals?.tips?`<p class="small"><b>소개 손님 ${s.referrals.count}팀 · 받은 팁 중 ${won(s.referrals.tips)}</b><br>${esc(referralNote(s.referrals,s.day))}</p>`:''}
+    ${visit?`<dl class="closing-totals"><dt>판매</dt><dd>${won(s.sales)}</dd><dt>재료비</dt><dd>${s.ingredientCost?'−':''}${won(s.ingredientCost)}</dd>${host?`<dt>지명료</dt><dd>${won(s.hostFees||0)}</dd>`:''}<dt>보유 골드</dt><dd>${won(s.gold)}</dd></dl>`:`<div class="settle-talk">${assetIcon('portraits/yeoni')}<p><b>연이</b>${esc(line)}</p>${note}</div>`}
+    ${visit?note:''}
     <div class="settle-tiles">${tiles}</div>
     ${visit?'':flow+crew}
     <div class="settle-wallet"><span>보유 골드 <b>${won(s.gold)}</b></span><span>남은 빚 <b>${won(s.debt)}</b></span>${v.monthEnd ? `<span class="month">월말 정산 <b>−${won(v.monthEnd)}</b></span>` : ''}</div>
@@ -91,7 +92,9 @@ export function settlementScreen(state,ui={}) {
       ${host ? `<span>지명료</span><b>${won(s.hostFees || 0)}</b>` : ''}<span>기본 팁</span><b>${won(s.baseTips)}</b>${host ? `<span>피버 추가 팁</span><b>${won(s.feverTips)}</b>` : ''}${s.stages ? `<span>무대 ${s.stages}회 · 공연 팁</span><b>${won(s.stageTips || 0)}</b>${s.stageFans ? `<span>출연진이 얻은 팬 합계</span><b>+${s.stageFans}명</b>` : ''}` : ''}
       <span class="sum">영업 결과</span><b class="sum">${s.result >= 0 ? '' : '−'}${won(Math.abs(s.result))}</b>
       ${s.payroll?.closed ? `<span>월말 동료 급여</span><b>−${won(s.payroll.paid)}</b>${s.payroll.arrears ? `<span>미지급 급여</span><b>${won(s.payroll.arrears)}</b>` : ''}` : ''}${s.loanInterest?.due ? `<span>운영 대출 이자</span><b>−${won(s.loanInterest.paid)}${s.loanInterest.added ? ` · 원금 가산 ${won(s.loanInterest.added)}` : ''}</b>` : ''}${interestRows(s.interest)}
+      ${Number.isFinite(s.openingGold)?`<span>개점 때 보유 골드</span><b>${won(s.openingGold)}</b><span>개점 후 잔액 변화</span><b>${s.gold>=s.openingGold?'+':'−'}${won(Math.abs(s.gold-s.openingGold))}</b>`:''}
       <span>보유 골드</span><b>${won(s.gold)}</b><span>남은 빚</span><b>${won(s.debt)}</b></div>
+      <p class="small muted">영업 결과는 사용한 재료의 원가를 뺀 금액이에요. 실제 잔액에는 재료를 산 시점의 지출과 배달비도 반영돼요.</p>
       <p class="small muted">서빙 ${s.servedCount}건 · 일반 ${s.regularVisits}${host ? ` · 지명 ${s.nominationVisits}` : ''} · 놓친 주문 ${s.lostOrders} · 폐기 ${s.wasted}</p>
       ${host ? `<p>네오 스트레스 ${s.stressStart ?? 0} → ${s.stressEnd ?? 0} · 결산을 닫으면 ${Math.abs(TEMP.NEO_STRESS.settle)} 회복해요.</p><h3>지명 대화</h3>${hostings}` : ''}
     </details>

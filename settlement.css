@@ -66,3 +66,5 @@
 @keyframes settle-grow{from{transform:scaleX(0)}}
 @keyframes settle-petal{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(220px) rotate(260deg)}}
 @media(prefers-reduced-motion:reduce){.dialog.settle-screen,.settle-stamp,.settle-ribbon,.settle-tile,.settle-bar span{animation:none}.settle-petals{display:none}}
+.settle-talk p.settle-note{grid-column:1/-1;padding:13px 14px;background:#fff7e4;border-left:3px solid #a56836;line-height:1.55;word-break:keep-all}
+.settle-talk p.settle-note b{font-size:14px;color:#14625b;margin-bottom:4px}

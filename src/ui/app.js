@@ -48,7 +48,7 @@ import { TEMP } from '../config/balance.temp.js';
 import { createGame, personName, personDef } from '../game/state.js';
 import { dispatch, tick, helperAvailable, HELPERS } from '../game/engine.js';
 import { findServeTarget } from '../game/cafe.js';
-import { bundleItems } from '../game/delivery.js';
+import { pantryTopUp,bundleItems } from '../game/delivery.js';
 import { drawHuntMap } from './hunt-map.js';
 import { getHuntWorld, paused as huntPaused } from '../game/hunt.js';
 import { preview as interiorPreview } from '../game/interior.js';
@@ -599,7 +599,16 @@ const ACTIONS = {
   // 부족한 만큼만 모카 긴급 배달(영업 중 배달비 포함). 구매는 재료마다 엔진 명령 한 번.
   'craft.single':()=>{const o=availableOrder(state,ui.craft);if(o)beginCraft(o.menuId,o.id);},
   'craft.restock':()=>{const c=ui.craft;if(!c)return;ui.deliveryCart=craftShortage(state,c.batchMenus||c.menuId);ui.deliveryReturn={kind:'craft'};ui.deliveryRequest='delivery-'+crypto.randomUUID();ui.sheet={kind:'delivery'};},
-  'craft.heat':()=>{const c=ui.craft;if(!c||c.step!==1)return;const timing=craftHeat(c),quality=craftQuality(timing,c.menuId);const r=run(c.purpose==='gift'?{type:'gift.cook',menuId:c.menuId,timing,requestId:c.requestId}:c.tableNo?{type:'order.table',no:c.tableNo,timing}:c.orderId?{type:'order.quick',orderId:c.orderId,timing}:{type:'cook',menuId:c.menuId,timing});if(r.ok){sound('cook');c.step=2;c.jobId=r.jobId;c.jobIds=r.jobIds;c.quality=quality;c.timing=timing;c.perfect=quality==='완벽';toast(c.purpose==='gift'?'선물 조리를 시작했어요. 완성되면 선물 보관함에 담아요.':'조리를 시작했어요. 완성되면 픽업 선반에서 만나요.','good');}},
+  'craft.heat':()=>{const c=ui.craft;if(!c||c.step!==1)return;const timing=craftHeat(c),quality=craftQuality(timing,c.menuId);const r=run(c.purpose==='gift'?{type:'gift.cook',menuId:c.menuId,timing,requestId:c.requestId}:c.tableNo?{type:'order.table',no:c.tableNo,timing}:c.orderId?{type:'order.quick',orderId:c.orderId,timing}:{type:'cook',menuId:c.menuId,timing});
+    if(!r.ok&&c.tableNo){
+      const remaining=tableCookingOrders(state,c.tableNo);
+      if(!remaining.length){ui.craft=null;ui.sheet=null;return;}
+      c.blocked=r.reason||'주방이 바빠요. 잠시 뒤 다시 시도해 주세요.';
+      c.batchMenus=remaining.map(o=>o.menuId);
+      c.step=0;
+      return;
+    }
+    if(r.ok){sound('cook');c.step=2;c.jobId=r.jobId;c.jobIds=r.jobIds;c.quality=quality;c.timing=timing;c.perfect=quality==='완벽';toast(c.purpose==='gift'?'선물 조리를 시작했어요. 완성되면 선물 보관함에 담아요.':'조리를 시작했어요. 완성되면 픽업 선반에서 만나요.','good');}},
 
   'grounds.tab':d=>{ui.groundTab=n(d.id);ui.remodelPreview=null;},
   'watch.open':()=>{
@@ -724,6 +733,8 @@ ACTIONS['bond.talk'] = d => {
 };
 let giftRequestSeq=0;
 ACTIONS['delivery.open']=()=>{ui.deliveryCart={};ui.deliveryReturn=null;ui.deliveryRequest='delivery-'+crypto.randomUUID();ui.sheet={kind:'delivery'};};
+ACTIONS['delivery.bulk']=()=>{ui.deliveryCart=pantryTopUp(state,ui.deliveryCart);ui.deliveryRequest='delivery-'+crypto.randomUUID();};
+ACTIONS['delivery.refill']=()=>{ACTIONS['delivery.open']();ui.deliveryCart=bundleItems(state,'refill');};
 ACTIONS['delivery.close']=()=>{ui.sheet=ui.deliveryReturn||null;ui.deliveryReturn=null;};
 ACTIONS['delivery.qty']=d=>{ui.deliveryCart??={};const qty=Math.max(0,Math.min(99,(ui.deliveryCart[d.id]||0)+n(d.delta)));if(qty)ui.deliveryCart[d.id]=qty;else delete ui.deliveryCart[d.id];ui.deliveryRequest='delivery-'+crypto.randomUUID();};
 ACTIONS['delivery.bundle']=d=>{ui.deliveryCart??={};for(const [id,q] of Object.entries(bundleItems(state,d.id)))ui.deliveryCart[id]=Math.min(99,(ui.deliveryCart[id]||0)+q);ui.deliveryRequest='delivery-'+crypto.randomUUID();};

@@ -30,20 +30,26 @@ try{
    const pick=a=>b.find(e=>e.dataset.action===a);
    const quick=b.find(e=>e.matches('.cafe-todo button:not(.todo-more)'));
    const n=b.find(e=>e.dataset.nv==='end')||pick('guide.close')||pick('settlement.close')||
-    pick('craft.mix')||pick('craft.heat')||pick('craft.single')||pick('delivery.order')||pick('craft.restock')||pick('craft.cancel')||pick('sheet.close')||
-    pick('shift.start')||((pick('play.cycle')&&!pick('play.cycle').textContent.includes('3배'))?pick('play.cycle'):null)||
+    pick('craft.single')||pick('craft.mix')||pick('craft.heat')||pick('delivery.order')||pick('craft.restock')||pick('craft.cancel')||pick('sheet.close')||
+    pick('delivery.refill')||pick('shift.start')||((pick('play.cycle')&&!pick('play.cycle').textContent.includes('3배'))?pick('play.cycle'):null)||
     pick('counter.respond')||quick||pick('resume');
    return n?[n.dataset.action||'end',n.textContent.slice(0,18),...['x','y'].map((k,i)=>n.getBoundingClientRect()[k]+n.getBoundingClientRect()[i?'height':'width']/2)]:null;
   });
+  if(act?.[0]==='delivery.refill'&&stats['delivery.refill']>35)throw Error('재고 보충 반복');
   if(act?.[0]==='settlement.close'||(await read())?.mode==='settlement')break;
   if(act){
    const [id,label,x,y]=act;
    stats[id]=(stats[id]||0)+1;
+   if(id==='delivery.refill'&&stats[id]===1)await shot('supply');
    if(id==='craft.single'&&stats[id]===1)await shot('split-order');
    if(id==='delivery.order'&&stats[id]===1)await shot('restock');
    if(id==='craft.heat'&&!ever){await shot('first-order');ever=true}
-   if(x<0||y<0||y>=980||x>1536)await click('[data-action="'+id+'"]:visible').catch(()=>{});
+   if(id.startsWith('delivery.')||x<0||y<0||y>=980||x>1536)await click('[data-action="'+id+'"]:visible').catch(()=>{});
    else await page.mouse.click(x,y);
+   if(id==='delivery.refill'&&process.env.ATELIER_BULK){
+    const bulk=page.locator('[data-action="delivery.bulk"]:visible:not([disabled])');
+    if(await bulk.count()){await bulk.first().click();stats.bulk=(stats.bulk||0)+1}
+   }
   }
   if(Date.now()-last>18000){
     last=Date.now();const s=await read();
@@ -52,7 +58,7 @@ try{
   }
   await page.waitForTimeout(act?145:395);
  }
- await shot('settlement');const s=await read();
+ await page.waitForTimeout(2200);await shot('settlement');const s=await read();
  await writeFile(dir+'/day'+s.lastSettlement.day+'.json',JSON.stringify(s));console.log(s.lastSettlement,stats);
  assert.equal(s.mode,'settlement');assert.equal(s.meta.devData,false);assert.ok(s.lastSettlement.servedCount);
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),SAVE_KEYS.dev),null);

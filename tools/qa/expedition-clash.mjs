@@ -3,9 +3,9 @@ import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {trial} from '../expedition.mjs';
-import {expedition,record,replay,step} from '../../src/rpg/battle.js';
-import {newCareer} from '../../src/rpg/career.js';
 import {pos} from '../../src/rpg/board.js';
+import {expedition,record,replay,step,preview} from '../../src/rpg/battle.js';
+import {newCareer} from '../../src/rpg/career.js';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
 const key='yeoni-atelier.dev-expedition.v4';
@@ -48,7 +48,12 @@ try{
    await page.touchscreen.tap(x,y);
   }else await tap('stay');
   await tap('act:'+c.action);
-  if(!await page.locator('[data-op=confirm]').count())await page.locator('[data-op^="choice:"]').filter({hasText:pos(s.units[c.target])}).first().tap();
+  if(!await page.locator('[data-op=confirm]').count()){
+   const choices=preview(s,c.id,c.path.at(-1)||pos(s.units[c.id])).actions;
+   const index=choices.findIndex(a=>a.action===c.action&&a.target===c.target);
+   assert.ok(index>=0);
+   await tap('choice:'+index);
+  }
   await page.locator('.forecast-medallion').waitFor();
   if(!c.revision){
    await page.waitForTimeout(330);await shot('forecast');
@@ -79,7 +84,7 @@ try{
  await page.goto('http://127.0.0.1:5281/lab.html?dev=1&stage=garden');
  await page.locator('[data-nv=end]').tap();await page.locator('#turn').waitFor();
  const won=trial('garden'),first=expedition('garden');
- let s=first;
+ let s=first;await restore(first);
  const start=await play(first,won.commandLog[0]);
  assert.ok(start.some(t=>t.startsWith('neo ')&&t.includes('2/9')));
  for(const c of won.commandLog.slice(0,-1))s=step(s,c).state;
