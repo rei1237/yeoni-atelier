@@ -1,3 +1,4 @@
+import {training} from './hunt-training.js';
 import {recommend} from './referrals.js';
 import {catCafeUnlocked} from './cat-cafe-rules.js';
 import {stepTrail,claimTrailReward,trailDef} from './hunt-trails.js';
@@ -30,7 +31,7 @@ import {
   MAX_WEAPONS, MAX_PASSIVES, WEAPON_MAX_LV, PASSIVE_MAX_LV, EVO_MULT,
 } from '../data/hunt-kit.js';
 import { stageDef, stageAllows, stagePool, bossFor, stageEvents, firstClearMoon, HANBI_STAGES } from '../data/hunt-stages.js';
-import { initBoss, stepBoss, stepZones, clearBossAttacks } from './hunt-boss.js';
+import { counterWindow, initBoss, stepBoss, stepZones, clearBossAttacks } from './hunt-boss.js';
 import { Pool } from '../core/pool.js';
 import { nextRandom, randRange } from '../core/rng.js';
 import { emit, nextId } from './state.js';
@@ -88,7 +89,7 @@ export function startHunt(state, depth = 1, hunterId = 'neo') {
   gear.hp += fx.huntHp;
   gear.dmg += fx.huntDmg;
   gear.bossMoon = fx.bossMoon;
-  if (hunterId === 'neo') { const hike = neoHikeBonus(state); gear.hp += hike.huntHp; gear.dmg += hike.huntDmg; } // 이자율 인상을 버틴 만큼
+  if (hunterId === 'neo') { const practice=training(state); gear.practice=practice.level; gear.hp+=practice.hp; gear.dmg+=practice.dmg; const hike = neoHikeBonus(state); gear.hp += hike.huntHp; gear.dmg += hike.huntDmg; } // 이자율 인상을 버틴 만큼
   // TEMP: 본편 30단계 뒤 보상 동료. 원본 산탄과 꽃잎포를 쓰고 카페의 영입·능력은 바꾸지 않는다.
   if(hunterId === 'yeoni_pig'){gear.hp+=400;gear.dmg+=3;gear.speed+=.15;gear.magnet+=.5;}
   if(hunterId === 'seohanbi') { gear.hp += 120; gear.dmg += .8; gear.speed += .12; gear.magnet += .3; }
@@ -437,7 +438,7 @@ function hurt(state, w, i, base, m, kbx = 0, kby = 0, melee=false) {
   const e = w.enemies.items[i];
   if(state.hunt.elapsedMs-(w.lastHitSound||-1000)>=180){emit('huntHit',{});w.lastHitSound=state.hunt.elapsedMs;}
   const crit = nextRandom(state.rng) < Math.min(.8,m.crit+(melee?.15:0));
-  const dmg = Math.round(base * (state.hunt.trail?.choice==='challenge'?1.2:1) * (crit ? (m.critMultiplier||(melee?2.3:H.CRIT_MULT)) : 1));
+  const dmg = Math.round(base * (counterWindow(state.hunt,e)?3:1) * (state.hunt.trail?.choice==='challenge'?1.2:1) * (crit ? (m.critMultiplier||(melee?2.3:H.CRIT_MULT)) : 1));
   if(crit && melee && state.hunt.hunterId==='neo' && state.hunt.elapsedMs-(w.lastCritLine||-5000)>4200){w.lastCritLine=state.hunt.elapsedMs;emit('huntCritical',{});}
   e.hp -= dmg;
   e.hitAt = state.hunt.elapsedMs;
@@ -652,6 +653,7 @@ function subStep(state, dt, input) {
   stepShots(state, w, t, m, dt);
   const aura = hs.weapons.find(x => x.id === 'aura');
   w.guard = aura ? Math.min(.6, weaponStats(aura, m).guard) : 0;
+  if(hs.trail?.choice==='rest'&&hs.gear?.practice)w.guard+=(1-w.guard)*.035*hs.gear.practice;
   stepEnemyBehaviors(state, w, t, dt);
   for (let i = w.enemies.count - 1; i >= 0; i--) {
     const e = w.enemies.items[i];

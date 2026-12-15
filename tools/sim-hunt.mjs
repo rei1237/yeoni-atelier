@@ -5,13 +5,14 @@ import { maxHuntDepth, hunterProgress } from '../src/game/hunt-growth.js';
 import { zoneHits } from '../src/game/hunt-boss.js';
 // 조이스틱만 누르는 결정론적 줍기/회피 봇. 적·체력·보상을 주입하지 않는다.
 // 사람처럼 붉은 예고 구역과 가까운 적 탄은 피한다(예고가 보이는 순간부터).
-export function botHunt(s, depth=1, idle=false) {
+export function botHunt(s, depth=1, idle=false,prepare,beforeFinish) {
  const start=dispatch(s,{type:'hunt.start',depth}); if(!start.ok)throw Error(start.reason);
  for(let n=0;n<12000 && s.hunt.status==='running';n++) {
   const hs=s.hunt,offer=hs.picks[0];
   if(hs.chests.length){dispatch(s,{type:'hunt.chest'});continue;}
   if(hs.stageChoice&&!offer){if(!dispatch(s,{type:'hunt.next'}).ok)break;continue;} // 봇은 클리어하면 계속 내려간다
   if(offer){const ranked=offer.map((o,index)=>({index,score:o.kind==='weapon'?30+({bolt:10,aura:7,orbit:6,crescent:4,tarot:3}[o.id]||0):o.kind==='heal'?hs.hp<hs.maxHp*.5?45:0:({bell:24,fish_stock:20,hat:18,whisker:15,paw:10}[o.id]||5)})).sort((a,b)=>b.score-a.score); dispatch(s,{type:'hunt.pick',index:ranked[0].index});continue;}
+  prepare?.(s,hs);
   const w=getHuntWorld(s),p=w.player;let x=0,y=0;
   if(!idle) {
    const drops=w.drops.items.slice(0,w.drops.count).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
@@ -28,6 +29,7 @@ export function botHunt(s, depth=1, idle=false) {
   tick(s,100,{input:{x,y}});
  }
  if(s.hunt.status==='running')dispatch(s,{type:'hunt.retreat'}); // 봇만 20분(또는 100단계) 뒤 귀환; 게임 제한 없음
+ beforeFinish?.(s);
  dispatch(s,{type:'hunt.finish'});return s.lastHunt;
 }
 if(process.argv[1]?.endsWith('sim-hunt.mjs')){

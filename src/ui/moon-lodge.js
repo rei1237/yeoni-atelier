@@ -1,3 +1,4 @@
+import {practicePanel} from './hunt-training.js';
 // 04 원정에서 카페를 거쳐 온 사냥터. 사냥 선택과 실행은 기존 명령을 공유한다.
 import {btn,esc} from './dom.js';
 import {HUNT_CAST,hunterUnlocked,hunterName,selectedHunter} from '../game/hunt-cast.js';
@@ -50,7 +51,7 @@ function stageNotes(state,id,depth){
  const name=boss==='boss_hanbi'&&!state.roster.seohanbi?'검은 호랑이':ENEMIES[boss].name;
  const move=id==='neo'?'가까운 적은 내가 맡겠다. 넌 길을 골라라.':id==='seohanbi'?'가까이 온 적은 초승달 일섬으로 막겠어요.':'꽃잎포가 가득 차면 발사해 줘!';
  return `<h3>${depth}단계 · ${stageName(depth)}</h3><p class="moon-quote">${move}</p>
- <dl>${row('보스',name)}${row('등장까지',stageDef(depth).prepMs/1000+'초')}${row('회복 수프',(state.armory?.supplies?.tonic||0)+'개')}${row('월정석','×'+scale.reward.toFixed(1))}</dl>
+ ${practicePanel(state,id)}<dl>${row('보스',name)}${row('등장까지',stageDef(depth).prepMs/1000+'초')}${row('회복 수프',(state.armory?.supplies?.tonic||0)+'개')}${row('월정석','×'+scale.reward.toFixed(1))}</dl>
  <p>하루 한 번, 행동력 1로 떠나는 실시간 사냥이에요. 방향키나 드래그로 움직여 보스를 쓰러뜨리세요.</p>
  <details><summary>등장하는 적과 능력치</summary><p>체력 ×${scale.hp.toFixed(1)} · 피해 ×${scale.dmg.toFixed(1)}</p>
  <p>${stagePool(depth).map(([k])=>esc(ENEMIES[k].name)).join(' · ')}</p></details>`;

@@ -1,6 +1,6 @@
 import {workshopQuestView} from '../game/workshop-quests.js';
 import {yunQuestView,YUN_COMMISSION} from '../game/yun-quest.js';
-import { HONEY_COST, HONEY_STATS, UPGRADES, SUPPLIES, supplyPrice, upgradeLevel, upgradeCost, armory, SKILL_IDS, skillRank, skillCap, skillMoonstoneCost, capLevels, TECH_LINES, techLevel, techMax, techNext, evoKnown } from '../game/moka-armory.js';
+import { HONEY_COST, HONEY_STATS, UPGRADES, SUPPLIES, supplyPrice, upgradeLevel, upgradeCost, upgradeBundle, armory, SKILL_IDS, skillRank, skillCap, skillMoonstoneCost, capLevels, TECH_LINES, techLevel, techMax, techNext, evoKnown } from '../game/moka-armory.js';
 import { WEAPONS, PASSIVES } from '../data/hunt-kit.js';
 import { bondTier } from '../data/bonds.js';
 import { btn, esc } from './dom.js';
@@ -13,7 +13,12 @@ export function armorySheet(state,ui) {
  const who=ui.hunterId==='seohanbi'&&state.roster.seohanbi?'seohanbi':'neo',prep=state.mode==='prep';
  const tabs={upgrade:'강화',skills:'상한 해방',equipment:'장비',supplies:'휴대 도구',quests:'공방 부탁'},tab=tabs[ui.armoryTab]?ui.armoryTab:'upgrade';
  const free=(armory(state).freeEnhance||0)>0;
- const rows=Object.entries(UPGRADES).map(([id,d])=>{const cost=free?0:upgradeCost(state,who,id),lv=upgradeLevel(state,who,id),maxed=id==='stride'&&lv>=40;return `<article class="card upgrade-row">${assetIcon('skills/'+(id==='power'?'paw':id==='vitality'?'fish_stock':'paw'))}<div><h3>${d.name}</h3><p>${maxed?'최대 단계':`현재 +${lv} → 다음 +${lv+1}`}</p><p>${d.detail}</p>${btn({action:'armory.enhance',args:{id,who},disabled:!prep||maxed||state.moonstone<cost,title:state.moonstone<cost?'월정석이 부족해요':'이 사냥꾼에게 영구 적용',label:maxed?'최대 단계':free?'첫 강화 · 윤달의 선물(무료)':`강화 · 월정석 ${cost.toLocaleString()}`,cls:free?'primary':''})}</div></article>`;}).join('');
+ const bundle=id=>{
+  if(!prep||free)return '';
+  const offer=upgradeBundle(state,who,id);
+  return offer.count<2?'':btn({action:'armory.bundle',args:{id,who,...offer},label:offer.count+'회 강화 · 월정석 '+offer.cost.toLocaleString()});
+ };
+ const rows=Object.entries(UPGRADES).map(([id,d])=>{const cost=free?0:upgradeCost(state,who,id),lv=upgradeLevel(state,who,id),maxed=id==='stride'&&lv>=40;return `<article class="card upgrade-row">${assetIcon('skills/'+(id==='power'?'paw':id==='vitality'?'fish_stock':'paw'))}<div><h3>${d.name}</h3><p>${maxed?'최대 단계':`현재 +${lv} → 다음 +${lv+1}`}</p><p>${d.detail}</p>${btn({action:'armory.enhance',args:{id,who},disabled:!prep||maxed||state.moonstone<cost,title:state.moonstone<cost?'월정석이 부족해요':'이 사냥꾼에게 영구 적용',label:maxed?'최대 단계':free?'첫 강화 · 윤달의 선물(무료)':`강화 · 월정석 ${cost.toLocaleString()}`,cls:free?'primary':''})}${bundle(id)}</div></article>`;}).join('');
  const content=tab==='skills'?skillTraining(state,prep):tab==='supplies'?supplyShop(state,'gear'):tab==='quests'?workshopStories(state)+yunCommission(state):tab==='equipment'?gearList(state):`<div class="btns">${['neo',...(state.roster.seohanbi?['seohanbi']:[])].map(id=>btn({action:'hunt.hunter',args:{id},cls:id===who?'on':'',label:id==='neo'?'영냥이':'서한비'})).join('')}</div><p class="small">강화는 선택한 사냥꾼에게 따로 저장돼요. 표시된 효과가 한 번씩 누적됩니다.</p>${honeyGrowth(state,who,prep)}<div class="list">${rows}</div>`;
  return `<section class="workshop-room"><h2>윤달의 무기 공방${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2><div class="shop-intro"><canvas data-talking-portrait="yun" width="192" height="240" aria-hidden="true"></canvas><div><b>날보다 먼저 손잡이를 살피지.<br>네가 무사해야 하니까.</b><p>보유 월정석 ${state.moonstone.toLocaleString()}개 · 골드 ${state.gold.toLocaleString()}G</p></div></div><nav class="workshop-tabs" aria-label="공방 둘러보기">${Object.entries(tabs).map(([id,label])=>btn({action:'workshop.tab',args:{id},cls:tab===id?'on':'',label})).join('')}</nav><div class="workshop-content">${content}</div></section>`;
 }

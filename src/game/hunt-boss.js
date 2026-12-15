@@ -152,6 +152,10 @@ function act(state, w, e, def, t, spawnMinion, depth = 1) {
   emit('huntEnemyAttack', { kind: 'boss', task: e.task });
 }
 
+// 훈련한 영냥이가 첫 보스의 돌진과 내려찍기 뒤에 접근하는 법을 익히는 구간.
+export function counterWindow(h,e){
+ return h?.hunterId==='neo'&&h.depth===1&&h.gear?.practice>0&&e.type==='boss_hand'&&e.taskPhase==='recover';
+}
 // 보스 한 마리 진행. 반환: 페이즈가 바뀌었으면 새 페이즈 번호
 export function stepBoss(state, w, e, t, dt, spawnMinion) {
   if(t<(e.kfpStunUntil||0)){e.taskUntil=(e.taskUntil||t)+dt;return null;}
@@ -186,7 +190,7 @@ export function stepBoss(state, w, e, t, dt, spawnMinion) {
   e.facing = Math.abs(fx) > Math.abs(fy) ? (fx > 0 ? 'right' : 'left') : (fy > 0 ? 'down' : 'up');
   if (Math.abs(fx) > .1 * Math.hypot(fx, fy)) e.faceX = fx > 0 ? 1 : -1; // 돌진 중에도 가는 쪽을 본다
   e.rolePhase = e.taskPhase === 'warn' ? 'warning' : 'approach'; // 그리기용
-  if (d < def.r + 14) damageHunter(state, w, def.dmg * (charging ? BOSS_TASKS[e.task].mult : 1), t);
+  if (d < def.r + 14 && !counterWindow(state.hunt,e)) damageHunter(state, w, def.dmg * (charging ? BOSS_TASKS[e.task].mult : 1), t);
   return changed;
 }
 

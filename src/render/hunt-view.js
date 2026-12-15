@@ -1,5 +1,5 @@
 import {fallsFor,fallDuration} from '../game/hunt-falls.js';
-import {BOSS_TASKS} from '../game/hunt-boss.js';
+import {BOSS_TASKS,counterWindow} from '../game/hunt-boss.js';
 import {compass,huntForm} from './stride-art.js';
 import {perform} from './lantern-art.js';
 import {drawTrail} from './trail-view.js';
@@ -339,7 +339,8 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     ctx.strokeStyle = 'rgba(217,178,106,0.85)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.save(); ctx.translate(bx + 3, by + 9); ctx.rotate(Math.PI); ctx.fillStyle = WARD.gold; crescent(ctx, 5.5); ctx.restore();
     ctx.font = '800 13px system-ui, sans-serif'; ctx.fillStyle = '#F6E3B4';
-    ctx.textAlign = 'left'; ctx.fillText(def.name, bx + 12, by + 14);
+    ctx.textAlign = 'left'; if(counterWindow(hs,e))ctx.fillStyle='#83ffde';
+    ctx.fillText(counterWindow(hs,e)?'빈틈! 가까이 · 피해 3배':def.name, bx + 12, by + 14);
     ctx.fillStyle = '#E6E9F5';
     ctx.textAlign = 'right'; ctx.fillText(`${Math.max(0, Math.ceil(e.hp)).toLocaleString('ko-KR')} / ${e.maxHp.toLocaleString('ko-KR')}`, bx + bw, by + 14);
     roundPanel(ctx, bx, by + 20, bw, 9, 4.5); ctx.fillStyle = '#2B1A33'; ctx.fill();

@@ -1,0 +1,102 @@
+
+import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {SAVE_KEYS} from '../../src/core/save.js';
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
+const dir=process.env.ATELIER_QA_DIR,origin=process.env.ATELIER_PREVIEW||'http://127.0.0.1:5281';
+if(!dir||!['127.0.0.1','localhost'].includes(new URL(origin).hostname))throw Error('로컬 검수 전용');
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
+const seed=await readFile(dir+'/return.json','utf8');
+assert.equal(JSON.parse(seed).meta.devData,false);
+const errors=[];
+try{
+for(const name of process.argv.slice(2)){
+ const p=await browser.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(15000);
+ p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
+ const tap=async q=>{await p.locator(q+':visible').first().click();await p.waitForTimeout(550)};
+ const act=(id)=>tap('[data-action="'+id+'"]');
+ const shot=async s=>p.screenshot({path:dir+'/normal-'+s+'.png'});
+ async function skip(){
+  for(let i=0;i<6;i++){
+   const dismiss=p.locator('[data-action="guide.close"]:visible,#novel [data-nv=end]:visible').first();
+   if(!await dismiss.count())break;
+   await dismiss.click();await p.waitForTimeout(550);
+  }
+ }
+ try{
+  await p.goto(origin+'/');await p.waitForSelector('[data-action="game.new"]');
+  await p.evaluate(([key,raw])=>{if(localStorage.getItem(key))throw Error('저장 존재');localStorage.setItem(key,raw)},[SAVE_KEYS.normal,seed]);
+  await p.reload();await act('game.continue');await p.waitForTimeout(1500);await skip();
+  if(await p.locator('[data-action="settlement.close"]:visible').count()){await act('settlement.close');await skip();await p.waitForTimeout(800)}
+  await shot("arrival");
+  for(let i=0;i<4&&!await p.locator('[data-action="hunt.depart"]:visible,.hh-menu .primary:visible').count();i++){
+   await skip();
+   const close=p.locator('#sheet button.close:visible,[data-action="sheet.close"].ghost:visible').first();
+   if(!await close.count())break;await close.click();await p.waitForTimeout(500);
+  }
+  if(!await p.locator('[data-action="hunt.depart"]:visible').count()){
+   if(!await p.locator('.hh-menu .primary:visible').count()){
+    if(await p.locator('[data-action="world.close"]:visible').count())await act('world.close');
+    await skip();await tap('[data-sheet=hunt]');
+   }
+   await skip();await tap('.hh-menu .primary');await skip();
+  }
+  await shot('before');
+  const train=p.locator('[data-action="hunt.train"]:enabled:not([aria-disabled=true])');
+  if(name==='first'||name==='close'){
+   for(let i=0;i<4&&await train.count();i++)await act('hunt.train');await shot('trained');
+   const soup='[data-action="armory.buy"][data-id="tonic"]:enabled:not([aria-disabled=true])';
+   for(let i=0;i<3&&await p.locator(soup).count();i++)await tap(soup);await shot('packed');
+  }
+  const stage=JSON.parse(seed).hunter.maxStage;
+  const max=p.locator('[data-action="hunt.stage"][data-depth="'+stage+'"]');
+  if(await max.count())await max.click();
+  await p.locator('[data-action="hunt.depart"][data-depth="'+stage+'"]').waitFor();
+  await act('hunt.depart');await skip();await shot('live');
+  let moving='',soups=0,last=0,rest=false;
+  const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEYS.normal);
+  const start=Date.now();
+  while(Date.now()-start<510000){
+   const info=await p.evaluate(()=>[...document.querySelectorAll('button[data-action]')].filter(e=>e.offsetWidth&&!e.disabled&&e.getAttribute('aria-disabled')!=='true'&&!e.closest('[inert],[hidden]')).map(e=>e.dataset.action==='hunt.supply'?e.dataset.recover:e.dataset.sheet==='trail'?'fork':e.dataset.action));
+   if(info.includes('guide.close')){await skip();continue}
+   if(info.includes('hunt.trail')){await shot('choice');await tap('[data-action="hunt.trail"][data-choice="rest"]');rest=true;continue}
+   if(info.includes('hunt.finish')){await shot('down');await act('hunt.finish');break}
+   if(info.includes('hunt.chest')){await act('hunt.chest');continue}
+   if(info.includes('hunt.pick')){
+    const cards=p.locator('[data-action="hunt.pick"]:visible');
+    const main=cards.filter({hasText:/성광|별자리 궤도/});
+    await (await main.count()?main:cards).first().click();
+    await p.waitForTimeout(350);continue
+   }
+   if(info.includes('hunt.next')||await p.locator('#overlay [data-action="hunt.retreat"]:visible').count()){
+    await shot('win');await tap('#overlay [data-action="hunt.retreat"]');await shot('result');await act('hunt.finish');break
+   }
+   if(info.includes('fork')&&!rest){
+    const box=await p.locator('button[data-sheet="trail"]:visible').first().boundingBox({timeout:600}).catch(()=>null);
+    if(box){
+     await p.mouse.click(box.x+box.width/2,box.y+box.height/2);await p.waitForTimeout(260);await skip();
+     if(await p.locator('[data-action="hunt.trail"]:visible').count()){
+      await shot('choice');await tap('[data-action="hunt.trail"][data-choice="rest"]');rest=true;
+     }
+    }
+   }
+   if(info.includes('ready')&&soups<3){await p.keyboard.press('1');await p.waitForTimeout(500);soups++}
+   const elapsed=Date.now()-start;
+   // 큰 사각형으로 돌다가 첫 보스가 나타날 무렵 짧게 방향 전환한다.
+   const turn=name==='close'&&elapsed>63000?860:1200;
+   const key=['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'][Math.floor(elapsed/turn)%4];
+   if(moving!==key){if(moving)await p.keyboard.up(moving);await p.keyboard.down(key);moving=key}
+   if(elapsed-last>20000){last=elapsed;const s=await read();console.log(stage,s.mode,s.hunt?.stageMs,s.hunt?.hp,s.hunt?.kills,soups,rest);await shot('at-'+Math.floor(elapsed/1000))}
+   await p.waitForTimeout(200);
+  }
+  if(moving)await p.keyboard.up(moving);
+  await p.waitForTimeout(1100);const s=await read();console.log('result',stage,s.lastHunt?.status,s.lastHunt?.cleared,s.lastHunt?.kills,s.lastHunt?.elapsedMs,s.gold,s.moonstone);
+  if(name==='first'||name==='close')assert.ok(s.ledger.rewards['training:neo:1']);
+  assert.equal(s.stats.huntsCompleted,JSON.parse(seed).stats.huntsCompleted+1);
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),SAVE_KEYS.dev),null);
+ }catch(e){await shot(name+'-error');console.log(name,e.message.slice(0,280),(await p.locator('body').innerText()).slice(-350));errors.push(name)}
+ await p.close();
+}
+assert.deepEqual(errors,[]);
+}finally{await browser.close()}

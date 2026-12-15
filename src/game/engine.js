@@ -1,3 +1,4 @@
+import {train} from './hunt-training.js';
 import {activityCommand} from './activity.js';
 import {tacticsCommand} from './tactics.js';
 import {rhythmCommand} from './rhythm.js';
@@ -205,6 +206,7 @@ function execute(state, cmd) {
     case 'yun.quest': return acceptYunQuest(state);
     case 'armory.honey.buy': return armory.buyHoney(state);
     case 'armory.honey.use': return armory.useHoney(state,cmd.who);
+    case 'armory.bundle': return armory.batchEnhance(state,cmd.who,cmd.id,cmd);
     case 'armory.enhance': return armory.enhance(state,cmd.who,cmd.id);
     case 'armory.buy': return armory.buySupply(state,cmd.id);
     case 'armory.learn': return armory.learnSkill(state,cmd.id);
@@ -218,6 +220,7 @@ function execute(state, cmd) {
     case 'hunt.trail': return chooseTrail(state,cmd.choice);
     case 'hunt.fuse': return hunt.fuseWeapons(state,cmd.id,cmd.revision);
     case 'hunt.petal': return hunt.firePetalCannon(state);
+    case 'hunt.train': return train(state,cmd.level);
     case 'hunt.start': return hunt.startHunt(state, cmd.depth, cmd.hunterId);
     case 'hunt.retreat': return hunt.retreat(state);
     case 'hunt.finish': return hunt.finishHunt(state);

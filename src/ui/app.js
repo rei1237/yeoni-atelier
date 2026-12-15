@@ -356,12 +356,13 @@ function maybeStory() {
      letter.interlude(state,()=>render(true)))return;
   const id = pendingStory(state);
   if (!id) return;
+  if (ui.sheet?.kind==='hunt'||(ui.sheet?.kind==='tutorial'&&ui.guideReturn?.kind==='hunt')) return; // 계절 이야기는 첫 출발 준비를 마친 뒤에 보여 준다
   if (id === 'ev:forge' && (ui.sheet || ui.worldTrip)) return; // 금융 센터 볼일을 마치고 창을 닫으면 공방 이야기로 잇는다
   const beats = storyBeats(id);
   if (!beats) { run({ type: 'story.seen', id }, { keepQuiet: true }); return; }
   ui.sheet = null;
   const started=state;let ended=false;
-  const done = (skip=false) => {if(ended||state!==started)return;ended=true;ui.storyHold=true;try{const stay=!!ui.expeditionVisit&&id==='ev:hunt';const result=completeStory(id,cmd=>run(cmd),{skip:skip||stay});if(result.ok&&!result.duplicate&&result.destination==='hunt'&&stay)toast('달빛 사냥터가 열렸어요. 네오에게 말을 걸어 출발을 준비하세요.','good',4200);else if(result.ok&&!result.duplicate&&result.destination==='hunt'){navigateScreen(result.entry?.ok?null:'world');ui.sheet=result.entry?.ok?null:{kind:'hunt'};ui.huntMenu='title';} if(result.ok&&!result.duplicate&&(result.destination==='finance'||result.destination==='gear'))goStoryPlace(result.destination); if(result.ok&&!result.duplicate&&result.destination==='fortune'){loadFortuneBirth();ui.sheet={kind:'fortune'};} if (result.ok&&id.startsWith('ending:')) ui.ending = id.slice(7);}finally{ui.storyHold=false;} render(true); }; // 끝난 이야기의 행선지를 다 열 때까지 다음 이야기를 틀지 않는다
+  const done = (skip=false) => {if(ended||state!==started)return;ended=true;ui.storyHold=true;try{const stay=!!ui.expeditionVisit&&id==='ev:hunt';const result=completeStory(id,cmd=>run(cmd));if(result.ok&&!result.duplicate&&result.destination==='hunt'&&stay)toast('달빛 사냥터가 열렸어요. 네오에게 말을 걸어 출발을 준비하세요.','good',4200);else if(result.ok&&!result.duplicate&&result.destination==='hunt'){navigateScreen('world');ui.sheet={kind:'hunt'};ui.huntMenu=skip?'title':'depart';} if(result.ok&&!result.duplicate&&(result.destination==='finance'||result.destination==='gear'))goStoryPlace(result.destination); if(result.ok&&!result.duplicate&&result.destination==='fortune'){loadFortuneBirth();ui.sheet={kind:'fortune'};} if (result.ok&&id.startsWith('ending:')) ui.ending = id.slice(7);}finally{ui.storyHold=false;} render(true); }; // 끝난 이야기의 행선지를 다 열 때까지 다음 이야기를 틀지 않는다
   // 이야기 속 선택지는 분위기용: 상태를 바꾸지 않고 고른 답의 박자만 잇는다. 건너뛰어도 본 것으로 친다.
   const onChoose = (cid, beat) => ({ ok: true, beats: beat?.choices?.find(c => c.id === cid)?.beats || [] });
   playNovel(ui.expeditionVisit&&id==='ev:hunt'?letter.huntIntro(beats):beats, { onEnd:()=>done(false), onCancel:()=>done(true), onChoose });
@@ -438,10 +439,12 @@ const ACTIONS = {
   'hunt.menu': d => {ui.huntMenu=d.menu;},
   'armory.honey.buy': () => run({type:'armory.honey.buy'}),
   'armory.honey.use': d => { const result=run({type:'armory.honey.use',who:d.who}); if(result.ok)toast(`${result.name} 상승 · ${result.detail}`); },
+  'armory.bundle': d => run({type:'armory.bundle',who:d.who,id:d.id,level:n(d.level),cost:n(d.cost),count:n(d.count)}),
   'armory.enhance': d => run({type:'armory.enhance',who:d.who,id:d.id}),
   'armory.learn': d => run({type:'armory.learn',id:d.id}),
   'armory.tech': d => run({type:'armory.tech',line:d.line,id:d.id}),
   'armory.buy': d => run({type:'armory.buy',id:d.id}),
+  'hunt.train': d => run({type:'hunt.train',level:n(d.level)}),
   'hunt.supply': d => run({type:'hunt.supply',id:d.id}),
   'chatter.close':()=>{ui.chatter=null;},
   'audio.change': d => audioAction(d.key,d.value),
@@ -1015,12 +1018,12 @@ function render(force = false) {
     ui.tagAvoid=state&&state.mode!=='hunt'?domTagAvoid():null;
   }
   const hunting=state?.mode==='hunt', h=state?.hunt;
-  // 보스곡은 서한비(검은 호랑이) 전용. 일반 단계 보스는 깊이별 사냥곡
-  const hanbiAlive=hunting&&getHuntWorld(state)?.enemies.items.slice(0,getHuntWorld(state).enemies.count).some(e=>e.type==='boss_hanbi');
+  // 저장된 등장·격파 상태로 전환해 이어하기에서도 보스곡을 복원한다.
+  const bossAlive=hunting&&h.bossSpawned&&!h.bossDown;
   const stagePlaying=state?.stage?.activeUntil!=null&&state.mode==='shift';
   const concertPlaying=ui.terraceConcert&&performance.now()-ui.terraceConcert.at<9000&&ui.sheet?.kind==='terrace';
   setStagePlayback(stagePlaying?(state.stage.songId||'dest1nova-20'):concertPlaying?ui.terraceConcert.songId:null,!!state?.paused);
-  setAudioScene(novelActive()?'story':hunting?(h.status!=='running'?'huntResult':hanbiAlive?'huntBoss':h.depth>=55?'huntDeep':'hunt'):state?.fever?.activeUntil!=null?'fever':ui.sheet?.kind==='hunt'?'huntPrep':ui.sheet?.kind==='outfits'?'outfits':ui.screen==='world'?'world':!state?'title':ui.sheet?.kind||(ui.expeditionVisit&&state.mode==='shift'?'shift':'cafe'));
+  setAudioScene(novelActive()?'story':hunting?(h.status!=='running'?'huntResult':bossAlive?'huntBoss':h.depth>=55?'huntDeep':'hunt'):state?.fever?.activeUntil!=null?'fever':ui.sheet?.kind==='hunt'?'huntPrep':ui.sheet?.kind==='outfits'?'outfits':ui.screen==='world'?'world':!state?'title':ui.sheet?.kind||(ui.expeditionVisit&&state.mode==='shift'?'shift':'cafe'));
   const guide=guideForContext(state,ui);
   // 잠긴 농장·공방에서는 안내를 띄우지 않는다
   const guideLocked=guide==='farm'?placeLock(state,'farm'):guide==='armory'?placeLock(state,'gear'):'';

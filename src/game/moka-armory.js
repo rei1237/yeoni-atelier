@@ -84,7 +84,35 @@ export function legacySkillRanks(data) {
   return out;
 }
 export function upgradeLevel(state, who, id) { const u=armory(state).upgrades?.[who]||{}; return id==='stride'?(u.stride||0)+(u.magnet||0):(u[id]||0); }
-export function upgradeCost(state, who, id) { const d=UPGRADES[id], n=upgradeLevel(state,who,id); return d ? Math.ceil(d.base+d.step*n+Math.pow(n,1.18)) : Infinity; }
+function priceAt(id,n){
+ const d=UPGRADES[id];
+ return d?Math.ceil(d.base+d.step*n+Math.pow(n,1.18)):Infinity;
+}
+export function upgradeCost(state,who,id){return priceAt(id,upgradeLevel(state,who,id))}
+export function upgradeBundle(state,who,id){
+ const level=upgradeLevel(state,who,id);
+ const cap=id==='stride'?Math.min(40-level,10):50;
+ let cost=0,count=0;
+ for(let i=0;i<cap;i++){
+  const next=cost+priceAt(id,level+i);
+  if(next>state.moonstone)break;
+  cost=next;count++;
+ }
+ return {count,level,cost};
+}
+export function batchEnhance(state,who,id,quote){
+ if(!HUNTERS.includes(who)||!Object.hasOwn(UPGRADES,id)||!quote||armory(state).freeEnhance>0)
+  return {ok:false,reason:'강화 항목을 다시 확인해 주세요'};
+ const {count,cost,level}=upgradeBundle(state,who,id);
+ if(count<2||count!==quote.count||cost!==quote.cost||level!==quote.level)
+  return {ok:false,reason:'강화 비용이 달라졌어요. 다시 확인해 주세요'};
+ // 첫 강화 전에 모드·해금·동료를 검증하고 누적 비용을 확인한 뒤 같은 단건 명령을 적용한다.
+ for(let i=0;i<count;i++){
+  const result=enhance(state,who,id);
+  if(!result.ok)return result;
+ }
+ return {ok:true,count,cost,level:level+count};
+}
 export function enhancementBonus(state,who) { const honey=armory(state).honeyStats?.[who]||{}; return { dmg:upgradeLevel(state,who,'power')*.045+(honey.power||0)*.03, hp:upgradeLevel(state,who,'vitality')*7+(honey.vitality||0)*5, magnet:0, speed:Math.min(.6,upgradeLevel(state,who,'stride')*.015)+(honey.stride||0)*.005 }; } // 기존 수집기 단계는 발걸음으로 전환
 // 강화는 윤달의 무기 공방, 소모품은 모카 식재료점 소관이다(저장 키 armory는 호환을 위해 유지).
 function check(state,where) { return state.mode==='prep' && !state.interior.draft ? {ok:true} : {ok:false,reason:`영업 준비 중에 ${where}을 이용해 주세요`}; }
