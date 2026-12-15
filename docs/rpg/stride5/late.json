@@ -1,0 +1,386 @@
+[
+  {
+    "level": 12,
+    "policy": "skills",
+    "rank": 0,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 12,
+    "policy": "skills",
+    "rank": 2,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 12,
+    "policy": "skills",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 12,
+    "policy": "ensemble",
+    "rank": 0,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 12,
+    "policy": "ensemble",
+    "rank": 2,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 12,
+    "policy": "ensemble",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 14,
+    "policy": "skills",
+    "rank": 0,
+    "none": 20,
+    "mixed": 24,
+    "runs": 25
+  },
+  {
+    "level": 14,
+    "policy": "skills",
+    "rank": 2,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 14,
+    "policy": "skills",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 14,
+    "policy": "ensemble",
+    "rank": 0,
+    "none": 11,
+    "mixed": 20,
+    "runs": 25
+  },
+  {
+    "level": 14,
+    "policy": "ensemble",
+    "rank": 2,
+    "none": 24,
+    "mixed": 22,
+    "runs": 25
+  },
+  {
+    "level": 14,
+    "policy": "ensemble",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 15,
+    "policy": "skills",
+    "rank": 0,
+    "none": 13,
+    "mixed": 24,
+    "runs": 25
+  },
+  {
+    "level": 15,
+    "policy": "skills",
+    "rank": 2,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 15,
+    "policy": "skills",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 15,
+    "policy": "ensemble",
+    "rank": 0,
+    "none": 7,
+    "mixed": 14,
+    "runs": 25
+  },
+  {
+    "level": 15,
+    "policy": "ensemble",
+    "rank": 2,
+    "none": 24,
+    "mixed": 23,
+    "runs": 25
+  },
+  {
+    "level": 15,
+    "policy": "ensemble",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 16,
+    "policy": "skills",
+    "rank": 0,
+    "none": 10,
+    "mixed": 18,
+    "runs": 25
+  },
+  {
+    "level": 16,
+    "policy": "skills",
+    "rank": 2,
+    "none": 24,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 16,
+    "policy": "skills",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 16,
+    "policy": "ensemble",
+    "rank": 0,
+    "none": 2,
+    "mixed": 10,
+    "runs": 25
+  },
+  {
+    "level": 16,
+    "policy": "ensemble",
+    "rank": 2,
+    "none": 21,
+    "mixed": 24,
+    "runs": 25
+  },
+  {
+    "level": 16,
+    "policy": "ensemble",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 17,
+    "policy": "skills",
+    "rank": 0,
+    "none": 4,
+    "mixed": 21,
+    "runs": 25
+  },
+  {
+    "level": 17,
+    "policy": "skills",
+    "rank": 2,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 17,
+    "policy": "skills",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 17,
+    "policy": "ensemble",
+    "rank": 0,
+    "none": 1,
+    "mixed": 5,
+    "runs": 25
+  },
+  {
+    "level": 17,
+    "policy": "ensemble",
+    "rank": 2,
+    "none": 20,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 17,
+    "policy": "ensemble",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 18,
+    "policy": "skills",
+    "rank": 0,
+    "none": 4,
+    "mixed": 17,
+    "runs": 25
+  },
+  {
+    "level": 18,
+    "policy": "skills",
+    "rank": 2,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 18,
+    "policy": "skills",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 18,
+    "policy": "ensemble",
+    "rank": 0,
+    "none": 1,
+    "mixed": 1,
+    "runs": 25
+  },
+  {
+    "level": 18,
+    "policy": "ensemble",
+    "rank": 2,
+    "none": 8,
+    "mixed": 24,
+    "runs": 25
+  },
+  {
+    "level": 18,
+    "policy": "ensemble",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 19,
+    "policy": "skills",
+    "rank": 0,
+    "none": 4,
+    "mixed": 16,
+    "runs": 25
+  },
+  {
+    "level": 19,
+    "policy": "skills",
+    "rank": 2,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 19,
+    "policy": "skills",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 19,
+    "policy": "ensemble",
+    "rank": 0,
+    "none": 0,
+    "mixed": 0,
+    "runs": 25
+  },
+  {
+    "level": 19,
+    "policy": "ensemble",
+    "rank": 2,
+    "none": 7,
+    "mixed": 21,
+    "runs": 25
+  },
+  {
+    "level": 19,
+    "policy": "ensemble",
+    "rank": 4,
+    "none": 24,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 20,
+    "policy": "skills",
+    "rank": 0,
+    "none": 0,
+    "mixed": 9,
+    "runs": 25
+  },
+  {
+    "level": 20,
+    "policy": "skills",
+    "rank": 2,
+    "none": 24,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 20,
+    "policy": "skills",
+    "rank": 4,
+    "none": 25,
+    "mixed": 25,
+    "runs": 25
+  },
+  {
+    "level": 20,
+    "policy": "ensemble",
+    "rank": 0,
+    "none": 0,
+    "mixed": 0,
+    "runs": 25
+  },
+  {
+    "level": 20,
+    "policy": "ensemble",
+    "rank": 2,
+    "none": 6,
+    "mixed": 18,
+    "runs": 25
+  },
+  {
+    "level": 20,
+    "policy": "ensemble",
+    "rank": 4,
+    "none": 23,
+    "mixed": 25,
+    "runs": 25
+  }
+]

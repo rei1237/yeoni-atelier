@@ -231,3 +231,26 @@ npm.cmd test 706개 통과. node tools/check-assets.mjs 574/574. 별도 art/lant
 - [전투 12명 동작 영상](ensemble15/ensemble.webm)은 게임 렌더러를 별도 캔버스에서 재생한 무음 비교 영상이다. [카운터 포함 표본](ensemble15/ensemble-poses.png). ensemble-poses --video는 457칸의 불투명 픽셀 수와 영상 디코딩을 확인하고 lantern-poses는 40개 동작 표본을 확인한다. 모든 프레임을 수동 대조한 것은 아니다. 세로 보행은 기존 방향 시트를 병용한다.
 - npm.cmd test 709개. node tools/check-assets.mjs 574/574. art/lantern은 이 집계에서 제외된다. node tools/expedition.mjs 52전 × 2방식 104승. 새 동료 조합 전부를 52전에서 완주한 기록은 아니다.
 - [tactics-balance 비교](ensemble15/strategies.json). 4개 레벨 × 5개 편성 × 25시드. 윤달·무성·모카·영냥이·등불·방책 순서로 기술을 쓰는 ensemble은 무훈련으로 1·6·12레벨에서 각각 25승, 20레벨 0승이다. 별도 [20레벨 150회](ensemble15/training.json)에서 4단계 훈련과 첫 보급 후 종을 쓴 경우 16승이다. 자동 배치 기준이며 플레이어 승률 추정치는 아니다.
+
+## 2026-12-15 · 세로 보행, 후반 방어와 생활 조작
+
+기준 2c28473. 4be318f에서 방어 난도와 돌진 범위, ca888f1에서 동료·적 이동과 퇴장, 8836d20에서 조리·농장·수프·공연과 재현 검사를 적용했다. 모두 game/lab01-20261213 로컬 커밋이다.
+
+### 그림과 이동
+[동작 영상](stride5/stride.webm)은 전용 캔버스에서 실제 렌더러를 호출한 비교 영상이다. [시트 표본](stride5/sheets.png)은 21장 각 행의 두 자세를 보여 준다. 6×6 투명 원화 21장 756칸 중 144칸은 12명 동료의 앞뒤 이동, 576칸은 적 디자인 16종, 36칸은 공연이다. 기존 가로 동료 행동과 카페 근무복은 유지했다. 적 직군과 사냥 보스 중에는 같은 원화를 쓰는 변형이 있다. 좌우는 반전한다. 네트워크 오류 시 대체 그림이 보일 수 있다.
+
+[연이 이전](stride5/before-yeoni.png) · [새 이동](stride5/yeoni.png) · [영냥이 이전](stride5/before-neo.png) · [새 이동](stride5/neo.png) · [박쥐](stride5/bat.png) · [손](stride5/hand.png) · [일반 청토끼](stride5/left.png) · [방어전 이전](stride5/before-zombies.png) · [좀비](stride5/zombies.png).
+
+### 로컬 5281 격리 Chrome의 화면 입력
+Playwright에서 클릭, 키보드, 터치로 조작하고 저장과 캡처를 확인했다. 사용자 브라우저 저장은 열지 않았다. 일부 진행 조건은 개발용 초기 상태로 준비했다. 실기기나 사용성 조사 결과는 포함하지 않는다.
+
+- cafe-first, hand-cook에서 인간 연이의 계산대 반응과 영업, 주문을 확인했다. [라테 이전](stride5/before-390-fortune_latte-tool.png)과 [수정 뒤](stride5/390-fortune_latte-tool.png)를 비교했다. 손을 대기 전에는 도구가 멈춰 있고 아래 자동 눈금은 별도로 작동한다. [밀대 키보드](stride5/1440-flower_cookie-keys.png)는 방향키와 Enter, 음료는 스페이스바를 쓴다. Esc가 도구 조작 중 창부터 닫던 문제를 수정했다. 폭 1536 마우스, 390·844 터치, 1440 키보드의 쿠키·라테 8건에서 완벽과 단일 작업 등록을 확인했다.
+- lab-farm에서 [다음 밭](stride5/next-plot.png)으로 이동할 때 행동력이 그대로임을 확인했다. 재배 1순만 결산 함수로 진행했다. 심기·돌보기·수확 후 냉차를 원정에 가져가 이동 +1과 재접속을 확인했다.
+- moon-hunt에서 320~1920 폭 8종으로 출발과 귀환을 확인했다. 별도 --boss는 동작을 켜고 영냥이 공격·체력 강화 30의 일회용 저장을 사용했다. 처음에 [이동 후 멈춰 패배](stride5/hunt-down.png)했다. [위](stride5/1366-ArrowUp.png)와 [아래](stride5/1366-ArrowDown.png) 이동 후 계속 돌아다니고, [수프 회복량](stride5/1366-soup.png)의 줄바꿈을 고친 뒤 64.6초에 수프를 썼다. [1단계 보스 처치](stride5/1366-clear.png)와 귀환, 보상 기록을 확인했다. 처치 연출은 최대 12개를 450ms만 그리며 저장에는 남기지 않는다.
+- rhythm-cafe는 음원 실패 후 다시 시작해 쉬움 yeoni-01 한 곡의 모든 노트를 키보드와 터치로 눌렀다. [판정](stride5/rhythm-32.png)과 [결과](stride5/integrated-completion.png), [재접속 기록](stride5/integrated-completion.json)에서 60콤보, 91.25%, 보상 1회가 확인됐다. 오류 플래그 audioFailure는 의도적으로 차단한 첫 시도다. 오디오 청취 평가를 하지는 않았다.
+- expedition-stride, lantern, ensemble으로 이동·공격·장애물·초대·교대를 검사했다. lantern-defense에서 배치·회전·종·배속·[가로 화면](stride5/guard-844.png)을 확인했다. late-play는 달빛 정원 20레벨 훈련 4 무보상 개발실에서 영냥이·서한비·연이·루나를 배치한 판이다. [돌진 경고](stride5/charge.png) 중 종을 눌러 판정이 10틱 미뤄졌고 [기지 6/6으로 승리](stride5/late-end.png)했다. 처치 35, 누출 0, 보상 0G다.
+
+### 자동 검사
+- npm.cmd test 713개 통과. node tools/check-assets.mjs 574/574개, node tools/expedition.mjs 원정 52전 × 2조건 104승. art/stride는 별도 파일이므로 stride-sheets에서 756칸 경계와 메타데이터 일치, stride-play에서 앞뒤 336칸의 새 소스와 각 방향 6개 좌표를 확인했다.
+- node tools/qa/late-defense.mjs로 같은 시드·지도·전략의 [이전](stride5/before-late.json)과 [이후](stride5/late.json)를 각 2,400번 비교했다. 8개 레벨 × 2개 편성 × 훈련 3종 × 지휘 2종 × 25시드다. 윤달·무성·모카 중심 훈련 2의 17~20레벨은 지휘 없이 20·0·0·2승에서 20·8·7·6승, 첫 보급 후 종을 쓰면 23·20·13·9승에서 25·24·21·18승으로 변했다. 무훈련으로 이 편성을 쓰면 19~20레벨은 여전히 0승이다. 초기 지갑과 영입 속도는 시뮬레이션에서 제외했다.
+- 방어전 약 5초 301개 프레임 간격의 95백분위는 전후 모두 약 16.8ms였다. 원정은 [이전](stride5/before-measure.json)과 [이후](stride5/measure.json)에서 짧게 측정했다. 저사양 장치에서의 장시간 성능과 전 캐릭터 전장별 플레이는 확인하지 않았다.

@@ -1,0 +1,27 @@
+{
+  "errors": [],
+  "audioFailure": true,
+  "receipt": {
+    "score": 912500,
+    "accuracy": 91.25,
+    "rank": "A",
+    "maxCombo": 60,
+    "counts": {
+      "Perfect": 39,
+      "Great": 21,
+      "Good": 0,
+      "Miss": 0
+    },
+    "missedBars": [],
+    "gold": 172,
+    "record": true,
+    "bestScore": 912500,
+    "performanceSessionId": "performance-1-2",
+    "sessionId": "activity-1-1",
+    "songId": "yeoni-01",
+    "difficulty": "easy",
+    "version": 2,
+    "monthly": false
+  },
+  "reload": true
+}
