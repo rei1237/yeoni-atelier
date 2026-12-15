@@ -17,7 +17,7 @@ export function available(state,id,practice=false){
 export function createBattle(state,level,map,practice=false){
   const training=structuredClone(state.defenseProgress?.training||{});
   const seed=(nextRandom(state.rng)*4294967296)|0, rng={seed};
-  return {chapter:invasion(state),runId:nextId(state,'tactic'),map,level,practice,seed,training,phase:'ready',speed:1,paused:false,dp:CLOCK.dp,gate:6,
+  return {relief:level>=16,chapter:invasion(state),runId:nextId(state,'tactic'),map,level,practice,seed,training,phase:'ready',speed:1,paused:false,dp:CLOCK.dp,gate:6,
     turn:0,clock:0,serial:0,nextSpawn:0,wave:1,units:[],enemies:[],shots:[],summons:[],effects:[],
     costUses:{},returnAt:{},roster:Object.keys(PIECES).filter(id=>available(state,id,practice)),schedule:scheduleFor(level,map,()=>nextRandom(rng)),
     metrics:{kills:0,leaks:0,healed:0,absorbed:0,blockTicks:0,overflows:0},settings:{intensity:1,volume:.25,shake:true,flash:true,...state.defenseProgress?.settings}};
@@ -62,7 +62,9 @@ function restore(b,u,amount){
 }
 function spawn(b,s){
   const p=ENEMIES[s.id],route=MAPS[b.map].routes[s.lane],index=s.index||0;
-  const hp=Math.ceil(p.hp*(1+(b.level-1)*.078)*(s.elite?1.45:1));
+  // 기존 저장은 전투 도중 적 성장 곡선이 달라지지 않는다.
+  const depth=b.relief?15+(b.level-16)*.76:b.level-1;
+  const hp=Math.ceil(p.hp*(1+depth*.078)*(s.elite?1.45:1));
   b.enemies.push({uid:++b.serial,id:s.id,lane:s.lane,index,...point(route[index]),hp,maxHp:hp,elite:!!s.elite,
     nextMove:b.turn+p.move,nextAttack:b.turn+14,slowUntil:0,stunUntil:0,nextPattern:b.turn+40,dir:1});
 }
@@ -150,6 +152,10 @@ function enemyAttack(b,e,u){
     for(let i=0;i<(e.id==='gunner'?3:1);i++)b.shots.push({hostile:true,kind:'acid',from:point(e),to:point(u),start:b.turn,at:b.turn+3+i,target:u.uid,power});
   }else {unitDamage(b,u,power);fx(b,'hit',u,e);}
 }
+export function chargeArea(b,e){
+  const path=MAPS[b.map].routes[e.lane].slice(e.index,e.index+3);
+  return cell=>path.some(c=>distance(cell,c)<=1);
+}
 function stepEnemy(b,e){
   const spec=ENEMIES[e.id],route=MAPS[b.map].routes[e.lane];
   if(e.stunUntil>b.turn)return;
@@ -158,8 +164,8 @@ function stepEnemy(b,e){
   }
   if(e.windup>b.turn)return;
   if(e.windup===b.turn){
-    const cells=route.slice(e.index,e.index+3);
-    for(const u of [...b.units])if(cells.some(c=>distance(u,c)<=1))unitDamage(b,u,10+Math.floor(b.level/2));
+    const danger=chargeArea(b,e);
+    for(const u of [...b.units])if(danger(u))unitDamage(b,u,10+Math.floor(b.level/2));
     e.nextMove=b.turn+18;e.windup=0;fx(b,'shock',e);return;
   }
   const block=b.units.find(u=>u.uid===e.blockedBy);

@@ -1,7 +1,7 @@
 import {atlas,prop,perform,shadowActor,zombie} from './lantern-art.js';
 import {threat} from '../data/tactics.js';
 import {MAPS,PIECES,ENEMIES,DIRECTIONS,terrain} from '../data/tactics.js';
-import {covers} from '../game/tactics.js';
+import {chargeArea,covers} from '../game/tactics.js';
 import {drawActor} from './sprite-renderer.js';
 import {imageFor} from './assets.js';
 
@@ -210,7 +210,9 @@ export function mountField(canvas,expedition=false){
       }
       for(const e of b.enemies){
         if(!(e.windup>b.turn))continue;
-        for(const c of MAPS[b.map].routes[e.lane].slice(e.index,e.index+3)){
+        const danger=chargeArea(b,e),{w,h}=MAPS[b.map];
+        for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+          const c={x,y};if(!danger(c))continue;
           const p=pos(c);g.fillStyle='#df655b66';g.strokeStyle='#ffab8b';g.lineWidth=3;
           g.fillRect(p.x-28,p.y-26,56,52);g.strokeRect(p.x-28,p.y-26,56,52);
         }

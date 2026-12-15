@@ -90,9 +90,11 @@ export function scheduleFor(level,mapId,rng){
     for(const [i,id] of wave.entries()){
       const lane=mapId==='cafe'&&!index?0:(i+index)%routes;
       schedule.push({at,wave:index+1,id,lane,elite:level>=6&&index>=2&&i===0&&id!=='boss1'});
-      at+=Math.max(12,24-Math.floor(level/3))+(rng?Math.floor(rng()*4):0);
+      // 18단계에서 두 입구의 증원 간격이 동시에 짧아지던 구간을 분산한다.
+      const interval=level>=17?19:24-Math.floor(level/3);
+      at+=Math.max(12,interval)+(rng?Math.floor(rng()*4):0);
     }
-    at+=48;
+    at+=48+(level>=17&&index===2?17-Math.max(0,level-19)*6:0);
   });
   return schedule;
 }

@@ -147,7 +147,9 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     let info='금빛 단상에 동료를, 길 위에는 방책을 놓으세요.';
     if(on){
       info=dispatchLine(b.chapter,b.wave);
-      if(enemy)info=threat(b.chapter,enemy.id).name+' · HP '+enemy.hp+'　'+threat(b.chapter,enemy.id).hint;
+      const boss=b.enemies.find(e=>e.windup>b.turn);
+      if(boss)info='돌진까지 '+((boss.windup-b.turn)/10).toFixed(1)+'초 · 붉은 칸 피해 '+(10+Math.floor(b.level/2))+(b.orderWave!==b.wave?' · 종으로 1초 늦추기':'');
+      else if(enemy)info=threat(b.chapter,enemy.id).name+' · HP '+enemy.hp+'　'+threat(b.chapter,enemy.id).hint;
       else if(hit)info=ms.name+' · '+(ms.skill||ms.role)+' · 사거리 '+ms.range+' · 저지 '+ms.block;
       else if(check)info=tileName[terrain(b.map,hover.x,hover.y)]+' · '+(check.ok?ms.name+' 배치 가능 · '+dirName[dir]+'으로 사거리 '+ms.range:'배치 불가 · '+check.reason);
       else if(next&&next.wave>b.wave&&next.at-b.turn<45)info='곧 '+next.wave+'번째 무리　'+threat(b.chapter,next.id).hint;

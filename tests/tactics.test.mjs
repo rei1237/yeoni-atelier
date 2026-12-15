@@ -3,7 +3,7 @@ import {HANBI_BEATS} from '../src/data/hunt-stages.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame} from '../src/game/state.js';
-import {available,tacticsCommand,stepBattle,advanceBattle,canDeploy,covers} from '../src/game/tactics.js';
+import {chargeArea,available,tacticsCommand,stepBattle,advanceBattle,canDeploy,covers} from '../src/game/tactics.js';
 import {invasion,threat,MAPS,terrain,ENEMIES,PIECES} from '../src/data/tactics.js';
 import {serialize,deserialize} from '../src/core/save.js';
 function setup(level=1){
@@ -189,4 +189,26 @@ test('일반 카페의 만남이 끝나야 방어대에 합류하고 봉인 단�
  assert.equal(completeRecruit(s,'seohanbi').ok,true);
  const loaded=deserialize(serialize(s)).state;
  for(const id of ['yun','moka','museong','seohanbi'])assert.ok(available(loaded,id));
+});
+
+test('후반 새 전투의 체력 완화와 기존 전투 곡선을 각각 이어 간다',()=>{
+ for(const legacy of [true,false]){
+  const {s,b,cmd}=setup(20);cmd('launch');
+  if(legacy)delete b.relief;
+  const saved=deserialize(serialize(s)).state.activity.battle;
+  saved.schedule=[{at:1,id:'brute',lane:0,wave:1}];stepBattle(saved);
+  assert.equal(saved.enemies[0].hp,Math.ceil(ENEMIES.brute.hp*(1+(legacy?19:18.04)*.078)));
+ }
+});
+test('돌진 옆 칸 경고와 종으로 늦춘 판정 시각이 일치한다',()=>{
+ const {b,cmd}=setup();cmd('launch');b.schedule=[{at:1,id:'boss1',lane:0,wave:1}];stepBattle(b);
+ const boss=b.enemies[0];boss.nextPattern=2;stepBattle(b);
+ const when=boss.windup;
+ const danger=chargeArea(b,boss);
+ assert.ok(danger({x:boss.x+1,y:boss.y}));
+ assert.ok(!danger({x:boss.x+5,y:boss.y+5}));
+ assert.ok(cmd('order',{order:'bell'}).ok);
+ assert.equal(boss.windup,when+10);
+ while(b.turn<when+10)stepBattle(b);
+ assert.equal(boss.windup,0);
 });
