@@ -22,9 +22,9 @@ test('원정 소리는 예전 효과음 끄기와 독립적인 세 음량을 복
  assert.deepEqual(mixSettings({music:null,air:NaN,sfx:'0',mute:'false'}),mixSettings());
  for(const key of ['music','air','sfx','mute'])assert.match(scoreControls(),new RegExp('data-score="'+key+'"'));
 });
-test('14개 장면마다 두 악절을 연주하며 음악용 난수나 프레임 타이밍에 의존하지 않는다',()=>{
+test('17개 장면마다 두 악절을 연주하며 음악용 난수나 프레임 타이밍에 의존하지 않는다',()=>{
  const arrangements=new Set();
- for(const id of ['title','prologue','anomaly','cafe','shift','farm','journey','camp','battle','boss','eclipse','victory','defeat','return']){
+ for(const id of ['title','prologue','anomaly','cafe','shift','farm','pursuit','pursuitBoss','siege','journey','camp','battle','boss','eclipse','victory','defeat','return']){
   const events=[];
   for(let step=0;step<128;step++)compose(id,step,step*interval(id),(...event)=>events.push(event));
   assert.ok(events.length>8,id);
@@ -33,7 +33,7 @@ test('14개 장면마다 두 악절을 연주하며 음악용 난수나 프레�
   }
   arrangements.add(JSON.stringify(events));
  }
- assert.equal(arrangements.size,14);
+ assert.equal(arrangements.size,17);
 });
 test('실제 농장 이벤트와 전투 명령의 음색은 결과에 따라 다르다',()=>{
  for(const [type,expected] of [['enter','door'],['cookStart','pour'],['served','cup'],['order','paper']])assert.equal(cafeEffect({type}),expected);

@@ -169,8 +169,11 @@ async function playTeaHouse(part){
   if(active!==part||owner!==ctx)return;
   const source=owner.createBufferSource();
   source.buffer=buffer;source.loop=true;
-  source.connect(gain(part.music,.67));
-  source.start();part.notes.add(source);part.recording=true;
+  const level=gain(part.music,0);
+  source.connect(level);
+  const offset=13.8;
+  source.start(0,Math.min(offset,buffer.duration*.7));
+  ramp(level,.49,.45);part.notes.add(source);part.recording=true;
  }catch{/* 로컬 파일을 읽을 수 없으면 다음 박부터 장면 악보가 이어진다. */}
  finally{part.loading=false}
 }
@@ -183,7 +186,7 @@ function arrange(){
  }
  const level=retiring?0:.75;
  active={id:theme,music:gain(buses.music,level),air:gain(buses.air,level),notes:new Set(),index:0,next:ctx.currentTime+.012};
- if(!cafeOnly&&['battle','boss','eclipse'].includes(theme))playTeaHouse(active);
+ if(!cafeOnly&&theme==='battle')playTeaHouse(active);
  ramp(active.music,1,retiring?.56:.18);ramp(active.air,1,.67);
  if(!timer)timer=setInterval(schedule,55);
  schedule();

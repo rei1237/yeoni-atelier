@@ -10,7 +10,7 @@ try{
   const audio=window.Audio;window.media=[];
   window.Audio=class extends audio{constructor(...args){super(...args);media.push(this)}};
  });
- const origin='http://127.0.0.1:5281';
+ const origin=process.env.ATELIER_PREVIEW||'http://127.0.0.1:5281';
  const requests=[];
  p.on('request',r=>{if(r.resourceType()==='media')requests.push(r.url())});
  for(const mode of [null,'0','1']){

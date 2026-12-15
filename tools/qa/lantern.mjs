@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
-const dir=process.env.ATELIER_QA_DIR||'tmp/battle04',origin=process.env.ATELIER_ORIGIN||'http://127.0.0.1:5281';
+const dir=process.env.ATELIER_QA_DIR||'tmp/battle04',origin=process.env.ATELIER_ORIGIN||process.env.ATELIER_PREVIEW||'http://127.0.0.1:5281';
 await mkdir(dir,{recursive:true});
 
 const errors=[];
 try{
- for(const [stage,width,height,offline] of [['keep',868,898,false],['hunt',1440,900,true],['garden',390,844,false],['garden',844,390,false]]){
+ for(const [stage,width,height,offline] of [['keep',868,898,false],['garden',1440,900,true],['garden',390,844,false],['garden',844,390,false]]){
   const p=await browser.newPage({viewport:{width,height}});
   p.setDefaultTimeout(10000);
   p.on('pageerror',e=>errors.push(e.message));
@@ -28,7 +28,7 @@ try{
   const music=await status();console.log(stage,width,music.source,music.context);
   const snap=tag=>p.screenshot({path:dir+'/'+stage+width+'-'+tag+'.png'});
   await snap('field');
-  assert.equal(music.source,offline?'score':'destinycafe-05');
+  assert.equal(music.source,offline||stage==='keep'?'score':'destinycafe-05');
   await p.locator('[data-op="unit:neo"]').first().click();
   const cells=await p.evaluate(async stage=>{
     const {center,cam}=await import('/src/rpg/paint.js'),{cost,reachable}=await import('/src/rpg/board.js');

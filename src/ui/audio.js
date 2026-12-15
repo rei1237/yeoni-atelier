@@ -37,7 +37,7 @@ const localTheme=()=>!stageTrack&&!manual;
 function route(){
  if(!score||lab)return;
  const defense=activityAudio&&document.body?.dataset.activity==='defense';
- const next=defense?'battle':({story:'prologue',title:'title',farm:'farm',world:'journey',huntPrep:'journey',hunt:'battle',huntBoss:'boss',huntDeep:'boss',huntResult:'return',shift:'shift',fever:'shift'})[scene]||
+ const next=defense?'siege':({story:'prologue',title:'title',farm:'farm',world:'journey',huntPrep:'journey',hunt:'pursuit',huntBoss:'pursuitBoss',huntDeep:'pursuit',huntResult:'return',shift:'shift',fever:'shift'})[scene]||
   (document.body?.dataset.mode==='shift'?'shift':'cafe');
  if(latestScene!==next){
   if(scene!=='story'||!document.querySelector('#novel.postcard'))score.scoreScene(next);
