@@ -104,3 +104,8 @@ body .tc-room.lantern .tc-card span:not(.tc-face){font-size:clamp(11px,1.1vw,14p
  }
  body .tc-room.lantern .tc-deck:has(:nth-child(6)) .tc-card{flex:0 0 max(61px,17%);scroll-snap-align:start}
 }
+.tc-room.lantern .tc-post{padding:12px 15px;border-inline-start:4px solid #bb8151;background:linear-gradient(115deg,#fff8e6,#f7e7c8);color:#392538;border-radius:3px 12px 12px 3px;line-height:1.55;word-break:keep-all}
+.tc-room.lantern .tc-post b{color:#833b36;font-size:14px}
+.tc-room.lantern .tc-post p{margin:4px 0;color:#392538;font-size:15px;line-height:1.55}
+.tc-room.lantern .tc-post strong{font-size:13px;color:#175d58}
+.tc-room.lantern .tc-panel summary{padding:9px 3px;cursor:pointer;font-weight:700}

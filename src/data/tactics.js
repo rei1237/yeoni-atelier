@@ -84,17 +84,24 @@ export function scheduleFor(level,mapId,rng){
   if(level>=10)waves[1].unshift('gunner');
   if(level>=13)waves[2].unshift('hulk');
   if(level>=8)waves.push(['brute','runner',level>=10?'gunner':'spitter','runner','splitter',level>=15?'boss1':'brute']);
+  // 중반에는 한쪽 방책을 붙드는 동안 반대편에서 새는 적을 다루는 연습을 한다.
+  if(level>=7&&level<=14){
+    waves[1].splice(2,0,'brute','runner');
+    if(level>=9)waves[2].splice(1,0,'splitter','runner','runner','runner');
+    if(level>=11)waves[3].splice(1,0,'runner','brute','splitter');
+  }
   if(level>=17)waves[3].splice(2,0,'hulk','runner','spitter');
   let at=24; const schedule=[];
   waves.forEach((wave,index)=>{
     for(const [i,id] of wave.entries()){
       const lane=mapId==='cafe'&&!index?0:(i+index)%routes;
       schedule.push({at,wave:index+1,id,lane,elite:level>=6&&index>=2&&i===0&&id!=='boss1'});
-      // 18단계에서 두 입구의 증원 간격이 동시에 짧아지던 구간을 분산한다.
+      // 중반은 짧은 협공, 후반은 3번째 무리와 마지막 증원 사이에 재배치 시간을 둔다.
       const interval=level>=17?19:24-Math.floor(level/3);
-      at+=Math.max(12,interval)+(rng?Math.floor(rng()*4):0);
+      const pair=level>=7&&level<=14&&index>0&&i>=1&&i<=4;
+      at+=(pair?8:interval)+(rng?Math.floor(rng()*4):0);
     }
-    at+=48+(level>=17&&index===2?17-Math.max(0,level-19)*6:0);
+    at+=48+(level>=17&&index===2?[8,26,28,11][level-17]:0);
   });
   return schedule;
 }

@@ -177,7 +177,7 @@ function stepEnemy(b,e){
   if(e.nextMove>b.turn)return;
   e.nextMove=b.turn+spec.move+(e.slowUntil>b.turn?5:0);
   const next=route[e.index+1];
-  if(!next){e.leaked=true;b.metrics.leaks++;b.gate=Math.max(0,b.gate-(spec.boss?3:1));fx(b,'leak',e);return;}
+  if(!next){e.leaked=true;b.metrics.leaks++;b.metrics.lastLeak={lane:e.lane,id:e.id};b.gate=Math.max(0,b.gate-(spec.boss?3:1));fx(b,'leak',e);return;}
   const guard=b.units.find(u=>u.block&&distance(u,next)===0);
   if(guard){
     if(b.enemies.filter(a=>a.blockedBy===guard.uid).length<guard.block){e.blockedBy=guard.uid;enemyAttack(b,e,guard);return;}

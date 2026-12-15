@@ -1,3 +1,5 @@
+import {delivery} from '../data/deliveries.js';
+import {routeGuests} from '../game/referrals.js';
 import {defenders} from './defenders.js';
 import {allySheets} from '../render/ensemble.js';
 import {expeditionLink} from './expedition-link.js';
@@ -61,7 +63,11 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   function lobby(){
     const max=practice?20:Math.min(20,(state.defenseProgress?.highest||0)+1),list=previewFor().schedule;
     const foes=[...new Set(list.map(s=>s.id))].map(id=>threat(invasion(state),id));
-    return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?expedition?expeditionLink():expeditionLink('title',true):''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><p>${MAPS[map].subtitle}</p>${defenders(state,{practice,lobby:true})}<h4>예고된 적</h4><ul class="tc-foes">${foes.map(foe=>`<li><strong>${foe.name}</strong><span>${foe.hint}</span></li>`).join('')}</ul><p class="tc-pay">승리 ${rewardBase(level)}G · 첫 클리어 +${firstBonus(level)}G<br><small>기지 잔여 HP에 따라 성적 보너스 최대 15%</small></p>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
+    const {sender,request}=delivery(level);
+    const again=state.defenseProgress?.clears?.[level];
+    const extra=routeGuests(level)-routeGuests(state.defenseProgress?.highest||0);
+    const pay=practice?'연습 · 보상 없음':`승리 ${rewardBase(level)}G${again?'':' · 첫 승리 +'+firstBonus(level)+'G'}<br><small>남은 HP에 따라 최대 15% 추가${extra>0?'<br>처음 길을 열면 매 영업에 소개 손님 +'+extra+'팀':''}</small>`;
+    return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?expedition?expeditionLink():expeditionLink('title',true):''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><div class="tc-post"><b>${sender} · ${again?'추가 배달':'부탁'}</b><p>${again?'전에 지나간 그 길로 한 번 더 부탁드려요.':request}</p></div><p>${MAPS[map].subtitle}</p>${defenders(state,{practice,lobby:true})}<p class="tc-pay">${pay}</p><details><summary>예고된 적 ${foes.length}종 · 대응 방법</summary><ul class="tc-foes">${foes.map(foe=>`<li><strong>${foe.name}</strong><span>${foe.hint}</span></li>`).join('')}</ul></details>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
   }
   function settings(b){
     if(!b||showLobby)return '<p>전투를 준비하면 배속과 효과를 조절할 수 있어요.</p>'+btn('options','닫기');
@@ -96,7 +102,14 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   }
   function result(b){
     const r=b.receipt||{};
-    return `<h3>${b.won?'방어 성공':'기지 방어 실패'}</h3><p>처치 ${b.metrics.kills} · 누출 ${b.metrics.leaks} · 남은 기지 HP ${b.gate}/6</p><p class="tc-pay">${r.gold||0}G<br><small>기본 ${r.base||0} · 첫 클리어 ${r.first||0} · 성적 ${r.merit||0}</small></p><p>${b.practice?'개발 전투실 기록':`개방한 최고 레벨 ${Math.min(20,(state.defenseProgress.highest||0)+1)}`}</p><div class="tc-row">${btn('retry','같은 의뢰 재도전','class="tc-primary"')}${btn('lobby','의뢰 선택')}${btn('exit','카페 복귀')}</div>`;
+    const {sender,reply}=delivery(b.level);
+    const leak=b.metrics.lastLeak;
+    const report=leak?routeName(b.map,leak.lane)+' 길로 '+threat(b.chapter,leak.id).name+' 통과 · '+threat(b.chapter,leak.id).hint:'';
+    const again=b.won&&!r.first;
+    const message=b.won?(again?'이번에도 무사히 도착했어요. 돌아가는 길에 빈 상자도 챙겨 갈게요.':reply):'짐은 잠시 맡겨 두고 다들 돌아왔어요. 다음에는 어느 쪽 길을 먼저 살필까요?';
+    const count=routeGuests(b.level);
+    const letter=b.practice?'':`<div class="tc-post"><b>${sender} · 답장</b><p>${message}</p>${r.first&&count>routeGuests(b.level-1)?'<strong>이제 배달길에서 매 영업 '+count+'팀을 소개해 줘요.</strong>':''}</div>`;
+    return `<h3>${b.won?'방어 성공':'기지 방어 실패'}</h3>${letter}<p>처치 ${b.metrics.kills} · 돌파 허용 ${b.metrics.leaks} · 남은 기지 HP ${b.gate}/6</p>${report?'<p>'+report+'</p>':''}<p class="tc-pay">${r.gold||0}G<br><small>기본 ${r.base||0} · 첫 클리어 ${r.first||0} · 성적 ${r.merit||0}</small></p><p>${b.practice?'개발 전투실 기록':`개방한 최고 레벨 ${Math.min(20,(state.defenseProgress.highest||0)+1)}`}</p><div class="tc-row">${btn('retry','같은 의뢰 재도전','class="tc-primary"')}${btn('lobby','의뢰 선택')}${btn('exit','카페 복귀')}</div>`;
   }
   const routeName=(map,lane)=>map==='garden'?(lane?'아래쪽':'위쪽'):(lane?'오른쪽':'왼쪽');
   function incoming(b){
@@ -146,7 +159,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     const next=b?.schedule[b.nextSpawn];
     let info='금빛 단상에 동료를, 길 위에는 방책을 놓으세요.';
     if(on){
-      info=dispatchLine(b.chapter,b.wave);
+      info=b.phase==='result'?(b.won?'배달길을 지켰어요.':'다시 배치한 뒤 도전해 보세요.'):b.wave===2?delivery(b.level).call:dispatchLine(b.chapter,b.wave||1);
       const boss=b.enemies.find(e=>e.windup>b.turn);
       if(boss)info='돌진까지 '+((boss.windup-b.turn)/10).toFixed(1)+'초 · 붉은 칸 피해 '+(10+Math.floor(b.level/2))+(b.orderWave!==b.wave?' · 종으로 1초 늦추기':'');
       else if(enemy)info=threat(b.chapter,enemy.id).name+' · HP '+enemy.hp+'　'+threat(b.chapter,enemy.id).hint;
@@ -187,16 +200,14 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       grid.innerHTML=Array.from({length:42},(_,i)=>{const x=i%7,y=Math.floor(i/7),t=terrain(model.map,x,y);return btn('tile','',`data-x="${x}" data-y="${y}" aria-label="${x+1}열 ${y+1}행 ${tileName[t]}" ${!current||t==='rock'?'disabled':''}`);}).join('');
     }
     panel.innerHTML=confirmLeave?`<h3>방어전을 중단할까요?</h3><p>이번 전투의 승리 보상은 지급되지 않아요.</p>${btn('leave','중단하고 카페 복귀')}${btn('stay','전장에 머물기')}`:options?settings(b):!current?lobby():b.phase==='result'?result(b):train?upgrades(b):controls(b);
-    if(expedition){
-      if(!current&&!options&&!confirmLeave){
-        if(lesson)panel.innerHTML=lessonCard();
-        else panel.querySelector('.tc-selects').insertAdjacentHTML('beforebegin',
-          '<div class="tc-letter">'+dispatchLine(invasion(state),1)+''+btn('lesson','방어 방법')+'</div>');
-      }
-      markTiles(current?b:null);
-      status.classList.toggle('tc-crisis',!!current&&b.phase==='fighting'&&b.gate<=2);
-      if(current&&b.phase==='fighting'&&b.gate<=2)q('.tc-notice').textContent='입구가 위험해요! '+(notice||'길에 방책을 세우거나 동료의 기술을 써 보세요.');
+    if(!current&&!options&&!confirmLeave){
+      if(lesson)panel.innerHTML=lessonCard();
+      else panel.querySelector('.tc-selects').insertAdjacentHTML('beforebegin',
+        '<div class="tc-letter">'+(expedition?dispatchLine(invasion(state),1):'배달길 · 매 영업 소개 '+routeGuests(state.defenseProgress?.highest||0)+'팀')+btn('lesson','방어 방법')+'</div>');
     }
+    markTiles(current?b:null);
+    status.classList.toggle('tc-crisis',!!current&&b.phase==='fighting'&&b.gate<=2);
+    if(current&&b.phase==='fighting'&&b.gate<=2)q('.tc-notice').textContent='입구가 위험해요! '+(notice||'길에 방책을 세우거나 동료의 기술을 써 보세요.');
     panel.scrollTop=scroll;
     const deck=q('.tc-deck');if(deck)deck.scrollLeft=deckLeft;
     if(focus){const el=[...panel.querySelectorAll('[data-tac]')].find(el=>focusKey(el)===focus);if(el)el.focus({preventScroll:true});}
@@ -261,11 +272,9 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       case 'stay':dismissExit();break;
     }
     dirty=true;render();
-    if(expedition){
-      if(op==='tile'||op==='piece'&&unitId)q('.tc-detail')?.scrollIntoView({block:'nearest'});
-      if((op==='piece'&&!unitId)||['prepare','cancel','retry','launch','lobby'].includes(op))panel.scrollTop=0;
-      if(op==='lesson')q('[data-tac="lesson"]')?.focus({preventScroll:true});
-    }
+    if(op==='tile'||op==='piece'&&unitId)q('.tc-detail')?.scrollIntoView({block:'nearest'});
+    if((op==='piece'&&!unitId)||['prepare','cancel','retry','launch','lobby'].includes(op))panel.scrollTop=0;
+    if(op==='lesson')q('[data-tac="lesson"]')?.focus({preventScroll:true});
   }
   function change(e){
     const el=e.target,op=el.dataset.tac,b=state.activity?.battle;
