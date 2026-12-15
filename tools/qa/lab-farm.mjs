@@ -26,7 +26,9 @@ try{
  });
  await open();
  await tap('[data-action="farm.select"][data-id=tea]');
- await tap('[data-action="farm.plant"]');await shot(p,'plant');
+ await tap('[data-action="farm.plant"]');
+ await p.waitForFunction(()=>[...document.querySelectorAll('.selected .soil-bed img')].filter(i=>i.naturalWidth).length>=2);
+ await shot(p,'plant');
  await tap('.farm-cell[data-index="1"]');
  await p.locator('.farm-next').waitFor();
  const beforeJump=await p.evaluate(()=>window.__yeoni.state.farm.energy);

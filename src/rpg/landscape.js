@@ -18,16 +18,21 @@ const palette={
 // 잔디가 시작되는 선을 경계로 카메라 밖 꽃밭과 안쪽의 실제 판을 맞춘다.
 export function meadow(c,s){
  if(!['garden','hill'].includes(district(s.field)))return;
+ const avenue=s.field==='garden'&&atlas('../salon/avenue');
+ if(avenue){
+  c.drawImage(avenue,-s.width*8,-s.height*5,s.width*116,s.height*110);
+  return;
+ }
  const img=imageFor('backgrounds/farm_ground');
  if(img)c.drawImage(img,-s.width*33,-s.height*36,s.width*166,s.height*167);
 }
 // 칸 밖에는 배경 원화의 가장자리만 이어 붙여 가로 화면에서도 클릭 가능한 경계를 지킨다.
-export function gardenEdges(c,s){
+export function gardenEdges(c,s,margin=338){
  const region=district(s.field);
  if(!['garden','hill'].includes(region))return;
- const img=imageFor('backgrounds/farm_ground');
+ const img=s.field==='garden'&&atlas('../salon/avenue')||imageFor('backgrounds/farm_ground');
  if(!img)return;
- const W=s.width*100,H=s.height*100,edge=338;
+ const W=s.width*100,H=s.height*100,edge=Math.max(338,margin+2);
  c.save();
  const border=(right)=>{
   const x=right?W:-edge,sw=img.width*.18;
@@ -51,7 +56,7 @@ export function gardenEdges(c,s){
 let last,layer;
 export function landscape(s,cellSize=100,illustrated=false,focus=false){
  const scale=cellSize>118?Math.min(2,Math.sqrt(820/(s.width*s.height))):1;
- const key=[!!atlas('tiles'),illustrated,focus,scale,s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
+ const key=[s.field==='garden'&&!!atlas('../salon/avenue'),!!atlas('tiles'),illustrated,focus,scale,s.field,s.boardChanges.bridge,s.boardChanges.gate].join();
  if(key===last)return layer;
  last=key;
  const region=district(s.field);

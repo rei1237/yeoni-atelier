@@ -43,7 +43,14 @@ try{for(const stage of ['garden','road02','river','hunt','eclipse']){
    assert.equal((await state()).waves[0].status,'joined');
   }
   if(stage==='road02'){
-   await tap('unit:neo');await tile('H11');await snap('choice');await tap('act:scout');await tap('confirm');
+   await tap('unit:neo');
+   const target=await p.evaluate(async()=>{
+    const {cam,center}=await import('/src/rpg/paint.js');
+    const [x,y]=center('H11'),rect=document.querySelector('#board').getBoundingClientRect();
+    return [rect.x+cam.left+x*cam.size/100,rect.y+cam.top+y*cam.size/100];
+   });
+   await p.mouse.move(...target);await p.locator('#cellInfo em').waitFor();await snap('probe');
+   await tile('H11');await snap('choice');await tap('act:scout');await tap('confirm');
    await after();assert.equal((await state()).trap,'cleared');await snap('scout');
    await tap('rewind');await tap('do:rewind');await after();assert.equal((await state()).trap,'hidden');
    await tap('unit:neo');await tile('H11');await tap('act:wait');await tap('confirm');await after();

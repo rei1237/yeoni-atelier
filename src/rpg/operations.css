@@ -44,3 +44,44 @@
 #lab #flash .exchange p{color:white}
 
 @media(min-width:1100px) and (min-height:780px){#lab .commission-vista{height:clamp(66px,9vh,115px);margin-block:8px;border-radius:4px 14px;background-image:url(../../art/operations/regions.png);background-size:400% 200%;box-shadow:inset 0 0 0 2px #b8894c}}
+
+/* 의뢰 전장. 정보와 판정선은 캔버스 밖에 둔다. */
+body #lab.battle{
+ --navy:#113537;--wine:#95384d;--gold:#eac27e;
+ &>header{
+  background:linear-gradient(95deg,#102e30 5%,#174347e8 52%,#14363af0),url('../../art/salon/avenue.png') center 5%/cover;
+  border-bottom:1px solid #d8b16d;box-shadow:0 3px 12px #13262636;color:#fff3d2;
+ }
+ & header .field-name{background:transparent;color:#fff2ce;box-shadow:none;border-color:#a1b6a170}
+ & header :is(.field-name a,h1,#clock,#ground,#ground small){color:#fff6df;text-shadow:none}
+ & header :is(#turn,#ground b){color:#ffda8f}
+ & header #turn{border-color:#e0c68c66}
+ & header :is([data-op=menu],[data-op=rewind]){
+  border-image:none!important;background:#143337!important;color:#ffefcb!important;
+  border:1px solid #d0b2788c!important;border-radius:10px!important;box-shadow:none!important;
+ }
+ & header [data-op=rewind]:disabled{opacity:.64}
+ & .orders{
+  background:linear-gradient(110deg,#fffdf5,#f9ecd1);border-top:2px solid #d8ab68;
+  box-shadow:0 -3px 18px #24182d27;
+ }
+ & #dispatch,& .lens,& #party button{background:#13383bee;color:#fff4ce;border:1px solid #ebc574;box-shadow:0 4px 12px #15161a35}
+ & #party button.on{background:#1c625b;box-shadow:inset 0 0 0 2px #fff3cb}
+ & .orders #opts button{
+  border-image:none!important;border-radius:11px!important;background:linear-gradient(#fffcf4,#f3e3c8)!important;
+  border:1px solid #c69c68!important;color:#4d332c!important;box-shadow:inset 0 0 0 3px #fff9e450,0 2px 4px #38241011!important;
+ }
+ & .orders #opts button:is(.primary,[data-op=confirm],[data-op=end]){
+  background:linear-gradient(145deg,#b64d67,#85243f)!important;color:#fff4db!important;
+  box-shadow:inset 0 0 0 3px #97354c,inset 0 0 0 4px #efc17d!important;
+ }
+ & .orders #opts button:is(.accent,[aria-pressed=true]){
+  background:#16494a!important;color:#fff7dc!important;
+ }
+ & .orders #opts button:enabled:hover{outline:2px solid #c4934b;outline-offset:1px}
+ & #cellInfo em{display:block;font-style:normal;color:#ffe8aa;margin-top:4px}
+ & #cellInfo[data-risk=lethal] em{color:#ffe9e5;font-weight:bold}
+ & #modal{border-radius:18px;border:1px solid #c9a068;box-shadow:0 18px 58px #18182745}
+}
+
+#lab.battle header :is([data-op=menu],[data-op=rewind]) svg{color:#ffe5a2!important;stroke:currentColor}

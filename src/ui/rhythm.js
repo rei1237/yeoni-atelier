@@ -2,6 +2,7 @@ import {expeditionLink} from './expedition-link.js';
 import {rhythmSteps} from './visit-lessons.js';
 import {activityVolume,cafeSound} from './audio.js';
 import {PERFORMANCE_TRACKS,DIFFICULTIES,chartFor} from '../data/rhythm-charts.js';
+import {mountReview} from './recital-review.js';
 import {createPlay,advancePlay,applyInput,WINDOWS,summarizePlay} from '../game/rhythm.js';
 import {audibleTime,inputTime} from './rhythm-clock.js';
 import {stageField} from './rhythm-field.js';
@@ -96,7 +97,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   }
   function showField(){
     phase='loading';
-    host.innerHTML=heading()+'<div class="rh-session"><div class="rh-line"><span>'+DIFFICULTIES[difficulty]+'</span>'+(expedition?'<b data-score aria-label="점수">0</b>':'')+'<strong data-combo>0 COMBO</strong><output data-judge aria-label="판정"></output>'+button('pause','잠시 멈춤')+'</div><progress class="rh-progress" aria-label="연주 진행" max="'+play.chart.end+'" value="0"></progress><div class="rh-board"><canvas aria-label="네 레인과 판정선"></canvas><div class="rh-curtain" role="status"></div></div><div class="rh-pads" aria-label="리듬 레인">'+['D','F','J','K'].map((k,i)=>'<button type="button" data-lane="'+i+'" aria-label="'+(i+1)+'번 레인 '+k+'">'+k+'</button>').join('')+'</div><p class="rh-message" role="status">두 엄지 또는 D · F · J · K로 연주하세요.</p></div>';
+    host.innerHTML=heading()+'<div class="rh-session"><div class="rh-line"><span>'+DIFFICULTIES[difficulty]+'</span><b data-score aria-label="점수">0</b><strong data-combo>0 COMBO</strong><output data-judge aria-label="판정"></output>'+button('pause','잠시 멈춤')+'</div><progress class="rh-progress" aria-label="연주 진행" max="'+play.chart.end+'" value="0"></progress><div class="rh-board"><canvas aria-label="네 레인과 판정선"></canvas><div class="rh-curtain" role="status"></div></div><div class="rh-pads" aria-label="리듬 레인">'+['D','F','J','K'].map((k,i)=>'<button type="button" data-lane="'+i+'" aria-label="'+(i+1)+'번 레인 '+k+'">'+k+'</button>').join('')+'</div><p class="rh-message" role="status">두 엄지 또는 D · F · J · K로 연주하세요.</p></div>';
     field=stageField($('canvas'),expedition);
     redraw(0);cover('음원을 준비하고 있어요.');
   }
@@ -117,7 +118,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     if(!field||!play)return;
     field.draw(play,ms+options.display,options.speed,pressed);
     const combo=$('[data-combo]'),judge=$('[data-judge]'),bar=$('.rh-progress');
-    if(expedition&&(scoredPlay!==play||scoredPoints!==play.earned)){
+    if(scoredPlay!==play||scoredPoints!==play.earned){
       scoredPlay=play;scoredPoints=play.earned;
       $('[data-score]').textContent=summarizePlay(play).score.toLocaleString('ko-KR');
     }
@@ -223,6 +224,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     clearSources();phase='result';run=null;
     track=PERFORMANCE_TRACKS.find(it=>it.id===receipt.songId)||track;difficulty=receipt.difficulty;
     host.innerHTML=heading()+'<div class="rh-result"><div class="rh-rank">'+receipt.rank+'</div><h3>'+(receipt.record?'개인 최고 기록':'연주 완료')+'</h3><strong>'+receipt.score.toLocaleString()+'점</strong><p>'+DIFFICULTIES[difficulty]+' · 정확도 '+receipt.accuracy.toFixed(2)+'% · 최대 '+receipt.maxCombo+' 콤보</p><dl>'+Object.entries(receipt.counts).map(([j,n])=>'<div><dt>'+j+'</dt><dd>'+n+'</dd></div>').join('')+'</dl><p>공연 수입 +'+receipt.gold.toLocaleString()+'G · 최고 '+receipt.bestScore.toLocaleString()+'점</p>'+(receipt.score>0?'<p>“여기서 차도 팔아요?” 관객들이 다음 영업에 두 팀을 소개해 줬어요.</p>':'')+'<p>'+(receipt.missedBars.length?'다시 연습할 마디 · '+receipt.missedBars.join(' · '):'모든 노트를 연주했어요.')+'</p><div>'+(monthly?'':button('again','다시 연주','rh-primary')+button('select','다른 곡 선택'))+button('exit','카페로 돌아가기')+'</div></div>';
+    mountReview($('.rh-result'),chartFor(track.id,difficulty),receipt,play);
   }
   function down(owner,lane,event){
     if(phase!=='playing'||keyOwners.has(owner)||pressed.has(lane))return;
@@ -290,6 +292,9 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
       e.preventDefault();e.stopImmediatePropagation();$('.rh-cover [data-rhythm=guide]').click();return;
     }
     const lane=keys.indexOf(e.code);
+    if(lane>=0&&phase==='result'&&$('.rh-study[open]')){
+      e.preventDefault();if(!e.repeat)$('[data-study="'+lane+'"]').click();return;
+    }
     if(lane>=0&&phase==='playing'){e.preventDefault();if(!e.repeat)down(e.code,lane,e);}
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(['playing','countdown','starting','loading'].includes(phase))interrupted('연주를 멈췄어요.');else exit();}
   },{capture:true,signal});

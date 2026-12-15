@@ -11,15 +11,17 @@ export function vista(id){
 }
 const images=new Map();
 export function scenery(c,s,r,left,top,size){
+ if(s.field==='garden')return false;
  const region=regions.indexOf(district(s.field));
  const index=region===0&&s.field!=='garden'?8:region;
- const name=!index?'garden':index<=4?'riverside':'moonrise';
- const cell=Math.max(0,index-1)%4,cols=index?2:1;
+ const final=region===7;
+ const name=final?'../salon/observatory':!index?'garden':index<=4?'riverside':'moonrise';
+ const cell=final?0:Math.max(0,index-1)%4,cols=final?1:index?2:1;
  if(!images.has(name))images.set(name,artImage(name+'.png'));
  const img=images.get(name);
  if(!img.naturalWidth)return false;
  const sw=img.width/cols,sh=img.height/cols;
- const w=Math.max(s.width*100*1.48,r.width*100/size),h=Math.max(r.height*100/size*1.12,w*.53);
+ const w=Math.max(s.width*100*(final?1.1:1.48),r.width*100/size),h=Math.max(r.height*100/size*1.12,w*.53);
  const y=-top*100/size-(h-r.height*100/size)*.5;
  c.drawImage(img,cell%2*sw+2,Math.floor(cell/2)*sh+2,sw-4,sh-4,(s.width*100-w)/2,y,w,h);
  c.fillStyle=index?'#172c393d':'#132b3121';c.fillRect(0,0,s.width*100,s.height*100);

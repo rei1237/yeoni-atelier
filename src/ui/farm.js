@@ -6,7 +6,7 @@ import {INGREDIENTS} from '../data/menus.js';
 import {plantCheck,farmCheck,farmForecast} from '../game/farm.js';
 import {maxFarmEnergy} from '../data/farm.js';
 import {btn,esc} from './dom.js';
-import {assetStyle,assetIcon} from './asset-html.js';
+import {assetIcon} from './asset-html.js';
 import {drawActor} from '../render/sprite-renderer.js';
 import {delegateCheck} from '../game/farm-delegate.js';
 import {automationStatus} from '../game/auto.js';
@@ -28,6 +28,33 @@ function helperPanel(state,ui){
  if(!helpers.length)return '';
  return `<section class="farm-helper-pick"><h3>이번 밭일, 한 번만 도와줘</h3><p>일손을 고른 뒤 밭의 작업 버튼을 눌러 주세요.</p>${helpers.map(id=>btn({action:'world.delegate',args:{id},disabled:!!state.ap.delegated?.[id],pressed:ui.delegate===id,cls:'farm-helper-button',label:`${assetIcon(id==='neo'?'ui/farm_delegate':'portraits/'+id)}<span><b>${id==='neo'?'영냥이':BONDS[id].name} ${state.ap.delegated?.[id]?'대행 완료':ui.delegate===id?'선택 중':'도움받기'}</b><small>${id==='yun'?'수확':'물주기 또는 돌보기'} 한 번${id==='neo'?' · 이번 순 사냥 불가':''}</small></span>`})).join('')}</section>`;
 }
+// 비교용 숫자는 다음 영업 한 번만 내다본다. 실제 결산과 같은 예측 함수를 쓴다.
+export function nextGrowth(state,plot,change={}){
+ const turns=CROPS[plot.cropId].turns;
+ const gain=farmForecast(state,{...plot,...change}).growth;
+ return Math.min(100,Math.floor((plot.growth+gain)*100/turns));
+}
+
+function farmPreview(state,plot,order,wet,tended,canPlant){
+ if(!plot){
+  const missing=order.qty-(state.stock[order.crop.ingredient]||0);
+  if(order.claimed)return '<div class="farm-preview">이번 순 납품 완료 · +'+order.gold.toLocaleString()+'G</div>';
+  if(missing<=0){
+   const label=INGREDIENTS[order.crop.ingredient].name+' '+order.qty+'개 납품 · +'+order.gold.toLocaleString()+'G';
+   return '<div class="farm-preview farm-order"><strong>오늘 납품</strong>보유 '+(order.qty-missing)+'개'+
+    btn({action:'farm.order',disabled:!farmCheck(state).ok,label})+'</div>';
+  }
+  const choose=canPlant?btn({action:'farm.select',args:{id:order.id},label:order.crop.name+' 고르기'}):'';
+  return '<div class="farm-preview"><strong>오늘 납품</strong>'+esc(INGREDIENTS[order.crop.ingredient].name)+' '+missing+'개 부족 · 납품 시 +'+order.gold.toLocaleString()+'G'+choose+'</div>';
+ }
+ if(plot.growth>=CROPS[plot.cropId].turns)return '';
+ const after=nextGrowth(state,plot);
+ const water=wet?'':'<span>물 주면 '+nextGrowth(state,plot,{wateredDay:state.day})+'%</span>';
+ const tend=tended?'':'<span>돌보면 '+nextGrowth(state,plot,{caredDay:state.day})+'%</span>';
+ return '<div class="farm-preview"><strong>마감 후 '+after+'%</strong>'+water+tend+
+  '<progress value="'+after+'" max="100" aria-label="현재 상태로 마감 후 성숙도"></progress></div>';
+}
+
 export function farmSheet(state,ui){
  const order=farmOrder(state);
  const f=state.farm,level=farmLevel(f),season=farmSeason(state.day, state.calendar?.turnsPerMonth || 3),weatherId=farmWeather(f,state.day,state.calendar?.turnsPerMonth || 3),weather=WEATHER[weatherId];
@@ -52,7 +79,7 @@ export function farmSheet(state,ui){
   const crop=plot&&CROPS[plot.cropId],ripe=plot&&plot.growth>=crop.turns,watered=plot&&(plot.wateredDay===state.day||weatherId==='rain'),cared=plot?.caredDay===state.day;
   const bed=!plot?'empty':cared?'tended':watered?'watered':'seeded',stage=ripe?2:plot?.growth>0?1:0;
   const growth=crop?Math.floor(plot.growth/crop.turns*100):0;
-  return btn({action:'farm.plot',args:{index:i},cls:`farm-cell${index===i?' selected':''}${ripe?' ripe':''}`,title:`${i+1}번 밭 ${crop?.name||'빈 밭'}${crop?' · '+growth+'%':''}`,label:`<span class="soil-bed">${assetIcon('farm/bed_'+bed)}${crop&&plot.growth>0?`<span class="planted-crops stage-${stage}">${[0,1,2].map(()=>assetIcon('crops/'+plot.cropId+'-'+stage)).join('')}</span>`:''}${ripe?'<span class="harvest-ready">수확</span>':''}</span><span class="plot-sign"><b>${crop?.name||'씨앗 심을 밭'}</b><small>${crop?ripe?'바구니에 담아요':growth+'% · '+(!watered?'물 주기':!cared?'돌보기':farmForecast(state,plot).remaining+'순 예상'):(i+1)+'번 텃밭'}</small></span>`});
+  return btn({action:'farm.plot',args:{index:i},cls:`farm-cell${index===i?' selected':''}${ripe?' ripe':''}`,title:`${i+1}번 밭 ${crop?.name||'빈 밭'}${crop?' · '+growth+'%':''}`,label:`<span class="soil-bed">${assetIcon('farm/bed_'+bed,plot?assetIcon('farm/bed_empty'):'')}${crop?`<span class="planted-crops stage-${stage}">${(stage?[0,1,2]:[0]).map(()=>assetIcon('crops/'+plot.cropId+'-'+stage)).join('')}</span>`:''}${ripe?'<span class="harvest-ready">수확</span>':''}</span><span class="plot-sign"><b>${crop?.name||'씨앗 심을 밭'}</b><small>${crop?ripe?'바구니에 담아요':growth+'% · '+(!watered?'물 주기':!cared?'돌보기':farmForecast(state,plot).remaining+'순 예상'):(i+1)+'번 텃밭'}</small></span>`});
  }).join('');
  const seeds=Object.entries(CROPS).map(([id,crop])=>{const locked=level<crop.level||(!f.greenhouse&&!crop.seasons.includes(season));return btn({action:'farm.select',args:{id},cls:`crop-card${id===selected?' selected':''}`,disabled:locked,label:`${assetIcon(`crops/${id}-2`)}<b>${crop.name}</b><small>${level<crop.level?`Lv.${crop.level}`:locked?'온실 필요':`${crop.seedCost}G · ${crop.turns}순`}</small><small>${INGREDIENTS[crop.ingredient].name} ${crop.yield}개부터</small>`});}).join('');
  const ripeCount=f.plots.filter(pl=>pl&&pl.growth>=CROPS[pl.cropId].turns).length;
@@ -62,7 +89,7 @@ export function farmSheet(state,ui){
  const badge=p&&ui.expeditionVisit?`<div class="harvest-sample">${assetIcon('crops/'+cropId+'-2')}<div><label for="turn-growth">성숙도 ${Math.round(Math.min(1,p.growth/c.turns)*100)}%</label><progress id="turn-growth" max="${c.turns}" value="${Math.min(c.turns,p.growth)}"></progress></div></div>`:'';
  const actionButtons=!p?btn({action:'farm.plant',args:{index,id:selected},cls:'primary',disabled:!plant.ok,title:plant.ok?`${c.name} 심기 · 씨앗값 ${c.seedCost}G · 농장 행동력 1`:`${c.name} 심기 불가 · ${plant.reason}`,label:`${assetIcon('farm/seeds')}${c.name} 심기 · ${c.seedCost}G · 농장 행동력 1`}):ready?action('farm.harvest','수확해서 주방으로 · 농장 행동력 1',(f.energy<1&&!ui.delegate)):action('farm.water',`${assetIcon('farm/water')}${wet?(weatherId==='rain'?'빗물로 충분':'물 주기 완료'):'물 주기 · 농장 행동력 1'}`,wet||(f.energy<1&&!ui.delegate))+action('farm.tend',`${assetIcon('farm/seeds')}${tended?'돌봄 완료':'돌보기 · 농장 행동력 1'}`,tended||(f.energy<1&&!ui.delegate));
  const actionHint=!p?(plant.ok?`${c.name} 씨앗 · ${c.seedCost}G · 행동력 1`:plant.reason):ready?`${c.name}이 다 자랐어요. 수확해 주방으로 보내세요.`:wet&&tended?'오늘 할 일은 마쳤어요. 영업을 마치면 자라요.':!wet?'물을 주면 다음 순에 더 자라요.':'흙을 돌보면 수확량도 늘어요.';
- return `<h2>연이의 달빛 농장${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2><div class="farm-header"><div><b>농장 Lv.${level} · ${SEASONS[season]}</b><small>경험치 ${f.xp} / ${farmNextXp(f)}</small></div><div><b>농장 행동력 ${f.energy}/${maxFarmEnergy(f)}</b><small>영업 후 회복</small></div></div><p class="small">${esc(f.greenhouse&&['dry','frost'].includes(weatherId)?'온실이 밭을 보호해요. 물과 돌봄으로 성장을 도와주세요.':weather.hint)}</p>${ripeCount?`<div class="row farm-harvest-all">${btn({action:'farm.harvestAll',cls:'primary',disabled:!check.ok||f.energy<ripeCount,title:f.energy<ripeCount?`다 자란 밭 ${ripeCount}곳을 거두려면 농장 행동력 ${ripeCount}이 필요해요`:'밭마다 농장 행동력 1',label:`다 자란 밭 ${ripeCount}곳 모두 수확 · 농장 행동력 ${ripeCount}`})}</div>`:''}${ui.expeditionVisit?'<div class="visit-farm">':''}<div class="farm-playfield ${weatherId}" style="${assetStyle('backgrounds/farm_ground')}"><canvas id="farm-yeoni" width="192" height="192" aria-label="꽃돼지 연이"></canvas><span class="farm-motion-caption" hidden></span><span class="farm-weather">${weather.icon} ${weather.name}</span><div class="farm-board" aria-label="작물 밭">${board}</div></div><div class="farm-tools"><h3>${index+1}번 밭 · ${p?c.name:'씨앗 심기'}</h3>${jump}${badge}${!p?`<div class="seed-shelf" aria-label="씨앗 바구니">${seeds}</div>`:''}<p class="small">${!p?'심을 작물을 고르고 아래 버튼을 눌러 주세요.':ready?`${INGREDIENTS[c.ingredient].name} ${c.yield+Math.min(3,p.careTurns||0)+Math.floor((level-1)/FARM.levelYieldEvery)}개를 주방에 보낼 수 있어요.`:`오늘과 같은 날씨·돌봄이 이어지면 약 ${forecast.remaining}순 뒤 수확 · 예상 ${forecast.qty}개.`}</p>${lunch}<div class="farm-action-dock"><p>${esc(actionHint)}</p><div class="row">${actionButtons}</div></div><p class="farm-feedback" role="status">${esc(ui.farmFeedback||'밭을 눌러 오늘 돌볼 작물을 골라 주세요.')}</p></div>${ui.expeditionVisit?'</div>':''}${helperPanel(state,ui)}${neoFarmRow(state)}<section class="card farm-order"><h3>오늘의 농장 납품</h3><p>${esc(order.crop.name)}에서 얻는 ${esc(INGREDIENTS[order.crop.ingredient].name)} ${order.qty}개 · 보상 ${order.gold.toLocaleString()}G</p><p>보유 ${state.stock[order.crop.ingredient]||0}개 · 이번 순에 한 번</p>${btn({action:'farm.order',disabled:!check.ok||order.claimed||(state.stock[order.crop.ingredient]||0)<order.qty,label:order.claimed?'이번 순 납품 완료':'재료 납품하기'})}</section><details class="farm-detail"><summary>농장 관리와 성장 안내</summary><p class="small">물주기: 성장 +0.75순 · 돌보기: 성장 +1순과 수확 +1개(최대 +3). 자연 성장은 0.25순, 건조·서리는 0.1순이에요. 비는 무료로 물을 주고, 온실은 날씨와 계절을 보호해요. 수확 재료는 바로 요리에 쓸 수 있어요.</p>${btn({action:'farm.careAll',disabled:level<3||!check.ok,label:'모든 밭 돌보기 · 작업마다 농장 행동력 1'})}<div class="grid2">${btn({action:'farm.expand',disabled:!check.ok||level<expandLevel||f.plots.length>=FARM.maxPlots||state.gold<expandCost,label:`밭 +2 · ${expandCost}G`})}${btn({action:'farm.greenhouse',disabled:!check.ok||f.greenhouse||level<FARM.greenhouseLevel||state.gold<FARM.greenhouseCost,label:f.greenhouse?'온실 사용 중':`온실 · Lv.${FARM.greenhouseLevel} · ${FARM.greenhouseCost}G`})}</div></details>`;
+ return `<h2>연이의 달빛 농장${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2><div class="farm-header"><div><b>농장 Lv.${level} · ${SEASONS[season]}</b><small>경험치 ${f.xp} / ${farmNextXp(f)}</small></div><div><b>농장 행동력 ${f.energy}/${maxFarmEnergy(f)}</b><small>영업 후 회복</small></div></div><p class="small">${esc(f.greenhouse&&['dry','frost'].includes(weatherId)?'온실이 밭을 보호해요. 물과 돌봄으로 성장을 도와주세요.':weather.hint)}</p>${ripeCount?`<div class="row farm-harvest-all">${btn({action:'farm.harvestAll',cls:'primary',disabled:!check.ok||f.energy<ripeCount,title:f.energy<ripeCount?`다 자란 밭 ${ripeCount}곳을 거두려면 농장 행동력 ${ripeCount}이 필요해요`:'밭마다 농장 행동력 1',label:`다 자란 밭 ${ripeCount}곳 모두 수확 · 농장 행동력 ${ripeCount}`})}</div>`:''}<div class="${ui.expeditionVisit?'visit-farm':'orchard-desk'}"><div class="farm-playfield ${weatherId}"><canvas id="farm-yeoni" width="192" height="192" aria-label="꽃돼지 연이"></canvas><span class="farm-motion-caption" hidden></span><span class="farm-weather">${weather.icon} ${weather.name}</span><div class="farm-board" aria-label="작물 밭">${board}</div></div><div class="farm-tools"><h3>${index+1}번 밭 · ${p?c.name:'씨앗 심기'}<small class="farm-purse">${state.gold.toLocaleString()}G</small></h3>${jump}${badge}${farmPreview(state,p,order,wet,tended,inSeason(order.crop)&&order.id!==selected)}${!p?`<div class="seed-shelf" aria-label="씨앗 바구니">${seeds}</div>`:''}<p class="small">${!p?'심을 작물을 고르고 아래 버튼을 눌러 주세요.':ready?`${INGREDIENTS[c.ingredient].name} ${c.yield+Math.min(3,p.careTurns||0)+Math.floor((level-1)/FARM.levelYieldEvery)}개를 주방에 보낼 수 있어요.`:`오늘과 같은 날씨·돌봄이 이어지면 약 ${forecast.remaining}순 뒤 수확 · 예상 ${forecast.qty}개.`}</p>${lunch}<div class="farm-action-dock"><p>${esc(actionHint)}</p><div class="row">${actionButtons}</div></div><p class="farm-feedback" role="status">${esc(ui.farmFeedback||'밭을 눌러 오늘 돌볼 작물을 골라 주세요.')}</p></div></div>${helperPanel(state,ui)}${neoFarmRow(state)}${p?`<section class="card farm-order"><h3>오늘의 농장 납품</h3><p>${esc(order.crop.name)}에서 얻는 ${esc(INGREDIENTS[order.crop.ingredient].name)} ${order.qty}개 · 보상 ${order.gold.toLocaleString()}G</p><p>보유 ${state.stock[order.crop.ingredient]||0}개 · 이번 순에 한 번</p>${btn({action:'farm.order',disabled:!check.ok||order.claimed||(state.stock[order.crop.ingredient]||0)<order.qty,label:order.claimed?'이번 순 납품 완료':'재료 납품하기'})}</section>`:''}<details class="farm-detail"><summary>농장 관리와 성장 안내</summary><p class="small">물주기: 성장 +0.75순 · 돌보기: 성장 +1순과 수확 +1개(최대 +3). 자연 성장은 0.25순, 건조·서리는 0.1순이에요. 비는 무료로 물을 주고, 온실은 날씨와 계절을 보호해요. 수확 재료는 바로 요리에 쓸 수 있어요.</p>${btn({action:'farm.careAll',disabled:level<3||!check.ok,label:'모든 밭 돌보기 · 작업마다 농장 행동력 1'})}<div class="grid2">${btn({action:'farm.expand',disabled:!check.ok||level<expandLevel||f.plots.length>=FARM.maxPlots||state.gold<expandCost,label:`밭 +2 · ${expandCost}G`})}${btn({action:'farm.greenhouse',disabled:!check.ok||f.greenhouse||level<FARM.greenhouseLevel||state.gold<FARM.greenhouseCost,label:f.greenhouse?'온실 사용 중':`온실 · Lv.${FARM.greenhouseLevel} · ${FARM.greenhouseCost}G`})}</div></details>`;
 }
 // 연이는 농장 전용 정면 시트, 대행은 영냥이 작업 시트를 쓴다.
 export function farmActorPose(motion,age,walking,reduced=false){
@@ -83,7 +110,7 @@ export function drawFarm(state,now,ui={}){
  // 밭이 아닌 옆 통로에서 작업한다. 좁은 화면은 몸의 절반까지 밭 가장자리에 겹친다.
  const center=rect.left-base.left+rect.width/2;
  const aisle=center+(index%2?-1:1)*rect.width*.48;
- const target={x:(ui.expeditionVisit?aisle:center)-36,y:rect.bottom-base.top+6};
+ const target={x:aisle-36,y:rect.bottom-base.top+6};
  const {walking,facing,age}=farmMotionStep(ui,motion,now,target,field.clientWidth/2-36,reduced);
  if(motion){ui.farmActor=motion.actor;ui.farmLastPlot=motion.index;}
  cv.style.left=ui.farmPosition.x+'px';cv.style.top=ui.farmPosition.y+'px';

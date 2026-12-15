@@ -39,7 +39,7 @@ export function draw(canvas,s,ui,fx={}){
  if(fx.shake)c.translate(fx.shake,-fx.shake*.55);
  const illustrated=scenery(c,s,r,left,top,size);
  if(!illustrated&&top>0)meadow(c,s);
- if(!illustrated&&left>0)gardenEdges(c,s);
+ if(!illustrated&&left>0)gardenEdges(c,s,left*100/size);
  c.drawImage(terrain(s,size*dpr,illustrated,!!(ui.id||ui.inspect)),0,0,s.width*100,s.height*100);
  c.lineWidth=3;c.strokeStyle='#f7da9b';c.strokeRect(0,0,s.width*100,s.height*100);
  if(!fx.flow)mini(s,r,fx);
@@ -342,7 +342,12 @@ export function draw(canvas,s,ui,fx={}){
  const pointer=ui.hover||ui.cursor;
  if(pointer){
   const bad=ui.blocked;
-  ring(pointer,bad?'#ff7975':'#fff2a7',bad?'#c51e3d50':'#fffab328');
+  const alert=ui.arrival?.risk;
+  const warn=bad||alert==='lethal';
+  ring(pointer,warn?'#ff7975':alert==='hit'?'#ffbf73':alert==='clear'?'#b1ffe4':'#fff2a7',warn?'#c51e3d50':'#fffab328');
+  for(const id of ui.arrival?.threats||[]){
+   ring(pos(s.units[id]),'#ff906f','#b6272925');
+  }
   if(bad){
    const [x,y]=center(pointer);
    c.save();c.translate(x,y);c.lineWidth=7;c.strokeStyle='#fff';c.fillStyle='#96253b';

@@ -5,6 +5,7 @@ import {probe,relative,side,narrative} from './pointer.js';
 import {onArtLoaded} from './reels.js';
 import {missionText,objectiveTip} from './operation.js';
 import {guide as operationGuide,briefing} from './field-guide.js';
+import {exposure,compareArrival} from './exposure.js';
 import {attackRange} from './tactical-tiles.js';
 import {rememberWin,recollection,lastWin} from './homecoming.js';
 import {currentLetter} from './bookmark.js';
@@ -15,7 +16,7 @@ import {encounterIntro} from './intro.js';
 import {dispatch} from '../game/engine.js';
 import {loadAssetImages} from '../render/assets.js';
 import {command,preview,project} from './battle.js';
-import {pos,xy,coord,at,reachable,allies,units,tile,cost,damage,vacant,reach} from './board.js';
+import {pos,xy,coord,at,reachable,allies,units,tile,cost,vacant,reach} from './board.js';
 import {fieldReply,replyAt,clearReply} from '../ui/reactions.js';
 import {request,money,receiptKey} from './requests.js';
 import {SAVE_KEYS} from '../core/save.js';
@@ -114,9 +115,8 @@ function pop(html,buttons){
 }
 const help={scout:'발자국 확인 · 매복 해제 · 방어 +2',bridge:'중앙을 열면 끝까지 건널 수 있어요.',bind:'이동 봉쇄 · 동료가 공격하면 한 칸 연계',cut:'적의 예고를 끊고 공격해요.',pull:'루나 쪽으로 한 칸 당겨요.',wait:'다음 차례까지 방어 +2',pass:'열쇠를 넘겨요. 행동 횟수는 그대로예요.',return:'열쇠를 들고 돌아와요.'};
 function forecast(st,p,u){
- const risk=st.intents.filter(i=>i.hits.some(h=>h.p===p));
- const amount=risk.reduce((n,i)=>n+damage(st,st.units[i.id],u,i.route.at(-1)||pos(st.units[i.id]),p),0);
- return risk.length?'예고 피해 '+Math.max(0,amount-u.shield):'예고 밖';
+ const {threats,loss,remaining}=exposure(st,p,u);
+ return threats.length?'예고 피해 '+loss+' · HP '+remaining:'예고 밖';
 }
 function detail(a,u){
  const v=ui.preview.state.units[a.target],ch=a.chance;
@@ -172,7 +172,7 @@ function duel(a,pv,after){
  const ground=u=>tileName[tile(pv.state,pos(u))];
  const planned=threat?'명중 '+(threat.amount?'100%':'0%')+' · 피해 '+threat.amount:!right.hp?'행동 불가':intent?.hits.length?'다른 칸 조준':intent?.route.length?'이동 '+intent.route.length+'칸':'대기';
  $('wings').innerHTML=wing(actor,Math.max(0,left.hp-loss),'선공　'+names[a.action],'명중 100%　필살 '+a.chance.F+'%')+
-  wing(target,right.hp,'적 차례　'+(!right.hp?'격파':threat?'공격':intent?.route.at(-1)||'제자리'),planned);
+  wing(target,right.hp,'적 차례　'+(!right.hp?'격파':threat?'공격':intent?.route.length?'이동 후 대기':'제자리'),planned);
  const details=[weakness(target),ground(actor),bonus?'인연 '+bonus+' (공격 +'+(bonus>=5?2:1)+(bonus>=2?' 방어 +'+(bonus>=4?2:1):'')+(bonus>=3?' 필살 +3%p':'')+')':'',status(actor),'상대 '+ground(target),status(right),
   target.bound&&(a.action==='attack'||Object.hasOwn(tactics,a.action))&&!s.linkUsed&&vacant(pv.state,pv.p).length?'연계 이동 가능':''].filter(Boolean);
  $('wings').insertAdjacentHTML('beforeend','<div class="forecast-medallion">피해<b>'+a.chance.amount[0]+'</b></div>');
@@ -403,7 +403,7 @@ function panel(op){
    '<h3>본 안내</h3><p>'+(read.map(k=>tileName[k]).filter(Boolean).join(' · ')||'아직 없음')+'</p><h3>이번 전투의 회복·회피·개통</h3><p>'+(rows.map(row=>row[1]).join('<br>')||'아직 없음')+'</p>',
    close+btn('terrainOn','지형 안내 다시 보기','accent')+btn('terrainOff','건너뛰기'));
  }
- if(op==='guide')pop('<h2>전술 안내</h2><p>적을 모두 물리치세요. 턴 제한은 없어요. 연화 나루의 열쇠는 수문을 여는 데 써요. 돌다리와 덩굴길도 이용할 수 있어요.</p><p>청록색 발자국은 이동할 칸, 금빛 점선은 도착 후의 사거리예요. 적을 누르면 이동 경로와 붉은 사선으로 표시한 공격 칸이 보여요. 공격 전 HP는 필살이 터지지 않았을 때의 예상치예요. 달빛 되감기는 전투마다 5회 쓸 수 있어요.</p><p>드래그로 이동하고 휠이나 두 손가락으로 확대하세요. 축소도를 누르면 해당 위치로 이동해요.</p>'+
+ if(op==='guide')pop('<h2>전술 안내</h2><p>'+objectiveTip(s)+' 이동하기 전에 칸을 가리키면 조준한 적과 도착 후의 예상 체력을 볼 수 있어요. 연화 나루의 열쇠는 수문을 여는 데 써요. 돌다리와 덩굴길도 이용할 수 있어요.</p><p>청록색 발자국은 이동할 칸, 금빛 점선은 도착 후의 사거리예요. 적을 누르면 이동 경로와 붉은 사선으로 표시한 공격 칸이 보여요. 공격 전 HP는 필살이 터지지 않았을 때의 예상치예요. 달빛 되감기는 전투마다 5회 쓸 수 있어요.</p><p>드래그로 이동하고 휠이나 두 손가락으로 확대하세요. 축소도를 누르면 해당 위치로 이동해요.</p>'+
  '<p>칸을 길게 누르면 상세 정보를 볼 수 있어요. 방향키나 WASD로 이동해 Enter나 Space로 선택하세요. Tab은 행동 선택, Esc는 취소예요.</p>',close+btn('terrain','지형 수첩')+(s.result?'':btn('teach','영냥이와 연습하기','accent')));
  if(op==='forecast')pop('<h2>이번 적 차례</h2><p>조준한 칸은 바뀌지 않아요. 빈칸의 숫자는 방어 적용 전 공격력이에요.</p>'+
  s.intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+i.reason+'</b><br>'+i.route.length+'칸 이동'+' · '+(i.hits.map(h=>(at(s,h.p)?.name||side(s,h.p))+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''),close);
@@ -535,14 +535,24 @@ gestures(canvas,(dx,dy)=>{cam.x-=100*dx/cam.size;cam.y-=100*dy/cam.size;draw(can
  (x,y)=>{ui.cursor=null;tap(cell(canvas,x,y))},()=>busy||modal.open||lab.inert?null:ui,inspectAt);
 function displayProbe(p){
  const tip=$('cellInfo');
- tip.hidden=true;canvas.style.cursor='';ui.blocked=false;
+ tip.hidden=true;canvas.style.cursor='';ui.blocked=false;ui.arrival=null;delete tip.dataset.risk;
  if(!s.board[p]||busy||modal.open||lab.inert||s.result)return;
  const {title,body,blocked}=probe(s,ui,p),step=ui.stops?.[p];
  ui.blocked=!!blocked;canvas.style.cursor=blocked?'not-allowed':'pointer';
  const header=document.createElement('strong');
  header.style.cssText='display:block;color:#ffe7ac;font-size:15px';header.textContent=title;
- tip.replaceChildren(header,body+(step?' · '+forecast(s,p,s.units[ui.id]):''));
- tip.style.background=blocked?'#70293afa':'#10373ffa';tip.hidden=false;
+ tip.replaceChildren(header,body);
+ if(step&&!blocked){
+  const pv=preview(s,ui.id,p);
+  if(pv){
+   const plan=compareArrival(pv.state,p,pv.state.units[ui.id]);
+   ui.arrival=plan;tip.dataset.risk=plan.risk;
+   const report=document.createElement('em');
+   report.textContent=pv.win?'목표 달성':plan.text;
+   tip.append(report);
+  }
+ }
+ tip.style.background=blocked||ui.arrival?.risk==='lethal'?'#70293afa':'#10373ffa';tip.hidden=false;
  const [cx,cy]=center(p),x=cam.left+cx*cam.size/100,y=cam.top+cy*cam.size/100;
  const gap=cam.size*.61,W=tip.offsetWidth,H=tip.offsetHeight;
  tip.style.left=Math.max(3,Math.min(canvas.clientWidth-W-3,x+gap+W<canvas.clientWidth?x+gap:x-gap-W))+'px';

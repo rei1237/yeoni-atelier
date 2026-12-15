@@ -21,10 +21,14 @@ export function stageField(canvas,expedition=false){
   resize.observe(canvas);
   function draw(play,ms,travel,pressed){
     if(!w||!h)return;
-    const stage=Math.max(45,Math.min(122,h*.24));
+    const stage=Math.max(45,Math.min(198,h*.28));
     const laneW=(w-12)/4,judge=h-18,top=stage+7;
     c.clearRect(0,0,w,h);
-    c.drawImage(terraceScenery(1,imageFor('buildings/cafe_original')),0,0,640,373,0,0,w,stage);
+    const scene=atlas('../salon/recital');
+    if(scene){
+      const crop=Math.min(scene.height,scene.width*stage/w);
+      c.drawImage(scene,0,(scene.height-crop)*.62,scene.width,crop,0,0,w,stage);
+    }else c.drawImage(terraceScenery(1,imageFor('buildings/cafe_original')),0,0,640,373,0,0,w,stage);
     const section=play.chart.sections.filter(s=>s.at<=ms).at(-1);
     const fever=section?.name==='후렴'||play.combo>=24;
     const frame=reduce?0:Math.floor(ms/165)%4;
@@ -53,26 +57,29 @@ export function stageField(canvas,expedition=false){
     }else for(const [actor,state,pos] of [['neo_stage',fever?'dance':'sing',.49],['yeoni_cheer',fever?'cheer':'clap',.66]]){
       drawActor(c,actor,{x:w*pos,y:stage-1,size:stage*.91,state,animationFrame:frame,t:ms,reducedMotion:reduce});
     }
-    c.fillStyle=expedition?(fever?'#432037aa':'#161b32bb'):fever?'#32233b':'#1f2538';c.fillRect(0,stage,w,h-stage);
+    const floor=c.createLinearGradient(0,stage,0,h);
+    floor.addColorStop(0,fever?'#5c2a47':'#254750');floor.addColorStop(1,'#101829');
+    c.fillStyle=floor;c.fillRect(0,stage,w,h-stage);
     for(let i=0;i<13;i++){
       const x=(i+.4)*w/13,bob=fever&&!reduce?Math.sin(ms/250+i)*2:0;
       c.fillStyle='#26273b';c.beginPath();c.ellipse(x,stage+3+bob,6,7,0,0,Math.PI*2);c.fill();
       if(fever){c.strokeStyle=lamp[i%4];c.lineWidth=2;c.beginPath();c.moveTo(x+5,stage);c.lineTo(x+8,stage-8+bob);c.stroke();}
     }
     // 바닥의 판정선에서는 화면 아래 네 입력 면과 레인의 폭이 일치한다.
-    const scale=y=>expedition ? .53+.47*Math.max(0,Math.min(1,(y-top)/(judge-top))):1;
+    const narrow=expedition?.53:.74;
+    const scale=y=>narrow+(1-narrow)*Math.max(0,Math.min(1,(y-top)/(judge-top)));
     const project=(lane,y)=>w*.5+(lane-2)*laneW*scale(y);
     for(let l=0;l<4;l++){
       const x=6+l*laneW;
-      if(expedition){
+      {
         c.fillStyle=pressed.has(l)?lamp[l]+'6a':l%2?'#201d398c':'#131833bf';
         c.strokeStyle=lamp[l]+'9c';c.beginPath();
         c.moveTo(project(l,top),top);c.lineTo(project(l+1,top),top);
         c.lineTo(x+laneW,judge);c.lineTo(x,judge);c.closePath();c.fill();c.stroke();
-      }else{
-        c.fillStyle=pressed.has(l)?'#59425d':l%2?'#2b2e44':'#24293e';
-        c.fillRect(x+1,top,laneW-2,judge-top+8);
       }
+      const beam=c.createLinearGradient(0,judge-34,0,judge);
+      beam.addColorStop(0,lamp[l]+'00');beam.addColorStop(1,lamp[l]+'65');
+      c.fillStyle=beam;c.fillRect(x+3,judge-34,laneW-6,34);
       c.fillStyle=lamp[l];c.fillRect(x+3,judge,laneW-6,3);
     }
     const yFor=at=>judge-((at-ms)/travel)*(judge-top);
@@ -102,7 +109,7 @@ export function stageField(canvas,expedition=false){
       c.strokeText(play.last.judge.toUpperCase(),w/2,y);c.fillText(play.last.judge.toUpperCase(),w/2,y);
       const offset=play.last.offset;
       const tip=play.last.judge==='Perfect'?(play.combo>=5&&play.combo%5===0?play.combo+' 콤보!':''):
-        offset==null?'':(offset<0?'빨라요':'늦어요')+'  '+Math.abs(offset)+' ms';
+        offset==null?'놓친 키　'+'DFJK'[play.last.lane]:(offset<0?'빨라요':'늦어요')+'  '+Math.abs(offset)+' ms';
       if(tip){
         c.font='bold '+Math.round(Math.min(18,w*.05))+'px sans-serif';
         c.fillStyle='#ffebaa';c.strokeText(tip,w/2,y+24);c.fillText(tip,w/2,y+24);
@@ -110,7 +117,7 @@ export function stageField(canvas,expedition=false){
       c.restore();
     }
     // 실제 판정된 레인만 반응한다. 표시 보정으로 타격 순간이 앞당겨지지 않게 재생 시각을 쓴다.
-    if(expedition&&play.last&&play.last.judge!=='Miss'&&!reduce){
+    if(play.last&&play.last.judge!=='Miss'&&!reduce){
       const age=play.time-play.last.at;
       if(age>=0&&age<220){
         const fraction=age/220,x=6+(play.last.lane+.5)*laneW;

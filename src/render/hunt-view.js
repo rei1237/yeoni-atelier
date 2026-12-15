@@ -9,6 +9,8 @@ import {enemyVisualSize,drawSaju,drawZoneDetails,drawImpact,drawMoonWave} from '
 // 영냥이 월정석 사냥 화면(뱀서식). 플레이어를 따라가는 카메라, 필드, 적, 무기 효과, 드롭, 피해 숫자, 사건 알림, 조이스틱.
 // 상태는 읽기만 한다. 화면 흔들림 같은 연출에만 Math.random 을 쓴다.
 
+import {atlas as sceneArt} from './lantern-art.js';
+import {drawHuntCompass} from './hunt-compass.js';
 import {fieldTheme} from '../game/hunt-field.js';
 import { TEMP } from '../config/balance.temp.js';
 import { ENEMIES } from '../data/hunt-kit.js';
@@ -111,9 +113,27 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   ctx.scale(scale, scale);
   ctx.translate(-Math.round(camX), -Math.round(camY));
 
-  const theme=fieldTheme(hs.depth),field=imageFor('tiles/'+theme)||imageFor('tiles/river_field');
+  const theme=fieldTheme(hs.depth),grove=theme==='hunt_garden'?sceneArt('../salon/grove'):
+    (theme==='hunt_ruins'||theme==='hunt_heukwol')&&sceneArt('../salon/bramble');
+  const field=grove||imageFor('tiles/'+theme)||imageFor('tiles/river_field');
   ctx.fillStyle=hs.depth>=85?'#231a30':'#263a3b';ctx.fillRect(camX-2,camY-2,vw+4,vh+4);
-  if(field){const tile=512;for(let y=Math.floor(camY/tile)*tile;y<camY+vh;y+=tile)for(let x=Math.floor(camX/tile)*tile;x<camX+vw;x+=tile)ctx.drawImage(field,x,y,tile,tile);}
+  if(grove){
+    // 시작 지점은 원화 중앙에 둔다. 반전한 이웃 타일끼리 같은 가장자리를 공유한다.
+    const tile=880;
+    for(let row=Math.floor(camY/tile+.5);(row-.5)*tile<camY+vh;row++){
+      for(let col=Math.floor(camX/tile+.5);(col-.5)*tile<camX+vw;col++){
+        ctx.save();
+        ctx.translate((col-.5+(col&1))*tile,(row-.5+(row&1))*tile);
+        ctx.scale(col&1?-1:1,row&1?-1:1);
+        ctx.drawImage(grove,-.35,-.35,tile+.7,tile+.7);
+        ctx.restore();
+      }
+    }
+  }else if(field){
+    const tile=512;
+    for(let y=Math.floor(camY/tile)*tile;y<camY+vh;y+=tile)
+      for(let x=Math.floor(camX/tile)*tile;x<camX+vw;x+=tile)ctx.drawImage(field,x,y,tile,tile);
+  }
   for(const o of world.props||[]){if(hs.brokenProps?.[o.id]||o.x<camX-64||o.x>camX+vw+64||o.y<camY-80||o.y>camY+vh+80)continue;const img=imageFor('objects/hunt_'+o.kind),sz=o.treasure?84:64;if(o.treasure){const g=ctx.createRadialGradient(o.x,o.y-14,4,o.x,o.y-14,56);g.addColorStop(0,'rgba(255,231,160,.55)');g.addColorStop(1,'rgba(255,231,160,0)');ctx.fillStyle=g;ctx.fillRect(o.x-56,o.y-70,112,112);}if(img)ctx.drawImage(img,o.x-sz/2,o.y-sz*.75,sz,sz);if(o.hp<o.maxHp){ctx.fillStyle='#e7c275';ctx.fillRect(o.x-20,o.y-52,40*o.hp/o.maxHp,3);}}
   drawKfp(ctx,world.kfp,now,opts.reducedMotion);
   drawTrail(ctx,hs);
@@ -307,6 +327,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   ctx.beginPath(); ctx.arc(p.x, p.y, H.MAGNET_RADIUS * m.magnet, 0, Math.PI * 2); ctx.stroke();
   ctx.restore();
 
+  drawHuntCompass(ctx,world,hs,w,h,scale);
   // 보스 체력(화면 아래쪽, 위쪽 알림·대사와 겹치지 않게): 이름·남은 체력·페이즈 눈금. 화면 밖이면 가장자리 화살표로 방향을 알린다
   const bi = findBoss(world);
   if (bi >= 0) {

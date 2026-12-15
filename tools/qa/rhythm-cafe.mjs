@@ -41,6 +41,7 @@ try{
   await page.waitForFunction(()=>Number(document.querySelector('.rh-progress')?.value)>2500);
   const chart=chartFor('yeoni-01','easy');
   for(const [i,note] of chart.notes.entries()){
+    if(i===4||i===20)continue; // 두 마디를 놓친 경우에도 연습할 곳을 고를 수 있다.
     const pad=await page.locator('[data-lane="'+note.lane+'"]').boundingBox();
     const target=note.at-(i===1?125:85);
     await page.waitForFunction(t=>document.querySelector('.rh-progress').value>=t,target);
@@ -57,7 +58,25 @@ try{
   trace.receipt=await page.evaluate(()=>window.__yeoni.state.activity.receipt);
   assert.ok(trace.receipt.score>0);assert.equal(trace.receipt.songId,'yeoni-01');assert.ok(trace.receipt.gold>0);
   await page.screenshot({path:path.join(out,'integrated-completion.png')});
+  assert.ok(trace.receipt.missedBars.length>=2);
+  if(trace.receipt.missedBars.length){
+    await page.locator('.rh-study summary').click();
+    const second=page.locator('.rh-study button[aria-pressed]').nth(1);
+    await second.click();
+    assert.equal(await second.getAttribute('aria-pressed'),'true');
+    for(let i=0;i<64;i++){
+      const next=page.locator('.rh-study button.next').first();
+      if(i%2)await next.click();else await page.keyboard.press((await next.innerText()).toLowerCase());
+      if((await page.locator('.rh-study output').innerText()).includes('완주'))break;
+    }
+    assert.match(await page.locator('.rh-study output').innerText(),/완주/);
+    await page.screenshot({path:path.join(out,'rehearsal.png')});
+  }
+  await page.setViewportSize({width:844,height:390});
   await resume();await page.locator('.rh-result').waitFor();
+  await page.locator('.rh-study summary').click();
+  await page.locator('.rh-study button.next').first().scrollIntoViewIfNeeded();
+  await page.screenshot({path:path.join(out,'rehearsal-wide.png')});
   assert.deepEqual(await page.evaluate(()=>window.__yeoni.state.activity.receipt),trace.receipt);
   await page.locator('.rh-result [data-rhythm="exit"]').click();await page.locator('.activity-board').first().waitFor();
   assert.equal(await page.evaluate(()=>window.__yeoni.state.gold),initial+trace.receipt.gold);

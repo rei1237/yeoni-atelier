@@ -1,0 +1,126 @@
+/* 카페 밖에서도 상태는 청록 바탕, 행동은 장미색, 시선이 닿을 곳은 금색으로 표시한다. */
+:root{--trip-ink:#13393a;--trip-wine:#923850;--trip-paper:#fff8e8;--trip-line:#d3ac72}
+body[data-mode=hunt] #app{
+ max-width:none;background:#10282d;
+ & #stage canvas{image-rendering:auto}
+ & #topbar,& #panel{
+  background:linear-gradient(112deg,#112f33,#194643 62%,#0d2b31);
+  color:#fff6e5;font-family:var(--salon-body);border-color:#d3ac72;box-shadow:0 0 0 1px #deb574;
+ }
+ & #topbar :is(.hunt-identity,.hunt-clock,.hunt-vitals,.hunt-health,.hunt-experience,.hunt-wallet),
+ & #panel :is(.hunt-growth-long,.hunt-growth-short,.hunt-kills){color:#fff6e5}
+ & #topbar :is(.hunt-clock b,.hunt-identity b,.hunt-wallet b){color:#ffe0a2}
+ & #topbar :is(.hunt-clock b,.hunt-identity b){font-family:var(--salon-serif)}
+ & #topbar :is(.hunt-clock small,.hunt-identity span,.hunt-vitals b,.hunt-vitals small,.hunt-vitals span){color:#f7ebb9}
+ & #topbar .hunt-wallet{background:#0c282c;border:1px solid #be9b67}
+ & #topbar .hunt-face{border:1px solid #efc988;background:#fff4db}
+ & #topbar .hunt-face img{image-rendering:auto;object-fit:contain}
+ & #topbar :is(.hunt-pause,.hunt-full),& #panel .hunt-menu>summary{
+  background:#ffffff0c;color:#fff8e8;border:1px solid #eac68591;border-radius:10px;box-shadow:none;
+ }
+ & #panel .hunt-dock>.row>button{background:#fee3ae;color:#432327;border:1px solid #eac685;border-radius:10px;box-shadow:none}
+ & #panel .hunt-quickslots>button{border-radius:10px;border:1px solid #e7c895;background:#fff3da;color:#402934;box-shadow:inset 0 0 0 2px #fffaf095}
+ & #panel .hunt-quickslots>button[aria-disabled=true]{background:#17373b;color:#d5e5da;border-color:#60807a}
+ & #panel .hunt-quickslots>button[data-recover]{background:#ccffe7;color:#174d42;border:2px solid #4af1be}
+ & #panel .hunt-quickslots>button:hover{border-color:#ffe7a2;box-shadow:0 0 0 2px #dfa95e}
+}
+@media(min-width:1160px){
+ body[data-mode=hunt] #app{
+  & #topbar :is(.hunt-identity span,.hunt-vitals small,.hunt-wallet,.hunt-clock small),& #panel :is(.hunt-growth-long,.hunt-kills){font-size:14px}
+  & #panel .hunt-quickslots>button{min-width:95px;font-size:14px}
+  & #panel .hunt-quickslots>button small{font-size:12px}
+ }
+}
+body[data-mode=hunt] #app #stage :is(.hunt-map,.hunt-map-box){background:#102f32ed;border:1px solid #dfbf7d;border-radius:16px}
+body #sheet-wrap #sheet:has(.hunt-home){
+ background:linear-gradient(#102830db,#153130f7),url('art/salon/grove.png') center/cover;color:#fff0d1;
+ & .hh-logo h2,& .hh-head{font-family:var(--salon-serif);color:#fff0cb}
+}
+
+/* 텃밭에서는 납품, 씨앗, 성장 예측을 같은 곳에서 비교한다. */
+body[data-mode] #sheet-wrap #sheet:has(.farm-playfield){
+ font-family:var(--salon-body);
+ & .farm-header{background:linear-gradient(105deg,#123537,#23554b);border-radius:12px;color:#fff7df;padding:9px 14px}
+ & .farm-header small{color:#ffdc99}
+ & .farm-playfield{
+  background:linear-gradient(#fff0c119,#9e59171c),url('art/salon/kitchenGarden.png') center/100% 100% no-repeat!important;
+  border-radius:17px;border:1px solid #c5955c;box-shadow:inset 0 0 0 3px #ffe2a75e;image-rendering:auto;
+ }
+ & .farm-playfield .plot-sign{background:#113737ed;border:1px solid #e7c37f;border-radius:9px;color:#fff9df;box-shadow:0 3px 9px #62340c3b}
+ & .farm-cell.selected .plot-sign{background:#91384e;box-shadow:0 0 0 2px #fff0bb,0 4px 10px #56191b6b}
+ & .soil-bed img{image-rendering:auto}
+ & .planted-crops.stage-0 img:first-child{width:35%;height:48%;left:32.5%;bottom:30%}
+ & .farm-cell.ripe .plot-sign{background:#ffdb8f;color:#4e3119}
+ & .farm-cell .plot-sign small{color:inherit}
+ & .farm-weather{background:#173735;color:#ffe8b9;border:1px solid #ffe6af;border-radius:10px}
+ & .farm-tools{border-radius:14px;background:#fffbf2;border:1px solid #ddbf94;box-shadow:0 3px 10px #783d1314}
+ & .farm-purse{margin-left:auto;font:700 15px var(--salon-body);color:#1e5e4a}
+ & .farm-tools h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:19px/1.35 var(--salon-serif);color:#50232c}
+ & .farm-tools .crop-card{border-radius:12px;background:#fff6e2;color:#502a21;border:1px solid #dfc39a}
+ & .farm-tools .crop-card.selected{outline:2px solid #94364e;outline-offset:-2px;background:#ffece5}
+ & .farm-tools .crop-card img{image-rendering:auto}
+ & .farm-preview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#28504a;background:#edf3e6;border-radius:9px;padding:8px 10px;line-height:1.45;font-size:14px}
+ & .farm-preview button{margin-left:auto;min-height:40px}
+ & .farm-preview strong{color:#843449}
+ & .farm-preview span{font-size:13px}
+ & .farm-preview progress{max-width:100%;width:100%;height:6px;accent-color:#1b6752}
+}
+@media(min-width:940px) and (min-height:580px){
+ body[data-salon=on] #sheet-wrap #sheet:has(.farm-playfield){width:min(1230px,97vw);max-width:none;max-height:96dvh;padding:18px 24px}
+ .orchard-desk{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(340px,1fr);gap:16px;align-items:start}
+ .orchard-desk .farm-board{padding:clamp(58px,6vw,96px) 10% 54px;gap:20px}
+ .orchard-desk .farm-playfield{min-height:420px;margin:0}
+ .orchard-desk .farm-tools{margin:0;padding:15px}
+ .orchard-desk .farm-playfield .plot-sign{margin-top:0}
+ .orchard-desk .farm-playfield .plot-sign b{font-size:15px}
+ .orchard-desk .farm-playfield .plot-sign small{font-size:13px}
+ .orchard-desk .farm-playfield .farm-board{gap:20px 36px;padding:78px 9% 50px}
+ .orchard-desk .farm-tools .seed-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-height:172px;overflow-y:auto;gap:6px;scroll-snap-type:y proximity}
+ .orchard-desk .seed-shelf .crop-card{width:auto;min-width:0;scroll-snap-align:start}
+ .orchard-desk .farm-tools .small,.orchard-desk .farm-feedback{font-size:14px}
+ .orchard-desk .farm-action-dock{position:static;background:none;box-shadow:none}
+}
+
+/* 야외 공연 */
+body .rh-stage{
+ --rh-brass:#f7d496;--rh-panel:#163b40;
+ font-family:var(--salon-body);color:#fff6e2;
+ background:linear-gradient(115deg,#0b242af5,#162c38dd 53%,#281829ec),url('art/salon/recital.png') center/cover;
+ & .rh-head h2,& .rh-result h3{font-family:var(--salon-serif);color:#fff3d4}
+ & .rh-head small{color:#f9d396}
+ & .rh-cover{background:linear-gradient(transparent 60%,#09212479),url('art/salon/recital.png') center/cover;border:1px solid #e2c080}
+ & .rh-head button,& .rh-line button{background:#1b4345;border:1px solid #dfc48696;color:#fff4d2}
+ & button.rh-primary{background:linear-gradient(125deg,#ac4a62,#832542);border:1px solid #f1cb91;color:#fff5dd;box-shadow:inset 0 0 0 3px #9d4256,inset 0 0 0 4px #dfb883}
+ & .rh-board{background:#0f2029;border:1px solid #e2be82;box-shadow:0 6px 22px #04071547}
+ & .rh-board canvas{image-rendering:auto}
+ & .rh-pads button{background:linear-gradient(#214950,#122934);color:#fff2d1;border-radius:8px 8px 13px 13px;font-size:18px}
+ & .rh-pads button.pressed{background:#fff1bd;color:#462036;transform:translateY(2px)}
+ & .rh-progress{accent-color:#efc476}
+ & .rh-line [data-score]{font-variant-numeric:tabular-nums;color:#fed99e}
+ & .rh-study{background:#14373bf5;border:1px solid #ab9061;border-radius:14px;padding:12px;text-align:left;margin:14px auto;max-width:540px}
+ & .rh-study summary{font-weight:700;color:#ffdfa3}
+ & .rh-study p{margin:8px 0;font-size:14px}
+ & .rh-study output{display:block;min-height:32px;line-height:1.5;color:#bff9ea;font-size:16px}
+ & .rh-study nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+ & .rh-study summary+nav{margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
+ & .rh-study button,& .rh-pads button{transition:none}
+ & .rh-study button[aria-pressed=true]{background:#f9e2aa;color:#332416}
+ & .rh-study button.next{background:#f6d597;color:#352014}
+}
+@media(min-width:940px) and (min-height:670px){
+ body .rh-stage{
+  & .rh-selector{max-width:1180px;grid-template-columns:1.12fr 1fr}
+  & .rh-head{max-width:1180px}
+  &:has(.rh-session) .rh-head,& .rh-session{max-width:760px}
+  & .rh-board{height:clamp(360px,calc(100dvh - 282px),800px)}
+  & .rh-cover{min-height:320px;background-color:#143437}
+ }
+}
+@media(max-width:540px){
+ body .rh-stage .rh-line{font-size:13px;gap:5px}
+ body .rh-stage .rh-line>span{display:none}
+ body .rh-stage .rh-line button{padding-inline:9px}
+}
+@media(max-width:380px){
+ body .rh-stage .rh-line output{position:absolute;clip-path:inset(50%)}
+}
