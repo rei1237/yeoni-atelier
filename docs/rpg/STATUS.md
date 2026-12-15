@@ -306,3 +306,25 @@ Playwright에서 클릭, 키보드, 터치로 조작하고 저장과 캡처를 �
 | 턴제 전장 | [꽃등](trips/before-garden-ready.png) | [첫 전장](trips/garden-ready.png) · [도착 예고](trips/road02-probe.png) · [흑월](trips/eclipse-ready.png) · [세로](trips/390-predict.png) · [가로](trips/844-move.png) | 개발 원정의 operation-play, expedition-clash, expedition-tutor에서 5개 전장 진입, 3턴 증원, 매복·정찰, 첫 공격, 적 차례, 승리 및 회전 확인. |
 
 자동 검사로 npm.cmd test 727개, node tools/check-assets.mjs 574/574, node tools/expedition.mjs 52전 두 조건 104회 승리. PNG 여섯 장은 별도로 경로·크기를 확인했다. impeccable detect는 seasons.css와 recital-review.js에서 패턴 경고 0건, 색상과 글자 크기 등 권고 113건으로 기존 카페 화면과 맞춘 값을 유지했다. 저장·성장·경제·연주 판정·전투 규칙·오디오는 바꾸지 않았다.
+
+## 2026-12-15 · 카페 수입으로 키운 영냥이와 확장 전장
+
+구현 8c83d34 (원정), a488855 (음악), f03d77f (훈련·보급·정산). 기존 일반 저장과 개발 저장은 분리한다. 검수는 새 Chrome 컨텍스트에서 했다. 일반 진행에는 개발실, 시간 단축 아이템 지급, 저장 수치 편집을 쓰지 않았다.
+
+### 일반 카페와 달빛 사냥터
+
+- [첫날 영업 정산](growth/cafe.png)에서 39명을 응대하고 14,880G를 보유했다. [훈련과 보급](growth/packed.png)에서 1,800G를 내고 무료로 받은 수프 1개에 두 개를 더 샀다. 남은 금액은 1,080G다. 안내를 읽자마자 출발하거나 계절 이야기가 준비 창을 덮던 문제를 고쳤다.
+- Chrome에서 Playwright 키와 클릭을 실시간으로 입력했다. [갈림길](growth/fork.png)에서 휴식을 고르고 같은 첫날 수입으로 준비한 두 경로를 비교했다. 일반 엔진으로 준비까지 마친 저장에서 [69초 만에 첫 보스 격파](growth/first-win.png). 첫 정산부터 브라우저에서 구매한 경우 [83초 패배](growth/first-loss.png), 보스 앞에서 회전 반경을 줄인 경우 70초 패배. 반복 경로와 입력 시점이 달라 승률 추정에는 쓸 수 없다. 방어 의뢰 수입까지 있는 별도 4일 차에는 동일 훈련 4회 조건에서 반격 추가 전 패배, 추가 후 [71초 승리](growth/four-win.png)를 봤다.
+- 후반은 일반 영업과 사냥을 엔진 명령으로 진행한 41일 차 저장에서 브라우저로 이어 했다. 영냥이 탐사 Lv.183, 공격 1278, 체력 강화 1151, 발걸음 12. [99단계 흑월의 핵](growth/boss99.png)을 수프 3개로 처치했다. 게임 시간 447,237ms, 1,600처치, [100단계 개방과 귀환](growth/result99.png). 이 판은 갈림길 선택을 놓쳤다. 이후 선택 버튼을 바로 보이게 하고 초반에서 조작을 확인했다.
+- 위 99단계 귀환 화면은 수정 전이다. 긴 재료명이 왼쪽 항목을 한 글자씩 밀던 문제를 수정했다. 같은 시작 저장으로 엔진에서 만든 별도 2단계 클리어 정산을 [PC](growth/loot-1440.png), [세로](growth/loot-390.png), [가로](growth/loot-844.png)에서 렌더링했다. 가로 넘침 0px, 버튼까지 스크롤 검증. 캐릭터 그림을 불러오기 전 정산 레이아웃만 검사했다.
+
+### 자동 진행과 한계
+
+초기 전략은 6단계에서 8일 연속 실패했다. 훈련, 휴식, 강화 배분과 월말 이자·독촉에 대비한 환전까지 적용했다. 첫날 일반 영업 정산부터 `node tools/qa/hunt-career.mjs <일반정산.json> <출력폴더> 100 60`으로 매일 엔진 명령과 600초 영업을 이어갔다. [2~40일 기록](growth/days.csv)은 사냥 후 다음 영업까지 한 행이다. 5일 차 7단계에서 진전 없이 귀환했고, 40일 차에 100단계를 통과했다. 누적 손님 2,120명, 훈련비 92,300G. 한 전략과 저장의 결과이며 전 구간을 사람이 실시간으로 완주한 기록은 아니다.
+
+### 전장과 음악
+
+- [이전 꽃등 전장](trips/garden-ready.png)에서 [확장 편성](growth/deployment.png)으로 변경했다. 첫 전장 12×16 또는 18×20, 확장 일반 9명·고난도 12명으로 출발한다. 개발 원정 Chrome에서 편성 변경, 크기 전환, 출전, 턴 종료를 시험했다. 수비를 방치한 [고난도 4턴](growth/flanks.png)에 14명이 남고 두 동료가 이탈했다. [세로](growth/portrait.png), [가로](growth/landscape.png) 포함 5개 크기에서 확인했다.
+- `node tools/expedition.mjs` 기본 104회, `node tools/qa/front-balance.mjs` 확장 [52전 × 3난이도](growth/trials.csv) 156회 승리. 확장은 시드 613의 자동 탐색으로 공략 가능성을 확인했다. 체감 난이도나 이용자 승률은 별도 검증이 필요하다.
+- [악보와 녹음 9종](SOUNDTRACK.md) 및 변경 전 [영업](growth/before-shift.wav)·[농장](growth/before-farm.wav)·[전투 악보](growth/before-battle.wav). Chrome 믹서의 대표 구간을 녹음해 직접 듣고 비교했다. 실제 스피커와 모든 곡의 전 구간은 검수하지 않았다. 서비스 연주곡의 여러 구간을 확인했고, 불러오기 실패 시 악보로 이어졌다.
+- `npm.cmd test` 732개, `node tools/check-assets.mjs` 574/574. Chrome 스크립트는 tools/qa의 hunt-play, hunt-result, front-play, listen, lantern, ost를 사용했다. 5281 대신 격리된 5296 서버에서 실행했다.
