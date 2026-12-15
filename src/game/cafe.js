@@ -1,3 +1,4 @@
+import {referralTip} from './referrals.js';
 import { cheerOnServe } from './fans.js';
 import {trafficStep,cafeActors,guestOnChair,entranceBusy} from './cafe-traffic.js';
 import {yeoniEffects} from './yeoni-growth.js';
@@ -981,7 +982,7 @@ export function checkout(state,visit){
  if(!visit || visit.paid)return false;
  state.ledger.checkouts ||= {};
  if(state.ledger.checkouts[visit.id]!=null){visit.paid=true;return false;}
- const tip=patronTip(state,visit),amount=Math.max(0,visit.bill||0)+tip;state.ledger.checkouts[visit.id]=amount;visit.paid=true;state.gold+=amount;
+ const tip=patronTip(state,visit)+referralTip(state.shift,visit.bill),amount=Math.max(0,visit.bill||0)+tip;state.ledger.checkouts[visit.id]=amount;visit.paid=true;state.gold+=amount;
  const yeoni=state.staff.yeoni;if(yeoni){yeoni.action='react';yeoni.actionUntil=state.shift.elapsedMs+650;yeoni.facing=cafeLayout(state).yeoniFacing;}
  state.cafeGesture={kind:'bow',at:state.shift.elapsedMs};
  if(amount)emit('paidAtCounter',{amount});return true;

@@ -1,3 +1,4 @@
+import {tableCookingOrders} from '../game/table-cooking.js';
 import {handBench,handTiming} from './hand-cook.js';
 import {cookingPose,yeoniCookSheet} from '../render/cooking-pose.js';
 import {runningJobs,queuedJobs,stationJobs,stationItems,activeSlotNames,heldKey} from '../game/station-slots.js';
@@ -27,9 +28,14 @@ export function craftProduction(state,c){
 export const deliverable=id=>!!(INGREDIENTS[id]?.basic||INGREDIENTS[id]?.shop);
 export function craftIngredients(menuIds){const out={};for(const menu of [].concat(menuIds))for(const [id,n] of Object.entries(MENUS[menu]?.ingredients||{}))out[id]=(out[id]||0)+n;return out;}
 export function craftShortage(state,menuId){const out={};for(const [id,n] of Object.entries(craftIngredients(menuId))){const lack=n-(state.stock[id]||0);if(lack>0)out[id]=lack;}return out;}
+export function availableOrder(state,c){
+ if(c?.step!==0||!c.tableNo||c.batchMenus?.length<2)return;
+ return tableCookingOrders(state,c.tableNo).find(o=>!Object.keys(craftShortage(state,o.menuId)).length);
+}
 export function craftingSheet(state,ui){
  const c=ui.craft,m=MENUS[c?.menuId];if(!m)return '';
  const ingredients=craftIngredients(c.batchMenus||m.id),lack=craftShortage(state,c.batchMenus||m.id),short=Object.keys(lack).length>0,canDeliver=short&&Object.keys(lack).every(deliverable),finish=m.station==='oven'?'굽기':'추출·섞기',difficulty=craftDifficulty(m.id),production=c.step===2?craftProduction(state,c):null;
+ const single=short&&availableOrder(state,c);
  const currentStep=production?.status==='ready'?3:c.step;
  const phase=production?.status==='ready'?'ready':c.step===2?'cooking':c.step===1?'mixing':'prepare';
  const pose=production?.pose,personal=c.purpose==='gift'&&(state.foodGifts?.job?.maker||'yeoni')==='yeoni';
@@ -38,7 +44,7 @@ export function craftingSheet(state,ui){
  const bowl=manual?handBench(m):cookStage(m,{personal,pose,phase,label:production?.label||(c.step===1?(m.station==='oven'?'오븐을 데워요':'향을 끌어올려요'):'재료를 꺼내요')});
  const need=`${c.tableNo?`<p>테이블 ${c.tableNo} · ${(c.batchMenus||[]).map(id=>esc(MENUS[id].short)).join(' + ')} 함께 조리</p>`:''}<div class="ingredient-basket">${Object.entries(ingredients).map(([id,n])=>`<div class="ing ${lack[id]?'lack':''}">${assetIcon('icons/'+id)}<b>${esc(INGREDIENTS[id].name)}</b><small>필요 ${n} · 보유 ${state.stock[id]||0}</small></div>`).join('')}</div>`;
  const body=c.step===2?`<h3>${esc(production.label)}</h3><progress class="craft-production" max="1" value="${production.progress}" aria-label="실제 조리 진행"></progress><p>${production.status==='cooking'?`남은 시간 ${production.remaining}초`:production.status==='queued'?'앞선 작업이 끝나면 시작해요.':production.status==='ready'?(c.purpose==='gift'?'선물 보관함에서 동료에게 전할 수 있어요.':'손님 테이블에서 전달하기를 눌러 주세요.'):'전달·취소 상태는 카페 주문 목록에서 확인하세요.'}</p><p class="craft-quality">${c.purpose==='gift'?'선물 음식 · 취향에 따라 인연 상승 · ':''}조리 품질 ${esc(c.quality)}${c.purpose==='gift'?' · 품질 추가 인연 보너스 없음':` · 음식 만족도 ${qualityOf(qualityForTiming(c.timing,c.menuId)).delta>=0?'+':''}${qualityOf(qualityForTiming(c.timing,c.menuId)).delta}점`}</p>${btn({action:'craft.cancel',cls:'primary big',label:c.purpose==='gift'?'보관함으로 돌아가기':'카페로 돌아가기'})}`:c.step===0
-  ?`<h3>재료를 담아 준비해요</h3>${need}${short?`<p class="craft-lack">재료가 모자라요 · ${Object.entries(lack).map(([id,k])=>`${esc(INGREDIENTS[id].name)} ${k}개`).join(', ')}</p>${canDeliver?btn({action:'craft.restock',cls:'primary big',label:'모카 긴급 배달 부르기'}):'<p class="small">모카 가게에 없는 재료예요. 사냥이나 농장에서 구해 와요.</p>'}`:btn({action:'craft.mix',cls:'primary big',label:ui.expeditionVisit?(m.station==='oven'?'반죽 준비하기':'잔에 재료 담기'):'재료 담아 섞기'})}`
+  ?`<h3>재료를 담아 준비해요</h3>${need}${short?`<p class="craft-lack">재료가 모자라요 · ${Object.entries(lack).map(([id,k])=>`${esc(INGREDIENTS[id].name)} ${k}개`).join(', ')}</p>${single?btn({action:'craft.single',cls:'primary big',label:esc(MENUS[single.menuId].name)+' 하나 먼저 만들기'}):''}${canDeliver?btn({action:'craft.restock',cls:'primary big',label:'모카 긴급 배달 부르기'}):'<p class="small">모카 가게에 없는 재료예요. 사냥이나 농장에서 구해 와요.</p>'}`:btn({action:'craft.mix',cls:'primary big',label:ui.expeditionVisit?(m.station==='oven'?'반죽 준비하기':'잔에 재료 담기'):'재료 담아 섞기'})}`
   :`<h3>${ui.expeditionVisit&&!c.assist?(m.station==='oven'?'반죽을 고르게 펴요':'잔에 알맞게 부어요'):m.station==='oven'?'오븐 온도를 맞춰요':'향이 오를 때 마무리해요'}</h3><div class="heat-track" role="img" aria-label="표시가 초록 구간에 오면 마무리"><span class="heat-sweetspot" style="left:${difficulty.min}%;width:${difficulty.width}%"></span><span class="heat-perfect" style="left:${difficulty.perfectMin}%;width:${difficulty.width/2}%"></span><i style="left:${craftHeat(c)}%"></i></div><p class="small">${manual?'도구를 쓰거나 아래 눈금에 맞춰 완성해요. <span class="hand-keys">도구 선택 후 '+keys+'</span>':(difficulty.tier===0?'처음 메뉴 · 넓은 성공 구간':`조리 난도 ${difficulty.tier+1}단계`)+' · 초록 구간은 좋음, 가운데는 완벽이에요. 바깥은 보통으로 완성돼요.'}</p>${btn({action:'craft.heat',cls:'primary big',label:ui.expeditionVisit&&!c.assist?'눈금에 맞춰 바로 '+(m.station==='oven'?'굽기':'만들기'):`${finish} 시작`})}${btn({action:'craft.assist',cls:'ghost craft-assist',label:c.assist?'타이밍 도움 켜짐 · 움직임 다시 켜기':'타이밍 도움 · 표시 멈추기'})}`;
 
  const steps=`<ol class="craft-steps" aria-label="조리 단계">${['재료 준비','타이밍',finish,c.purpose==='gift'?'보관함':'픽업'].map((x,i)=>`<li class="${i===currentStep?'current':i<currentStep?'done':''}"${i===currentStep?' aria-current="step"':''}><i>${i<currentStep?'✓':i+1}</i><span>${x}</span></li>`).join('')}</ol>`;

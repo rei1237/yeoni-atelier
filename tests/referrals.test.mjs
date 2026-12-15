@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGame} from '../src/game/state.js';
+import {checkout} from '../src/game/cafe.js';
+import {serialize,deserialize} from '../src/core/save.js';
+import {startShift,closeShift,closeSettlement} from '../src/game/shift.js';
+import {recommend,referrals,routeGuests} from '../src/game/referrals.js';
+
+test('동네 소개는 실제 계산에만 한 번 반영하고 영업과 결산을 복원한다',()=>{
+ let s=createGame();
+ assert.equal(referrals(s),null);
+ recommend(s,'stage');recommend(s,'stage');
+ assert.equal(referrals(s).limit,2);
+ assert.ok(startShift(s).ok);
+ const base=s.gold;
+ const pay=(id,bill)=>checkout(s,{id,bill});
+ pay('empty',0);
+ assert.equal(s.shift.referrals.count,0);
+ pay('a',251);
+ s=deserialize(serialize(s)).state;
+ assert.equal(pay('a',251),false);
+ pay('b',2000);pay('c',200);
+ assert.equal(s.shift.baseTips,170);
+ assert.equal(s.gold,base+2451+170);
+ recommend(s,'farm');
+ closeShift(s);
+ const end=s.gold;
+ closeShift(s);
+ assert.equal(s.gold,end);
+ assert.equal(s.lastSettlement.referrals.tips,170);
+ closeSettlement(s);
+ assert.deepEqual(referrals(s).sources,['farm']);
+});
+test('방어로 열린 배달길만 매 영업에 유지하고 겹치는 활동은 한 번만 센다',()=>{
+ const s=createGame();
+ assert.deepEqual([0,1,4,5,10,15,20].map(routeGuests),[0,2,2,4,6,8,10]);
+ s.defenseProgress={highest:20};
+ for(const source of ['hunt','hunt','farm','stage'])recommend(s,source);
+ assert.equal(referrals(s).limit,16);
+ startShift(s);
+ assert.equal(referrals(s).limit,10);
+ delete s.shift.referrals;
+ const base=s.gold;
+ checkout(s,{id:'old',bill:500});
+ assert.equal(s.gold,base+500);
+});

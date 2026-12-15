@@ -1,3 +1,4 @@
+import {recommend} from './referrals.js';
 import {catCafeUnlocked} from './cat-cafe-rules.js';
 import {stepTrail,claimTrailReward,trailDef} from './hunt-trails.js';
 import {normalizeKfp,kfpOptions,kfpEvolutions,kfpDescribe,applyKfpOption,kfpPlayerStats,fuseKfp} from './kfp-loadout.js';
@@ -804,6 +805,7 @@ export function finishHunt(state) {
     for(const menu of Object.values(MENUS))if(menu.nominationOnly && Object.keys(menu.ingredients).some(id=>INGREDIENTS[id].huntOnly && totalBag[id]>0))state.learned[menu.id]=true;
     state.stats.nightDewObtained += totalBag.night_dew || 0;
     state.stats.huntsCompleted += 1;
+    if(hs.kills>0)recommend(state,'hunt');
     if (hs.gearWasLocked && !placeLock(state, 'gear')) emit('placeUnlocked', { id: 'gear', name: PLACE_NAMES.gear }); // 6단계 클리어로 열린 공방은 귀환 때 알린다
     state.hunter.xp += hs.careerXP || 0;
     state.hunter.kills += hs.kills;

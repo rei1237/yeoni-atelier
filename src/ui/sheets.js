@@ -715,7 +715,8 @@ function huntResult(state,visit) {
   return `<div class="dialog night hunt-result" role="dialog" aria-modal="true">${NIGHT_ORN}<h2>${head2}</h2>${h.hunterId==='neo'?`<div class="hunt-return-art">${assetIcon('ui/neo_cat_tired')}</div>`:''}
     <div class="kv">${bag}<span>생존 추가 월정석</span><b>+${bonus.moonstone}</b><span>생존 재료</span><b>${Object.entries(bonus.items).map(([id,n])=>`${INGREDIENTS[id]?.name} ${n}`).join(' · ')||'1분부터 지급'}</b><span>클리어한 단계</span><b>${h.cleared ? `${h.cleared}개 · ${state.hunter.maxStage}단계까지 열림` : '보스를 쓰러뜨리면 클리어'}</b><span>처치</span><b>${h.kills}</b><span>이번 사냥 레벨</span><b>${h.level ?? 1}</b><span>탐사 성장 경험치</span><b>+${h.careerXP || 0}</b><span>보스 처치</span><b>${h.bossKills || 0}</b><span>사냥 시간</span><b>${fmtTime(h.elapsedMs)}</b></div>
     <p class="small muted">${visit&&h.hunterId==='neo'?'영냥이　오늘 사냥은 여기까지다. 비석 앞 전투는 원정 지도에서 준비해라.<br>':''}지쳐도 사냥꾼과 모은 보상은 사라지지 않아요. 귀환 보상은 한 번만 받고, 다음 출발 때 체력을 회복해요. 마을 「청토끼 금융 센터」에서 골드로 바꿀 수 있어요.</p>
-    <div class="stack">${btn({ action: 'hunt.finish', cls: 'primary', label: '월정석 받고 가게로' })}</div></div>`;
+    ${h.kills>0?'<p>숲길이 한결 조용해졌어요. 다음 영업에 소개 손님 두 팀이 찾아와요.</p>':''}
+    <div class="stack">${btn({ action: 'hunt.finish', cls: 'primary', label: '전리품 챙겨 돌아가기' })}</div></div>`;
 }
 
 function discoveryDialog(state,id) {

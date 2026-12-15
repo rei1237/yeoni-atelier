@@ -1,3 +1,4 @@
+import {referrals} from './referrals.js';
 import {stepDefense} from './cafe-defense.js';
 import {runningJobs,queuedJobs,stationJobs,stationItems,activeSlotNames,heldKey} from './station-slots.js';
 import {chargeLoanInterest} from './finance.js';
@@ -54,7 +55,10 @@ export function startShift(state) {
   state.paused = false;
   state.fever = { gauge: 0, activeUntil: null };
   state.stage = { activeUntil: null, performers: [], power: 0, gold: 0 };
+  const guests=referrals(state);
+  delete state.wordOfMouth;
   state.shift = {
+    referrals:guests,
     id: `shift-${state.day}`, day: state.day, elapsedMs: 0, durationMs: RULES.SHIFT_MS, nominationMs: RULES.NOMINATION_MS,
     nextSpawnAt: TEMP.SPAWN_FIRST_MS, scriptIndex: firstHostShift || state.stats.shiftsCompleted === 0 ? 0 : FIRST_SHIFT_SCRIPT.length,
     sales: 0, hostFees: 0, ingredientCost: 0, baseTips: 0, feverTips: 0, stageTips: 0, stages: 0, servedCount: 0, lostOrders: 0, wasted: 0,
@@ -138,6 +142,7 @@ export function closeShift(state) {
   const settlement = {
     shiftId: sh.id, day: sh.day,
     stressStart: sh.stressStart, stressEnd: stressOf(state, 'neo'),
+    referrals:sh.referrals,
     sales: sh.sales, hostFees: sh.hostFees||0, ingredientCost: sh.ingredientCost, baseTips: sh.baseTips, feverTips: sh.feverTips, stageTips: sh.stageTips||0, stages: sh.stages||0, stageFans: sh.stageFans||0,
     result: sh.sales + (sh.hostFees||0) + sh.baseTips + sh.feverTips + (sh.stageTips||0) - sh.ingredientCost,
     gold: state.gold, debt: state.debt,

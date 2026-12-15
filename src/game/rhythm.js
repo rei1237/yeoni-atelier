@@ -1,3 +1,4 @@
+import {recommend} from './referrals.js';
 import {chartFor, CHART_VERSION} from '../data/rhythm-charts.js';
 import {concertCheck,holdConcert} from './fans.js';
 import {nextId} from './state.js';
@@ -127,6 +128,7 @@ export function rhythmCommand(state,cmd){
   const summary={...result,gold,record,bestScore:record?result.score:previous.score,performanceSessionId:run.id,sessionId:act.id,songId:run.songId,difficulty:run.difficulty,version:run.version,monthly:!!act.monthly};
   if(record)records[key]={score:result.score,maxCombo:result.maxCombo,accuracy:result.accuracy};
   state.ledger.rewards['performance:'+run.id]=summary;
+  if(result.score>0)recommend(state,'stage');
   act.receipt=summary;delete act.run;
   return {ok:true,receipt:summary};
 }

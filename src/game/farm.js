@@ -1,3 +1,4 @@
+import {recommend} from './referrals.js';
 import {gainYeoni} from './yeoni-growth.js';
 import { CROPS, FARM, farmLevel, farmSeason, farmWeather, maxFarmEnergy, orderCrop } from '../data/farm.js';
 export function farmEnergyCheck(state,cost=1){return state.farm.energy>=cost?{ok:true}:{ok:false,reason:`농장 행동력이 부족해요 (${state.farm.energy}/${maxFarmEnergy(state.farm)}) · 영업을 마치면 다시 채워져요`};}
@@ -86,8 +87,8 @@ export function harvest(state, index, cropInstanceId, by='연이') {
   if (crop.recipe) state.learned[crop.recipe] = true;
   if (crop.ingredient === 'night_dew') state.stats.nightDewObtained += qty;
   f.order = { day: state.day, cropId: orderCrop(state) };
-  f.xp += crop.xp; f.harvests++; f.plots[index] = null;
-  emit('farmAction', { kind:'harvest',index,cropId:p.cropId,actor:by==='영냥이'?'neo_cat':'yeoni',text: `${crop.name} 수확 · 요리 재료 ${qty}개${farmLevel(f) > level ? ` · 농장 레벨 ${farmLevel(f)}!` : ''}` });
+  f.xp += crop.xp; f.harvests++; recommend(state,'farm'); f.plots[index] = null;
+  emit('farmAction', { kind:'harvest',index,cropId:p.cropId,actor:by==='영냥이'?'neo_cat':'yeoni',text: `${crop.name} 수확 · 요리 재료 ${qty}개 · 다음 영업에 두 팀 소개${farmLevel(f) > level ? ` · 농장 레벨 ${farmLevel(f)}!` : ''}` });
   return { ok: true, ingredient: crop.ingredient, qty, xp: crop.xp };
 }
 // 다 자란 밭을 한 번에 수확한다. 밭마다 harvest를 그대로 불러 원장·보상은 단건과 같고, 행동력도 밭마다 1

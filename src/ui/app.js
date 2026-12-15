@@ -32,7 +32,7 @@ import { talkCheck } from '../game/bonds.js';
 import {CAFE_LINES,PATRON_TIP_LINES,selectLine} from '../data/cafe-dialogue.js';
 import {ELDER_LOOKS} from '../data/customer-looks.js';
 import {newTalk,guestTalk,staffTalk,sayTalk,syncTalk,cafeBadge,prepTalk,situationTalk,shiftSituation} from './cafe-talk.js';
-import {newCraft,mixCraft,craftHeat,craftQuality,craftShortage,deliverable} from './crafting.js';
+import {availableOrder,newCraft,mixCraft,craftHeat,craftQuality,craftShortage,deliverable} from './crafting.js';
 import {findRecipe} from '../game/recipe.js';
 import {TEMP as GAME_TEMP} from '../config/balance.temp.js';
 // 연이의 아틀리에 진입점. 화면 ↔ 엔진 연결만 한다.
@@ -597,6 +597,7 @@ const ACTIONS = {
   'craft.assist':()=>{if(ui.craft?.step===1)ui.craft.assist=!ui.craft.assist;},
   'craft.mix':()=>{const c=ui.craft;if(c&&!Object.keys(craftShortage(state,c.batchMenus||c.menuId)).length&&mixCraft(c))sound('cook');},
   // 부족한 만큼만 모카 긴급 배달(영업 중 배달비 포함). 구매는 재료마다 엔진 명령 한 번.
+  'craft.single':()=>{const o=availableOrder(state,ui.craft);if(o)beginCraft(o.menuId,o.id);},
   'craft.restock':()=>{const c=ui.craft;if(!c)return;ui.deliveryCart=craftShortage(state,c.batchMenus||c.menuId);ui.deliveryReturn={kind:'craft'};ui.deliveryRequest='delivery-'+crypto.randomUUID();ui.sheet={kind:'delivery'};},
   'craft.heat':()=>{const c=ui.craft;if(!c||c.step!==1)return;const timing=craftHeat(c),quality=craftQuality(timing,c.menuId);const r=run(c.purpose==='gift'?{type:'gift.cook',menuId:c.menuId,timing,requestId:c.requestId}:c.tableNo?{type:'order.table',no:c.tableNo,timing}:c.orderId?{type:'order.quick',orderId:c.orderId,timing}:{type:'cook',menuId:c.menuId,timing});if(r.ok){sound('cook');c.step=2;c.jobId=r.jobId;c.jobIds=r.jobIds;c.quality=quality;c.timing=timing;c.perfect=quality==='완벽';toast(c.purpose==='gift'?'선물 조리를 시작했어요. 완성되면 선물 보관함에 담아요.':'조리를 시작했어요. 완성되면 픽업 선반에서 만나요.','good');}},
 
