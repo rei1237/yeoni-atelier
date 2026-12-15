@@ -1,0 +1,927 @@
+{
+  "service": [
+    {
+      "scenario": "first",
+      "sales": 14280,
+      "ingredientCost": 1086,
+      "servedCount": 39,
+      "result": 13194,
+      "gold": 14880,
+      "deliveries": 0,
+      "spent": 0
+    },
+    {
+      "scenario": "depleted",
+      "sales": 706,
+      "ingredientCost": 60,
+      "servedCount": 1,
+      "result": 766,
+      "referrals": {
+        "sources": [
+          "route"
+        ],
+        "limit": 10,
+        "count": 1,
+        "tips": 120
+      },
+      "gold": 25179,
+      "deliveries": 0,
+      "spent": 0
+    },
+    {
+      "scenario": "refill",
+      "sales": 21078,
+      "ingredientCost": 1701,
+      "servedCount": 55,
+      "result": 20265,
+      "referrals": {
+        "sources": [
+          "route"
+        ],
+        "limit": 10,
+        "count": 10,
+        "tips": 785
+      },
+      "gold": 41444,
+      "deliveries": 16,
+      "spent": 4875
+    },
+    {
+      "scenario": "bulk",
+      "sales": 23294,
+      "ingredientCost": 1902,
+      "servedCount": 60,
+      "result": 22227,
+      "referrals": {
+        "sources": [
+          "route"
+        ],
+        "limit": 10,
+        "count": 10,
+        "tips": 785
+      },
+      "gold": 44951,
+      "openingGold": 22902,
+      "deliveries": 3,
+      "spent": 3531
+    }
+  ],
+  "browser": {
+    "normal": [
+      {
+        "level": 1,
+        "attempt": 1,
+        "map": "cafe",
+        "neoRank": 1,
+        "lunaRank": 1,
+        "before": 14880,
+        "hp": 6,
+        "gold": 14363,
+        "reward": 323,
+        "leaks": 0
+      },
+      {
+        "level": 2,
+        "attempt": 1,
+        "map": "cafe",
+        "neoRank": 1,
+        "lunaRank": 1,
+        "before": 14363,
+        "hp": 6,
+        "gold": 14748,
+        "reward": 385,
+        "leaks": 0
+      },
+      {
+        "level": 3,
+        "attempt": 1,
+        "map": "cafe",
+        "neoRank": 1,
+        "lunaRank": 1,
+        "before": 14748,
+        "hp": 6,
+        "gold": 15194,
+        "reward": 446,
+        "leaks": 0
+      },
+      {
+        "level": 4,
+        "attempt": 1,
+        "map": "cafe",
+        "neoRank": 1,
+        "lunaRank": 1,
+        "before": 15194,
+        "hp": 6,
+        "gold": 15701,
+        "reward": 507,
+        "leaks": 0
+      },
+      {
+        "level": 5,
+        "attempt": 1,
+        "map": "cafe",
+        "neoRank": 2,
+        "lunaRank": 2,
+        "before": 15701,
+        "hp": 6,
+        "gold": 14589,
+        "reward": 568,
+        "leaks": 0
+      },
+      {
+        "level": 6,
+        "attempt": 1,
+        "map": "forest",
+        "neoRank": 2,
+        "lunaRank": 2,
+        "before": 14589,
+        "hp": 6,
+        "gold": 15219,
+        "reward": 630,
+        "leaks": 0
+      },
+      {
+        "level": 7,
+        "attempt": 1,
+        "map": "forest",
+        "neoRank": 2,
+        "lunaRank": 2,
+        "before": 15219,
+        "hp": 6,
+        "gold": 15910,
+        "reward": 691,
+        "leaks": 0
+      },
+      {
+        "level": 8,
+        "attempt": 1,
+        "map": "forest",
+        "neoRank": 2,
+        "lunaRank": 2,
+        "before": 15910,
+        "hp": 6,
+        "gold": 16662,
+        "reward": 752,
+        "leaks": 0
+      },
+      {
+        "level": 9,
+        "attempt": 1,
+        "map": "forest",
+        "neoRank": 2,
+        "lunaRank": 2,
+        "before": 16662,
+        "hp": 6,
+        "gold": 17475,
+        "reward": 813,
+        "leaks": 0
+      },
+      {
+        "level": 10,
+        "attempt": 1,
+        "map": "forest",
+        "neoRank": 3,
+        "lunaRank": 3,
+        "before": 17475,
+        "hp": 6,
+        "gold": 15830,
+        "reward": 875,
+        "leaks": 0
+      },
+      {
+        "level": 11,
+        "attempt": 1,
+        "map": "forest",
+        "neoRank": 3,
+        "lunaRank": 3,
+        "before": 15830,
+        "hp": 5,
+        "gold": 16752,
+        "reward": 922,
+        "leaks": 1
+      },
+      {
+        "level": 12,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 3,
+        "lunaRank": 3,
+        "before": 16752,
+        "hp": 6,
+        "gold": 17749,
+        "reward": 997,
+        "leaks": 0
+      },
+      {
+        "level": 13,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 3,
+        "lunaRank": 3,
+        "before": 17749,
+        "hp": 6,
+        "gold": 18807,
+        "reward": 1058,
+        "leaks": 0
+      },
+      {
+        "level": 14,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 3,
+        "lunaRank": 3,
+        "before": 18807,
+        "hp": 6,
+        "gold": 19927,
+        "reward": 1120,
+        "leaks": 0
+      },
+      {
+        "level": 15,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 19927,
+        "hp": 6,
+        "gold": 17748,
+        "reward": 1181,
+        "leaks": 0
+      },
+      {
+        "level": 16,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 17748,
+        "hp": 6,
+        "gold": 18990,
+        "reward": 1242,
+        "leaks": 0
+      },
+      {
+        "level": 17,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 18990,
+        "hp": 1,
+        "gold": 20200,
+        "reward": 1210,
+        "leaks": 3
+      },
+      {
+        "level": 18,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 20200,
+        "hp": 6,
+        "gold": 21565,
+        "reward": 1365,
+        "leaks": 0
+      },
+      {
+        "level": 19,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 21565,
+        "hp": 3,
+        "gold": 22930,
+        "reward": 1365,
+        "leaks": 1
+      },
+      {
+        "level": 20,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 22930,
+        "hp": 3,
+        "gold": 24353,
+        "reward": 1423,
+        "leaks": 1
+      }
+    ],
+    "tuned": [
+      {
+        "level": 11,
+        "attempt": 1,
+        "map": "forest",
+        "neoRank": 3,
+        "lunaRank": 3,
+        "before": 15830,
+        "hp": 3,
+        "gold": 16726,
+        "reward": 896,
+        "leaks": 3
+      },
+      {
+        "level": 12,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 3,
+        "lunaRank": 3,
+        "before": 16726,
+        "hp": 6,
+        "gold": 17723,
+        "reward": 997,
+        "leaks": 0
+      },
+      {
+        "level": 13,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 3,
+        "lunaRank": 3,
+        "before": 17723,
+        "hp": 6,
+        "gold": 18781,
+        "reward": 1058,
+        "leaks": 0
+      },
+      {
+        "level": 14,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 3,
+        "lunaRank": 3,
+        "before": 18781,
+        "hp": 0,
+        "gold": 18781,
+        "reward": 0,
+        "leaks": 6
+      },
+      {
+        "level": 14,
+        "attempt": 2,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 18781,
+        "hp": 6,
+        "gold": 16541,
+        "reward": 1120,
+        "leaks": 0
+      },
+      {
+        "level": 15,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 16541,
+        "hp": 6,
+        "gold": 17722,
+        "reward": 1181,
+        "leaks": 0
+      },
+      {
+        "level": 16,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 17722,
+        "hp": 6,
+        "gold": 18964,
+        "reward": 1242,
+        "leaks": 0
+      },
+      {
+        "level": 17,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 18964,
+        "hp": 3,
+        "gold": 20211,
+        "reward": 1247,
+        "leaks": 1
+      },
+      {
+        "level": 18,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 20211,
+        "hp": 0,
+        "gold": 20211,
+        "reward": 0,
+        "leaks": 4
+      },
+      {
+        "level": 18,
+        "attempt": 2,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 20211,
+        "hp": 3,
+        "gold": 21517,
+        "reward": 1306,
+        "leaks": 1
+      },
+      {
+        "level": 19,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 21517,
+        "hp": 0,
+        "gold": 21517,
+        "reward": 0,
+        "leaks": 4
+      },
+      {
+        "level": 19,
+        "attempt": 2,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 21517,
+        "hp": 0,
+        "gold": 21517,
+        "reward": 0,
+        "leaks": 4
+      },
+      {
+        "level": 19,
+        "attempt": 3,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 21517,
+        "hp": 6,
+        "gold": 22943,
+        "reward": 1426,
+        "leaks": 0
+      },
+      {
+        "level": 20,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 22943,
+        "hp": 2,
+        "gold": 24345,
+        "reward": 1402,
+        "leaks": 2
+      }
+    ],
+    "verified": [
+      {
+        "level": 19,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 21517,
+        "hp": 6,
+        "gold": 22943,
+        "reward": 1426,
+        "leaks": 0
+      },
+      {
+        "level": 20,
+        "attempt": 1,
+        "map": "garden",
+        "neoRank": 4,
+        "lunaRank": 4,
+        "before": 22943,
+        "hp": 6,
+        "gold": 24430,
+        "reward": 1487,
+        "leaks": 0
+      }
+    ]
+  },
+  "simulation": {
+    "before": {
+      "completed": 24,
+      "battles": 490,
+      "shifts": [
+        {
+          "day": 1,
+          "sales": [
+            10345,
+            12862
+          ],
+          "wallet": [
+            9967,
+            12547
+          ],
+          "served": [
+            36,
+            41
+          ]
+        },
+        {
+          "day": 2,
+          "sales": [
+            19594,
+            24899
+          ],
+          "wallet": [
+            26577,
+            31102
+          ],
+          "served": [
+            50,
+            63
+          ]
+        },
+        {
+          "day": 3,
+          "sales": [
+            29452,
+            39545
+          ],
+          "wallet": [
+            52917,
+            65378
+          ],
+          "served": [
+            54,
+            67
+          ]
+        },
+        {
+          "day": 4,
+          "sales": [
+            37065,
+            45573
+          ],
+          "wallet": [
+            0,
+            0
+          ],
+          "served": [
+            56,
+            70
+          ]
+        }
+      ],
+      "firstAttempts": [
+        {
+          "level": 1,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 2,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 3,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 4,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 5,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 6,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 7,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 8,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 9,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 10,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 11,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 12,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 13,
+          "attempts": 24,
+          "wins": 24,
+          "full": 22,
+          "averageGate": 5.83
+        },
+        {
+          "level": 14,
+          "attempts": 24,
+          "wins": 24,
+          "full": 22,
+          "averageGate": 5.88
+        },
+        {
+          "level": 15,
+          "attempts": 24,
+          "wins": 24,
+          "full": 18,
+          "averageGate": 5.13
+        },
+        {
+          "level": 16,
+          "attempts": 24,
+          "wins": 23,
+          "full": 12,
+          "averageGate": 4.75
+        },
+        {
+          "level": 17,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 18,
+          "attempts": 24,
+          "wins": 20,
+          "full": 3,
+          "averageGate": 3.38
+        },
+        {
+          "level": 19,
+          "attempts": 24,
+          "wins": 21,
+          "full": 1,
+          "averageGate": 3.25
+        },
+        {
+          "level": 20,
+          "attempts": 24,
+          "wins": 22,
+          "full": 3,
+          "averageGate": 3.67
+        }
+      ]
+    },
+    "final": {
+      "completed": 24,
+      "battles": 491,
+      "shifts": [
+        {
+          "day": 1,
+          "sales": [
+            10345,
+            12862
+          ],
+          "wallet": [
+            9967,
+            12547
+          ],
+          "served": [
+            36,
+            41
+          ]
+        },
+        {
+          "day": 2,
+          "sales": [
+            19594,
+            24899
+          ],
+          "wallet": [
+            26930,
+            31404
+          ],
+          "served": [
+            50,
+            63
+          ]
+        },
+        {
+          "day": 3,
+          "sales": [
+            29452,
+            39545
+          ],
+          "wallet": [
+            53686,
+            66289
+          ],
+          "served": [
+            54,
+            67
+          ]
+        },
+        {
+          "day": 4,
+          "sales": [
+            37065,
+            45573
+          ],
+          "wallet": [
+            0,
+            0
+          ],
+          "served": [
+            56,
+            70
+          ]
+        }
+      ],
+      "firstAttempts": [
+        {
+          "level": 1,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 2,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 3,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 4,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 5,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 6,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 7,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 8,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 9,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 10,
+          "attempts": 24,
+          "wins": 24,
+          "full": 24,
+          "averageGate": 6
+        },
+        {
+          "level": 11,
+          "attempts": 24,
+          "wins": 24,
+          "full": 17,
+          "averageGate": 5.25
+        },
+        {
+          "level": 12,
+          "attempts": 24,
+          "wins": 24,
+          "full": 19,
+          "averageGate": 5.5
+        },
+        {
+          "level": 13,
+          "attempts": 24,
+          "wins": 24,
+          "full": 22,
+          "averageGate": 5.83
+        },
+        {
+          "level": 14,
+          "attempts": 24,
+          "wins": 24,
+          "full": 21,
+          "averageGate": 5.63
+        },
+        {
+          "level": 15,
+          "attempts": 24,
+          "wins": 24,
+          "full": 18,
+          "averageGate": 5.13
+        },
+        {
+          "level": 16,
+          "attempts": 24,
+          "wins": 23,
+          "full": 12,
+          "averageGate": 4.75
+        },
+        {
+          "level": 17,
+          "attempts": 24,
+          "wins": 24,
+          "full": 23,
+          "averageGate": 5.96
+        },
+        {
+          "level": 18,
+          "attempts": 24,
+          "wins": 23,
+          "full": 5,
+          "averageGate": 3.96
+        },
+        {
+          "level": 19,
+          "attempts": 24,
+          "wins": 20,
+          "full": 0,
+          "averageGate": 2.75
+        },
+        {
+          "level": 20,
+          "attempts": 24,
+          "wins": 19,
+          "full": 2,
+          "averageGate": 3.21
+        }
+      ]
+    }
+  }
+}
