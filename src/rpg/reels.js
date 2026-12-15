@@ -18,7 +18,7 @@ export function reel(u,dir){
  if(recent.size>16)recent.delete(recent.keys().next().value);
  if(img.complete&&img.naturalWidth)return img;
 }
-// 일반 청토끼는 서비스의 4×3 원본을 사용한다. 사냥 귀환 후의 좀비와 구분한다.
+// 네트워크 오류 시 일반 청토끼 원본으로 복구한다. 좀비와 구분한다.
 let rabbit;
 const rabbitPhases={
  idle:[0,0,0,0,1,2,1,0],walk:[0,1,2,3],attack:[4,5,6,7,6,4],
@@ -35,8 +35,8 @@ function originalRabbit(c,dir,clip,t,x,y,size){
  c.restore();return true;
 }
 export function animated(c,u,dir,clip,t,x,y,size){
+ if(perform(c,u.form,dir,clip,t,x,y,size))return true;
  if(u.form==='blue_rabbit')return originalRabbit(c,dir,clip,t,x,y,size);
- if(!(u.form!=='seohanbi'&&clip==='walk'&&(dir===0||dir===3))&&perform(c,u.form,dir,clip,t,x,y,size))return true;
  const img=reel(u,dir);
  if(!img)return false;
  const k=offset[clip]+Math.min(clips[clip]-1,Math.floor(Math.max(0,t)*clips[clip])),d=img.width/8;

@@ -10,6 +10,18 @@ const profiles={
  blue_rabbit:  {pace:230,step:61,rise:8,kind:'scout'},
  seohanbi_tiger:{pace:207,step:56,rise:5,kind:'tiger'}
 };
+// 방향 전환에도 거리 기반 발 디딤을 유지한다.
+Object.assign(profiles,{
+ seohanbi:profiles.seohanbi_tiger,
+ 'yun@yun_garden':{pace:267,step:51,rise:3,kind:'walk'},
+ museong:{pace:246,step:48,rise:2,kind:'walk'},
+ moka:{pace:232,step:39,rise:5,kind:'walk'},
+ luna_sis:{pace:264,step:38,rise:4,kind:'walk'},
+ solv:{pace:238,step:54,rise:4,kind:'walk'},
+ bambi:{pace:258,step:45,rise:3,kind:'walk'},
+ lune:{pace:268,step:48,rise:2,kind:'walk'},
+ raven:{pace:224,step:52,rise:2,kind:'walk'}
+});
 const ordinary={pace:257,step:47,rise:3.1,kind:'walk'};
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));

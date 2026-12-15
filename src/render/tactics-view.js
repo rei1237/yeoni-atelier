@@ -1,6 +1,7 @@
+import {enemySheet} from './stride-art.js';
 import {atlas,prop,perform,shadowActor,zombie} from './lantern-art.js';
 import {threat} from '../data/tactics.js';
-import {MAPS,PIECES,ENEMIES,DIRECTIONS,terrain} from '../data/tactics.js';
+import {MAPS,PIECES,DIRECTIONS,terrain} from '../data/tactics.js';
 import {chargeArea,covers} from '../game/tactics.js';
 import {drawActor} from './sprite-renderer.js';
 import {imageFor} from './assets.js';
@@ -129,7 +130,7 @@ export function mountField(canvas,expedition=false){
     if(u.shield>0){g.strokeStyle='#aed3ff';g.lineWidth=3;g.beginPath();g.arc(p.x,p.y-20,23,0,Math.PI*2);g.stroke();}
   }
   function enemy(b,e,index,count){
-    const spec=threat(b.chapter,e.id),image=!spec.form&&img('assets/illustrated/tactics/'+spec.sheet+'.webp');
+    const spec=threat(b.chapter,e.id);
     const p=pos(e),from=e.from?pos(e.from):p;
     const tween=e.from&&b.settings.intensity?Math.min(1,Math.max(0,(moment-e.moved)/Math.min(spec.move*.78,7))):1;
     p.x=from.x+(p.x-from.x)*tween+Math.max(-14,Math.min(14,(index-(count-1)/2)*14));p.y=from.y+(p.y-from.y)*tween+17;
@@ -138,8 +139,12 @@ export function mountField(canvas,expedition=false){
     const attack=moment-e.attackAt,hit=moment-e.hitAt,stunned=e.stunUntil>b.turn;
     const clip=!b.settings.intensity?'idle':hit<2?'hit':stunned?'guard':attack<5?'attack':tween<1?'walk':'idle';
     const t=clip==='attack'?attack/5:clip==='hit'?hit/2:clip==='walk'?tween:moment%14/14;
-    if(spec.form) shadowActor(g,spec.form,e.dir,clip,t,p.x,p.y,size);
-    else zombie(g,e.id,e.dir,clip,t,p.x,p.y,size,image);
+    const dir=(clip==='walk'||clip==='idle')&&e.from&&e.from.x===e.x?(e.y>e.from.y?0:3):e.dir<0?1:2;
+    const planted=clip==='idle'&&e.from&&b.settings.intensity;
+    if(!perform(g,spec.form||spec.sheet,dir,planted?'walk':clip,planted ? .43 : t,p.x,p.y,size)){
+      if(spec.form)shadowActor(g,spec.form,e.dir,clip,t,p.x,p.y,size);
+      else zombie(g,e.id,e.dir,clip,t,p.x,p.y,size,img('assets/illustrated/tactics/'+spec.sheet+'.webp'));
+    }
     if(stunned){
       g.fillStyle='#ffe788';g.textAlign='center';g.font='bold 18px sans-serif';
       g.fillText('✦',p.x,p.y-size*.88);
@@ -158,8 +163,10 @@ export function mountField(canvas,expedition=false){
       const stage=b.map+':'+b.level+b.chapter;
       if(stage!==readyFor){
         readyFor=stage;
-        atlas(b.chapter==='shadows'?'shades':'horde');
-        if(b.chapter!=='shadows')for(const key of new Set(b.schedule.map(s=>ENEMIES[s.id].sheet)))img('assets/illustrated/tactics/'+key+'.webp');
+        for(const id of new Set(b.schedule.map(s=>s.id))){
+          const spec=threat(b.chapter,id);
+          atlas('../stride/'+enemySheet(spec.form||spec.sheet));
+        }
       }
       const dpr=Math.min(2,window.devicePixelRatio||1),real=Math.max(1,Math.round(canvas.clientWidth*dpr)),rh=Math.round(real*height/width);
       if(canvas.width!==real||canvas.height!==rh){canvas.width=real;canvas.height=rh;}
@@ -194,8 +201,10 @@ export function mountField(canvas,expedition=false){
         const p=pos(f.at),t=Math.min(1,(moment-f.turn)/6);
         g.save();g.globalAlpha=1-t*t;
         const spec=threat(b.chapter,f.id);
-        if(spec.form)shadowActor(g,spec.form,f.dir,'fall',t,p.x,p.y+18,70);
-        else zombie(g,f.id,f.dir,'fall',t,p.x,p.y+18,spec.boss?94:68);
+        if(!perform(g,spec.form||spec.sheet,f.dir<0?1:2,'fall',t,p.x,p.y+18,spec.boss?94:68)){
+          if(spec.form)shadowActor(g,spec.form,f.dir,'fall',t,p.x,p.y+18,70);
+          else zombie(g,f.id,f.dir,'fall',t,p.x,p.y+18,spec.boss?94:68);
+        }
         g.restore();
       }
       if(pick&&!pick.omni&&!pick.invalid&&DIRECTIONS[pick.dir]){

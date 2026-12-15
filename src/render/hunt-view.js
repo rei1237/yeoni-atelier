@@ -1,3 +1,5 @@
+import {fallsFor,fallDuration} from '../game/hunt-falls.js';
+import {compass} from './stride-art.js';
 import {perform} from './lantern-art.js';
 import {drawTrail} from './trail-view.js';
 import {drawKfp} from './kfp-view.js';
@@ -173,6 +175,14 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     }
   }
 
+  if(!opts.reducedMotion)for(const f of fallsFor(world)){
+    const k=(now-f.at)/fallDuration;
+    if(k<0||k>=1||f.x<camX-120||f.x>camX+vw+120||f.y<camY-120||f.y>camY+vh+120)continue;
+    const def=ENEMIES[f.type],size=enemyVisualSize(def,scale);
+    ctx.save();ctx.globalAlpha=1-k*k;
+    perform(ctx,def.art||f.type,compass[f.facing]??0,'fall',k,f.x,f.y+size*.3,size);
+    ctx.restore();
+  }
   // 적
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
@@ -183,7 +193,15 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     const hit = e.hitAt > 0 && now - e.hitAt < 90;
     const visualSize=enemyVisualSize(def,scale);ctx.save();
     if(!def.boss&&def.size<48){ctx.fillStyle='rgba(13,19,35,.5)';ctx.beginPath();ctx.ellipse(e.x,e.y+def.r*.6,def.r,def.r*.45,0,0,Math.PI*2);ctx.fill();ctx.shadowColor=hit?'#fff2b5':'#b3a5ce';ctx.shadowBlur=2;}
-    drawActor(ctx, def.art || e.type, { x: e.x, y: e.y + visualSize * 0.3, size: visualSize, state:e.rolePhase==='warning'||e.rolePhase==='fuse'?'attack':hit?'hurt':'walk', facing:e.facing||'down', t:now+e.uid*73, seed:e.uid, flash:hit&&!opts.reducedMotion, flipX:enemyFlipX(e,def) });ctx.restore();
+    const warn=e.rolePhase==='warning'||e.rolePhase==='fuse'||e.taskPhase==='warn';
+    const action=opts.reducedMotion?'idle':hit?'hit':warn?'attack':e.kfpStunUntil>now?'guard':'walk';
+    const cycle=Math.max(360,810-def.speed*4);
+    const phase=opts.reducedMotion?0:hit?(now-e.hitAt)/90:warn?
+      Math.max(0,.68-((e.taskPhase==='warn'?e.taskUntil:e.roleUntil)-now)/850):
+      (now+e.uid*73)%cycle/cycle;
+    if(!perform(ctx,def.art||e.type,compass[e.facing]??0,action,phase,e.x,e.y+visualSize*.3,visualSize))
+      drawActor(ctx, def.art || e.type, { x: e.x, y: e.y + visualSize * 0.3, size: visualSize, state:e.rolePhase==='warning'||e.rolePhase==='fuse'?'attack':hit?'hurt':'walk', facing:e.facing||'down', t:now+e.uid*73, seed:e.uid, flash:hit&&!opts.reducedMotion, flipX:enemyFlipX(e,def) });
+    ctx.restore();
     if (def.elite && !def.boss) {
       const bw = visualSize * 0.8, k = Math.max(0, e.hp / e.maxHp);
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(e.x - bw / 2, e.y - visualSize * 0.62, bw, 5);
@@ -231,7 +249,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   const action=attacking?'attack':casting?'special':hurt?'hit':p.moving?'walk':'idle';
   const cycle=action==='walk'?480:2400;
   const progress=attacking?(now-swing.at)/360:casting?(now-p.cast.at)/320:hurt?1-Math.min(1,(p.hurtUntil-now)/350):now%cycle/cycle;
-  const played=!opts.reducedMotion&&perform(ctx,form,facing==='left'?1:2,action,progress,p.x,p.y+20,form==='neo_cat'?74:78);
+  const played=perform(ctx,form,compass[facing]??0,opts.reducedMotion?'idle':action,opts.reducedMotion?0:progress,p.x,p.y+20,form==='neo_cat'?74:78);
   if(!played){
   if(hs.hunterId==='yeoni_pig'){
     const img=imageFor('ui/kfp_player'),frames=KFP_PLAYER.frames,fr=frames[opts.reducedMotion||!p.moving?0:Math.floor(now/110)%frames.length],k=72/KFP_PLAYER.height;

@@ -10,6 +10,8 @@ import {assetStyle,assetIcon} from './asset-html.js';
 import {drawActor} from '../render/sprite-renderer.js';
 import {delegateCheck} from '../game/farm-delegate.js';
 import {automationStatus} from '../game/auto.js';
+import {perform,atlas} from '../render/lantern-art.js';
+import {compass} from '../render/stride-art.js';
 import {currentFarmMotion,farmMotionStep} from './farm-motion.js';
 import {HELPERS,helperAvailable} from '../game/engine.js';
 import {BONDS,perkTier} from '../data/bonds.js';
@@ -75,10 +77,14 @@ export function drawFarm(state,now,ui={}){
  cv.style.left=ui.farmPosition.x+'px';cv.style.top=ui.farmPosition.y+'px';
  if(active){const screen=cv.getBoundingClientRect();if(screen.top<112||screen.bottom>innerHeight-24)cv.scrollIntoView({block:'center',behavior:'instant'});}
  const pose=farmActorPose(motion||{actor:ui.farmActor},active?age:Infinity,walking,reduced);
- if(walking&&ui.farmActor==='neo_cat')pose.facing=facing;
+ const cat=ui.farmActor==='neo_cat';
+ if(walking&&cat)pose.facing=facing;
+ if(!reduced)atlas('../stride/teahouse');
  cv.setAttribute('aria-label',pose.key.startsWith('neo_cat')?'밭일하는 영냥이':'꽃돼지 연이');
  cv.dataset.phase=walking?'walk':active?'work':'idle';cv.dataset.plot=String(index);cv.dataset.kind=motion?.kind||'';cv.dataset.frame=String(pose.animationFrame??0);
- drawActor(ctx,pose.key,{x:96,y:188,size:184,...pose,t:now});
+ const cycle=cat?480:620;
+ const step=walking&&perform(ctx,cat?'neo_cat':'yeoni_pig',compass[facing],'walk',now%cycle/cycle,96,188,184);
+ if(!step)drawActor(ctx,pose.key,{x:96,y:188,size:184,...pose,t:now});
  const caption=field.querySelector('.farm-motion-caption');
  if(caption){caption.hidden=!active;caption.textContent=active?`${motion.actor==='neo_cat'?'영냥이':'연이'} · ${index+1}번 밭 ${walking?'이동 중':({plant:'씨앗 심기',water:'물주기',tend:'흙 돌보기',harvest:'수확하기'})[motion.kind]}`:'';}
 }

@@ -1,3 +1,4 @@
+import {paintStride} from './stride-art.js';
 import {act,allySheets} from './ensemble.js';
 // 기준 시트 1254px. 행마다 발이 닿는 선과 외곽 장식 여백이 다르다.
 const art=new Map(),events=new EventTarget();
@@ -49,10 +50,11 @@ function frame(c,id,n,flip,x,y,size){
 }
 const pick=(a,t)=>a[Math.min(a.length-1,Math.floor(Math.max(0,t)*a.length))];
 export function perform(c,form,dir,clip,t,x,y,size){
+ if(paintStride(c,atlas,form,dir,clip,t,x,y,size))return true;
  const sheet=allySheets[form],row=rows[form];
  if(sheet){
   const img=atlas(sheet);
-  return !!img&&act(c,img,sheet,dir,clip,t,x,y,size);
+  return !!img&&act(c,img,sheet,dir,clip==='walk'&&(dir===0||dir===3)?'idle':clip,t,x,y,size);
  }
  if(row==null)return false;
  // 4열 원화의 접촉·낙하를 기존 네 방향 중간 동작과 연결한다.

@@ -1,3 +1,6 @@
+import {atlas as loadAtlas} from '../render/lantern-art.js';
+import {walks,enemySheet} from '../render/stride-art.js';
+import {allySheets} from '../render/ensemble.js';
 import {probe,relative,side,narrative} from './pointer.js';
 import {onArtLoaded} from './reels.js';
 import {missionText,objectiveTip} from './operation.js';
@@ -45,6 +48,11 @@ const canvas=$('board'),modal=$('modal');
 $('hint').textContent=fields[mode][0]+'의 지형과 동료를 불러오고 있어요.';
 try{sync()}catch(e){$('notice').textContent=e.message}
 let s=current(mode),view=s,busy=false,skip=false,ui={};
+for(const {form} of Object.values(s.units)){
+ const sheet=allySheets[form];
+ if(sheet){loadAtlas(sheet);loadAtlas('../stride/'+walks[sheet].id)}
+ else loadAtlas('../stride/'+enemySheet(form));
+}
 const castArt=Object.values(s.units).filter(u=>!u.enemy||costumedBoss(u)).flatMap(u=>
  u.form==='seohanbi_tiger'?['actors/'+u.form]:['actors/'+u.form,'portraits/'+u.form,'badges/'+u.form]);
 await Promise.all([loadAssetImages(undefined,{keys:[...art,...castArt,'portraits/yun','expedition/neo','expedition/yeoni','expedition/luna','expedition/yun']}),document.fonts.load('700 18px AtelierSans','전투').catch(()=>{})]);

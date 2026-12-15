@@ -7,6 +7,7 @@ import {createPetalCharge,chargePetal,spendPetal} from './kfp-petal-charge.js';
 import {SUPPLY_TEMP} from '../data/hunt-supplies.js';
 import {huntVisitReason,recordHuntVisit} from './hunt-visits.js';
 import {nearbyProps,hitFieldProp} from './hunt-field.js';
+import {rememberFall} from './hunt-falls.js';
 import {withinMeleeArc,facingAngle} from './melee.js';
 import {stepEnemyBehaviors,addBattleFx} from './enemy-behaviors.js';
 // 영냥이 월정석 사냥. 1~30단계는 본편, 이후에는 무한 챌린지다.
@@ -422,6 +423,7 @@ function killEnemy(state, w, i) {
   dropFrom(state, w, e);
   if (def.boss) clearStage(state, w, def);
   if(state.hunt.elapsedMs-(w.lastDeathSound||-1000)>140){emit('huntDeath',{});w.lastDeathSound=state.hunt.elapsedMs;}
+  rememberFall(w,e,state.hunt.elapsedMs);
   w.enemies.release(i);
   state.hunt.kills += 1;
   if(state.hunt.hunterId==='yeoni_pig')chargePetal(state.hunt.petal,{killCount:state.hunt.kills,elite:!!def.elite,cannonKill:!!w.petalFiring});
