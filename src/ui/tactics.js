@@ -1,3 +1,5 @@
+import {perform} from '../render/lantern-art.js';
+import {defenseForm} from '../render/stride-art.js';
 import {delivery} from '../data/deliveries.js';
 import {routeGuests} from '../game/referrals.js';
 import {defenders} from './defenders.js';
@@ -60,14 +62,51 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   function signature(b){
     return JSON.stringify([showLobby,map,level,practice,piece,selection,unitId,dir,confirmLeave,options,train,notice,b?.phase,b?.paused,b?.speed,b?.dp,b?.wave,b?.nextSpawn,b?.gate,b?.metrics?.leaks,b?.orderWave,b?.enemies.length,b?.summons.length,b?.units.map(u=>[u.uid,u.hp,Math.max(0,Math.ceil((u.skillAt-b.turn)/10)),u.auto]),Math.floor((b?.turn||0)/10)]);
   }
+  // 명단은 출현 순서대로. 포인터를 올리거나 탭한 적만 움직인다.
+  let scoutRows=[],focusFoe='',sampleAt=0;
+  function inspectFoe(e){
+    const el=e.target.closest('[data-foe]');
+    if(!el||focusFoe===el.dataset.foe)return;
+    focusFoe=el.dataset.foe;
+    sampleAt=performance.now();
+    for(const row of scoutRows)row.button.setAttribute('aria-pressed',String(row.id===focusFoe));
+    q('.tc-counter').textContent=counterText(focusFoe);
+    drawScout(sampleAt,true);
+  }
+  for(const type of ['pointerover','focusin','click'])panel.addEventListener(type,inspectFoe);
+  function counterText(id){
+    const foe=threat(invasion(state),id);
+    return foe.name+' · '+foe.hint;
+  }
+  function drawScout(now,refresh=false){
+    const phase=(now-sampleAt)%2100;
+    for(const row of scoutRows){
+      const active=!reduced&&row.id===focusFoe;
+      if(!active&&row.ready&&!refresh)continue;
+      const c=row.ctx;
+      c.clearRect(0,0,120,120);
+      const clip=!active||phase>1750?'idle':phase<650?'walk':'attack';
+      const t=clip==='walk'?phase/650:clip==='attack'?(phase-650)/1100:0;
+      row.ready=perform(c,row.form,2,clip,t,60,111,112);
+    }
+  }
+  function prepareScout(){
+    scoutRows=Array.from(panel.querySelectorAll('[data-foe]'),button=>{
+      const id=button.dataset.foe,chapter=invasion(state);
+      return {id,button,ctx:button.querySelector('canvas').getContext('2d'),form:defenseForm(chapter,id,threat(chapter,id))};
+    });
+    if(!scoutRows.length)return;
+    focusFoe='';
+    inspectFoe({target:scoutRows.at(-1).button});
+  }
   function lobby(){
     const max=practice?20:Math.min(20,(state.defenseProgress?.highest||0)+1),list=previewFor().schedule;
-    const foes=[...new Set(list.map(s=>s.id))].map(id=>threat(invasion(state),id));
+    const foes=[...new Set(list.map(s=>s.id))].map(id=>({id,...threat(invasion(state),id)}));
     const {sender,request}=delivery(level);
     const again=state.defenseProgress?.clears?.[level];
     const extra=routeGuests(level)-routeGuests(state.defenseProgress?.highest||0);
     const pay=practice?'연습 · 보상 없음':`승리 ${rewardBase(level)}G${again?'':' · 첫 승리 +'+firstBonus(level)+'G'}<br><small>남은 HP에 따라 최대 15% 추가${extra>0?'<br>처음 길을 열면 매 영업에 소개 손님 +'+extra+'팀':''}</small>`;
-    return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?expedition?expeditionLink():expeditionLink('title',true):''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><div class="tc-post"><b>${sender} · ${again?'추가 배달':'부탁'}</b><p>${again?'전에 지나간 그 길로 한 번 더 부탁드려요.':request}</p></div><p>${MAPS[map].subtitle}</p>${defenders(state,{practice,lobby:true})}<p class="tc-pay">${pay}</p><details><summary>예고된 적 ${foes.length}종 · 대응 방법</summary><ul class="tc-foes">${foes.map(foe=>`<li><strong>${foe.name}</strong><span>${foe.hint}</span></li>`).join('')}</ul></details>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
+    return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?expedition?expeditionLink():expeditionLink('title',true):''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><div class="tc-post"><b>${sender} · ${again?'추가 배달':'부탁'}</b><p>${again?'전에 지나간 그 길로 한 번 더 부탁드려요.':request}</p></div><p>${MAPS[map].subtitle}</p>${defenders(state,{practice,lobby:true})}<p class="tc-pay">${pay}</p><section class="tc-opponents"><div role="group" aria-label="출현 순서 · 적을 선택해 공격 확인">${foes.map(({id,name})=>`<button type="button" data-foe="${id}" aria-label="${name}" title="${name}"><canvas width="120" height="120"></canvas></button>`).join('')}</div><p class="tc-counter" aria-live="polite"></p></section>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
   }
   function settings(b){
     if(!b||showLobby)return '<p>전투를 준비하면 배속과 효과를 조절할 수 있어요.</p>'+btn('options','닫기');
@@ -177,8 +216,9 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       const cd=Math.max(0,Math.ceil(((b.returnAt[k]||0)-b.turn)/10));
       const placed=isHero(k)&&b.units.some(actor=>actor.id===k);
       const need=deployCost(b,k)-b.dp;
-      const badge=placed?'배치됨':cd?cd+'초':need>0?need+' 부족':deployCost(b,k)+' DP';
-      return btn('piece',`${art(k)}<span>${PIECES[k].name}</span><small>${badge}</small>`,`class="tc-card" data-id="${k}" aria-pressed="${!u&&k===id}"`);
+      const returning=isHero(k)&&b.costUses[k]&&!placed&&!cd&&need<=0;
+      const badge=returning?'복귀 '+deployCost(b,k)+' DP':placed?'배치됨':cd?cd+'초':need>0?need+' 부족':deployCost(b,k)+' DP';
+      return btn('piece',`${art(k)}<span>${PIECES[k].name}</span><small>${badge}</small>`,`class="tc-card${returning?' tc-returning':''}" data-id="${k}" aria-pressed="${!u&&k===id}"`);
     }).join('');
     const directions=Object.keys(DIRECTIONS).map(k=>btn('dir',dirName[k],`data-dir="${k}" aria-pressed="${dir===k}"`)).join('');
     const placeCheck=v&&canDeploy(b,id,v.x,v.y);
@@ -203,11 +243,16 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     if(!current&&!options&&!confirmLeave){
       if(lesson)panel.innerHTML=lessonCard();
       else panel.querySelector('.tc-selects').insertAdjacentHTML('beforebegin',
-        '<div class="tc-letter">'+(expedition?dispatchLine(invasion(state),1):'배달길 · 매 영업 소개 '+routeGuests(state.defenseProgress?.highest||0)+'팀')+btn('lesson','방어 방법')+'</div>');
+        '<div class="tc-letter">'+(expedition?dispatchLine(invasion(state),1):'배달길 · '+(routeGuests(state.defenseProgress?.highest||0)?'매 영업 소개 '+routeGuests(state.defenseProgress.highest)+'팀':'첫 승리부터 소개 손님'))+btn('lesson','방어 방법')+'</div>');
     }
+    if(!current||scoutRows.length)prepareScout();
     markTiles(current?b:null);
     status.classList.toggle('tc-crisis',!!current&&b.phase==='fighting'&&b.gate<=2);
-    if(current&&b.phase==='fighting'&&b.gate<=2)q('.tc-notice').textContent='입구가 위험해요! '+(notice||'길에 방책을 세우거나 동료의 기술을 써 보세요.');
+    if(current&&b.phase==='fighting'&&!options&&!confirmLeave){
+      const returning=b.roster.find(id=>isHero(id)&&b.costUses[id]&&b.returnAt[id]<=b.turn&&deployCost(b,id)<=b.dp&&!b.units.some(u=>u.id===id));
+      if(returning&&!selection&&!b.paused)q('.tc-notice').textContent=PIECES[returning].name+' 복귀 가능 · 동료를 눌러 금빛 단상에 다시 배치하세요.';
+      else if(b.gate<=2)q('.tc-notice').textContent='입구가 위험해요! '+(notice||'길에 방책을 세우거나 동료의 기술을 써 보세요.');
+    }
     panel.scrollTop=scroll;
     const deck=q('.tc-deck');if(deck)deck.scrollLeft=deckLeft;
     if(focus){const el=[...panel.querySelectorAll('[data-tac]')].find(el=>focusKey(el)===focus);if(el)el.focus({preventScroll:true});}
@@ -236,16 +281,17 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
         if(!hit){const check=canDeploy(b,piece,x,y);notice=check.ok?'공격할 방향을 고른 뒤 배치를 확정하세요.':check.reason;}
         break;}
       case 'hero':case 'piece':piece=el.dataset.id;unitId=null;selection=null;
-        if(expedition&&op==='piece'){
+        if(op==='piece'){
           const existing=isHero(piece)&&b.units.find(actor=>actor.id===piece);
           if(existing){unitId=existing.uid;selection={x:existing.x,y:existing.y};}
+          else if(b.returnAt[piece]>b.turn)notice=Math.ceil((b.returnAt[piece]-b.turn)/10)+'초 후 다시 배치할 수 있어요.';
           else if(deployCost(b,piece)>b.dp)notice='배치 포인트가 '+(deployCost(b,piece)-b.dp)+' 더 필요해요.';
           else notice=PIECES[piece].tile==='high'?'금빛 고지를 누르세요.':'강조된 길을 누르세요.';
         }
         break;
       case 'dir':dir=el.dataset.dir;break;
       case 'confirm':if(selection&&action('place',{id:piece,...selection,dir})){
-        const placed=expedition&&b.units.find(v=>v.x===selection.x&&v.y===selection.y);
+        const placed=b.units.find(v=>v.x===selection.x&&v.y===selection.y);
         unitId=placed?.uid||null;
         if(!placed)selection=null;
         notice='배치를 마쳤어요.';
@@ -291,6 +337,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     dirty=true;render();
   }
   function conceal(){if(document.hidden){const b=state.activity?.battle;if(b?.phase==='fighting'&&!b.paused)action('pause',{on:true});last=0;lag=0;}}
+  let lastScout=0;
   function loop(t){
     if(disposed)return;
     const b=state.activity?.battle;
@@ -307,6 +354,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     last=t;
     if(!document.hidden&&(dirty||t-playhead>=(b?.phase==='fighting'&&!b.paused?100:250))){render();playhead=t;}
     else if(!document.hidden&&b?.phase==='fighting'&&!b.paused&&b.settings.intensity&&!showLobby)draw(b);
+    if(scoutRows.length&&!document.hidden&&t-lastScout>=65){drawScout(t);lastScout=t;}
     raf=requestAnimationFrame(loop);
   }
   root.addEventListener('click',click);root.addEventListener('change',change);

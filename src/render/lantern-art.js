@@ -1,7 +1,7 @@
 import {paintStride} from './stride-art.js';
 import {act,allySheets} from './ensemble.js';
 // 기준 시트 1254px. 행마다 발이 닿는 선과 외곽 장식 여백이 다르다.
-const art=new Map(),events=new EventTarget();
+const art=new Map(),enemies=new Map(),events=new EventTarget();
 let pending=false;
 export function artImage(file){
  const img=new Image();img.decoding='async';
@@ -16,8 +16,16 @@ export function artImage(file){
 export function onArtLoaded(draw){events.addEventListener('loaded',draw)}
 export function atlas(id){
  if(typeof Image==='undefined')return;
- if(!art.has(id))art.set(id,artImage('../lantern/'+id+'.png'));
- const i=art.get(id);
+ // 적은 장면마다 바뀐다. 사용한 순서로 보관하고 로딩 중인 이미지는 버리지 않는다.
+ const bank=id.startsWith('../stride/mob_')?enemies:art;
+ let i=bank.get(id);
+ if(!i)i=artImage('../lantern/'+id+'.png');
+ else if(bank===enemies)bank.delete(id);
+ bank.set(id,i);
+ if(bank===enemies&&bank.size>18)for(const [key,image] of bank){
+   if(key!==id&&image.complete)bank.delete(key);
+   if(bank.size<=18)break;
+ }
  if(i.complete&&i.naturalWidth)return i;
 }
 export function prop(c,k,x,y,size){

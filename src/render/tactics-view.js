@@ -1,4 +1,4 @@
-import {enemySheet} from './stride-art.js';
+import {defenseForm,defenseGesture,enemySheet} from './stride-art.js';
 import {atlas,prop,perform,shadowActor,zombie} from './lantern-art.js';
 import {threat} from '../data/tactics.js';
 import {MAPS,PIECES,DIRECTIONS,terrain} from '../data/tactics.js';
@@ -136,12 +136,12 @@ export function mountField(canvas,expedition=false){
     p.x=from.x+(p.x-from.x)*tween+Math.max(-14,Math.min(14,(index-(count-1)/2)*14));p.y=from.y+(p.y-from.y)*tween+17;
     const size=spec.boss?94:e.elite?77:e.id==='runner'?58:68;
     shadow(p,size*.25);
-    const attack=moment-e.attackAt,hit=moment-e.hitAt,stunned=e.stunUntil>b.turn;
-    const clip=!b.settings.intensity?'idle':hit<2?'hit':stunned?'guard':attack<5?'attack':tween<1?'walk':'idle';
-    const t=clip==='attack'?attack/5:clip==='hit'?hit/2:clip==='walk'?tween:moment%14/14;
-    const dir=(clip==='walk'||clip==='idle')&&e.from&&e.from.x===e.x?(e.y>e.from.y?0:3):e.dir<0?1:2;
+    const strike=defenseGesture(e,moment),hit=moment-e.hitAt,stunned=e.stunUntil>b.turn;
+    const clip=!b.settings.intensity?'idle':stunned?'guard':strike?'attack':hit<2?'hit':tween<1?'walk':'idle';
+    const t=clip==='attack'?strike.t:clip==='hit'?hit/2:clip==='walk'?tween:moment%14/14;
+    const dir=clip==='attack'?(e.attackDir<0?1:2):(clip==='walk'||clip==='idle')&&e.from&&e.from.x===e.x?(e.y>e.from.y?0:3):e.dir<0?1:2;
     const planted=clip==='idle'&&e.from&&b.settings.intensity;
-    if(!perform(g,spec.form||spec.sheet,dir,planted?'walk':clip,planted ? .43 : t,p.x,p.y,size)){
+    if(!perform(g,defenseForm(b.chapter,e.id,spec),dir,planted?'walk':clip,planted ? .43 : t,p.x,p.y,size)){
       if(spec.form)shadowActor(g,spec.form,e.dir,clip,t,p.x,p.y,size);
       else zombie(g,e.id,e.dir,clip,t,p.x,p.y,size,img('assets/illustrated/tactics/'+spec.sheet+'.webp'));
     }
@@ -150,7 +150,7 @@ export function mountField(canvas,expedition=false){
       g.fillText('✦',p.x,p.y-size*.88);
     }
     if(e.hp<e.maxHp||e.elite||spec.boss)bar(p,e.hp,e.maxHp,35,true);
-    if(e.elite||e.windup>b.turn||spec.reach||e.id==='splitter'){
+    if((e.index>1||e.windup>b.turn)&&(e.elite||e.windup>b.turn||spec.reach||e.id==='splitter')){
       g.textAlign='center';g.font='bold 11px sans-serif';g.fillStyle='#372d3e';g.fillRect(p.x-15,p.y-size*.85-9,30,14);
       g.fillStyle='#fff1c1';g.fillText(e.windup>b.turn?'돌진':e.elite?'정예':spec.reach?'사격':'분열',p.x,p.y-size*.85+2);g.textAlign='left';
     }
@@ -165,7 +165,7 @@ export function mountField(canvas,expedition=false){
         readyFor=stage;
         for(const id of new Set(b.schedule.map(s=>s.id))){
           const spec=threat(b.chapter,id);
-          atlas('../stride/'+enemySheet(spec.form||spec.sheet));
+          atlas('../stride/'+enemySheet(defenseForm(b.chapter,id,spec)));
         }
       }
       const dpr=Math.min(2,window.devicePixelRatio||1),real=Math.max(1,Math.round(canvas.clientWidth*dpr)),rh=Math.round(real*height/width);
@@ -201,7 +201,7 @@ export function mountField(canvas,expedition=false){
         const p=pos(f.at),t=Math.min(1,(moment-f.turn)/6);
         g.save();g.globalAlpha=1-t*t;
         const spec=threat(b.chapter,f.id);
-        if(!perform(g,spec.form||spec.sheet,f.dir<0?1:2,'fall',t,p.x,p.y+18,spec.boss?94:68)){
+        if(!perform(g,defenseForm(b.chapter,f.id,spec),f.dir<0?1:2,'fall',t,p.x,p.y+18,spec.boss?94:68)){
           if(spec.form)shadowActor(g,spec.form,f.dir,'fall',t,p.x,p.y+18,70);
           else zombie(g,f.id,f.dir,'fall',t,p.x,p.y+18,spec.boss?94:68);
         }
@@ -238,7 +238,7 @@ export function mountField(canvas,expedition=false){
       });
       actors.sort((a,c)=>a.y-c.y).forEach(a=>a.draw());
       if(b.settings.intensity){
-        for(const s of b.shots){const a=pos(s.from),z=pos(s.to),f=Math.min(1,(moment-s.start)/(s.at-s.start));g.fillStyle=color[s.kind]||'#fff';g.beginPath();g.arc(a.x+(z.x-a.x)*f,a.y+(z.y-a.y)*f-12,4,0,Math.PI*2);g.fill();}
+        for(const s of b.shots){const a=pos(s.from),z=pos(s.to),f=Math.min(1,(moment-s.start)/(s.at-s.start));g.fillStyle=s.hostile&&s.burst?'#ff7374':color[s.kind]||'#fff';g.beginPath();g.arc(a.x+(z.x-a.x)*f,a.y+(z.y-a.y)*f-12,4,0,Math.PI*2);g.fill();}
         for(const f of b.effects){if(f.kind==='fall')continue;const p=pos(f.at),age=moment-f.turn;g.globalAlpha=Math.max(0,1-age/6)*b.settings.intensity;g.strokeStyle=color[f.kind]||'#fff';g.lineWidth=3;g.beginPath();g.ellipse(p.x,p.y+8,8+age*5,5+age*3,0,0,Math.PI*2);g.stroke();}
       }
       g.restore();

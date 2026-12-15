@@ -109,3 +109,15 @@ body .tc-room.lantern .tc-card span:not(.tc-face){font-size:clamp(11px,1.1vw,14p
 .tc-room.lantern .tc-post p{margin:4px 0;color:#392538;font-size:15px;line-height:1.55}
 .tc-room.lantern .tc-post strong{font-size:13px;color:#175d58}
 .tc-room.lantern .tc-panel summary{padding:9px 3px;cursor:pointer;font-weight:700}
+body .tc-room.lantern .tc-letter{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:4px 12px}
+.tc-room.lantern .tc-opponents>div{display:flex;gap:4px;justify-content:flex-start}
+body .tc-room.lantern .tc-opponents button{min-width:0;width:min(12%,60px);min-height:32px;padding:0;border-radius:10px;background:#fffaee;border:1px solid #dbba89}
+body .tc-room.lantern .tc-opponents button[aria-pressed=true]{background:#fadba0;box-shadow:inset 0 0 0 2px #943654}
+.tc-opponents canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+body .tc-room.lantern .tc-opponents .tc-counter{min-height:2.9em;line-height:1.45;margin:6px 0 0;color:#592736;font-size:14px;word-break:keep-all}
+@media (max-width:660px) and (orientation:portrait){
+ body .tc-room.lantern .tc-panel>button[data-tac=prepare]{order:0}
+ body .tc-room.lantern .tc-panel:has([data-tac=prepare])>:is(details,.tc-pay,.tc-opponents,.tc-check,p){order:1}
+}
+body .tc-room.lantern .tc-deck .tc-card.tc-returning{border-color:#0d7665;box-shadow:inset 0 0 0 2px #41a98e;background:#d9fff4;color:#124639}
+body .tc-room.lantern .tc-deck .tc-card.tc-returning small{color:#104437;font-weight:bold}

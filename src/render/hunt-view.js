@@ -1,5 +1,6 @@
 import {fallsFor,fallDuration} from '../game/hunt-falls.js';
-import {compass} from './stride-art.js';
+import {BOSS_TASKS} from '../game/hunt-boss.js';
+import {compass,huntForm} from './stride-art.js';
 import {perform} from './lantern-art.js';
 import {drawTrail} from './trail-view.js';
 import {drawKfp} from './kfp-view.js';
@@ -180,7 +181,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     if(k<0||k>=1||f.x<camX-120||f.x>camX+vw+120||f.y<camY-120||f.y>camY+vh+120)continue;
     const def=ENEMIES[f.type],size=enemyVisualSize(def,scale);
     ctx.save();ctx.globalAlpha=1-k*k;
-    perform(ctx,def.art||f.type,compass[f.facing]??0,'fall',k,f.x,f.y+size*.3,size);
+    perform(ctx,huntForm(f.type,def),compass[f.facing]??0,'fall',k,f.x,f.y+size*.3,size);
     ctx.restore();
   }
   // 적
@@ -194,12 +195,20 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     const visualSize=enemyVisualSize(def,scale);ctx.save();
     if(!def.boss&&def.size<48){ctx.fillStyle='rgba(13,19,35,.5)';ctx.beginPath();ctx.ellipse(e.x,e.y+def.r*.6,def.r,def.r*.45,0,0,Math.PI*2);ctx.fill();ctx.shadowColor=hit?'#fff2b5':'#b3a5ce';ctx.shadowBlur=2;}
     const warn=e.rolePhase==='warning'||e.rolePhase==='fuse'||e.taskPhase==='warn';
-    const action=opts.reducedMotion?'idle':hit?'hit':warn?'attack':e.kfpStunUntil>now?'guard':'walk';
+    const bossAct=e.taskPhase==='act',dash=e.rolePhase==='dash';
+    const rebound=e.rolePhase==='approach'&&e.roleUntil>0&&now>=e.roleUntil&&now-e.roleUntil<210;
+    const acting=warn||dash||bossAct||rebound;
+    const action=opts.reducedMotion?'idle':e.kfpStunUntil>now?'guard':acting?'attack':hit?'hit':'walk';
     const cycle=Math.max(360,810-def.speed*4);
-    const phase=opts.reducedMotion?0:hit?(now-e.hitAt)/90:warn?
-      Math.max(0,.68-((e.taskPhase==='warn'?e.taskUntil:e.roleUntil)-now)/850):
-      (now+e.uid*73)%cycle/cycle;
-    if(!perform(ctx,def.art||e.type,compass[e.facing]??0,action,phase,e.x,e.y+visualSize*.3,visualSize))
+    let phase=(now+e.uid*73)%cycle/cycle;
+    if(opts.reducedMotion)phase=0;
+    else if(action==='hit')phase=(now-e.hitAt)/90;
+    else if(warn)phase=Math.max(0,.48-((e.taskPhase==='warn'?e.taskUntil:e.roleUntil)-now)/1800);
+    else if(bossAct)phase=1-.52*Math.min(1,(e.taskUntil-now)/(BOSS_TASKS[e.task]?.act||400));
+    else if(dash)phase=.48+.25*Math.max(0,1-(e.roleUntil-now)/420);
+    else if(rebound)phase=(def.role==='dash'?.73:.48)+(def.role==='dash'?.27:.52)*(now-e.roleUntil)/210;
+    const direction=action==='attack'&&e.aimX?e.aimX<0?1:2:compass[e.facing]??0;
+    if(!perform(ctx,huntForm(e.type,def),direction,action,phase,e.x,e.y+visualSize*.3,visualSize))
       drawActor(ctx, def.art || e.type, { x: e.x, y: e.y + visualSize * 0.3, size: visualSize, state:e.rolePhase==='warning'||e.rolePhase==='fuse'?'attack':hit?'hurt':'walk', facing:e.facing||'down', t:now+e.uid*73, seed:e.uid, flash:hit&&!opts.reducedMotion, flipX:enemyFlipX(e,def) });
     ctx.restore();
     if (def.elite && !def.boss) {

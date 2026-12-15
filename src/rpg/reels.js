@@ -1,3 +1,4 @@
+import {raidForm} from '../render/stride-art.js';
 // 네 방향을 별도로 불러온다. 전장과 일대일 연출에서 같은 접촉 시점을 쓴다.
 export const clips={idle:6,walk:8,attack:10,hit:5,guard:6,fall:10,special:12};
 export const offset={};
@@ -35,7 +36,7 @@ function originalRabbit(c,dir,clip,t,x,y,size){
  c.restore();return true;
 }
 export function animated(c,u,dir,clip,t,x,y,size){
- if(perform(c,u.form,dir,clip,t,x,y,size))return true;
+ if(perform(c,raidForm(u),dir,clip,t,x,y,size))return true;
  if(u.form==='blue_rabbit')return originalRabbit(c,dir,clip,t,x,y,size);
  const img=reel(u,dir);
  if(!img)return false;

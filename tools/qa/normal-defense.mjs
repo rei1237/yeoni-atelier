@@ -10,7 +10,6 @@ page.setDefaultTimeout(3200);
 page.on('pageerror',e=>console.error('PAGE',e.message));
 const shot=name=>page.screenshot({path:dir+'/'+name+'.png'});
 const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEYS.normal);
-const click=async q=>page.locator(q).first().click({timeout:1400});
 const dump=async()=>page.evaluate(()=>[document.body.dataset.mode,document.body.innerText.slice(-370),Array.from(document.querySelectorAll('button:not([disabled])')).filter(e=>e.offsetWidth&&!e.closest('[hidden],[inert]')).map(e=>[e.dataset.action||e.dataset.nv||e.dataset.tac,e.textContent.trim().slice(0,15)].join('/')).join(' ')]);
 // 직전 정상 플레이에서 저장한 일반 슬롯을 빈 브라우저에 한 번만 복원한다.
 const start=process.argv[2]||'day1';
@@ -35,7 +34,7 @@ const choose=(id)=>'[data-id="'+id+'"]';
 async function place(map,i){
  const [x,y,dir='north']=paths[map][i],id=pieces[i],tile='[data-x="'+x+'"][data-y="'+y+'"]';
  await go('piece',choose(id));await go('tile',tile);
- if(!await q('dir').count())return;
+ if(!await q('dir').count()||await q('lobby').count())return;
  await go('dir','[data-dir="'+dir+'"]');
  if(!await q('confirm').isEnabled()){await go('cancel');return}
  await go('confirm');
@@ -84,6 +83,17 @@ try{
      await go('lesson');await shot('guide');await go('lesson');
     }
    }
+   if(process.env.ATELIER_RESPONSIVE&&attempt===0&&level===19){
+    await page.locator('[data-foe="gunner"]').click();
+    await timed(1200);await shot('gunner');
+    for(const [name,width,height] of [['portrait',390,844],['wide',844,390]]){
+     await page.setViewportSize({width,height});await timed(450);
+     await shot('lobby-'+name);
+     await page.locator('[data-foe="spitter"]').click();
+     await timed(1100);await shot('opponents-'+name);
+    }
+    await page.setViewportSize({width:1536,height:980});
+   }
    await go('prepare');
    const before=await read();
    assert.equal(before.activity.battle.practice,false);
@@ -103,6 +113,12 @@ try{
    }
    if(await q("pause").count())await go("pause");
    await place(map,0);await place(map,1);
+   if(process.env.ATELIER_RESPONSIVE&&attempt===0&&level===19){
+    for(const [name,width,height] of [['portrait',390,844],['wide',844,390]]){
+     await page.setViewportSize({width,height});await timed(450);await shot('lineup-'+name);
+    }
+    await page.setViewportSize({width:1536,height:980});
+   }
    await go('launch');await go('supply');await place(map,2);if((await q('speed').innerText()).includes('1배'))await go('speed');
    let i=3,captured=false;const limit=Date.now()+115000;
    while(Date.now()<limit&&!await q('lobby').count()){
@@ -111,7 +127,15 @@ try{
      const wave=info.match(/웨이브\s*(\d+)/)?.[1];
      if(wave==='2'||await page.locator('.tc-legend').innerText().then(v=>v.includes('돌진까지')))await go('freeze').catch(()=>{});
     }
-    if(i<paths[map].length&&dp>=4)await place(map,i++);
+    const back=page.locator('.tc-returning').first();
+    if(process.env.ATELIER_RETURN&&await back.count()){
+     const id=await back.getAttribute('data-id').catch(()=>null);
+     if(id){
+      await shot('ready-'+level+'-'+id);
+      await place(map,id==='neo'?0:2);
+      console.log('복귀 시도',level,id);
+     }
+    }else if(i<paths[map].length&&dp>=4)await place(map,i++);
     if(!captured&&info.includes('웨이브 2')){captured=true;await shot('stage-'+level)}
     await timed(360);
    }
@@ -120,7 +144,7 @@ try{
    const b=end.activity.battle;
    won=b.won;
    console.log(JSON.stringify({level,attempt,map,before:before.gold,training:b.training,won,hp:b.gate,gold:end.gold,reward:b.receipt.gold,leaks:b.metrics.leaks}));
-   await shot('end-'+level);
+   await shot('end-'+level+(won?'':'-loss-'+attempt));
    if(won)await save('win-'+level);
    if(!won||level<20)await go('lobby');
   }

@@ -146,10 +146,10 @@ function retireEnemies(b){
 function enemyAttack(b,e,u){
   const p=ENEMIES[e.id];
   if(b.turn<e.nextAttack)return;
-  e.nextAttack=b.turn+(p.reach?24:13);e.attackAt=b.turn;
+  e.nextAttack=b.turn+(p.reach?24:13);e.attackAt=b.turn;e.attackDir=Math.sign(u.x-e.x)||e.dir;
   const power=Math.ceil(p.power*(1+.035*(b.level-1)));
   if(p.reach){
-    for(let i=0;i<(e.id==='gunner'?3:1);i++)b.shots.push({hostile:true,kind:'acid',from:point(e),to:point(u),start:b.turn,at:b.turn+3+i,target:u.uid,power});
+    for(let i=0;i<(e.id==='gunner'?3:1);i++)b.shots.push({hostile:true,kind:'acid',burst:e.id==='gunner',from:point(e),to:point(u),start:b.turn,at:b.turn+3+i,target:u.uid,power});
   }else {unitDamage(b,u,power);fx(b,'hit',u,e);}
 }
 export function chargeArea(b,e){
@@ -166,7 +166,7 @@ function stepEnemy(b,e){
   if(e.windup===b.turn){
     const danger=chargeArea(b,e);
     for(const u of [...b.units])if(danger(u))unitDamage(b,u,10+Math.floor(b.level/2));
-    e.nextMove=b.turn+18;e.windup=0;fx(b,'shock',e);return;
+    e.nextMove=b.turn+18;e.attackAt=b.turn-4;e.attackDir=e.dir;e.windup=0;fx(b,'shock',e);return;
   }
   const block=b.units.find(u=>u.uid===e.blockedBy);
   if(block){b.metrics.blockTicks++;enemyAttack(b,e,block);return;}
