@@ -24,6 +24,7 @@ export function missionText(s){
  if(!op)return '적 전멸';
  const {kind,site,thing,carrier}=op;
  if(kind==='boss')return s.field==='river'?'수문 열기 · 청토끼 격파':s.field==='hunt'?'검은 호랑이의 시험':'봉인 해제 · 흑월 격파';
+ if(op.turns)return (thing==='오븐'?'제과점 입구':thing)+' 방어 · '+Math.min(s.round,op.turns)+'/'+op.turns+'턴 · 격파 '+fallen(s)+'/'+op.required;
  if(kind==='defend')return (thing==='오븐'?'제과점 입구':thing)+' 방어 · '+Math.min(s.round,4)+'/4턴'+(!Object.values(s.units).some(u=>u.enemy&&!u.hp)?' · 1명 격파 필요':'');
  if(carrier)return s.units[carrier].name+' → 귀환 지점';
  return thing+(kind==='rescue'?' 구출':' 수송');
@@ -31,6 +32,7 @@ export function missionText(s){
 export function objectiveTip(s){
  const op=s.operation;
  if(!op)return '적을 모두 물리치세요.';
+ if(op.turns)return op.turns+'턴 동안 입구를 지키고 '+op.required+'명 이상 격파하세요. 신호수를 막으면 양쪽 증원을 끊을 수 있어요. 입구를 두 턴 내주면 실패합니다.';
  if(op.kind==='defend')return '4턴 동안 입구를 지키고 적을 한 명 이상 물리치세요. 전멸시키면 바로 승리해요. 적이 입구에서 두 턴을 마치면 실패합니다.';
  if(op.kind==='boss'){
   if(s.field==='river')return s.boardChanges.gate?'수문 개방 완료 · 청토끼를 물리치세요.':'열쇠로 수문을 열고 청토끼를 물리치세요.';
@@ -47,26 +49,45 @@ function reachableGround(s){
 function nearest(cells,p){
  return cells.slice().sort((a,b)=>dist(a,p)-dist(b,p)||a.localeCompare(b))[0];
 }
+// 확장판은 저장에 남은 편성으로 재구성한다. 열린 길 중 가까운 빈칸만 배치 후보로 쓴다.
+function flanks(s,point){
+ const cells=reachableGround(s);
+ const outposts=[[-7,2,'rush'],[7,2,'rush'],[-6,-3,'guard'],[6,-3,'guard']];
+ if(s.difficulty>=1)outposts.push([-6,5,'flank']);
+ if(s.difficulty>=2)outposts.push([6,5,'flank']);
+ for(const [i,[dx,dy,role]] of outposts.entries()){
+  const p=nearest(cells,point(dx,dy));
+  cells.splice(cells.indexOf(p),1);
+  const id='wing'+i,shield=role==='guard',hp=(shield?10:7)+s.difficulty;
+  s.units[id]={...spawnUnits(true).left,...xy(p),id,actorId:id,form:'blue_rabbit',
+   raid:shield?'guard':'runner',name:shield?'청토끼 방패병':'청토끼 날쌘발',role,
+   move:shield?2:3,range:role==='flank'?2:1,hp,maxHp:hp,def:shield?2:0,atk:4+s.difficulty+(s.difficulty===2?1:0)};
+ }
+}
+const fallen=s=>Object.values(s.units).filter(v=>v.enemy&&!v.hp).length;
 export function prepareOperation(s){
  const kind=assignment(s.field),n=episode(s.field).number;
  const cx=s.width/2-1,cy=s.height/2-1;
  const point=(dx,dy)=>coord(cx+dx,cy+dy);
+ const wide=s.prep.front===1;
+ if(wide)flanks(s,point);
  const ground=reachableGround(s),side=n%2?1:-1;
- const site=nearest(ground,kind==='defend'?point(0,6):point(-side*2,0));
+ const site=nearest(ground,kind==='defend'?point(0,6):point(-side*(wide&&kind!=='boss'?5:2),0));
  const path=ground.filter(p=>p!==site);
  const bushes=path.filter(p=>'rf'.includes(tile(s,p))&&dist(p,s.setup[0])>2);
- const hide=n===1?null:nearest(bushes.length?bushes:path,n===2?'H10':point(side*3,1));
- const waves=(kind==='boss'?[3,5]:[3]).map((round,i)=>{
-  const source=i?'hand':s.units.bell?.role==='sentry'?'bell':'right';
+ const hide=n===1?null:nearest(bushes.length?bushes:path,n===2&&!wide?'H10':point(side*3,1));
+ const waves=(kind==='boss'?[3,5]:wide?[3,4]:[3]).map((round,i)=>{
+  const source=i?(wide?'wing'+(side>0?2:3):'hand'):s.units.bell?.role==='sentry'?'bell':'right';
   const target=point((i?-side:side)*(s.width/2-2),i?-2:1);
   const cells=path.filter(p=>p!==hide).sort((a,b)=>dist(a,target)-dist(b,target)||a.localeCompare(b)).slice(0,3);
   return {round,source,cells,status:'waiting'};
  });
  const op=s.operation={version:1,kind,n,site,thing:subject(n,kind)||'',exit:s.setup[3],carrier:null,
   breach:0,unsealed:false,hide,trap:hide?'hidden':'none',waves,spoken:[]};
+ if(wide&&kind==='defend'){op.turns=6;op.required=3+s.difficulty}
  for(const {source} of waves){
   const u=s.units[source];if(!u)throw Error('의뢰 신호수 누락');
-  if(u.raid==='porter'||u.raid==='runner'){u.raid='signal';u.name='청토끼 신호수'}
+  if(u.raid==='porter'||u.raid==='runner'||wide&&u.raid==='guard'){u.raid='signal';u.name='청토끼 신호수'}
  }
  return op;
 }
@@ -129,7 +150,7 @@ export function nextWaves(s,events){
  for(const w of o.waves){
   if(w.status!=='waiting')continue;
   if(w.round===s.round+1){
-   events.push({kind:'incident',text:w.round+'턴 '+w.cells[0]+' 부근 증원 · '+s.units[w.source].name+' 저지',p:w.cells[0]});
+   events.push({kind:'incident',text:w.round+'턴 '+(xy(w.cells[0]).x<s.width/2?'서쪽':'동쪽')+' 증원 · '+s.units[w.source].name+' 저지',p:w.cells[0]});
    banter(s,events,'signal');
   }
   if(w.round===s.round){
@@ -154,7 +175,7 @@ export function outcome(s,events,end=false){
   o.breach=at(s,o.site)?.enemy?o.breach+1:0;
   if(o.breach>=2)return 'breach';
   if(o.breach){events.push({kind:'incident',text:o.site+' 점령 중 · 다음 적 차례 전에 막으세요.'});banter(s,events,'danger')}
-  if(s.round>=4)return Object.values(s.units).some(v=>v.enemy&&!v.hp)?'win':'unopposed';
+  if(s.round>=(o.turns||4))return fallen(s)>=(o.required||1)?'win':'unopposed';
  }
  return null;
 }

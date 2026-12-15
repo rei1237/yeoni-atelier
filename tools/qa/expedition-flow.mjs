@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
-const origin='http://127.0.0.1:5281', dir=process.env.ATELIER_QA_DIR||'tmp/lab';
+const origin=process.env.ATELIER_PREVIEW||'http://127.0.0.1:5281', dir=process.env.ATELIER_QA_DIR||'tmp/lab';
 await mkdir(dir,{recursive:true});
 const errors=[];
 function watch(p){p.setDefaultTimeout(4000);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,120))});}
@@ -24,7 +24,7 @@ for(const [width,height] of viewports){
  await p.waitForSelector('[data-op="map"]');
  await save('title');await click('map');await save('world');
  await click('region:2');await click('region:0');
- await click('prep');await save('prep');
+ await click('prep');await click('front');await save('prep');
  await click('slot:1');await click('swap:yun');await click('swap:yeoni');await click('diff:2');await click('diff:0');
  await click('deploy');await p.locator('[data-nv=end]').click();
  const skip=p.locator('.skip-letter[open]');

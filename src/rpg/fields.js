@@ -24,8 +24,8 @@ for(const id of campaignIds){
  const {title,summary}=episode(id),[,,w,h,bg]=fields[district(id)];
  fields[id]=[title,title,w,h,bg,summary];
 }
-export function terrain(id){
- const [,,width,height]=fields[id],cx=width/2-1,cy=height/2-1,area=areaOf(id);
+export function terrain(id,wide=false){
+ const [,,w,h]=fields[id],width=w+(wide?6:0),height=h+(wide?4:0),cx=width/2-1,cy=height/2-1,area=areaOf(id);
  const board={},n=id.startsWith('road')?episode(id).number:0;
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   let t='.';
@@ -38,6 +38,11 @@ export function terrain(id){
   if((id==='marsh'&&z%6===1)||(area>=2&&z===23))t='w';
   if(Math.abs(nx)===3&&Math.abs(ny)===3)t='m';
   if(id==='river'&&ny===0)t=x===2||x===width-3?'b':nx===0?'x':nx===2?'g':'~';
+  if(wide&&Math.abs(nx)===6&&ny!==0){
+   if(Math.abs(ny)===3)t='h';
+   if(Math.abs(ny)===1)t='r';
+   if(ny===5)t='m';
+  }
   board[coord(x,y)]=n?roadTile(n,nx,ny,t):t;
  }
  const at=(dx,dy)=>coord(cx+dx,cy+dy);
@@ -46,7 +51,7 @@ export function terrain(id){
  return {board,width,height,setup,bridge:id==='river'?at(0,0):null,gate:id==='river'?at(2,0):null,key:id==='river'?at(3,2):null};
 }
 export function buildField(id,prep){
- const f=terrain(id),{width,height,board,setup}=f;
+ const f=terrain(id,prep.front===1&&prep.operation===1),{width,height,board,setup}=f;
  const area=areaOf(id),at=(dx,dy)=>coord(width/2-1+dx,height/2-1+dy);
  const difficulty=[0,1,2].includes(prep.difficulty)?prep.difficulty:0;
  const crew=prep.team||(['hunt','mine'].includes(id)?['neo','yun','luna']:['neo','yeoni','luna']);
