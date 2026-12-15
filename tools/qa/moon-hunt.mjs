@@ -14,7 +14,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,head
 const boss=process.argv.includes('--boss');
 const errors=[],roster=process.argv.includes('--roster');
 async function check(width,height){
- const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000,reducedMotion:'reduce'});
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000,reducedMotion:boss?'no-preference':'reduce'});
  const s=createGame({dev:true,seed:613});
  s.ledger.story.prologue=true;s.day=12;s.stats.shiftsCompleted=2;
  if(boss)s.armory.upgrades.neo={power:30,vitality:30};
@@ -59,14 +59,34 @@ async function check(width,height){
   await p.keyboard.down('ArrowRight');await p.waitForTimeout(950);await p.keyboard.up('ArrowRight');
   await shot('live');
   if(boss){
-   const until=Date.now()+210000;let seen=false;
+   for(const action of ['ArrowUp','ArrowDown']){
+    await p.keyboard.down(action);await p.waitForTimeout(520);await shot(action);
+    await p.keyboard.up(action);
+   }
+   const until=Date.now()+210000;let seen=false,moving='',used=false;
    while(Date.now()<until){
-    const h=await p.evaluate(()=>{const h=__yeoni.state.hunt;return [h.status,h.cleared,h.bossKills,h.elapsedMs,h.hp,h.picks?.length,!!h.boss]});
+    const h=await p.evaluate(()=>{const h=__yeoni.state.hunt;return [h.status,h.cleared,h.bossKills,h.elapsedMs,h.hp,h.picks?.length,!!h.boss,h.maxHp]});
     if(h[0]!=='running'||h[1]){console.log('결과',h);break}
-    if(h[5])await tap('[data-action="hunt.pick"]');
+    if(h[5]){await tap('[data-action="hunt.pick"]');continue}
+    if(!used&&h[4]<h[7]*.64){
+     const soup=p.locator('[data-action="hunt.supply"][data-id=tonic][aria-disabled=false]');
+     if(await soup.count()){
+      const amount=soup.locator('span:not(.supply-art,.supply-tooltip)').first();
+      await p.locator('[data-action="hunt.supply"][data-recover="ready"]').waitFor({timeout:1800});
+      assert.equal(await amount.innerText(),'+'+Math.ceil(h[7]*.35));
+      await p.screenshot({path:dir+'/'+width+'-soup.png'});
+      await soup.tap();used=true;console.log('수프',h[3]);
+     }
+    }
+    const next=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'][Math.floor(h[3]/1250)%4];
+    if(next!==moving){
+     if(moving)await p.keyboard.up(moving);
+     await p.keyboard.down(next);moving=next;
+    }
     if(h[6]&&!seen){seen=true;await shot('boss')}
     await p.waitForTimeout(240);
    }
+   if(moving)await p.keyboard.up(moving);
    await shot('chest');
    for(let i=0;i<10;i++){
     const choice=p.locator('#overlay [data-action="hunt.chest"],#overlay [data-action="hunt.pick"]').first();

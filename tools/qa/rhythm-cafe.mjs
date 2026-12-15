@@ -1,4 +1,5 @@
 // 격리된 개발 저장에서 카페 벽 포스터 → 음원 오류 → 재시도 → 실제 끝 시각과 결과 재접속을 확인한다.
+import {chartFor} from '../../src/data/rhythm-charts.js';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -38,12 +39,23 @@ try{
   await page.locator('[data-song="yeoni-01"]').click();await page.locator('[data-level="easy"]').click();
   await rhythm('start').click();
   await page.waitForFunction(()=>Number(document.querySelector('.rh-progress')?.value)>2500);
-  const pad=await page.locator('[data-lane="0"]').boundingBox();
-  await page.touchscreen.tap(pad.x+pad.width/2,pad.y+pad.height/2);
-  // 나머지 노트를 놓쳐도 원래 음원이 끝날 때까지 진행해야 한다.
+  const chart=chartFor('yeoni-01','easy');
+  for(const [i,note] of chart.notes.entries()){
+    const pad=await page.locator('[data-lane="'+note.lane+'"]').boundingBox();
+    const target=note.at-(i===1?125:85);
+    await page.waitForFunction(t=>document.querySelector('.rh-progress').value>=t,target);
+    if(note.end!==null){
+      const key=['d','f','j','k'][note.lane];await page.keyboard.down(key);
+      await page.waitForFunction(t=>document.querySelector('.rh-progress').value>=t,note.end-70);
+      await page.keyboard.up(key);
+    }else if(i%2)await page.touchscreen.tap(pad.x+pad.width/2,pad.y+pad.height/2);
+    else await page.keyboard.press(['d','f','j','k'][note.lane]);
+    if(i===1||i===6||i===32)await page.screenshot({path:path.join(out,'rhythm-'+i+'.png')});
+  }
+  // 마지막 입력 뒤에도 음원이 끝나야 정산한다.
   await page.locator('.rh-result').waitFor({timeout:100000});
   trace.receipt=await page.evaluate(()=>window.__yeoni.state.activity.receipt);
-  assert.equal(trace.receipt.songId,'yeoni-01');assert.ok(trace.receipt.gold>0);
+  assert.ok(trace.receipt.score>0);assert.equal(trace.receipt.songId,'yeoni-01');assert.ok(trace.receipt.gold>0);
   await page.screenshot({path:path.join(out,'integrated-completion.png')});
   await resume();await page.locator('.rh-result').waitFor();
   assert.deepEqual(await page.evaluate(()=>window.__yeoni.state.activity.receipt),trace.receipt);

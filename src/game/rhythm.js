@@ -12,20 +12,20 @@ export const gradeHit = delta => {
 export function createPlay(chart){
   return {chart,states:chart.notes.map(()=>({phase:'pending'})),counts:{Perfect:0,Great:0,Good:0,Miss:0},badBars:{},lanes:new Map(),combo:0,maxCombo:0,earned:0,count:0,time:0,last:null};
 }
-function score(play,judge,note){
+function score(play,judge,note,offset=null){
   play.counts[judge]++;
   play.count++;
   play.earned+=POINTS[judge];
   play.combo=judge==='Miss'?0:play.combo+1;
   play.maxCombo=Math.max(play.maxCombo,play.combo);
   if(judge==='Miss')play.badBars[note.bar]=(play.badBars[note.bar]||0)+1;
-  play.last={judge,at:play.time,lane:note.lane};
+  play.last={judge,at:play.time,lane:note.lane,offset};
 }
-function tail(play,note,judge){
+function tail(play,note,judge,offset=null){
   const st=play.states[note.id];
   st.phase=judge==='Miss'?'failed':'ended';
   if(play.lanes.get(note.lane)===note.id)play.lanes.delete(note.lane);
-  score(play,judge,note);
+  score(play,judge,note,offset);
 }
 export function advancePlay(play,ms){
   play.time=Math.max(play.time,ms);
@@ -54,7 +54,7 @@ export function applyInput(play,event){
     const note=play.chart.notes[active], st=play.states[active];
     if(kind==='down'&&st.phase==='recontact'){
       st.phase='holding';if(t>=note.end)tail(play,note,'Perfect');
-    }else if(kind==='up'||kind==='cancel')tail(play,note,kind==='cancel'?'Miss':gradeHit(t-note.end));
+    }else if(kind==='up'||kind==='cancel')tail(play,note,kind==='cancel'?'Miss':gradeHit(t-note.end),kind==='cancel'?null:t-note.end);
     return;
   }
   if(kind!=='down')return;
@@ -64,7 +64,7 @@ export function applyInput(play,event){
     if(note.lane===lane&&play.states[note.id].phase==='pending'&&Math.abs(note.at-t)<=WINDOWS.Good&&(!target||Math.abs(note.at-t)<Math.abs(target.at-t)))target=note;
   }
   if(!target)return;
-  score(play,gradeHit(t-target.at),target);
+  score(play,gradeHit(t-target.at),target,t-target.at);
   if(target.end!==null){play.states[target.id].phase='holding';play.lanes.set(lane,target.id);}
   else play.states[target.id].phase='ended';
 }

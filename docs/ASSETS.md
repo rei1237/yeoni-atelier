@@ -897,3 +897,5 @@ art/lantern의 hostess는 5×5, 그 외 neoAlly·lunaAlly·yeoniAlly·hanbiAlly�
 ## 2026-12-15 원정 보행과 적 동작
 art/stride에는 동료 12명의 정면·후면 6단계 보행 4장과 적 디자인 16장의 투명 PNG가 있다. 각 그림은 6행 6열이다. 적은 위에서부터 정면·후면·측면 이동, 공격, 피격과 퇴장, 표정과 방어 순서다. 좌우는 반전한다. 일반 청토끼, 상인 청토끼, 사냥 귀환 뒤 좀비 4계열을 분리했다. 방어전 직군과 사냥 보스 일부는 같은 계열 그림을 공유한다. 제작 입력은 docs/art-prompts.json의 stride/ 항목이다.
 tools/qa/stride-sheets.mjs --write가 원본을 바꾸지 않고 알파 경계와 중심·발선만 src/render/stride-frames.js에 쓴다. 변경 시 옵션 없이 재실행 후 stride-play로 실제 렌더러의 방향별 소스와 영상을 점검한다. 캐릭터의 가로 보행과 기술은 art/lantern을 유지한다.
+
+같은 경로의 concert.png는 D:/CodeDestiny-Build/네오 인간형 프로필 와이셔츠.png와 기존 neo_stage, yeoni_cheer를 참조한 별도 36칸이다. 첫 세 행은 네오의 노래·춤·인사, 다음 세 행은 연이의 박수·응원·인사다. 채보의 8분음표를 기준으로 기본 동작과 후렴을 바꾸고 마지막 1.35초에 인사한다. 동작 줄이기에서는 첫 자세만 표시한다.

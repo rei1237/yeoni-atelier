@@ -24,7 +24,7 @@ function build(menu){
  return serialize(s);
 }
 
-async function play(width,height,menu){
+async function play(width,height,menu,keys=false){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000});
  p.setDefaultTimeout(32000);
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
@@ -42,7 +42,19 @@ async function play(width,height,menu){
   await tool.waitFor();await tool.scrollIntoViewIfNeeded();await shot('tool');
   const r=await tool.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
   const touch=width<1000?await p.context().newCDPSession(p):null;
-  if(touch){
+  const bench=p.locator('.hand-bench');
+  await p.waitForTimeout(180);
+  assert.equal(await bench.evaluate(el=>el.style.getPropertyValue('--level')),'0%');
+  if(keys){
+   await bench.focus();
+   await p.keyboard.press(bake?'ArrowRight':'Space');
+   if(bake)await p.keyboard.press('Escape');
+   assert.equal(await p.locator('.craft-production').count(),0);
+   if(bake){
+    for(let i=0;i<10;i++)await p.keyboard.press('ArrowRight');
+    await p.waitForTimeout(90);await shot('keys');await p.keyboard.press('Enter');
+   }else{await p.keyboard.down('Space');await p.waitForTimeout(1150);await p.keyboard.up('Space')}
+  }else if(touch){
    const gesture=(type,x)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
    await gesture('touchStart',bake?r.x+6:x);
    if(bake){await gesture('touchMove',x);await p.waitForTimeout(150);await shot('roll')}
@@ -53,7 +65,7 @@ async function play(width,height,menu){
   }else{
    await p.mouse.move(x,y);await p.mouse.down();await p.waitForTimeout(1150);
   }
-  if(!touch)await p.mouse.up();
+  if(!touch&&!keys)await p.mouse.up();
   await p.locator('.craft-production').waitFor({timeout:5000});await shot('done');
   const grade=await p.locator('.craft-quality').innerText();console.log(width,menu,grade);
   assert.match(grade,/완벽/);
@@ -63,8 +75,9 @@ async function play(width,height,menu){
  }catch(e){await shot('error');throw e}finally{await p.close()}
 }
 try{
- for(const [w,h] of [[1536,900],[390,844],[844,390]]){
+ if(!process.argv.includes('--keys'))for(const [w,h] of [[1536,900],[390,844],[844,390]]){
   for(const menu of ['flower_cookie','fortune_latte'])await play(w,h,menu);
  }
+ for(const m of ['flower_cookie','fortune_latte'])await play(1440,900,m,true);
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}

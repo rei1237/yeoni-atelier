@@ -102,3 +102,12 @@ test('결과 새로고침과 카페 복귀 후 재전송은 같은 공연 영수
   assert.deepEqual(dispatch(state,cmd).receipt,receipt);
   assert.equal(state.gold,gold);
 });
+
+test('누른 시각은 빠름과 늦음을 구분하고 자동 판정에 오차를 표시하지 않는다',()=>{
+ for(const delta of [-73,73]){
+  const play=createPlay(short);applyInput(play,touch('down',0,800+delta));
+  assert.equal(play.last.offset,delta);assert.equal(play.last.judge,'Great');
+  applyInput(play,touch('up',0,1490));assert.equal(play.last.offset,-110);
+ }
+ const empty=createPlay(short);advancePlay(empty,1200);assert.equal(empty.last.offset,null);
+});

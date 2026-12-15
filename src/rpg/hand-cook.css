@@ -29,3 +29,7 @@ body.expedition-visit #sheet-wrap #sheet .cook-sheet .hand-bench{
  body.expedition-visit #sheet-wrap #sheet .cook-sheet .cook-stage{height:clamp(220px,30dvh,290px)}
  body.expedition-visit #sheet-wrap #sheet .cook-sheet .cook-stage .cook-dish img{max-width:100px}
 }
+
+.hand-bench:focus-visible{outline:3px solid #fbd687;outline-offset:2px}
+.hand-keys{display:block;font-weight:700;color:#205559}
+@media(pointer:coarse){.hand-keys{display:none}}

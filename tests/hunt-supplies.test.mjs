@@ -26,3 +26,10 @@ test('수집 향은 범위를 늘리고 지속 중 중복 사용되지 않는다
 test('기존 폭탄 대기와 수량을 보존하고 무효 요청은 RNG·재고에 영향을 주지 않는다',()=>{
  const s=ready();s.armory.supplies={bomb:3};dispatch(s,{type:'hunt.start'});s.hunt.bombUsedAt=0;const rng=JSON.stringify(s.rng);assert.equal(use(s,'bomb').ok,false);assert.equal(use(s,'unknown').ok,false);assert.equal(JSON.stringify(s.rng),rng);assert.equal(s.armory.supplies.bomb,3);s.hunt.elapsedMs=1000;assert.ok(use(s,'bomb').ok);assert.equal(s.armory.supplies.bomb,2);assert.equal(supplyStatus(s,'bomb').leftMs,1000);
 });
+
+test('회복 수프 한 그릇을 전부 쓸 수 있을 때만 표시하고 대기 중에는 감춘다',()=>{
+ const s=ready();s.gold=100000;dispatch(s,{type:'armory.buy',id:'tonic'});dispatch(s,{type:'hunt.start'});
+ s.hunt.hp=88;assert.match(huntSuppliesHtml(s),/지금 체력 \+12/);assert.doesNotMatch(huntSuppliesHtml(s),/data-recover/);
+ s.hunt.hp=20;assert.match(huntSuppliesHtml(s),/data-recover="ready"/);
+ assert.ok(use(s,'tonic').ok);assert.doesNotMatch(huntSuppliesHtml(s),/data-recover/);
+});

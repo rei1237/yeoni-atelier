@@ -1,3 +1,6 @@
+import {RHYTHM_GRID} from '../data/rhythm-grid.js';
+import {atlas} from '../render/lantern-art.js';
+import {strideArt} from '../render/stride-art.js';
 import {terraceScenery} from '../render/terrace-scenery.js';
 import {drawActor} from '../render/sprite-renderer.js';
 import {imageFor,loadAssetImages} from '../render/assets.js';
@@ -7,7 +10,8 @@ export function stageField(canvas,expedition=false){
   const c=canvas.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   void loadAssetImages(undefined,{keys:['actors/neo_stage','actors/yeoni_cheer','buildings/cafe_original']}).catch(()=>{});
-  let w=0,h=0;
+  let w=0,h=0,tick=0;
+  atlas('../stride/concert');
   const resize=new ResizeObserver(()=>{
     w=Math.max(1,canvas.clientWidth);h=Math.max(1,canvas.clientHeight);
     const ratio=Math.min(2,window.devicePixelRatio||1);
@@ -33,7 +37,20 @@ export function stageField(canvas,expedition=false){
       }
       c.restore();
     }
-    for(const [actor,state,pos] of [['neo_stage',fever?'dance':'sing',.49],['yeoni_cheer',fever?'cheer':'clap',.66]]){
+    const concert=atlas('../stride/concert'),ticks=RHYTHM_GRID[play.chart.songId]?.ticks;
+    if(concert&&ticks){
+      // 채보의 여덟분음표 사이를 세분해 두 박에 한 번씩 동작을 마친다.
+      const time=play.time;
+      while(tick>0&&(tick>=ticks.length-1||ticks[tick]>time))tick--;
+      while(tick<ticks.length-2&&ticks[tick+1]<=time)tick++;
+      const phase=Math.max(0,tick+(time-ticks[tick])/(ticks[tick+1]-ticks[tick]));
+      const ending=play.chart.end-time<1350;
+      const n=reduce?0:ending?12+Math.min(5,Math.floor((time-play.chart.end+1350)/225)):
+        (fever?6:0)+Math.floor(phase%4*1.5);
+      const size=Math.min(stage*.97,w*.34),gap=size*.47;
+      strideArt(c,concert,'concert',n,false,w*.5-gap,stage-1,size);
+      strideArt(c,concert,'concert',18+n,false,w*.5+gap,stage-1,size);
+    }else for(const [actor,state,pos] of [['neo_stage',fever?'dance':'sing',.49],['yeoni_cheer',fever?'cheer':'clap',.66]]){
       drawActor(c,actor,{x:w*pos,y:stage-1,size:stage*.91,state,animationFrame:frame,t:ms,reducedMotion:reduce});
     }
     c.fillStyle=expedition?(fever?'#432037aa':'#161b32bb'):fever?'#32233b':'#1f2538';c.fillRect(0,stage,w,h-stage);
@@ -76,13 +93,20 @@ export function stageField(canvas,expedition=false){
       c.fillStyle='#fff4df';c.fillRect(x+width*.1,y-3,width*.8,2);
     }
     c.restore();
-    if(expedition&&play.last&&play.time-play.last.at<360){
+    if(play.last&&play.time-play.last.at<360){
       c.save();
       c.font='bold '+Math.round(Math.min(30,w*.079))+'px AtelierMyeong,serif';
       c.textAlign='center';c.fillStyle=play.last.judge==='Miss'?'#ffabb1':'#beffed';
       c.strokeStyle='#19132a';c.lineWidth=4;
       const y=top+(judge-top)*.25;
       c.strokeText(play.last.judge.toUpperCase(),w/2,y);c.fillText(play.last.judge.toUpperCase(),w/2,y);
+      const offset=play.last.offset;
+      const tip=play.last.judge==='Perfect'?(play.combo>=5&&play.combo%5===0?play.combo+' 콤보!':''):
+        offset==null?'':(offset<0?'빨라요':'늦어요')+'  '+Math.abs(offset)+' ms';
+      if(tip){
+        c.font='bold '+Math.round(Math.min(18,w*.05))+'px sans-serif';
+        c.fillStyle='#ffebaa';c.strokeText(tip,w/2,y+24);c.fillText(tip,w/2,y+24);
+      }
       c.restore();
     }
     // 실제 판정된 레인만 반응한다. 표시 보정으로 타격 순간이 앞당겨지지 않게 재생 시각을 쓴다.

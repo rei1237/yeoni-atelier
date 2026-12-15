@@ -27,6 +27,13 @@ try{
  await open();
  await tap('[data-action="farm.select"][data-id=tea]');
  await tap('[data-action="farm.plant"]');await shot(p,'plant');
+ await tap('.farm-cell[data-index="1"]');
+ await p.locator('.farm-next').waitFor();
+ const beforeJump=await p.evaluate(()=>window.__yeoni.state.farm.energy);
+ await p.locator('.farm-next').scrollIntoViewIfNeeded();
+ await shot(p,'next-plot');
+ await tap('.farm-next');
+ assert.equal(await p.evaluate(()=>window.__yeoni.state.farm.energy),beforeJump);
  await tap('[data-action="farm.tend"]');
  // 재배 1순 경과만 결산 함수로 진행한다.
  await p.goto(origin+'/lab.html?dev=1&stage=world');

@@ -828,6 +828,7 @@ export function finishHunt(state) {
   return { ok: true };
 }
 
+export const tonicAmount=h=>Math.ceil(h.maxHp*.35);
 export function supplyStatus(state,id) {
  const h=state.hunt,d=SUPPLIES[id],count=state.armory?.supplies?.[id]||0;
  const no=(reason,leftMs=0)=>({ok:false,reason,leftMs,count});
@@ -852,7 +853,7 @@ export function useSupply(state,id) {
  const hs=state.hunt,d=SUPPLIES[id],w=getHuntWorld(state);
  state.armory.supplies[id]-=1;(hs.supplyUsedAt||={})[id]=hs.elapsedMs;hs.supplyAnyAt=hs.elapsedMs;
  if(id==='bomb'){hs.bombUsedAt=hs.elapsedMs;const m=mods(hs);for(let i=w.enemies.count-1;i>=0;i--){const e=w.enemies.items[i];if(Math.hypot(e.x-w.player.x,e.y-w.player.y)<H.BOMB_RADIUS)hurt(state,w,i,H.BOMB_DAMAGE,m,e.x-w.player.x,e.y-w.player.y);}w.shakeUntil=hs.elapsedMs+400;}
- if(id==='tonic'){hs.hp=Math.min(hs.maxHp,hs.hp+Math.ceil(hs.maxHp*.35));hs.tonicsUsed=(hs.tonicsUsed||0)+1;}
+ if(id==='tonic'){hs.hp=Math.min(hs.maxHp,hs.hp+tonicAmount(hs));hs.tonicsUsed=(hs.tonicsUsed||0)+1;}
  if(id==='shield')hs.shieldUntil=hs.elapsedMs+8000;
  if(id==='magnet')hs.collectIncenseUntil=hs.elapsedMs+8000;
  if(id==='nova')for(let i=w.enemies.count-1;i>=0;i--){const e=w.enemies.items[i];if(Math.hypot(e.x-w.player.x,e.y-w.player.y)<300)hurt(state,w,i,240*mods(hs).dmg,mods(hs),0,0);}

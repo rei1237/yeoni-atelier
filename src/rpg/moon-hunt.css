@@ -202,6 +202,11 @@ body.expedition-visit[data-mode=hunt] #app{
   box-shadow:inset 0 0 0 2px #fff0c9,inset 0 0 0 3px #daba84!important;
  }
  & #panel .hunt-quickslots>button:not([aria-disabled=true]){--glaze:#22605e!important;--shine:#459085!important;--shade:#103e40!important;--letter:#fff5d7!important;--relief:#142f37!important}
+ & #panel .hunt-quickslots>button[data-recover=ready]:not([aria-disabled=true]){
+  --glaze:#8e2943!important;--shine:#c94f5e!important;--shade:#631a33!important;
+  outline:2px solid #ffca65;outline-offset:-3px;
+  & span:not(.supply-art,.supply-tooltip){white-space:nowrap;font-variant-numeric:tabular-nums}
+ }
  & #panel .hunt-quickslots>button[aria-disabled=true]{color:#5b4133;opacity:.88;filter:none}
  & #panel .hunt-quickslots>button[aria-disabled=true] img{filter:grayscale(.45)}
  & #panel .hunt-quickslots>button :is(small,span:not(.supply-tooltip)){color:var(--letter)}
