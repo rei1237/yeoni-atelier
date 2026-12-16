@@ -1,6 +1,7 @@
 import {fallsFor,fallDuration} from '../game/hunt-falls.js';
 import {BOSS_TASKS,counterWindow} from '../game/hunt-boss.js';
 import {compass,huntForm} from './stride-art.js';
+import {drawMoonCat,drawMoonEnemy} from './hunt-classic.js';
 import {perform} from './lantern-art.js';
 import {drawTrail} from './trail-view.js';
 import {drawKfp} from './kfp-view.js';
@@ -27,6 +28,7 @@ export function enemyFlipX(e,def){
 const H = TEMP.HUNT;
 const GEM_KEYS = ['gem_s', 'gem_m', 'gem_l'];
 const fieldPatterns = new WeakMap();
+const labelOffsets = new WeakMap();
 
 // 달빛 결계(위에서 본 바닥 원). 이미지 에셋 없이 캔버스로 그린다
 const WARD = { gold: '#D9B26A', rose: '#E7A3B5', lilac: '#B9A6E0', silver: '#E6E9F5' };
@@ -100,7 +102,8 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   const fx=(key,x,y,size)=>{const img=imageFor(`effects/${key}`);if(!img)return false;const frame=Math.floor((opts.reducedMotion?0:t)/100)%4;ctx.drawImage(img,frame*128,0,128,128,x-size/2,y-size/2,size,size);return true;};
   const hs = state.hunt;
   // 모바일과 데스크톱에서 주변 적이 일찍 보이도록 시야를 넓힌다.
-  const scale = w >= 900 ? Math.max(Math.min(w / 500, h / 700), Math.min(w / 900, h / 420), w / 1100) : Math.min(w / 500, h / 700);
+  const scale = w >= 900 ? Math.max(Math.min(w / 500, h / 700), Math.min(w / 900, h / 420), w / 1100)
+    : w > h ? Math.min(w / 900, h / 480) : Math.min(w / 500, h / 700);
   const vw = w / scale, vh = h / scale;
   const p = world.player;
   const now = hs.elapsedMs;
@@ -201,7 +204,8 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     if(k<0||k>=1||f.x<camX-120||f.x>camX+vw+120||f.y<camY-120||f.y>camY+vh+120)continue;
     const def=ENEMIES[f.type],size=enemyVisualSize(def,scale);
     ctx.save();ctx.globalAlpha=1-k*k;
-    perform(ctx,huntForm(f.type,def),compass[f.facing]??0,'fall',k,f.x,f.y+size*.3,size);
+    if(!drawMoonEnemy(ctx,f.type,def,'fall',k,f.x,f.y+size*.3,size,f.facing==='left',now,false))
+      perform(ctx,huntForm(f.type,def),compass[f.facing]??0,'fall',k,f.x,f.y+size*.3,size);
     ctx.restore();
   }
   // 적
@@ -213,7 +217,6 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     if (def.boss && e.taskPhase === 'warn') drawBossCue(ctx,e,def);
     const hit = e.hitAt > 0 && now - e.hitAt < 90;
     const visualSize=enemyVisualSize(def,scale);ctx.save();
-    if(!def.boss&&def.size<48){ctx.fillStyle='rgba(13,19,35,.5)';ctx.beginPath();ctx.ellipse(e.x,e.y+def.r*.6,def.r,def.r*.45,0,0,Math.PI*2);ctx.fill();ctx.shadowColor=hit?'#fff2b5':'#b3a5ce';ctx.shadowBlur=2;}
     const warn=e.rolePhase==='warning'||e.rolePhase==='fuse'||e.taskPhase==='warn';
     const bossAct=e.taskPhase==='act',dash=e.rolePhase==='dash';
     const rebound=e.rolePhase==='approach'&&e.roleUntil>0&&now>=e.roleUntil&&now-e.roleUntil<210;
@@ -228,7 +231,9 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     else if(dash)phase=.48+.25*Math.max(0,1-(e.roleUntil-now)/420);
     else if(rebound)phase=(def.role==='dash'?.73:.48)+(def.role==='dash'?.27:.52)*(now-e.roleUntil)/210;
     const direction=action==='attack'&&e.aimX?e.aimX<0?1:2:compass[e.facing]??0;
-    if(!perform(ctx,huntForm(e.type,def),direction,action,phase,e.x,e.y+visualSize*.3,visualSize))
+    const left=action==='attack'&&e.aimX?e.aimX<0:enemyFlipX(e,def);
+    if(!drawMoonEnemy(ctx,e.type,def,action,phase,e.x,e.y+visualSize*.3,visualSize,left,now,opts.reducedMotion)&&
+       !perform(ctx,huntForm(e.type,def),direction,action,phase,e.x,e.y+visualSize*.3,visualSize))
       drawActor(ctx, def.art || e.type, { x: e.x, y: e.y + visualSize * 0.3, size: visualSize, state:e.rolePhase==='warning'||e.rolePhase==='fuse'?'attack':hit?'hurt':'walk', facing:e.facing||'down', t:now+e.uid*73, seed:e.uid, flash:hit&&!opts.reducedMotion, flipX:enemyFlipX(e,def) });
     ctx.restore();
     if (def.elite && !def.boss) {
@@ -271,14 +276,16 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   // 영냥이
   const hurt = now < p.hurtUntil;
   const st = p.action !== 'idle' ? p.action : p.moving ? 'walk' : 'idle';
-  if (hurt && Math.floor(t / 80) % 2) ctx.globalAlpha = 0.5;
+  if (hurt && !opts.reducedMotion && Math.floor(t / 80) % 2) ctx.globalAlpha = 0.66;
   const attacking=swing&&now<swing.until,casting=!attacking&&p.cast&&now<p.cast.until;
   const form=hs.hunterId==='seohanbi'?'seohanbi_tiger':hs.hunterId==='yeoni_pig'?'yeoni_pig':'neo_cat';
   const facing=attacking?p.attackFacing:casting?p.cast.facing:p.facing;
   const action=attacking?'attack':casting?'special':hurt?'hit':p.moving?'walk':'idle';
-  const cycle=action==='walk'?480:2400;
+  const cycle=action==='walk'?480/Math.max(1,Math.min(1.36,m.speed)):2400;
   const progress=attacking?(now-swing.at)/360:casting?(now-p.cast.at)/320:hurt?1-Math.min(1,(p.hurtUntil-now)/350):now%cycle/cycle;
-  const played=perform(ctx,form,compass[facing]??0,opts.reducedMotion?'idle':action,opts.reducedMotion?0:progress,p.x,p.y+20,form==='neo_cat'?74:78);
+  const played=form==='neo_cat'
+    ?drawMoonCat(ctx,p.x,p.y+20,opts.reducedMotion?'idle':action,facing,opts.reducedMotion?0:progress,now,opts.reducedMotion)
+    :perform(ctx,form,compass[facing]??0,opts.reducedMotion?'idle':action,opts.reducedMotion?0:progress,p.x,p.y+20,78);
   if(!played){
   if(hs.hunterId==='yeoni_pig'){
     const img=imageFor('ui/kfp_player'),frames=KFP_PLAYER.frames,fr=frames[opts.reducedMotion||!p.moving?0:Math.floor(now/110)%frames.length],k=72/KFP_PLAYER.height;
@@ -318,8 +325,17 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     const tx = world.texts.items[i];
     ctx.globalAlpha = Math.min(1, tx.life / 250);
     ctx.font = `800 ${tx.crit ? 17 : 12}px system-ui, sans-serif`;
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,16,40,0.9)'; ctx.strokeText(String(tx.v), tx.x, tx.y);
-    ctx.fillStyle = tx.crit ? '#ffd23f' : '#fff'; ctx.fillText(String(tx.v), tx.x, tx.y);
+    // 근접 피해 숫자가 영냥이의 얼굴과 시전 동작을 가리지 않게 한다.
+    let label=labelOffsets.get(tx);
+    if(!label||label.life<tx.life||label.value!==tx.v){
+      const near=form==='neo_cat'&&Math.abs(tx.x-p.x)<35&&tx.y>p.y-65&&tx.y<p.y+16;
+      label={life:tx.life,value:tx.v,offset:near?tx.y-p.y+67+(i%3)*10:0};
+      labelOffsets.set(tx,label);
+    }
+    label.life=tx.life;
+    const y=tx.y-label.offset;
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,16,40,0.9)'; ctx.strokeText(String(tx.v), tx.x, y);
+    ctx.fillStyle = tx.crit ? '#ffd23f' : '#fff'; ctx.fillText(String(tx.v), tx.x, y);
   }
   ctx.globalAlpha = 1;
   // 흡수 반경(옅게)

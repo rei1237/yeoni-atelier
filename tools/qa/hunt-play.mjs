@@ -12,11 +12,13 @@ assert.equal(JSON.parse(seed).meta.devData,false);
 const errors=[];
 try{
 for(const name of process.argv.slice(2)){
- const p=await browser.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(15000);
+ const mobile=name==='portrait'||name==='landscape';
+ const viewport=mobile?(name==='portrait'?{width:390,height:844}:{width:844,height:390}):{width:1440,height:900};
+ const p=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile});p.setDefaultTimeout(15000);
  p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
  const tap=async q=>{await p.locator(q+':visible').first().click();await p.waitForTimeout(550)};
  const act=(id)=>tap('[data-action="'+id+'"]');
- const shot=async s=>p.screenshot({path:dir+'/normal-'+s+'.png'});
+ const shot=async s=>p.screenshot({path:dir+'/'+(mobile?name:'normal')+'-'+s+'.png'});
  async function skip(){
   for(let i=0;i<6;i++){
    const dismiss=p.locator('[data-action="guide.close"]:visible,#novel [data-nv=end]:visible').first();
@@ -54,6 +56,16 @@ for(const name of process.argv.slice(2)){
   if(await max.count())await max.click();
   await p.locator('[data-action="hunt.depart"][data-depth="'+stage+'"]').waitFor();
   await act('hunt.depart');await skip();await shot('live');
+  // 모바일은 첫 정산 저장으로 안내 직후 출발해 두 방향과 실제 장면 음악을 본다.
+  if(mobile){
+   await p.keyboard.down('ArrowRight');await p.waitForTimeout(1900);await p.keyboard.up('ArrowRight');
+   await p.waitForFunction(async()=>(await import('/src/audio/score.js?cafe')).scoreStatus().source==='dest1nova-38');
+   await shot('walk');
+   await p.keyboard.down('ArrowUp');await p.waitForTimeout(2200);await p.keyboard.up('ArrowUp');
+   await shot('turn');
+   console.log(name,await p.evaluate(async()=>(await import('/src/audio/score.js?cafe')).scoreStatus().source));
+   await act('hunt.retreat');
+  }
   let moving='',soups=0,last=0,rest=false;
   const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEYS.normal);
   const start=Date.now();

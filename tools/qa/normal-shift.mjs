@@ -15,7 +15,7 @@ const dump=async()=>page.evaluate(()=>[document.body.dataset.mode,document.body.
 await page.goto(origin+'/');
 await page.waitForSelector('#boot-screen',{state:'hidden',timeout:50000});
 assert.equal(await read(),null);
-const resume=process.argv[2];
+const musicOnly=process.argv[2]==='--music',resume=musicOnly?null:process.argv[2];
 if(resume){
  const seed=await readFile(dir+'/'+resume+'.json','utf8');
  assert.equal(JSON.parse(seed).meta.devData,false);
@@ -51,6 +51,16 @@ try{
     if(await bulk.count()){await bulk.first().click();stats.bulk=(stats.bulk||0)+1}
    }
   }
+  if(musicOnly&&stats.serve){
+   await page.waitForFunction(async()=>{
+    const s=(await import('/src/audio/score.js?cafe')).scoreStatus();
+    return s.theme==='shift'&&s.source==='destinycafe-03';
+   },null,{timeout:15000});
+   const s=await read();
+   assert.equal(s.mode,'shift');assert.equal(s.meta.devData,false);
+   console.log('일반 영업',stats.serve,await page.evaluate(async()=>(await import('/src/audio/score.js?cafe')).scoreStatus().source));
+   await shot('music');break;
+  }
   if(Date.now()-last>18000){
     last=Date.now();const s=await read();
     console.log(s?.mode,s?.shift?.elapsedMs,s?.gold,s?.shift?.servedCount,act,JSON.stringify(stats));
@@ -58,8 +68,11 @@ try{
   }
   await page.waitForTimeout(act?145:395);
  }
- await page.waitForTimeout(2200);await shot('settlement');const s=await read();
- await writeFile(dir+'/day'+s.lastSettlement.day+'.json',JSON.stringify(s));console.log(s.lastSettlement,stats);
- assert.equal(s.mode,'settlement');assert.equal(s.meta.devData,false);assert.ok(s.lastSettlement.servedCount);
+ if(musicOnly)assert.ok(stats.serve);
+ else {
+  await page.waitForTimeout(2200);await shot('settlement');const s=await read();
+  await writeFile(dir+'/day'+s.lastSettlement.day+'.json',JSON.stringify(s));console.log(s.lastSettlement,stats);
+  assert.equal(s.mode,'settlement');assert.equal(s.meta.devData,false);assert.ok(s.lastSettlement.servedCount);
+ }
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),SAVE_KEYS.dev),null);
 }finally{await browser.close()}
