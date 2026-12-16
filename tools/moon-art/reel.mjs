@@ -1,7 +1,7 @@
 // 검수용 느린 재생. 실전 속도는 moon-actor.js에서 판정 시각에 맞춘다.
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {cellSize,moonIndex,clips} from '../../src/render/moon-layout.js';
+import {cellSize,moonIndex,columns} from '../../src/render/moon-layout.js';
 const {GifEncoder,createCanvas,loadImage}=createRequire(import.meta.url)('@napi-rs/canvas');
 const actors=['neo_cat','rabbit_scout','shade_bat','boss_hand','shade_clock','shade_blob'];
 const imgs=await Promise.all(actors.map(id=>loadImage('art/moon-motion/'+id+'.webp')));
@@ -12,8 +12,8 @@ function frame(dir,clip,i,delay){
  actors.forEach((id,j)=>{
   const x=70+j*140,y=126;
   ctx.fillStyle='#0d192a';ctx.beginPath();ctx.ellipse(x,y,36,8,0,0,Math.PI*2);ctx.fill();
-  const n=moonIndex(id,dir,clip,(i+.1)/clips[clip][1]),s=cellSize(id),d=164;
-  ctx.drawImage(imgs[j],n%12*s,Math.floor(n/12)*s,s,s,x-d/2,y-d*.83,d,d);
+  const n=moonIndex(id,dir,clip,(i+.1)/(clip==='hit'?8:12)),s=cellSize(id),d=164;
+  ctx.drawImage(imgs[j],n%columns(id)*s,Math.floor(n/columns(id))*s,s,s,x-d/2,y-d*.83,d,d);
  });
  gif.addFrame(new Uint8Array(ctx.getImageData(0,0,w,h).data.buffer),w,h,{delay});
 }

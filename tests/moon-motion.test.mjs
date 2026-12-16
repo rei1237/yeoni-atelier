@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {ENEMIES} from '../src/data/hunt-kit.js';
 import {TEMP} from '../src/config/balance.temp.js';
-import {bearings,clips,moonIndex,stride} from '../src/render/moon-layout.js';
+import {bearings,clipsFor,moonIndex,stride} from '../src/render/moon-layout.js';
 import {catPose,enemyPose,endPose} from '../src/render/moon-actor.js';
 import {clearFalls,fallsFor,rememberContact} from '../src/game/hunt-falls.js';
 import {stepEnemyBehaviors} from '../src/game/enemy-behaviors.js';
@@ -12,9 +12,9 @@ test('방향과 동작마다 전용 셀이 있으며 마지막 컷은 다음 동
  for(const id of ['neo_cat',...Object.keys(ENEMIES)]){
   for(const folder of ['','small/'])assert.ok(existsSync('art/moon-motion/'+folder+id+'.webp'),id);
   const cells=new Set();
-  for(const d of bearings)for(const [clip,[offset,n]] of Object.entries(clips)){
+  for(const d of bearings)for(const [clip,[offset,n]] of Object.entries(clipsFor(id))){
    if(offset>=stride(id))continue;
-   for(let i=0;i<n;i++)cells.add(moonIndex(id,d,clip,(i+.1)/n));
+   for(let i=0;i<=100;i++)cells.add(moonIndex(id,d,clip,i/100));
    assert.equal(moonIndex(id,d,clip,1),moonIndex(id,d,clip,.999));
    assert.equal(moonIndex(id,d,clip,-1),moonIndex(id,d,clip,0));
   }
@@ -59,4 +59,13 @@ test('자폭한 적은 풀에서 빠져도 마지막 자세가 남는다',()=>{
  assert.equal(fallsFor(w)[0].x,10);
  clearFalls(w);
  assert.equal(fallsFor(w).length,0);
+});
+test('참격·강타 타점, 눈 깜박임과 정찰병 착지가 전용 원화에 맞는다',()=>{
+ const cell=(id,clip,p)=>moonIndex(id,'down',clip,p);
+ assert.equal(cell('neo_cat','attack',.25),9);
+ assert.equal(cell('neo_cat','idle',.91),19);
+ assert.equal(cell('rabbit_brute','attack',.49),5);
+ assert.equal(cell('rabbit_brute','attack',.5),6);
+ assert.equal(cell('rabbit_scout','attack',.75),7);
+ assert.equal(cell('moon_bomber','attack',.48),4);
 });

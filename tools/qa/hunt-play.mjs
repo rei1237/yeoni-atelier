@@ -1,7 +1,8 @@
-
 import {createRequire} from 'node:module';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {ENEMIES} from '../../src/data/hunt-kit.js';
+import {clipsFor,stride,columns} from '../../src/render/moon-layout.js';
 import {SAVE_KEYS} from '../../src/core/save.js';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
 const dir=process.env.ATELIER_QA_DIR,origin=process.env.ATELIER_PREVIEW||'http://127.0.0.1:5281';
@@ -28,22 +29,23 @@ for(const name of process.argv.slice(2)){
  }
  try{
   // 실제 캔버스에 출력된 셀만 센다. 엔진과 저장은 읽거나 바꾸지 않는다.
-  await p.addInitScript(()=>{
+  await p.addInitScript(layout=>{
    const draw=CanvasRenderingContext2D.prototype.drawImage;
    window.moonFrames={};
    CanvasRenderingContext2D.prototype.drawImage=function(...args){
     const result=draw.apply(this,args),[img,x,y,w]=args;
     if(img?.src?.includes('/art/moon-motion/')){
-     const id=img.src.split('/').pop().split('.')[0],size=id==='neo_cat'?60:48;
-     const i=12*y/w+x/w,k=i%size;
+     const id=img.src.split('/').pop().split('.')[0],[size,clips,cols]=layout[id];
+     const i=cols*y/w+x/w,k=i%size;
      if(id==='neo_cat')window.cell=w;
-     const key=id+' '+(k<12?'walk':k<24?'attack':k<32?'hit':k<36?'idle':k<48?'fall':'special');
+     const action=Object.keys(clips).find(a=>k>=clips[a][0]&&k<clips[a][0]+clips[a][1]);
+     const key=id+' '+action;
      (window.moonFrames[key]??={})[i]=true;
-     if(k>=36&&k<48&&(id==='neo_cat'||id.startsWith('boss_')))window.lastFall=id;
+     if(action==='fall'&&(id==='neo_cat'||id.startsWith('boss_')))window.lastFall=id;
     }
     return result;
    };
-  });
+  },Object.fromEntries(['neo_cat',...Object.keys(ENEMIES)].map(id=>[id,[stride(id),clipsFor(id),columns(id)]])));
   await p.goto(origin+'/');await p.waitForSelector('[data-action="game.new"]');
   await p.evaluate(([key,raw])=>{if(localStorage.getItem(key))throw Error('저장 존재');localStorage.setItem(key,raw)},[SAVE_KEYS.normal,seed]);
   await p.reload();await act('game.continue');await p.waitForTimeout(1500);await skip();

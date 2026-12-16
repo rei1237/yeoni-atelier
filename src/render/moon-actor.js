@@ -1,5 +1,5 @@
 import {mobileAssetTier} from './assets.js';
-import {cellSize,moonIndex} from './moon-layout.js';
+import {cellSize,moonIndex,stride,columns} from './moon-layout.js';
 import {BOSS_TASKS,warnMs} from '../game/hunt-boss.js';
 import {TEMP} from '../config/balance.temp.js';
 import {warnDuration,dashDuration} from '../game/enemy-behaviors.js';
@@ -23,10 +23,10 @@ function atlas(id){
   small??=mobileAssetTier();
   const img=new Image();
   img.decoding='async';
-  a={img,w:cellSize(id,small),ok:false};
+  a={img,cols:columns(id),w:cellSize(id,small),ok:false};
   images.set(id,a);
   img.src=new URL('../../art/moon-motion/'+(small?'small/':'')+id+'.webp',import.meta.url).href;
-  a.ready=img.decode().then(()=>a.ok=true,()=>false);
+  a.ready=img.decode().then(()=>a.ok=img.naturalWidth===a.cols*a.w&&img.naturalHeight===stride(id)*4*a.w/a.cols,()=>false);
  }
  a.last=frame;
  return a;
@@ -38,7 +38,23 @@ export function paintMoon(c,id,dir,action,phase,x,y,size){
  const i=moonIndex(id,dir,action,phase),w=a.w,d=size*200/128;
  c.fillStyle='rgba(16,9,36,.33)';
  c.beginPath();c.ellipse(x,y,size*.35,size*.081,0,0,Math.PI*2);c.fill();
- c.drawImage(a.img,i%12*w,Math.floor(i/12)*w,w,w,x-d/2,y-d*.83,d,d);
+ // 발이 뜨는 구간에만 그림과 그림자 간격을 둔다. 판정 좌표는 그대로 유지한다.
+ const p=Math.min(1,Math.max(0,phase));
+ let lift=0,reach=0;
+ if(action==='walk'){
+  lift=id==='shade_bat'?.085+.045*Math.sin(p*Math.PI*2):.034*Math.sin(p*Math.PI*2)**2;
+ }else if(action==='attack'){
+  const impact=id==='neo_cat'?.25:.5;
+  const arc=Math.sin(Math.PI*(p<impact?p/impact*.5:.5+.5*(p-impact)/(1-impact)));
+  reach=.055*arc;
+  if(id==='rabbit_scout'||id==='blue_rabbit')lift=.12*Math.max(0,Math.sin((p-.26)*Math.PI/.42));
+ }else if(action==='hit'||action==='fall'){
+  const recoil=Math.sin(Math.PI*Math.min(1,p/(action==='fall'?.4:1)));
+  reach=-.07*recoil;lift=.047*recoil;
+ }
+ const dx=dir==='left'?-reach:dir==='right'?reach:0;
+ const dy=dir==='up'?-reach:dir==='down'?reach:0;
+ c.drawImage(a.img,i%a.cols*w,Math.floor(i/a.cols)*w,w,w,x-d/2+size*dx,y-d*.83+size*(dy-lift),d,d);
  return true;
 }
 
@@ -69,8 +85,7 @@ export function catPose(p,t,end,reduced,speed){
   const cycle=480/Math.max(1,Math.min(1.36,speed));
   return [dir,'walk',t%cycle/cycle];
  }
- const breath=t%2400/2400;
- return [dir,'idle',breath<.955?breath*.78:.8];
+ return [dir,'idle',t%2400/2400];
 }
 const bearing=(x,y)=>Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
 export function enemyPose(e,def,t,depth,reduced,player){
