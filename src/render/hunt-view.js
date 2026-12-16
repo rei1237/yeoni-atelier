@@ -1,5 +1,7 @@
 import {fallsFor,fallDuration} from '../game/hunt-falls.js';
-import {BOSS_TASKS,counterWindow} from '../game/hunt-boss.js';
+import {warnDuration} from '../game/enemy-behaviors.js';
+import {beginMoon,paintMoon,endPose,catPose,enemyPose} from './moon-actor.js';
+import {counterWindow} from '../game/hunt-boss.js';
 import {compass,huntForm} from './stride-art.js';
 import {drawMoonCat,drawMoonEnemy} from './hunt-classic.js';
 import {perform} from './lantern-art.js';
@@ -107,6 +109,8 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   const vw = w / scale, vh = h / scale;
   const p = world.player;
   const now = hs.elapsedMs;
+  beginMoon(t);
+  const end=endPose(hs,t);
   let camX = p.x-vw/2;
   let camY = p.y-vh/2;
   if (now < world.shakeUntil && !state.paused && !opts.reducedMotion) { camX += Math.sin(now*.071)*4; camY += Math.cos(now*.097)*4; }
@@ -200,11 +204,12 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   }
 
   if(!opts.reducedMotion)for(const f of fallsFor(world)){
-    const k=(now-f.at)/fallDuration;
+    const k=(now-f.at+(end?.elapsed||0))/fallDuration;
     if(k<0||k>=1||f.x<camX-120||f.x>camX+vw+120||f.y<camY-120||f.y>camY+vh+120)continue;
     const def=ENEMIES[f.type],size=enemyVisualSize(def,scale);
     ctx.save();ctx.globalAlpha=1-k*k;
-    if(!drawMoonEnemy(ctx,f.type,def,'fall',k,f.x,f.y+size*.3,size,f.facing==='left',now,false))
+    if(!paintMoon(ctx,f.type,f.facing,'fall',k,f.x,f.y+size*.3,size)&&
+       !drawMoonEnemy(ctx,f.type,def,'fall',k,f.x,f.y+size*.3,size,f.facing==='left',now,false))
       perform(ctx,huntForm(f.type,def),compass[f.facing]??0,'fall',k,f.x,f.y+size*.3,size);
     ctx.restore();
   }
@@ -217,22 +222,10 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     if (def.boss && e.taskPhase === 'warn') drawBossCue(ctx,e,def);
     const hit = e.hitAt > 0 && now - e.hitAt < 90;
     const visualSize=enemyVisualSize(def,scale);ctx.save();
-    const warn=e.rolePhase==='warning'||e.rolePhase==='fuse'||e.taskPhase==='warn';
-    const bossAct=e.taskPhase==='act',dash=e.rolePhase==='dash';
-    const rebound=e.rolePhase==='approach'&&e.roleUntil>0&&now>=e.roleUntil&&now-e.roleUntil<210;
-    const acting=warn||dash||bossAct||rebound;
-    const action=opts.reducedMotion?'idle':e.kfpStunUntil>now?'guard':acting?'attack':hit?'hit':'walk';
-    const cycle=Math.max(360,810-def.speed*4);
-    let phase=(now+e.uid*73)%cycle/cycle;
-    if(opts.reducedMotion)phase=0;
-    else if(action==='hit')phase=(now-e.hitAt)/90;
-    else if(warn)phase=Math.max(0,.48-((e.taskPhase==='warn'?e.taskUntil:e.roleUntil)-now)/1800);
-    else if(bossAct)phase=1-.52*Math.min(1,(e.taskUntil-now)/(BOSS_TASKS[e.task]?.act||400));
-    else if(dash)phase=.48+.25*Math.max(0,1-(e.roleUntil-now)/420);
-    else if(rebound)phase=(def.role==='dash'?.73:.48)+(def.role==='dash'?.27:.52)*(now-e.roleUntil)/210;
-    const direction=action==='attack'&&e.aimX?e.aimX<0?1:2:compass[e.facing]??0;
-    const left=action==='attack'&&e.aimX?e.aimX<0:enemyFlipX(e,def);
-    if(!drawMoonEnemy(ctx,e.type,def,action,phase,e.x,e.y+visualSize*.3,visualSize,left,now,opts.reducedMotion)&&
+    const [face,action,phase]=enemyPose(e,def,now,hs.depth,opts.reducedMotion,p);
+    const direction=compass[face]??0,left=face==='left';
+    if(!paintMoon(ctx,e.type,face,action,phase,e.x,e.y+visualSize*.3,visualSize)&&
+       !drawMoonEnemy(ctx,e.type,def,action,phase,e.x,e.y+visualSize*.3,visualSize,left,now,opts.reducedMotion)&&
        !perform(ctx,huntForm(e.type,def),direction,action,phase,e.x,e.y+visualSize*.3,visualSize))
       drawActor(ctx, def.art || e.type, { x: e.x, y: e.y + visualSize * 0.3, size: visualSize, state:e.rolePhase==='warning'||e.rolePhase==='fuse'?'attack':hit?'hurt':'walk', facing:e.facing||'down', t:now+e.uid*73, seed:e.uid, flash:hit&&!opts.reducedMotion, flipX:enemyFlipX(e,def) });
     ctx.restore();
@@ -276,7 +269,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   // 영냥이
   const hurt = now < p.hurtUntil;
   const st = p.action !== 'idle' ? p.action : p.moving ? 'walk' : 'idle';
-  if (hurt && !opts.reducedMotion && Math.floor(t / 80) % 2) ctx.globalAlpha = 0.66;
+  if (hurt && !end?.down && !opts.reducedMotion && Math.floor(t / 80) % 2) ctx.globalAlpha = 0.66;
   const attacking=swing&&now<swing.until,casting=!attacking&&p.cast&&now<p.cast.until;
   const form=hs.hunterId==='seohanbi'?'seohanbi_tiger':hs.hunterId==='yeoni_pig'?'yeoni_pig':'neo_cat';
   const facing=attacking?p.attackFacing:casting?p.cast.facing:p.facing;
@@ -284,7 +277,8 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   const cycle=action==='walk'?480/Math.max(1,Math.min(1.36,m.speed)):2400;
   const progress=attacking?(now-swing.at)/360:casting?(now-p.cast.at)/320:hurt?1-Math.min(1,(p.hurtUntil-now)/350):now%cycle/cycle;
   const played=form==='neo_cat'
-    ?drawMoonCat(ctx,p.x,p.y+20,opts.reducedMotion?'idle':action,facing,opts.reducedMotion?0:progress,now,opts.reducedMotion)
+    ?paintMoon(ctx,form,...catPose(p,now,end,opts.reducedMotion,m.speed),p.x,p.y+20,78)||
+     drawMoonCat(ctx,p.x,p.y+20,opts.reducedMotion?'idle':action,facing,opts.reducedMotion?0:progress,now,opts.reducedMotion)
     :perform(ctx,form,compass[facing]??0,opts.reducedMotion?'idle':action,opts.reducedMotion?0:progress,p.x,p.y+20,78);
   if(!played){
   if(hs.hunterId==='yeoni_pig'){
@@ -419,7 +413,7 @@ function star(ctx, x, y, r, color) {
   ctx.closePath(); ctx.fill(); ctx.stroke();
 }
 
-function drawEnemyWarning(ctx,e,def,now){if(!['warning','fuse'].includes(e.rolePhase))return;ctx.save();ctx.strokeStyle='#ffc995';ctx.fillStyle='#e66b452b';ctx.lineWidth=2;if(e.warningR){ctx.beginPath();ctx.arc(e.x,e.y,e.warningR,0,Math.PI*2);ctx.fill();ctx.stroke();const q=Math.max(0,Math.min(1,1-(e.roleUntil-now)/1100));ctx.strokeStyle='#ffe8be';ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x,e.y,e.warningR,-Math.PI/2,-Math.PI/2+q*Math.PI*2);ctx.stroke();}else{ctx.setLineDash([8,7]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+e.aimX*(def.role==='dash'?110:230),e.y+e.aimY*(def.role==='dash'?110:230));ctx.stroke();ctx.setLineDash([]);}ctx.restore();}
+function drawEnemyWarning(ctx,e,def,now){if(!['warning','fuse'].includes(e.rolePhase))return;ctx.save();ctx.strokeStyle='#ffc995';ctx.fillStyle='#e66b452b';ctx.lineWidth=2;if(e.warningR){ctx.beginPath();ctx.arc(e.x,e.y,e.warningR,0,Math.PI*2);ctx.fill();ctx.stroke();const q=Math.max(0,Math.min(1,1-(e.roleUntil-now)/warnDuration(def.role,e.patternTier)));ctx.strokeStyle='#ffe8be';ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x,e.y,e.warningR,-Math.PI/2,-Math.PI/2+q*Math.PI*2);ctx.stroke();}else{ctx.setLineDash([8,7]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+e.aimX*(def.role==='dash'?110:230),e.y+e.aimY*(def.role==='dash'?110:230));ctx.stroke();ctx.setLineDash([]);}ctx.restore();}
 
 // 원본 petal-cannon.js의 꽃잎 고리 연출을 현재 렌더 시계에 맞춘다. 게임 난수를 쓰지 않는다.
 function drawPetalWave(ctx,wave,now,reduced){

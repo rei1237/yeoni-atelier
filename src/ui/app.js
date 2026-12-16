@@ -66,6 +66,7 @@ import { cafeBounds, wideCafeHall, computeView, cellToPx, pxToCell, drawCafe, ca
 import { AREAS } from '../data/layout.js';
 import { gardenItem } from '../game/grounds.js';
 import { decorDirty, purchaseGate, placedNote } from './decor-screen.js';
+import {warmMoon,endPose,releaseMoon} from '../render/moon-actor.js';
 import { drawHunt } from '../render/hunt-view.js';
 import { $, morph, toast, floater, stageTipFloaters, shake } from './dom.js';
 import { topbarHtml, panelHtml, bubblesHtml, hitsHtml, won, huntFullscreenEnds } from './hud.js';
@@ -456,7 +457,7 @@ const ACTIONS = {
   'hunt.start': () => { ui.sheet = { kind: 'hunt' }; },
   // 10-29 사냥터 전체화면: 페이지 전체를 띄우고, 다시 누르면 창 모드로
   'hunt.fullscreen': () => { const on=!document.fullscreenElement;const p=on?document.documentElement.requestFullscreen({navigationUI:'hide'}):document.exitFullscreen();ui.huntFullscreen=on;p?.catch?.(()=>toast('이 브라우저에서는 전체화면을 열 수 없어요.','bad')); },
-  'hunt.depart': async d => { if(ui.huntLoading)return;ui.huntLoading=true;const departing=state;try{const keys=huntAssets(ui.hunterId||'neo',ASSETS.enemies);await loadAssetImages(undefined,{keys});if(state!==departing||ui.sheet?.kind!=='hunt')return;if(keys.some(id=>!imageFor(id))){toast('사냥터 그림을 불러오지 못했어요. 연결을 확인하고 다시 출발해 주세요.');return;}if (run({ type: 'hunt.start', depth: n(d.depth), hunterId:ui.hunterId||'neo' }).ok) ui.sheet = null;}finally{ui.huntLoading=false;render(true);} },
+  'hunt.depart': async d => { if(ui.huntLoading)return;ui.huntLoading=true;const departing=state;try{if((ui.hunterId||'neo')==='neo')warmMoon('neo_cat');const keys=huntAssets(ui.hunterId||'neo',ASSETS.enemies);await loadAssetImages(undefined,{keys});if(state!==departing||ui.sheet?.kind!=='hunt')return;if(keys.some(id=>!imageFor(id))){toast('사냥터 그림을 불러오지 못했어요. 연결을 확인하고 다시 출발해 주세요.');return;}if (run({ type: 'hunt.start', depth: n(d.depth), hunterId:ui.hunterId||'neo' }).ok) ui.sheet = null;}finally{ui.huntLoading=false;render(true);} },
   'farm.select': d => { ui.farmCrop = d.id; },
   'farm.plot': d => { ui.farmPlot = n(d.index); },
   'world.delegate': d => {ui.delegate=ui.delegate===d.id?null:d.id;},
@@ -1033,7 +1034,9 @@ function render(force = false) {
   const sh = sheetHtml(state, ui);
   el.sheetWrap.hidden = !sh;
   morph(el.sheet, (sh&&['farm','hunt','staffing','fortune','tutorial','visit-locked'].includes(ui.sheet.kind)?back:'')+sh);
-  const ov = overlayHtml(state, ui);
+  if(state?.mode!=='hunt'&&!ui.huntLoading)releaseMoon();
+  const ending=state?.mode==='hunt'&&!state.paused&&!motionPreference.matches&&endPose(state.hunt,now);
+  const ov = ending&&ending.elapsed<580?'':overlayHtml(state,ui);
   el.overlay.hidden = !ov;
   morph(el.overlay, ov);
   countUpSettlement();

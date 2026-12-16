@@ -27,6 +27,23 @@ for(const name of process.argv.slice(2)){
   }
  }
  try{
+  // 실제 캔버스에 출력된 셀만 센다. 엔진과 저장은 읽거나 바꾸지 않는다.
+  await p.addInitScript(()=>{
+   const draw=CanvasRenderingContext2D.prototype.drawImage;
+   window.moonFrames={};
+   CanvasRenderingContext2D.prototype.drawImage=function(...args){
+    const result=draw.apply(this,args),[img,x,y,w]=args;
+    if(img?.src?.includes('/art/moon-motion/')){
+     const id=img.src.split('/').pop().split('.')[0],size=id==='neo_cat'?60:48;
+     const i=12*y/w+x/w,k=i%size;
+     if(id==='neo_cat')window.cell=w;
+     const key=id+' '+(k<12?'walk':k<24?'attack':k<32?'hit':k<36?'idle':k<48?'fall':'special');
+     (window.moonFrames[key]??={})[i]=true;
+     if(k>=36&&k<48&&(id==='neo_cat'||id.startsWith('boss_')))window.lastFall=id;
+    }
+    return result;
+   };
+  });
   await p.goto(origin+'/');await p.waitForSelector('[data-action="game.new"]');
   await p.evaluate(([key,raw])=>{if(localStorage.getItem(key))throw Error('저장 존재');localStorage.setItem(key,raw)},[SAVE_KEYS.normal,seed]);
   await p.reload();await act('game.continue');await p.waitForTimeout(1500);await skip();
@@ -63,13 +80,17 @@ for(const name of process.argv.slice(2)){
    await shot('walk');
    await p.keyboard.down('ArrowUp');await p.waitForTimeout(2200);await p.keyboard.up('ArrowUp');
    await shot('turn');
+   assert.equal(await p.evaluate(()=>window.cell),144);
+   await p.waitForFunction(()=>Object.keys(window.moonFrames).some(k=>k.endsWith(' fall')));
+   await p.waitForTimeout(480);await shot('battle');
    console.log(name,await p.evaluate(async()=>(await import('/src/audio/score.js?cafe')).scoreStatus().source));
    await act('hunt.retreat');
   }
-  let moving='',soups=0,last=0,rest=false;
+  let fall=false,moving='',soups=0,last=0,rest=false;
   const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEYS.normal);
   const start=Date.now();
   while(Date.now()-start<510000){
+   if(!fall&&await p.evaluate(()=>window.lastFall)){fall=true;await p.waitForTimeout(215);await shot('fall')}
    const info=await p.evaluate(()=>[...document.querySelectorAll('button[data-action]')].filter(e=>e.offsetWidth&&!e.disabled&&e.getAttribute('aria-disabled')!=='true'&&!e.closest('[inert],[hidden]')).map(e=>e.dataset.action==='hunt.supply'?e.dataset.recover:e.dataset.sheet==='trail'?'fork':e.dataset.action));
    if(info.includes('guide.close')){await skip();continue}
    if(info.includes('hunt.trail')){await shot('choice');await tap('[data-action="hunt.trail"][data-choice="rest"]');rest=true;continue}
@@ -93,18 +114,23 @@ for(const name of process.argv.slice(2)){
      }
     }
    }
-   if(info.includes('ready')&&soups<3){await p.keyboard.press('1');await p.waitForTimeout(500);soups++}
+   if(name!=='down'&&info.includes('ready')&&soups<3){await p.keyboard.press('1');await p.waitForTimeout(500);soups++}
    const elapsed=Date.now()-start;
    // 큰 사각형으로 돌다가 첫 보스가 나타날 무렵 짧게 방향 전환한다.
    const turn=name==='close'&&elapsed>63000?860:1200;
    const key=['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'][Math.floor(elapsed/turn)%4];
-   if(moving!==key){if(moving)await p.keyboard.up(moving);await p.keyboard.down(key);moving=key}
+   if(name!=='down'&&moving!==key){if(moving)await p.keyboard.up(moving);await p.keyboard.down(key);moving=key}
    if(elapsed-last>20000){last=elapsed;const s=await read();console.log(stage,s.mode,s.hunt?.stageMs,s.hunt?.hp,s.hunt?.kills,soups,rest);await shot('at-'+Math.floor(elapsed/1000))}
    await p.waitForTimeout(200);
   }
   if(moving)await p.keyboard.up(moving);
   await p.waitForTimeout(1100);const s=await read();console.log('result',stage,s.lastHunt?.status,s.lastHunt?.cleared,s.lastHunt?.kills,s.lastHunt?.elapsedMs,s.gold,s.moonstone);
   if(name==='first'||name==='close')assert.ok(s.ledger.rewards['training:neo:1']);
+  const seen=await p.evaluate(()=>Object.fromEntries(Object.entries(window.moonFrames).map(([key,d])=>[key,Object.keys(d).length])));
+  console.log(name,JSON.stringify(seen));
+  assert.ok(seen['neo_cat attack']&&Object.keys(seen).some(k=>k.endsWith(' fall')));
+  if(s.lastHunt?.status==='down')assert.ok(seen['neo_cat fall']);
+  if(s.lastHunt?.cleared)assert.ok(Object.keys(seen).some(k=>k.startsWith('boss_')&&k.endsWith(' fall')));
   assert.equal(s.stats.huntsCompleted,JSON.parse(seed).stats.huntsCompleted+1);
   assert.equal(await p.evaluate(k=>localStorage.getItem(k),SAVE_KEYS.dev),null);
  }catch(e){await shot(name+'-error');console.log(name,e.message.slice(0,280),(await p.locator('body').innerText()).slice(-350));errors.push(name)}

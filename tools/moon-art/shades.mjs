@@ -24,6 +24,14 @@ function hand(m){
  const dir=side?1:0,sign=back?-1:1;
  const aim=side?-.96:back?Math.PI:0;
  const pulse=.13*sin(a);
+ if(lord)sides(()=>{
+  for(let i=0;i<7;i++){
+   const x=26+i*4.8+7*sin(a*.8+i*.34);
+   const y=-90+i*10+9*sin(a+i*.5)+fold*19-pre*i*5+thrust*18;
+   oval(x,y,i%2?3:5,7,null,'#dd93f8',2.2);
+   if(i===6)crystal(x,y+8,10,'#f385ff');
+  }
+ });
  const at=m.strike?2.2*thrust+m.t:0;
  // 손목의 연기와 갑주, 네 손가락과 안으로 감기는 엄지를 순서대로 그린다.
  group(dir*10*thrust,-59+m.bob+fold*36+sign*thrust*8,aim+recoil*.34+fold*.56+pulse*.25,()=>{
@@ -35,7 +43,7 @@ function hand(m){
   }
   for(const j of [-1.5,-.5,.5,1.5]){
    const root=j*14,span=j*(.18+.27*pre-.16*thrust-.17*recoil);
-   const bend=(walk?.35*sin(a+j):.13*sin(a+j*2))+.44*recoil+fold*.66;
+   const bend=(lord?.65*pre-.17*thrust:0)+(walk?.35*sin(a+j):.13*sin(a+j*2))+.44*recoil+fold*.66;
    const len=(1-.14*Math.abs(j))*(1+thrust*.28-.21*pre);
    group(root,7-Math.abs(j)*2,-span+bend*.4,()=>{
     path('M-9 -2Q-7 -16 6 -7Q12 -2 7 19L-5 19Q-11 7 -9 -2',amethyst(-2,-5,24),dark,1.7);

@@ -9,7 +9,7 @@ import {createPetalCharge,chargePetal,spendPetal} from './kfp-petal-charge.js';
 import {SUPPLY_TEMP} from '../data/hunt-supplies.js';
 import {huntVisitReason,recordHuntVisit} from './hunt-visits.js';
 import {nearbyProps,hitFieldProp} from './hunt-field.js';
-import {rememberFall} from './hunt-falls.js';
+import {rememberFall,clearFalls} from './hunt-falls.js';
 import {withinMeleeArc,facingAngle} from './melee.js';
 import {stepEnemyBehaviors,addBattleFx} from './enemy-behaviors.js';
 // 영냥이 월정석 사냥. 1~30단계는 본편, 이후에는 무한 챌린지다.
@@ -735,7 +735,7 @@ export function nextStage(state) {
   hs.depth += 1; hs.trail=null; hs.stageMs = 0; hs.boss = null; hs.bossSpawned = false; hs.bossDown = false; hs.fired = []; hs.stageChoice = null;
   hs.scale = depthScale(hs.depth, monthScale(state.day, state.calendar?.turnsPerMonth || 3), calendarOf(state.day, state.calendar?.turnsPerMonth || 3).monthIdx);
   const w = getHuntWorld(state);
-  w.enemies.clear(); clearBossAttacks(w); w.spawnAcc = 0;
+  w.enemies.clear(); clearFalls(w); clearBossAttacks(w); w.spawnAcc = 0;
   w.banner = { label: `${hs.depth}단계 · ${trailDef(hs.depth).name}`, warn: false, until: hs.elapsedMs + 2200 };
   emit('huntStage', { depth: hs.depth });
   return { ok: true, depth: hs.depth };

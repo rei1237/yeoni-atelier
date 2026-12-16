@@ -208,7 +208,7 @@ function arcane(m,spread){
  },s*spread,s);
 }
 export function animal(m){
- const {side,back,walk,dir,flip,beat,pre,thrust,recoil,bob,fold,pitch,id,spell,a,hit,down,i}=m;
+ const {side,back,walk,flip,beat,pre,thrust,recoil,bob,fold,pitch,id,spell,a,hit,i}=m;
  const tiger=id==='boss_hanbi',bunny=id!=='neo_cat'&&!tiger;
  const heavy=id==='rabbit_brute'||id==='boss_brute';
  const col=fur(tiger,bunny),u=tiger?'#5a1c2e':bunny?(heavy?'#933552':id==='rabbit_scout'?'#22847e':'#42375b'):'#27213d';
@@ -234,11 +234,31 @@ export function animal(m){
   const wind=pre*(lead?1:.5);
   let fx=side?6-19*follow+31*swing-14*wind:k*(23+11*wind+7*recoil)-flip*thrust*(lead?24:31);
   let fy=side?13-18*swing-7*wind:13-4*follow-18*swing-8*wind;
+  if(heavy&&m.atk){
+   // 양팔을 머리 위로 들어 찍는다. 대장은 팔을 벌렸다가 모은다.
+   const captain=id==='boss_brute';
+   const raise=[0,.27,.65,.96,1,.39,0,0,0,0,0,0][i];
+   const smash=[0,0,0,0,0,.46,1,.99,.75,.45,.14,0][i];
+   fx=side?11+26*smash+(lead?11:-6)+(captain?16:4)*raise:k*(23+(captain?23:10)*raise+(captain?-6:5)*smash);
+   fy=13-(captain?47:35)*raise+smash*(back?-24:16);
+  }else if(id==='rabbit_scout'&&m.atk){
+   // 한쪽 앞발로 방향을 잡고 뒷팔은 등 뒤로 젖힌다.
+   const reach=i===5?.44:thrust;
+   fx=side?10+4*k+(lead?35:-45)*reach-15*pre:k*(22+pre*10-reach*(lead?15:-8));
+   fy=9+(lead?-14:8)*thrust+6*pre;
+  }
   if(spell){fx=side?12+32*thrust:k*(17+6*thrust);fy=-26*pre-12+thrust*15}
   if(bunny&&walk){fx=side?26-follow*6:k*16;fy=1+follow*4}
   fx+=side?fold*8:fold*k*8;fy-=recoil*18+fold*4;
   limb(k*(side?3:16),-5,fx,fy,heavy?10:8.1,col,false,hit&&recoil>.4);
   if(heavy){
+   if(m.atk){
+    group(fx,fy,-.45*k*pre,()=>{
+     oval(0,0,11,10,shade(-4,-6,18,'#d7bed9','#736887','#38233e'),ink,1.5);
+     line('M-9 0Q0 6 10 0',gold,1.8);
+     jewel(0,0,3.5,'#ca2351');
+    });
+   }
    // 돌격대의 어깨 갑옷
    path(`M${k*14} -14l${k*10} -6l${k*5} 17l${-k*14} 4Z`,wash(-19,4,gold,'#5b405d',ink),ink,1.5);
    line(`M${k*15} -10l${k*12} 2`,gold,1.6);
@@ -278,6 +298,15 @@ export function animal(m){
   else catHead(m,tiger,col);
  });
  if(!back)group(x,torsoY,lean,()=>arm(1));
+ if(heavy&&thrust>.1){
+  group(side?31:0,back?-64:-6,0,()=>{
+   sides(()=>{path('M8 1L43 -18L36 -5L56 -7L43 1Z','#ffbb715d',null);star(38,-11,5,gold)});
+  },.6+thrust*.4,thrust);
+ }
+ if(id==='rabbit_scout'&&thrust>.1){
+  if(side)for(let j=0;j<3;j++)line('M'+(-43-19*thrust-7*j)+' '+(-67+j*13)+'l'+(24*thrust)+' -1','#99ffda',1.7);
+  else sides(()=>line('M34 -41l3 '+((back?1:-1)*33*thrust),'#99ffda',1.8));
+ }
  if(m.down&&m.fold>.25&&!bunny)for(let j=0;j<4;j++)star(-38+j*23,-28-46*(m.fold-.25)-8*sin(j),2+cos(j+m.a));
  if(!back&&(m.atk||spell)&&!bunny)arcane(m,tiger?1.11:1);
 }
