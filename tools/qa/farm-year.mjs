@@ -33,7 +33,10 @@ async function visit(season,harvest){
   for(let i=0;i<18;i++){
    await p.waitForTimeout(250);
    const button=p.locator('[data-nv=end]:visible,[data-action="guide.next"]:visible').first();
-   if(await button.isVisible())await click(button);
+   if(await button.isVisible()){
+    try{await button.click({timeout:1200})}
+    catch(e){if(await button.isVisible()||!await sel('plot').isVisible())throw e}
+   }
    else if(await sel('plot').isVisible())break;
   }
   await sel('plot').waitFor();
@@ -60,11 +63,17 @@ async function visit(season,harvest){
    }
    await shot('walk');await tab(3);await shot('book');
   }else{
-   await act('harvestAll');await tab(3);
+   await shot('ripe');await act('harvestAll');await tab(3);
    for(const id of [a,b])await act('donate','[data-id="'+id+'"]');
    await act('festival','[data-id="'+season+'"]');await shot('festival');
    await tab(2);await act('bake','[data-id="'+a+'"]');await shot('bake');
   }
+  await p.locator('#sheet').evaluate(e=>e.scrollTop=e.scrollHeight);
+  const reachable=await p.locator('#sheet h2 .close').first().evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  });
+  assert.ok(reachable,'농장 아래쪽에서도 닫기 버튼에 닿아야 해요.');
   const next=await p.evaluate(k=>localStorage.getItem(k),SAVE_KEYS.dev);
   s=deserialize(next).state;
   assert.equal(await p.evaluate(k=>localStorage.getItem(k),SAVE_KEYS.normal),'keep-normal');
@@ -76,9 +85,7 @@ async function visit(season,harvest){
 try{
  while(s.day<=48){
   const season=seasonOf(s),[,a,b]=keepsakes[season];
-  if(s.calendar.ended&&!s.calendar.freePlay){
-   console.log('ending',s.day,s.repaidTotal);assert.ok(dispatch(s,{type:'postgame.open'}).ok);
-  }
+  assert.ok(!s.calendar.ended,'기한 내 상환을 확인하세요.');
   if(s.day%4===0&&s.gold>8000&&!s.calendar.ended){
    assert.ok(dispatch(s,{type:'debt.repay',amount:s.gold-8000,requestId:'year-'+s.day}).ok);story(s);
    if(s.hostbar.open)assert.ok(s.ledger.story['ev:obstruction']);
