@@ -1,3 +1,4 @@
+import {yeoniThreshold} from '../src/data/yeoni-level.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame} from '../src/game/state.js';
@@ -30,7 +31,7 @@ test('포장은 테이블과 서빙 없이 빠른 조리 후 카운터에서 한
  const back=deserialize(serialize(s)).state;assert.equal(checkout(back,back.visits[v.id]),false);assert.equal(back.gold,s.gold);
 });
 test('운명 찻집은 지명 없이 조리 가능하지만 지명 수락 고객에게만 판매한다',()=>{
- const s=quietShift(),m=MENUS.lotus_moon;s.learned[m.id]=true;for(const [id,n]of Object.entries(m.ingredients))s.stock[id]=n*5;
+ const s=quietShift(),m=MENUS.lotus_moon;s.yeoniGrowth.xp=yeoniThreshold(5);s.learned[m.id]=true;for(const [id,n]of Object.entries(m.ingredients))s.stock[id]=n*5;
  assert.ok(dispatch(s,{type:'cook',menuId:m.id}).ok);
  const reg=seat(s,{kind:'regular'});assert.equal(placeOrder(s,s.visits[reg.vid],m.id),null);
  const nom=seat(s);assert.equal(placeOrder(s,s.visits[nom.vid],m.id),null);dispatch(s,{type:'nomination.accept',tableNo:nom.tableNo});assert.ok(placeOrder(s,s.visits[nom.vid],m.id));

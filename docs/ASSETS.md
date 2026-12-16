@@ -1,9 +1,14 @@
 # 일러스트 에셋 규격과 생성 기록
 
+## 2026-12-17 주문 조리대와 지명 차 재료
+
+- art/pantry/counters.png와 leaves.png가 원화다. sharp를 연결하고 node tools/counters.cjs로 art/operations의 brew-counter.webp, oven-counter.webp와 assets/illustrated/pantry의 지명 재료 6개를 출력한다.
+- 조리대에는 손가락이나 완성된 음식을 넣지 않는다. 완성품과 재료는 주문한 메뉴 키에 맞춰 별도로 표시한다. [화면 검수](rpg/service19.md)
+
 ## 2026-12-17 주방과 간식 공방
 
 - 카페 25종은 아래 icons 키로 주문표·레시피·조리·선물·서빙에서 같은 그림을 부른다. 공방 8종과 창가 티타임은 전용 그림을 직접 표시한다.
-- art/pantry 아래 투명 PNG 원화 네 장, previous 아래 교체 전 WebP 25개를 보존했다. 실제 지시문과 왼쪽 위부터의 순서는 docs/art-prompts.json 첫 네 항목에 있다. kitchen의 마지막 두 칸은 재료 습작이라 메뉴로 쓰지 않는다.
+- art/pantry 아래 투명 PNG 원화 네 장, previous 아래 교체 전 WebP 25개를 보존했다. 실제 지시문과 왼쪽 위부터의 순서는 docs/art-prompts.json의 메뉴·공방 원화 항목에 있다. kitchen의 마지막 두 칸은 재료 습작이라 메뉴로 쓰지 않는다.
 - sharp가 있는 환경에서 `node tools/pantry.cjs`로 assets/illustrated/pantry의 투명 WebP 34개를 다시 만든다. 128×128 안에서 긴 변 118px에 맞춘다. 기존 전송량 상한은 유지한다.
 
 2026-10-25 최신 사용자 요청: 도트 대신 고급스러운 생성 일러스트·스프라이트. 기존 32색·32px·최근접 보간 규칙을 대체한다. 게임 로직과 저장 값은 그림 유무에 의존하지 않는다.
@@ -148,6 +153,12 @@
 | icons/pumpkin | assets/sprites/icons/pumpkin.webp | 96×96 | 완료 |
 | icons/bean | assets/sprites/icons/bean.webp | 96×96 | 완료 |
 | icons/milk | assets/sprites/icons/milk.webp | 96×96 | 완료 |
+| icons/moon_lotus | assets/illustrated/pantry/moon_lotus.webp | 64×64 | 완료 |
+| icons/dream_honey | assets/illustrated/pantry/dream_honey.webp | 64×64 | 완료 |
+| icons/star_leaf | assets/illustrated/pantry/star_leaf.webp | 64×64 | 완료 |
+| icons/gold_bark | assets/illustrated/pantry/gold_bark.webp | 64×64 | 완료 |
+| icons/white_lotus | assets/illustrated/pantry/white_lotus.webp | 64×64 | 완료 |
+| icons/heukwol_grain | assets/illustrated/pantry/heukwol_grain.webp | 64×64 | 완료 |
 | icons/tea | assets/sprites/icons/tea.webp | 96×96 | 완료 |
 | icons/flour | assets/sprites/icons/flour.webp | 96×96 | 완료 |
 | icons/egg | assets/sprites/icons/egg.webp | 96×96 | 완료 |

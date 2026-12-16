@@ -80,6 +80,7 @@ export function tableBadgesHtml(state,v) {
     const p=cellToPx(v,t.table.x+.5,t.table.y+.15);
     if(p.x<0||p.x>v.w||p.y<0||p.y>v.h)return '';
     if(dense&&!dirty&&!cleaning&&(!order||c?.state==='entering'))return '';
+    if(c?.state==='hosted'&&visit?.orderIds.some(id=>state.orders[id]?.status==='served'))p.y-=v.tile*.6;
     p.x=Math.max(42,Math.min(v.w-42,p.x));
     if(dense&&placed.some(q=>Math.abs(q.x-p.x)<104&&Math.abs(q.y-p.y)<48))return '';
     const worker=Object.values(state.staff||{}).find(s=>s.servicePose?.tableNo===t.no);

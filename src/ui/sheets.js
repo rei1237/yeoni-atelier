@@ -33,6 +33,7 @@ import {areaAvailable,branchLock} from '../game/branches.js';
 import {maxActionPoints} from '../game/calendar.js';
 import {craftingSheet} from './crafting.js';
 import {creditView,exchangeRate} from '../game/finance.js';
+import {yeoniProgress} from '../data/yeoni-level.js';
 import {menuPrice,cafeProgress} from '../game/cafe-growth.js';
 import {payrollView} from '../game/payroll.js';
 import { armorySheet, supplyShop, gearList } from './armory.js';
@@ -55,7 +56,7 @@ import { assetStyle, assetIcon } from './asset-html.js';
 import { RULES, STAT_KEYS, STAT_LABELS, CORE_CAP } from '../config/rules.js';
 import { PDF } from '../config/balance.pdf.js';
 import { TEMP } from '../config/balance.temp.js';
-import { MENUS, MENU_ORDER, INGREDIENTS, menuUnlocked } from '../data/menus.js';
+import { MENUS, MENU_ORDER, INGREDIENTS, menuUnlocked, menuLevel, menuRequirement, recipeKnown } from '../data/menus.js';
 import { HELP_KINDS, TOPICS } from '../data/lines.js';
 import { PEOPLE, LOCKED_SLOT_COUNT, STAFF_CREW } from '../data/companions.js';
 import { FURNITURE, AREAS } from '../data/layout.js';
@@ -261,22 +262,25 @@ function kitchenSheet(state, ui) {
     const held = stationItems(st).map(it=>`<div class="small warn">완성 · ${esc(MENUS[it.menuId].name)} 보관 중</div>`).join('');
     return `<div class="card station-card">${assetIcon(`objects/${sid}`)}<b>${STATION_NAMES[sid]}</b><div>${cur}</div>${next}${held}</div>`;
   }).join('');
-  const menus = MENU_ORDER.map(id => {
+  const sorted=[...MENU_ORDER].sort((a,b)=>Number(menuUnlocked(state,b))-Number(menuUnlocked(state,a))||menuLevel(a)-menuLevel(b));
+  const menus = sorted.map(id => {
     const m = MENUS[id];
     const ings = Object.entries(m.ingredients).map(([i, n]) => `${INGREDIENTS[i].name} ${state.stock[i] || 0}/${n}`).join(' · ');
     if (!menuUnlocked(state,id)) {
-      const how = m.lunaRank ? `루나 언니 인연 Rank ${m.lunaRank}에서 해금` : m.nominationOnly ? `${m.huntStage}단계 이상 사냥에서 전용 재료 획득 · 지명 접대 손님 전용 판매` : m.farm ? '연이의 농장에서 해당 작물을 수확하면 배워요' : m.combo ? `조합대에서 발견 · 재료 ${Object.values(m.ingredients).reduce((a, b) => a + b, 0)}가지 · ${STATION_NAMES[m.station]}` : m.special ? '퀘스트 보상 또는 조합대에서 발견' : '퀘스트로 레시피를 배워야 합니다';
-      return `<div class="item"><i class="swatch" style="background:#bbb"></i><div class="meta grow"><b>❓ ${m.combo ? '???' : esc(m.name)}</b><span>${how}</span></div></div>`;
+      const how=menuRequirement(state,id,false)||'레벨 달성 시 판매 가능',secret=m.combo&&!recipeKnown(state,id);
+      return `<div class="item awaiting"><span class="recipe-level">Lv.${menuLevel(id)}</span><div class="meta grow"><b>${secret?'비밀 레시피':esc(m.name)}</b><span>${esc(how)}${m.nominationOnly?' · 지명 손님 전용':''}</span></div></div>`;
     }
     const sc = stockCheck(state, id);
     const w = waitingBy[id] ? ` · 대기 주문 ${waitingBy[id]}` : '';
     return `<div class="item">${assetIcon(`icons/${m.id}`,`<i class="swatch" style="background:${m.color}"></i>`)}<div class="meta grow"><b>${esc(m.name)} · ${won(menuPrice(state,m))}</b><span>${m.nominationOnly?'지명 손님 전용 · ':''}${STATION_NAMES[m.station]} ${Math.round(m.cookMs / 1000)}초 · ${ings}${w}</span></div>
       ${state.mode !== 'shift' ? '' : btn({ action: 'cook', args: { menu: id }, cls: waitingBy[id] ? 'primary' : '', disabled: !sc.ok, title: sc.ok ? `${m.name} 만들기` : sc.reason, label: '만들기' })}</div>`;
   }).join('');
+  const progress=yeoniProgress(state);
   const found = MENU_ORDER.filter(id => menuUnlocked(state,id)).length;
+  const notebook=`<div class="recipe-progress"><h3>레시피 노트 · 판매 가능 ${found}/${MENU_ORDER.length}</h3><b>연이 Lv.${progress.level}${progress.next?" · 다음 레벨까지 "+(progress.next-progress.xp)+" EXP":""}</b><p>연이의 직접 요리와 농장 일, 동료와의 대화로 성장해요. 재료는 조리를 시작할 때 사용해요.</p></div>`;
   const autoLine = automationRow(state, 'hall') + automationRow(state, 'hall_neo') + automationRow(state, 'kitchen') + automationRow(state, 'museong_kitchen');
-  if (state.mode !== 'shift') return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','재료를 고르면 제가 맛있게 준비할게요.')}${autoLine}${comboBench(state, ui)}<h3>레시피 노트 ${found}/${MENU_ORDER.length}</h3><div class="list recipe-list">${menus}</div>`;
-  return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','포장 주문은 더 빠르게 준비해요.')}${autoLine}${comboBench(state, ui)}${stations}<h3>레시피 노트 ${found}/${MENU_ORDER.length} (재료는 조리 시작 때 사용)</h3><div class="list recipe-list">${menus}</div>`;
+  if (state.mode !== 'shift') return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','재료를 고르면 제가 맛있게 준비할게요.')}${autoLine}${comboBench(state, ui)}${notebook}<div class="list recipe-list">${menus}</div>`;
+  return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','포장 주문은 더 빠르게 준비해요.')}${autoLine}${comboBench(state, ui)}${stations}${notebook}<div class="list recipe-list">${menus}</div>`;
 }
 
 // ── 재료: 모카 식재료점(마을) 또는 영업 중 모카 긴급 배달(배달비 포함). 값 계산은 economy.buy 와 같은 식.
@@ -734,7 +738,7 @@ function discoveryDialog(state,id) {
     <div class="disc-burst" aria-hidden="true"><i style="background:${m.color}"></i></div>
     <h2>✨ 새 레시피 발견!</h2><p class="disc-name">${esc(m.name)}</p>
     <div class="kv"><span>재료</span><b>${esc(ings)}</b><span>조리</span><b>${STATION_NAMES[m.station]} ${Math.round(m.cookMs / 1000)}초</b><span>판매가</span><b>${won(menuPrice(state,m))}</b></div>
-    <p class="small muted">이제 손님이 이 메뉴를 주문할 수 있어요. 가격과 시간은 임시값입니다.</p>
+    <p class="small muted">${menuUnlocked(state,m.id)?'이제 손님이 이 메뉴를 주문할 수 있어요.':menuRequirement(state,m.id)+'부터 판매해요. 발견한 레시피는 보관할게요.'}</p>
     <div class="stack">${btn({ action: 'discovery.close', cls: 'primary', label: '레시피 노트에 적기' })}</div></div>`;
 }
 

@@ -166,7 +166,7 @@ function strikePicker(a,pv,target){
  return '<div class="strike-picker" role="group" aria-label="공격 방식">'+options.map(v=>{
   const hot=raider(target).weak===v.action;
   const label=v.action==='attack'?'일반':names[v.action];
-  return '<button data-op="strike:'+v.action+'" aria-pressed="'+(v.action===a.action)+'" class="'+(hot?'weakness':'')+'">'+label+' '+v.chance.amount[0]+(hot?' ↑':'')+'</button>';
+  return '<button data-op="strike:'+v.action+'" aria-pressed="'+(v.action===a.action)+'" class="'+(hot?'weakness':'')+'">'+(v.action==='aim'?'<i aria-hidden="true"></i>':'')+label+' <b>'+v.chance.amount[0]+'</b>'+(hot?'<em>약점</em>':'')+'</button>';
  }).join('')+'</div>';
 }
 function duel(a,pv,after){
@@ -253,7 +253,7 @@ function render(){
   const wave=st.operation?.waves.find(v=>v.source===w.id&&v.status==='waiting');
   const trait=weakness(w)||(w.move?'이동 '+w.move+'칸':'고정형');
   const rule=st.prep.traits===1?traitText(st,w):wave?wave.round+'턴 증원 신호':'';
-  const next=i?i.reason+' · '+(i.route.length?i.route.length+'칸 이동':'제자리')+' · '+(i.hits.length?'조준 '+i.hits.length+'칸'+(impact?' · '+impact:''):'공격 없음'):'이번 턴 공격 없음';
+  const next=i?narrative(st,i.reason)+' · '+(i.route.length?i.route.length+'칸 이동':'제자리')+' · '+(i.hits.length?'조준 '+i.hits.length+'칸'+(impact?' · '+impact:''):'공격 없음'):'이번 턴 공격 없음';
   hint='<div class="enemy-brief"><span class="inspected">'+face(w)+'</span><div><b>'+w.name+(w.level?' Lv.'+w.level:'')+'</b>　HP '+w.hp+'/'+w.maxHp+
    '　공격 '+w.atk+' · 방어 '+w.def+' · 사거리 '+reach(st,w)+
    '<div class="enemy-life"><i style="width:'+w.hp*100/w.maxHp+'%"></i></div><b>'+trait+'</b>'+(rule?'　'+rule:'')+'<br>'+next+
@@ -262,7 +262,7 @@ function render(){
  }else if(!u){
   const last=s.history.at(-1)?.events.at(-1);
   const effect=terrainEffects(s,s.history.at(-1)?.events||[]).map(row=>row[1]).join(' · ');
-  hint=ui.note||effect||(last?.kind==='talk'||last?.kind==='rewind'?report(last):'<b>동료를 선택하세요</b><br>붉은 사선은 적의 공격 범위예요.');
+  hint=ui.note||effect||(last?.kind==='talk'||last?.kind==='rewind'?report(last):'<b>동료를 선택하세요</b><br>붉은 표식은 이번 턴에 공격받는 칸이에요.');
   opts=btn('guide','안내','plain')+(!s.commandLog.length||s.packed?btn('meal',s.ate?'사용함':s.packed?'먹기':'도시락',s.packed?'accent':'',s.ate):'')+btn('forecast','위험 보기')+btn('end','턴 종료','primary');
  }else if(u.acted){
   hint=u.name+' · 행동 완료 · Lv.'+u.level+' · EXP '+u.xp+'<br>'+u.finisher+' · '+forecast(s,pos(u),u);
@@ -469,10 +469,10 @@ function panel(op){
    '<h3>본 안내</h3><p>'+(read.map(k=>tileName[k]).filter(Boolean).join(' · ')||'아직 없음')+'</p><h3>이번 전투의 회복·회피·개통</h3><p>'+(rows.map(row=>row[1]).join('<br>')||'아직 없음')+'</p>',
    close+btn('terrainOn','지형 안내 다시 보기','accent')+btn('terrainOff','건너뛰기'));
  }
- if(op==='guide')pop('<h2>전술 안내</h2><p>'+objectiveTip(s)+' 이동하기 전에 칸을 가리키면 조준한 적과 도착 후의 예상 체력을 볼 수 있어요. 연화 나루의 열쇠는 수문을 여는 데 써요. 돌다리와 덩굴길도 이용할 수 있어요.</p><p>발자국을 눌러 먼저 이동하세요. 금빛 점선은 사거리, 밝은 테두리는 대상, 하늘색은 효과가 닿는 칸이에요. 적을 누르면 이동 경로와 붉은 사선으로 표시한 공격 칸이 보여요. 공격 전 HP는 필살이 터지지 않았을 때의 예상치예요. 달빛 되감기는 전투마다 5회 쓸 수 있어요.</p><p>드래그로 이동하고 휠이나 두 손가락으로 확대하세요. 축소도를 누르면 해당 위치로 이동해요.</p>'+
+ if(op==='guide')pop('<h2>전술 안내</h2><p>'+objectiveTip(s)+' 이동하기 전에 칸을 가리키면 조준한 적과 도착 후의 예상 체력을 볼 수 있어요. 연화 나루의 열쇠는 수문을 여는 데 써요. 돌다리와 덩굴길도 이용할 수 있어요.</p><p>발자국을 눌러 먼저 이동하세요. 금빛 점선은 사거리, 밝은 테두리는 대상, 하늘색은 효과가 닿는 칸이에요. 적을 누르면 이동 경로와 붉게 표시한 공격 칸이 보여요. 공격 전 HP는 필살이 터지지 않았을 때의 예상치예요. 달빛 되감기는 전투마다 5회 쓸 수 있어요.</p><p>드래그로 이동하고 휠이나 두 손가락으로 확대하세요. 축소도를 누르면 해당 위치로 이동해요.</p>'+
  '<p>칸을 길게 누르면 상세 정보를 볼 수 있어요. 방향키나 WASD로 이동해 Enter나 Space로 선택하세요. Tab은 행동 선택, 우클릭과 Esc는 확정 전 한 단계씩 취소해요.</p>',close+btn('terrain','지형 수첩')+(s.result?'':btn('teach','영냥이와 연습하기','accent')));
  if(op==='forecast')pop('<h2>이번 적 차례</h2><p>조준한 칸은 바뀌지 않아요. 빈칸의 숫자는 방어 적용 전 공격력이에요.</p>'+
- (ui.preview?.state||s).intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+i.reason+'</b><br>'+i.route.length+'칸 이동'+' · '+(i.hits.map(h=>(at(ui.preview?.state||s,h.p)?.name||side(s,h.p))+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''),close);
+ (ui.preview?.state||s).intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+narrative(s,i.reason)+'</b><br>'+i.route.length+'칸 이동'+' · '+(i.hits.map(h=>(at(ui.preview?.state||s,h.p)?.name||side(s,h.p))+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''),close);
  if(op==='stats')openCompanions(modal,{state:s,ids:group,selected:ui.id||group[0],battle:true,reduce:pref.reduce});
  if(op==='menu')pop('<h2>전장 메뉴</h2>'+btn('intro','대화 다시 보기')+(sightings(s).length?btn('recon','적 정찰 다시 보기'):'')+btn('stats','동료 상세')+
  Object.entries({fast:'빠르게 보기',reduce:'연출 생략',stillCamera:'화면 흔들림 줄이기'}).map(([k,label])=>'<label><input type="checkbox" data-pref="'+k+'" '+((k==='stillCamera'?quiet:pref[k])?'checked':'')+'>'+label+'</label>').join('')+scoreControls()+

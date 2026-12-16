@@ -1,4 +1,4 @@
-import {MENUS} from '../data/menus.js';
+import {MENUS,menuUnlocked} from '../data/menus.js';
 // 안내는 실제 게임 상태에서 다음 행동을 고른다. 안내 자체는 비용·보상을 만들지 않는다.
 export function firstDayStep(s){
  if(!s||s.day!==1||s.tutorials?.firstday||s.interior.draft)return null;
@@ -7,7 +7,7 @@ export function firstDayStep(s){
   if(!s.tutorials?.decorate&&s.interior.furniture.some(f=>f.x==null))return {id:'decorate',title:'보관함 가구로 카페를 꾸며요',text:'가구를 골라 놓고 배치를 적용해 보세요.',action:'decor.open',label:'가구 배치 배우기'};
   if(s.ap.left>0){
    if((s.yeoniGrowth?.counts?.cook||0)>0&&!Object.keys(s.ap.talked||{}).length)return {id:'talk',title:'동료와 첫 이야기를 나눠요',text:'대답을 고르면 행동력 1이 자동으로 사용되고 인연과 연이 경험치가 올라요.',action:'bond.talk',args:{id:'luna'},label:'루나와 이야기 · 행동력 1'};
-   const m=Object.values(MENUS).find(m=>s.learned[m.id]&&!m.yeoniLevel&&Object.entries(m.ingredients).every(([id,n])=>(s.stock[id]||0)>=n));
+   const m=Object.values(MENUS).find(m=>menuUnlocked(s,m.id)&&!m.yeoniLevel&&Object.entries(m.ingredients).every(([id,n])=>(s.stock[id]||0)>=n));
    if((s.foodGifts?.items.length||0)>=20)return {id:'store',title:'보관함을 먼저 비워요',text:'동료에게 음식을 선물한 뒤 다음 요리를 준비할 수 있어요.',action:'sheet.open',args:{sheet:'companions'},label:'선물할 동료 보기'};
    return m?{id:'cook',title:(s.yeoniGrowth?.counts?.cook||0)?'남은 행동력으로 한 번 더 요리해요':'연이와 첫 음료를 만들어 봐요',text:`남은 행동력 ${s.ap.left} · 조리 시작 시 1이 자동 차감돼요. 취소하면 같은 날 사용한 행동력을 돌려받아요.`,action:'gift.prepare',args:{menu:m.id},label:m.short+' 만들기 · 행동력 1'}:{id:'stock',title:'요리에 쓸 재료를 준비해요',text:'부족한 재료는 모카에게 구입해요. 구매에는 행동력이 들지 않아요.',action:'sheet.open',args:{sheet:'shop'},label:'모카 식재료점'};
   }

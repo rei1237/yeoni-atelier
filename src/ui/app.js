@@ -14,7 +14,7 @@ import {createLocalRoom,localRoomId,localRoomKey,LOCAL_GAMES} from '../game/loca
 import {drawTerrace,loadTerraceArt} from './terrace.js';
 import {terraceOffer} from '../game/terrace.js';
 import {kfpFusionPreview,KFP_WEAPONS} from '../game/kfp-loadout.js';
-import {MENUS} from '../data/menus.js';
+import {MENUS,MENU_ORDER,menuLevel,menuUnlocked,menuRequirement} from '../data/menus.js';
 import {BONDS as GIFT_BONDS} from '../data/bonds.js';
 import {foodPreference} from '../data/food-preferences.js';
 import {SUPPLY_ORDER} from '../data/hunt-supplies.js';
@@ -522,12 +522,12 @@ const ACTIONS = {
   'combo.clear': () => { ui.combo = []; },
   'combo.mix': () => {
     const known=findRecipe(ui.combo);
-    if(state.mode==='shift'&&!automationOn(state,'kitchen')&&known&&state.learned[known]){ui.combo=[];beginCraft(known);return;}
+    if(state.mode==='shift'&&!automationOn(state,'kitchen')&&known&&menuUnlocked(state,known)){ui.combo=[];beginCraft(known);return;}
     const r = run({ type: 'recipe.try', ingredients: ui.combo.slice() });
     if (!r.ok) return;
     if (r.match === false) { shake(document.getElementById('combo-bench')); return; }
     ui.combo = [];
-    if (r.known) toast('이미 아는 레시피예요 · 영업 중에 섞으면 바로 만들어요');
+    if (r.known) toast(menuRequirement(state,r.menuId)||'이미 아는 레시피예요 · 영업 중에 섞으면 바로 만들어요');
   },
   'discovery.close': () => { ui.discovery = null; },
 
@@ -620,6 +620,13 @@ const ACTIONS = {
   'cook': d => beginCraft(d.menu),
   'order.table':d=>{const orders=tableCookingOrders(state,n(d.no));if(!orders.length)return;beginCraft(orders[0].menuId,orders[0].id);ui.craft.tableNo=n(d.no);ui.craft.batchMenus=orders.map(o=>o.menuId);},
   'order.quick': d => {const o=state.orders[d.id];if(!o)return;if(state.tray.some(it=>it?.menuId===o.menuId&&!it.reservedFor&&(!it.orderId||it.orderId===o.id)))run({type:'order.quick',orderId:d.id});else beginCraft(o.menuId,d.id);},
+  'craft.serve':()=>{
+    const c=ui.craft,o=state.orders?.[c?.orderId];
+    const item=o&&state.tray.find(it=>it?.jobId===c.jobId&&it.orderId===o.id&&!it.reservedFor);
+    if(!item||o.status!=='waiting')return;
+    const cmd=o.tableNo?{type:'serve',itemId:item.id,tableNo:o.tableNo}:{type:'order.quick',orderId:o.id};
+    if(run(cmd).ok){ui.craft=null;ui.sheet=null;}
+  },
   'craft.cancel':()=>{const gift=ui.craft?.purpose==='gift';ui.craft=null;ui.sheet=gift?{kind:'foodgift'}:null;},
   'craft.assist':()=>{if(ui.craft?.step===1)ui.craft.assist=!ui.craft.assist;},
   'craft.mix':()=>{const c=ui.craft;if(c&&!Object.keys(craftShortage(state,c.batchMenus||c.menuId)).length&&mixCraft(c))sound('cook');},
@@ -635,7 +642,7 @@ const ACTIONS = {
       c.step=0;
       return;
     }
-    if(r.ok){sound('cook');c.step=2;c.jobId=r.jobId;c.jobIds=r.jobIds;c.quality=quality;c.timing=timing;c.perfect=quality==='완벽';toast(c.purpose==='gift'?'선물 조리를 시작했어요. 완성되면 선물 보관함에 담아요.':'조리를 시작했어요. 완성되면 픽업 선반에서 만나요.','good');}},
+    if(r.ok){sound('cook');c.step=2;c.jobId=r.jobId;c.jobIds=r.jobIds;c.quality=quality;c.timing=timing;c.perfect=quality==='완벽';if(!c.orderId)toast(c.purpose==='gift'?'선물 조리를 시작했어요. 완성되면 선물 보관함에 담아요.':'조리를 시작했어요. 완성되면 픽업 선반에서 만나요.','good');}},
 
   'grounds.tab':d=>{ui.groundTab=n(d.id);ui.remodelPreview=null;},
   'watch.open':()=>{
@@ -901,7 +908,11 @@ function handleEvents(events) {
     const p = ev.tableNo != null ? tableAt(ev.tableNo) : null;
     switch (ev.type) {
       case 'defenseStart': toast('대문에 청토끼의 용역이 왔어요. 카페 아래에서 방어전을 열어 주세요.', '', 4200); break;
-      case 'yeoniLevelUp':toast('연이 Lv.'+ev.level+' · 행동력 최대치 +'+(ev.apGain||0)+' · 성장 효과를 확인하세요.','good');break;
+      case 'yeoniLevelUp': {
+        const candidates=MENU_ORDER.filter(id=>menuLevel(id)===ev.level&&!state.legacyMenus?.includes(id));
+        const added=candidates.filter(id=>menuUnlocked(state,id)).map(id=>MENUS[id].name);
+        toast('연이 Lv.'+ev.level+' · 행동력 +'+ev.apGain+(added.length?' · 판매 시작 '+added.join(', '):candidates.length?' · 주방에서 새 레시피 조건을 확인해요.':''),'good');break;
+      }
       case 'giftFoodReady':toast('선물 보관함에 완성된 음식을 담았어요.','good');break;
       case 'huntCritical': ui.critLine=(ui.critLine||0)+1;showCafeLine(CAFE_LINES.critical[ui.critLine%CAFE_LINES.critical.length],'영냥이','neo_cat');sound('level');break;
       case 'huntStageClear': if(ev.tired)showCafeLine(tiredLine(ev.hunterId),ev.hunterId==='seohanbi'?'서한비':'영냥이',ev.hunterId==='seohanbi'?'seohanbi':'neo_cat');break;

@@ -4,7 +4,7 @@
 //  - 아는 레시피 + 영업 전 → 이미 안다고 알려 준다.
 // 맞지 않으면 "몇 가지가 겹치는지" 힌트를 준다(마스터마인드식). 무작위는 쓰지 않는다.
 
-import { MENUS, MENU_ORDER, INGREDIENTS } from '../data/menus.js';
+import { MENUS, MENU_ORDER, INGREDIENTS, menuUnlocked, menuRequirement, recipeKnown } from '../data/menus.js';
 import { cook } from './cafe.js';
 import { emit } from './state.js';
 
@@ -29,7 +29,7 @@ export function findRecipe(ingredients) {
 // 모르는 레시피 중 가장 많이 겹치는 것을 기준으로 힌트(모두 알면 전체 기준)
 export function comboHint(state, ingredients) {
   const bag = countOf(ingredients), k = ingredients.length;
-  let pool = MENU_ORDER.filter(id => !state.learned[id] && !MENUS[id].nominationOnly && !MENUS[id].lunaRank);
+  let pool = MENU_ORDER.filter(id => MENUS[id].combo && !recipeKnown(state,id));
   if (!pool.length) pool = MENU_ORDER.filter(id => !MENUS[id].lunaRank);
   let best = { overlap: -1, size: 0 };
   for (const id of pool) {
@@ -64,11 +64,13 @@ export function tryCombo(state, ingredients) {
     return { ok: true, match: false, hint };
   }
   const m = MENUS[menuId];
-  if (!state.learned[menuId]) {
+  if (!recipeKnown(state,menuId)) {
+    if (!m.combo) return {ok:false,reason:menuRequirement(state,menuId)};
     state.learned[menuId] = true;
     emit('discovered', { menuId, name: m.name });
     return { ok: true, match: true, discovered: true, menuId };
   }
+  if(state.mode==='shift'&&!menuUnlocked(state,menuId))return {ok:false,reason:menuRequirement(state,menuId)};
   if (state.mode === 'shift') {
     const r = cook(state, menuId);
     return r.ok ? { ...r, match: true, cooked: true, menuId } : r;

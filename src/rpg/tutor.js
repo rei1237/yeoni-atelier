@@ -28,7 +28,7 @@ export function lesson(s,ui){
  if(s.result)return null;
  const cue=(step,line,op=null,p=null)=>({step,line,op,p});
  if(s.pendingLink)return cue('link','인연이 길을 열었다. 한 칸 더 가거나 그대로 있어라.');
- if(ui.inspect)return cue('enemy','점선은 적이 갈 길이다. 붉은 사선이 그놈의 공격 자리다.','cancel');
+ if(ui.inspect)return cue('enemy','점선은 적이 갈 길이다. 붉은 표식이 그놈의 공격 자리다.','cancel');
  const u=s.units[ui.id],pv=ui.preview;
  if(!u||u.acted){
   const ready=allies(s).filter(v=>!v.acted);
@@ -49,7 +49,7 @@ export function lesson(s,ui){
    return cue('move',(ui.note?'거긴 멈출 수 없다. ':'아직 공격은 닿지 않는다. ')+help,null,to);
   }
   const place=p===pos(u)?'제자리에서 행동해도 닿는다.':'금빛 표식에서 공격할 수 있다.';
-  return cue('move',ui.note?'거긴 멈출 수 없다. '+place:place+' 붉은 사선을 조심해라.',p===pos(u)?'stay':null,p);
+  return cue('move',ui.note?'거긴 멈출 수 없다. '+place:place+' 붉은 표식을 조심해라.',p===pos(u)?'stay':null,p);
  }
  if(ui.choice){
   const risk=ui.projection?.intents.flatMap(i=>i.hits).filter(h=>h.p===pv.p).reduce((n,h)=>n+h.amount,0);
@@ -68,6 +68,6 @@ export function lesson(s,ui){
  if(pv.actions.some(a=>a.action==='attack'))return cue('act','도착했다. 공격을 누르고 적을 골라라.','act:attack');
  if(pv.actions.some(a=>a.action!=='wait'&&a.action!=='pass'))return cue('skill','여기선 기술을 쓸 수 있다. 공격하려면 자리를 바꿔라.','skills');
  if(pv.state.intents.some(i=>i.hits.some(h=>h.p===pv.p&&h.amount>0)))
-  return cue('wait','그 칸은 적이 노리고 있다. 취소하고 사선 밖을 살펴라.','cancel');
+  return cue('wait','그 칸은 적이 노리고 있다. 취소하고 표식 밖을 살펴라.','cancel');
  return cue('wait','아직 공격이 닿지 않는다. 대기를 고르면 이 자리에서 방어한다.','act:wait');
 }

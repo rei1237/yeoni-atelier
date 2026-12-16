@@ -1,3 +1,4 @@
+import {yeoniThreshold} from '../src/data/yeoni-level.js';
 // 친밀도: 대화·선물은 순마다 한 사람 한 번, 단계 능력은 실제 수치에 붙고 인연 이야기는 달 이야기 뒤에 한 번
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -93,7 +94,7 @@ test('루나 언니 인연은 설비마다 동시 조리를 늘리고, 모카 �
 });
 
 test('루나 언니 인연 랭크가 오를 때 음료와 오븐 대기 공간이 늘고 저장과 순서를 보존한다',()=>{
- let s=quietShift();for(const k of Object.keys(INGREDIENTS))s.stock[k]=99;s.learned.yeoni_rose_mille=true;
+ let s=quietShift();for(const k of Object.keys(INGREDIENTS))s.stock[k]=99;s.yeoniGrowth.xp=yeoniThreshold(6);s.learned.yeoni_rose_mille=true;
  const caps=[];for(const rank of [0,1,3,10]){s.bondRank.luna_sis=rank;caps.push(cafeCapacity(s));}
  for(let i=1;i<caps.length;i++)assert.ok(caps[i].queueSlots>caps[i-1].queueSlots);
  s.bondRank.luna_sis=1;const cap=cafeCapacity(s);assert.equal(cap.queueSlots,cap.stationSlots+1);

@@ -62,11 +62,13 @@ body.expedition-visit #sheet-wrap #sheet:has(.ledger,.rota,.cook-sheet){
   &>p{padding-inline:6px;color:#f4ebd8}
  }
  & .cook-sheet{
-  & .cook-stage{background:url(../../assets/illustrated/guides/tutorial-cook.webp) center/cover;border:1px solid #d0a96a;height:clamp(148px,28dvh,242px)}
-  & .cook-stage.drink{background-image:url(../../assets/illustrated/guides/cook.webp)}
+  & .cook-stage{background:url(../../art/operations/oven-counter.webp) center/cover;border:1px solid #d0a96a;height:clamp(148px,28dvh,242px)}
+  & .cook-stage.drink{background-image:url(../../art/operations/brew-counter.webp)}
   & .cook-stage::before,& .cook-stage::after,& .cook-moon,& .cook-station{display:none}
   & .cook-stage .cook-chef{left:29%;bottom:6%;height:75%}
-  & .cook-stage .cook-dish{right:8%;width:38%;bottom:18%}
+  & .cook-stage .cook-dish{right:5%;width:37%;bottom:17%}
+  & .cook-stage:not(.ready) .cook-dish{display:none}
+  & .cook-stage.ready .cook-ingredients{display:none}
   & .cook-stage .cook-dish img{opacity:1;height:auto;max-width:145px;filter:drop-shadow(0 8px 6px #210e0ab8)}
   & .cook-stage .cook-caption{border-radius:4px;font:700 14px var(--display);border:1px solid #dab986}
   & .cook-ingredients{inset:6px 6px auto auto;grid-template-columns:repeat(3,1fr)}
@@ -140,3 +142,7 @@ body.expedition-visit #overlay .settle-screen:has(.closing-art){
   & .closing-slip{margin-top:5px;align-content:start}
  }
 }
+
+body.expedition-visit #sheet-wrap #sheet .cook-sheet h2 span{display:flex;align-items:center;gap:8px}
+body.expedition-visit #sheet-wrap #sheet .cook-sheet h2 .pixel-icon{width:clamp(38px,5vw,60px);height:auto;flex:none}
+body.expedition-visit #sheet-wrap #sheet .cook-sheet .cook-method p:empty{display:none}

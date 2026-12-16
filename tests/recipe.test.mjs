@@ -1,3 +1,4 @@
+import {yeoniThreshold} from '../src/data/yeoni-level.js';
 // 조합대: 발견(재료 안 씀), 힌트, 영업 중 조리, 저장 유지, 모르는 메뉴는 주문되지 않음
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -65,6 +66,7 @@ test('발견한 레시피는 저장에 남고, 발견 전에는 손님이 주문
   const r = deserialize(serialize(s));
   assert.ok(r.ok, r.reason);
   assert.equal(r.state.learned.oink_cream_latte, true);
+  r.state.yeoniGrowth.xp=yeoniThreshold(4);
   let seen = false;
   for (let i = 0; i < 300 && !seen; i++) seen = chooseMenu(r.state, 1e9) === 'oink_cream_latte';
   assert.ok(seen, '발견 뒤에는 주문 후보가 된다');

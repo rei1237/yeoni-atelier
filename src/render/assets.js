@@ -92,7 +92,7 @@ const LEGACY_ASSETS = {
   },
   // 기본 아이콘 96×96, 카페 메뉴 128×128
   icons: {
-    ...Object.fromEntries(Object.values(INGREDIENTS).map(d => [d.id, icon(d.id,d.name,d.color)])),
+    ...Object.fromEntries(Object.values(INGREDIENTS).map(d => [d.id,d.huntOnly?{...icon(d.id,d.name,d.color),path:'assets/illustrated/pantry/'+d.id+'.webp',dimensions:[64,64],px:64}:icon(d.id,d.name,d.color)])),
     // 같은 메뉴 키를 주방, 영수증, 운반과 테이블에서 함께 사용한다.
     ...Object.fromEntries(Object.values(MENUS).map(({id,name,color})=>[id,{
       ...icon(id,name,color),path:'assets/illustrated/pantry/'+id+'.webp',px:128,dimensions:[128,128]

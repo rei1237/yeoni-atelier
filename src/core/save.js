@@ -1,3 +1,4 @@
+import {MENU_ORDER,recipeKnown} from '../data/menus.js';
 import {restoreActivity} from '../game/activity.js';
 import {ensureRecordPlayer} from '../game/music-furniture.js';
 import {normalizeKfp} from '../game/kfp-loadout.js';
@@ -66,6 +67,8 @@ function migrate(data) {
   data.farm.energy = Number.isFinite(data.farm.energy) ? Math.max(0,Math.min(data.farm.energy,maxFarmEnergy(data.farm))) : maxFarmEnergy(data.farm);
   // 인연 랭크 이전 저장: 점수로 열려 있던 능력이 그대로 남도록 점수만큼의 랭크로 시작한다
   if (data.bondRank === undefined) data.bondRank = Object.fromEntries(Object.entries(data.affinity || {}).map(([id, v]) => [id, pointsRank(v || 0, TEMP.BONDS.LEGACY_RANKS)]));
+  // 도입 이전 저장에서만 이미 판매하던 목록을 한 번 보존한다. 새로 발견한 레시피는 승계하지 않는다.
+  data.legacyMenus??=MENU_ORDER.filter(id=>recipeKnown(data,id));
   // 10-28 2년 운영: 첫 6개월 안의 옛 저장만 72순으로 옮기고, 그 뒤 저장은 옛 180순을 유지한다(결말·벌칙 소급 없음)
   data.calendar ||= {};
   data.calendar.turnsPerMonth ??= 3; // 기존 저장은 원래 달력과 기록을 보존한다

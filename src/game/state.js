@@ -3,7 +3,7 @@
 import { RULES } from '../config/rules.js';
 import { PDF } from '../config/balance.pdf.js';
 import { TEMP } from '../config/balance.temp.js';
-import { MENUS } from '../data/menus.js';
+import { MENUS,menuLevel } from '../data/menus.js';
 import { START_FURNITURE, splitFurniture } from '../data/layout.js';
 import { PEOPLE, RECRUITABLE } from '../data/companions.js';
 import { DEV_RECRUITABLE } from '../data/dev-companions.js';
@@ -15,7 +15,7 @@ export const SAVE_VERSION = 4;
 
 export function createGame({ dev = false, seed = 20261025 } = {}) {
   const learned = {};
-  for (const m of Object.values(MENUS)) if (m.learned) learned[m.id] = true;
+  for (const m of Object.values(MENUS)) if (m.learned&&menuLevel(m.id)===1) learned[m.id] = true;
   const equipped = {};
   for (const who of OUTFIT_WEARERS) equipped[who] = { outfit: null, acc1: null, acc2: null };
 
@@ -51,7 +51,7 @@ export function createGame({ dev = false, seed = 20261025 } = {}) {
     huntCodex: { enemies: {}, evolved: {}, materials: {}, chests: 0, feats: {} }, // 사냥터 수집 도감(hunt-codex.js)
     armory: {upgrades:{},supplies:{},skills:Object.fromEntries(TEMP.HUNT_SKILLS.START.map(id=>[id,1])),tech:{forge:0,charm:0,evo:{}}},
     gear: { owned: [], equipped: { weapon: null, armor: null, charm: null } }, // 영냥이 장비(data/gear.js)
-    learned,
+    learned,legacyMenus:[],
     yeoniGrowth:{xp:0,counts:{},recipes:{},title:'beginner'},
     // 접대 가능한 명단: 새 게임은 네오 한 명
     roster: Object.fromEntries(RULES.STARTING_ROSTER.map(id => [id, { usableFrom: 1 }])),

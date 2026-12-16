@@ -471,7 +471,7 @@ export function encounterEnding(mode,result,career,next,letter=null){
  if(!entry||result==='quit')return next;
  let line=result==='win'?entry.win:entry.lost;
  if(mode==='garden'){
-  if(result!=='win'&&letter?.part==='journey'&&!career?.wins?.garden)line=cat('편지는 내 모자 안에 있다. 다음엔 붉은 사선 밖에 서라.');
+  if(result!=='win'&&letter?.part==='journey'&&!career?.wins?.garden)line=cat('편지는 내 모자 안에 있다. 다음엔 붉은 표식 밖에 서라.');
   if(result==='win'&&letter?.part==='journey')line=yeoni('가게마다 꽃등이 켜졌어! 이제 답장을 쓰러 가자.','smile');
   else if(result==='win'&&career?.wins?.road02)line=yeoni('꽃등이 다시 켜졌어. 이제 마을 사람들이 길을 찾겠다.');
  }

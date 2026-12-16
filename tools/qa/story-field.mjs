@@ -124,7 +124,17 @@ await p.goto(url+'/lab.html?dev=1&stage=title');await op('cafe').waitFor();
  await click('deploy');await loc('[data-nv=end]').waitFor();await p.waitForTimeout(1850);await shot('intro');await skip();
  await loc('#novel').waitFor({state:'hidden'});const recon=loc('dialog.recon[open]');
  await recon.waitFor();await p.waitForTimeout(450);await shot('recon');
- await loc('[data-way=next]').click();await loc('[data-way=prev]').click();
+ assert.doesNotMatch(await recon.innerText(),/\b[A-Z]\d+\b/);assert.match(await recon.innerText(),/약점/);
+ for(let n=1;n<=5;n++){
+  if(n>1)await loc('[data-way=next]').click();
+  assert.doesNotMatch(await recon.innerText(),/\b[A-Z]\d+\b/);
+  const clear=await recon.evaluate(el=>{
+   const box=el.querySelector('section'),text=box.getBoundingClientRect(),ring=el.querySelector('.reticle').getBoundingClientRect();
+   return box.scrollWidth<=box.clientWidth+1&&(text.left>=ring.right||text.right<=ring.left||text.top>=ring.bottom||text.bottom<=ring.top);
+  });
+  assert.ok(clear,'정찰 '+n+' 표적과 대화 겹침');
+ }
+ await loc('[data-way=prev]').click();
  await loc('[data-way=skip]').click();assert.equal((await run()).commandLog.length,0);
  await click('menu');await click('recon');await recon.waitFor();await p.keyboard.press('Escape');
  await p.waitForTimeout(800);await shot('field');
@@ -138,6 +148,8 @@ await p.goto(url+'/lab.html?dev=1&stage=title');await op('cafe').waitFor();
  }
  await tap('D9');await op('forecast').waitFor();await p.waitForTimeout(1400);await shot('danger');
  assert.match(await loc('#hint').innerText(),/날쌘발 청토끼[\s\S]*조준.*2/);
+ assert.doesNotMatch(await loc('#hint').innerText(),/\b[A-Z]\d+\b/);
+ await click('forecast');assert.doesNotMatch(await loc('#lab').innerText(),/\b[A-Z]\d+\b/);await p.keyboard.press('Escape');await op('tale').waitFor();
  await click('tale');assert.match(await recon.innerText(),/날쌘발/);
  await loc('[data-way=next]').click();await op('forecast').waitFor();await cancel();
  await click('unit:neo');
@@ -147,6 +159,11 @@ await p.goto(url+'/lab.html?dev=1&stage=title');await op('cafe').waitFor();
  }
  await p.mouse.move(...await point('D10'));await shot('route');
  await tap('D10');await op('act:attack').waitFor();await shot('moved');await click('act:attack');await tap('D9');await op('confirm').waitFor();await shot('aim');
+ for(const [style,damage] of [['smash',6],['aim',9],['attack',7]]){
+  await click('strike:'+style);
+  assert.equal(await loc('.forecast-medallion b').innerText(),String(damage));
+  if(style==='aim')await shot('aim-selected');
+ }
  await cancel();assert.equal(await op('confirm').count(),0);await cancel();await op('act:attack').waitFor();await cancel();
  await op('stay').waitFor();assert.equal((await run()).commandLog.length,0);
  await click('unit:yeoni');await click('stay');await click('skills');await click('act:bind');await shot('magic');await cancel();await cancel();await cancel();

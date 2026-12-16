@@ -5,7 +5,7 @@ import {createGame} from '../../src/game/state.js';
 import {serialize,SAVE_KEYS} from '../../src/core/save.js';
 import {dispatch} from '../../src/game/engine.js';
 import {story} from './cafe-career.mjs';
-import {MENU_ORDER} from '../../src/data/menus.js';
+import {MENU_ORDER,menuLevel} from '../../src/data/menus.js';
 import {GUIDES} from '../../src/ui/tutorials.js';
 import {expeditionKey as key} from '../../src/rpg/bookmark.js';
 const {chromium}=createRequire(import.meta.url)('playwright');
@@ -17,7 +17,7 @@ s.day=9;s.stats.shiftsCompleted=8;s.ledger.story['visit:moka']=true;s.ledger.sto
 story(s);dispatch(s,{type:'debt.repay',amount:100,requestId:'prep'});story(s);
 assert.ok(s.ledger.story['ev:obstruction']);
 s.tutorials=Object.fromEntries(Object.keys(GUIDES).map(k=>[k,true]));
-s.bondRank.luna_sis=10;story(s);
+s.bondRank.luna_sis=10;s.yeoniGrowth.xp=1200;story(s);
 for(const id of MENU_ORDER)s.learned[id]=true;
 const storageState={cookies:[],origins:[{origin,localStorage:[{name:SAVE_KEYS.dev,value:serialize(s)},{name:key+'.mute',value:'1'}]}]};
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH}),errors=[];
@@ -42,9 +42,20 @@ try{
  if(!before){
   const imgs=p.locator('.recipe-list img');
   assert.equal(await imgs.count(),25);
-  assert.deepEqual(await imgs.evaluateAll(nodes=>nodes.map(i=>[i.naturalWidth,i.src.split('/').pop()])),MENU_ORDER.map(id=>[128,id+'.webp']));
+  assert.deepEqual(await imgs.evaluateAll(nodes=>nodes.map(i=>[i.naturalWidth,i.src.split('/').pop()])),[...MENU_ORDER].sort((a,b)=>menuLevel(a)-menuLevel(b)).map(id=>[128,id+'.webp']));
   await loc('.recipe-list').screenshot({path:dir+'/all.png'});
   await p.setViewportSize({width:390,height:844});await items.first().scrollIntoViewIfNeeded();await shot('recipes-mobile');
+  await p.setViewportSize({width:1366,height:768});
+  await loc('#sheet [data-action="sheet.close"]').click();
+  await p.evaluate(()=>{const {state}=window.__yeoni;state.yeoniGrowth.xp=0;state.bondRank.luna_sis=0;state.learned={};});
+  if(!await loc('[data-sheet=kitchen]:visible').isVisible())await loc('[data-action="cafe.drawer"][data-tab=kitchen]:visible').click();
+  await loc('[data-sheet=kitchen]:visible').click();
+  const progress=loc('.recipe-progress');
+  await progress.waitFor();assert.match(await progress.innerText(),/4\/25/);
+  assert.equal(await p.locator('.recipe-list .awaiting').count(),21);
+  for(const [width,height] of [[1366,768],[390,844]]){
+   await p.setViewportSize({width,height});await progress.evaluate(el=>el.scrollIntoView({block:'start'}));await shot('level1-'+width);
+  }
   await p.setViewportSize({width:1366,height:768});
  }
  await p.goto(origin+'/?dev=1&visit=farm');

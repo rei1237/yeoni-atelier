@@ -66,8 +66,7 @@ export function draw(canvas,s,ui,fx={}){
   else if(!ui.extra&&ui.range?.[p])rangeTile(c,x,y,boundary(ui.range,p));
   if(!ui.inspect&&ui.stops?.[p]&&!occupied.has(p))stepTile(c,x,y,boundary(ui.stops,p),size<35);
   if(danger.has(p)){
-   threatTile(c,x,y);
-   if(size>=39)label('!',x+32,y-31,'#fff',22,'#9a223e');
+   threatTile(c,x,y,occupied.has(p),fx.flow||0);
   }
   const mark=marker(s,p);
   if(mark){
@@ -120,7 +119,6 @@ export function draw(canvas,s,ui,fx={}){
   if(i.route.length&&ui.inspect){
    const [x,y]=center(i.route.at(-1));label('도착',x,y-23,'#fff',20,'#9b3645');
   }
-  if(ui.inspect&&i.hits.length<=4)for(const hit of i.hits)label(hit.amount===null?'조준':hit.amount?'−'+hit.amount:'회피',...center(hit.p),'#fff',23,'#ac3042');
  }
  if(ui.route)path(ui.route,'#ffe39a',false,true);
  else if(ui.preview&&!ui.inspect)path([origin,...ui.preview.path],'#ffe39a',false,true);
@@ -133,7 +131,7 @@ export function draw(canvas,s,ui,fx={}){
   if(fill){c.fillStyle=fill;c.fillRect(x-44,y-44,88,88)}
   c.lineWidth=5;c.strokeStyle=color;c.beginPath();c.roundRect(x-46,y-46,92,92,12);c.stroke();
  }
- if(ui.inspect)brackets(c,...center(pos(s.units[ui.inspect])),true);
+ if(ui.inspect&&!ui.recon)brackets(c,...center(pos(s.units[ui.inspect])),true);
  for(const p of ui.effect||[])ring(p,'#98faff','#25c9ff59');
  for(const p of ui.targets||[]){
   const enemy=actors.some(u=>u.enemy&&pos(u)===p);
@@ -244,7 +242,14 @@ export function draw(canvas,s,ui,fx={}){
   c.restore();
  }
  // 얼굴 중앙과 오른쪽 위험 표식을 비우고, 세로 대열에서는 초상을 안쪽으로 줄인다.
- if(identified&&!fx.hurt&&!fx.cast&&!fx.victory){
+ if(ui.inspect&&!ui.recon){
+  for(const hit of board.intents.find(i=>i.id===ui.inspect)?.hits||[]){
+   if(hit.amount===null)continue;
+   const [x,y]=center(hit.p);
+   label(hit.amount?'−'+hit.amount:'회피',x,y-42,'#fff8e4',24,'#962440');
+  }
+ }
+ if(!ui.recon&&identified&&!fx.hurt&&!fx.cast&&!fx.victory){
   const {u,x,y}=identified;
   label(u.name,x,top+y*size/100<size*.67+12?y+65:y-67,'#fff5d8',Math.max(22,Math.min(33,1250/size)),'#57203af5');
  }

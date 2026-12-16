@@ -1,3 +1,4 @@
+import {yeoniThreshold} from '../src/data/yeoni-level.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame} from '../src/game/state.js';
@@ -37,6 +38,7 @@ test('테이블 정리·주문·서빙 행동이 실제 상태에 맞게 노출�
 });
 test('한 손님이 여러 개 주문해도 팝오버·말풍선·주문 칩에 전부 상태별로 보인다',()=>{
  const s=quietShift(),guest=seat(s,{kind:'regular'}),visit=s.visits[guest.vid];
+ s.yeoniGrowth.xp=yeoniThreshold(10);Object.assign(s.learned,{yeoni_rose_mille:true,yeoni_garden_quiche:true});
  const os=['fortune_latte','yeoni_rose_mille','yeoni_garden_quiche','yeoni_garden_quiche','americano'].map(id=>placeOrder(s,visit,id));
  os[0].status='served';os[1].status='assigned';
  for(const [w,h] of [[390,500],[1280,640]]){

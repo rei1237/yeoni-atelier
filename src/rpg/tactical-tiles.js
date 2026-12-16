@@ -46,14 +46,29 @@ export function stepTile(c,x,y,edges,small){
  c.fill();c.restore();
 }
 
-export function threatTile(c,x,y){
+// 이번 턴의 공격 예고. 인물이 선 칸은 조준점을 비워 둔다.
+export function threatTile(c,x,y,occupied,flow){
  c.save();c.translate(x,y);
- c.fillStyle='#bf254c80';c.fillRect(-49,-49,98,98);
- c.strokeStyle='#ffada7';c.lineWidth=2;c.strokeRect(-49,-49,98,98);
- c.beginPath();c.rect(-48,-48,96,96);c.clip();
- c.beginPath();
- for(let j=-80;j<100;j+=20){c.moveTo(j-50,50);c.lineTo(j+50,-50)}
- c.strokeStyle='#ffe2bf69';c.lineWidth=3;c.stroke();
+ c.beginPath();c.roundRect(-48,-48,96,96,10);
+ const wash=c.createRadialGradient(0,0,5,0,0,65);
+ wash.addColorStop(0,'#8e1f3b80');wash.addColorStop(1,'#b21840d6');
+ c.fillStyle=wash;c.fill();c.strokeStyle='#ffabb0';c.lineWidth=2.3;c.stroke();
+ c.lineCap='round';
+ for(let n=0;n<4;n++){
+  c.beginPath();c.moveTo(-43,-28);c.lineTo(-43,-35);c.quadraticCurveTo(-43,-43,-35,-43);c.lineTo(-28,-43);
+  c.strokeStyle='#ffe6ad';c.lineWidth=3.4;c.stroke();c.rotate(Math.PI/2);
+ }
+ if(!occupied){
+  const radius=21+1.4*Math.sin(flow*.05);
+  c.beginPath();
+  for(let n=0;n<4;n++){
+   c.moveTo(0,-29);c.lineTo(0,-15);c.moveTo(radius*Math.cos(.24),radius*Math.sin(.24));
+   c.arc(0,0,radius,.24,Math.PI/2-.24);c.rotate(Math.PI/2);
+  }
+  c.strokeStyle='#721930';c.lineWidth=7;c.stroke();
+  c.strokeStyle='#fff0d0';c.lineWidth=3.3;c.stroke();
+  c.rotate(Math.PI/4);c.fillStyle='#ffdd88';c.fillRect(-4,-4,8,8);
+ }
  c.restore();
 }
 

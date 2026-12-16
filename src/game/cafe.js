@@ -21,7 +21,7 @@ import {CUSTOMER_WEALTH,wealthAt,hostRevenueMultiplier} from '../data/customer-w
 import { RULES } from '../config/rules.js';
 import { PDF } from '../config/balance.pdf.js';
 import { TEMP } from '../config/balance.temp.js';
-import { MENUS, MENU_ORDER, INGREDIENTS, ingredientCostOf, legacyIngredientCostOf, menuUnlocked } from '../data/menus.js';
+import { MENUS, MENU_ORDER, INGREDIENTS, ingredientCostOf, legacyIngredientCostOf, menuUnlocked, menuRequirement } from '../data/menus.js';
 import { GRID, SPOTS, FURNITURE, cafeSpots, cafeLayout, hostHomes, counterFoot } from '../data/layout.js';
 import { PEOPLE, STAFF_CREW } from '../data/companions.js';
 import { emit, nextId, usableHosts } from './state.js';
@@ -245,7 +245,7 @@ function startJob(state, sid, job, slot='current') {
 export function cook(state, menuId, orderId=null, timing) {
   const m = MENUS[menuId];
   if (!m) return { ok: false, reason: '없는 메뉴입니다' };
-  if (!menuUnlocked(state,menuId)) return { ok: false, reason: `${m.name} 레시피를 아직 배우지 않았습니다` };
+  if (!menuUnlocked(state,menuId)) return { ok: false, reason: `${m.name} · ${menuRequirement(state,menuId)}` };
   const st = state.stations[m.station];
   if(orderId && (!state.orders[orderId] || state.orders[orderId].status!=='waiting' || state.orders[orderId].menuId!==menuId))return {ok:false,reason:'조리할 주문을 확인해 주세요'};
   if(orderId && [...stationJobs(st),...stationItems(st),...state.tray.filter(Boolean)].some(j=>j.orderId===orderId))return {ok:false,reason:'이미 준비 중인 주문입니다'};
@@ -342,7 +342,7 @@ export function chooseMenu(state, limitMs, visit=null) {
 
 export function placeOrder(state, visit, menuId) {
   const m = MENUS[menuId];
-  if(!m || (m.nominationOnly && (visit.kind!=='nomination'||visit.acceptAt==null)))return null;
+  if(!m || !menuUnlocked(state,menuId) || (m.nominationOnly && (visit.kind!=='nomination'||visit.acceptAt==null)))return null;
   const order = { id: nextId(state, 'order'), visitId: visit.id, tableNo: visit.tableNo, menuId, price: menuPrice(state,m), placedAt: state.shift.elapsedMs, status: 'waiting', itemId: null, servedAt: null };
   state.orders[order.id] = order;
   visit.orderIds.push(order.id);

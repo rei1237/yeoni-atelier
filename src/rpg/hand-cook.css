@@ -2,7 +2,7 @@
 body.expedition-visit #sheet-wrap #sheet .cook-sheet .hand-bench{
  --level:0%;--sweet:#ffe090;position:relative;width:100%;height:clamp(155px,30dvh,290px);
  border-radius:8px;border:2px solid #e4be83;box-shadow:inset 0 0 32px #3b130d88;
- background:radial-gradient(ellipse at top,#69402acc,#2a1715ed),url(../../assets/illustrated/guides/cook.webp) center/cover;
+ background:radial-gradient(ellipse at top,#69402acc,#2a1715ed),url(../../art/operations/brew-counter.webp) center/cover;
  color:#fff5da;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;overflow:hidden;
  & strong{position:absolute;bottom:5%;left:0;width:100%;text-align:center;font:700 clamp(14px,1.1vw,18px)/1.4 var(--display);pointer-events:none}
  & .hand-tool{position:absolute;inset:12% 12% 24%;pointer-events:none}

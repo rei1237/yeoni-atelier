@@ -2,7 +2,8 @@ import {sightings} from './sighting.js';
 import {pos} from './board.js';
 import {cam,draw,focus,center} from './paint.js';
 import {threatZones} from './techniques.js';
-import {weakness} from './raiders.js';
+import {raider,tactics} from './raiders.js';
+import {side} from './pointer.js';
 
 // 원정 명령이나 되감기와 독립적인 읽음 표시. 대화 중에는 맵만 활성 상태로 그린다.
 export function recon(s,canvas,key,face,restore,manual=false,only){
@@ -17,19 +18,28 @@ export function recon(s,canvas,key,face,restore,manual=false,only){
  function frame(){
   const {enemy}=scenes[n],p=pos(enemy),r=canvas.getBoundingClientRect();
   focus(p);cam.zoom=Math.min(1.6,Math.max(1,r.width/1150));
-  draw(canvas,s,{inspect:enemy.id,zones:threatZones(s,enemy)});
+  if(innerHeight>580)cam.y+=60;
+  else if(innerWidth>innerHeight)cam.x+=innerWidth*.42;
+  draw(canvas,s,{inspect:enemy.id,recon:true,zones:threatZones(s,enemy)});
   const [x,y]=center(p),top=r.top+cam.top+y*cam.size/100;
   box.classList.toggle('high',top>innerHeight*.56);
   const ring=box.firstElementChild;
   box.classList.toggle('right',r.left+cam.left+x*cam.size/100<innerWidth/2);
-  Object.assign(ring.style,{top:top+'px',left:r.left+cam.left+x*cam.size/100+'px',width:cam.size*1.42+'px'});
+  Object.assign(ring.style,{top:top+'px',left:r.left+cam.left+x*cam.size/100+'px',width:cam.size*1.29+'px'});
  }
  function page(){
   const {enemy,trait,lines}=scenes[n];
-  box.querySelector('.callout').innerHTML='<header><small>정찰 '+(n+1)+' / '+scenes.length+'</small><b>'+enemy.name+'</b><strong>'+weakness(enemy)+'</strong></header>'+
-   lines.map(([u,line])=>'<article>'+face(u)+'<p><b>'+u.name+'</b> '+line+'</p></article>').join('')+'<aside>'+pos(enemy)+'　'+trait+'</aside>';
+  const info=raider(enemy),intent=s.intents.find(i=>i.id===enemy.id),count=intent?.hits.length||0;
+  const action=count?'이번 공격 '+count+'칸':'이번 턴 공격 없음';
+  box.querySelector('.callout').innerHTML=
+   '<header><div><small>적 정찰　'+(n+1)+' / '+scenes.length+'</small><b>'+enemy.name+'</b></div>'+
+   '<strong>약점　'+tactics[info.weak]+' +2</strong></header>'+
+   '<div class="exchange">'+lines.map(([u,line])=>'<article>'+face(u)+'<p><b>'+u.name+'</b>'+line+'</p></article>').join('')+'</div>'+
+   '<aside><span>'+side(s,pos(enemy))+' · '+trait+'</span><strong>'+action+'</strong></aside>';
+  way('skip').hidden=scenes.length===1;
+  way('prev').hidden=scenes.length===1;
   way('prev').disabled=n===0;
-  way('next').textContent=n===scenes.length-1?'전장으로':'다음 적';
+  way('next').textContent=n===scenes.length-1?'전장으로':'다음 정찰　›';
   frame();way('next').focus({preventScroll:true});
  }
  const observer=new ResizeObserver(frame);

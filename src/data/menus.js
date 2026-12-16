@@ -1,3 +1,4 @@
+import {yeoniProgress} from './yeoni-level.js';
 // 메뉴·재료 데이터. 메뉴 이름은 기획서 p.8의 "가칭 메뉴"를 그대로 쓴다(정식 명칭 아님).
 // 조리 시간과 가격·재료 원가는 게임 밸런스용 임시값이다.
 // 재료는 모두 마을 모카 식재료점에서 산다. basic = 기본 재료, shop = 모카가 파는 특별 재료(밤이슬, 가격 임시).
@@ -55,7 +56,7 @@ export const MENUS = Object.freeze({
   moon_milk_tea:   { id: 'moon_milk_tea',   name: '달빛 밀크티', short: '밀크티', station: 'drink', group: 'drink',   cookMs:11000,price:330, ingredients: { tea: 1, milk: 1, sugar: 1 }, color: '#d9b99b', learned: false, combo: true },
   stardust_castella: { id: 'stardust_castella', name: '별가루 카스텔라', short: '카스텔라', station: 'oven', group: 'dessert', cookMs:17000,price:410, ingredients: { flour: 1, egg: 1, sugar: 1 }, color: '#f0c25a', learned: false, combo: true },
   oink_cream_latte: { id: 'oink_cream_latte', name: '꿀꿀 크림 라테', short: '크림라테', station: 'drink', group: 'drink', cookMs:11000,price:360, ingredients: { bean: 1, milk: 1, sugar: 1 }, color: '#f2b8c6', learned: false, combo: true },
-  // 특별 메뉴: 사냥 재료 사용. 첫 밤이슬 획득 퀘스트 보상으로 레시피를 익힌다.
+  // 밤이슬 꽃을 수확하거나 특별 재료 퀘스트로 레시피를 익힌다.
   night_dew_latte: { id: 'night_dew_latte', name: '밤이슬 라테', short: '밤라테', station: 'drink', group: 'drink',   cookMs:11000,price:660, ingredients: { night_dew: 1, milk: 1, bean: 1 }, color: '#7d86e8', learned: false, special: true },
 });
 
@@ -74,5 +75,33 @@ export function legacyIngredientCostOf(menuId) {
   return Object.entries(MENUS[menuId].ingredients).reduce((sum,[id,n]) => sum + (LEGACY_INGREDIENT_PRICES[id] ?? INGREDIENTS[id].price) * n, 0);
 }
 
-// 루나 언니 메뉴는 저장을 덮어쓰지 않고 인연 랭크에서 해금 상태를 계산한다.
-export function menuUnlocked(state,id) { const m=MENUS[id]; return !!m && (m.lunaRank ? (state.bondRank?.luna_sis || 0) >= m.lunaRank : !!state.learned?.[id]); }
+// TEMP · 연이의 숙련도와 레시피를 얻은 경로는 독립적이다. 먼저 발견한 레시피는 보관한다.
+const stages={
+ americano:1,fortune_latte:1,starlight_tea:1,flower_cookie:1,
+ moon_pudding:2,moon_milk_tea:2,lotus_berry_tart:2,
+ lucky_sand:3,stardust_castella:3,moon_rice_bowl:3,luna_crescent_latte:3,
+ oink_cream_latte:4,golden_pumpkin_soup:4,night_dew_latte:4,
+ lotus_moon:5,honey_peach:6,luna_berry_mille:6,star_black_tea:7,
+ gold_cinnamon:8,white_lotus_healing:9,luna_pumpkin_quiche:9,black_moon_brown_rice:10
+};
+export const menuLevel=id=>MENUS[id]?.yeoniLevel??stages[id];
+export const recipeKnown=(state,id)=>{
+ const m=MENUS[id];
+ return !!m&&(m.lunaRank?(state.bondRank?.luna_sis||0)>=m.lunaRank:m.learned||!!state.learned?.[id]);
+};
+export function menuUnlocked(state,id){
+ return recipeKnown(state,id)&&(state.legacyMenus?.includes(id)||yeoniProgress(state).level>=menuLevel(id));
+}
+export function menuRequirement(state,id,includeLevel=true){
+ const m=MENUS[id],requirements=[];
+ if(includeLevel&&yeoniProgress(state).level<menuLevel(id)&&!state.legacyMenus?.includes(id))requirements.push('연이 Lv.'+menuLevel(id));
+ if(!recipeKnown(state,id)){
+  const ingredient=Object.keys(m.ingredients)[0];
+  requirements.push(m.lunaRank?'루나 언니 인연 Rank '+m.lunaRank:
+   m.yeoniLevel?state.yeoniGrowth?.recipes?.[id]?'연이의 주방에서 등록':'연이가 직접 만든 뒤 등록':
+   m.farm?INGREDIENTS[ingredient].name+' 수확':
+   m.nominationOnly?'사냥 '+m.huntStage+'단계부터 '+INGREDIENTS[ingredient].name+' 획득':
+   m.combo?'조합대에서 발견':'밤이슬 꽃 수확 또는 특별 재료 퀘스트');
+ }
+ return requirements.join(' · ');
+}

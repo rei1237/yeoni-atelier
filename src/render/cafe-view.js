@@ -254,7 +254,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
       a.o.placeFood=(...dish)=>serviceDishes.push(dish);
       const table=state.tables.find(tb=>tb.no===a.o.servicePose.tableNo),visit=table?.customerId?state.visits[state.customers[table.customerId]?.visitId]:null;
       const surface=tableSurfaces.get(table?.uid);
-      if(surface){const served=(visit?.orderIds||[]).map(id=>state.orders[id]).filter(o=>o?.status==='served').slice(-2),i=Math.max(0,served.map(o=>o.menuId).lastIndexOf(a.o.servicePose.menuId)),{origin,size}=surface;a.o.servicePose={...a.o.servicePose,target:{x:origin.x+size*(served.length>1?.33+i*.34:.5),y:origin.y+size*.62,size:size*(served.length>1?.4:.5)}};}
+      if(surface){const served=(visit?.orderIds||[]).map(id=>state.orders[id]).filter(o=>o?.status==='served').slice(-2),i=Math.max(0,served.map(o=>o.menuId).lastIndexOf(a.o.servicePose.menuId)),{origin,size}=surface;a.o.servicePose={...a.o.servicePose,target:dishSpot(origin,size,i)};}
     }
     const worker=a.worker||(state.mode==='prep'?(a.key==='neo_cat_cafe'?'neo':a.key):null);
     const age=worker&&opts.response?.id===worker?performance.now()-opts.response.at:Infinity;
@@ -323,6 +323,10 @@ function staffName(state, id) {
   return id.startsWith('dev_') ? 'DEV' : personName(state,id);
 }
 
+// 시야를 가리는 앞좌석을 피해 상판 양쪽에 놓는다. 전달 동작과 식사 중 위치를 일치시킨다.
+function dishSpot(p,T,i){
+  return {x:p.x+T*(i?-.06:1.06),y:p.y+T*.46,size:T*.61};
+}
 function drawTable(ctx, state, p, T, f, tb, t, luxurious, stageRain, view) {
   const visit = tb?.customerId ? state.visits[state.customers[tb.customerId]?.visitId] : null;
   if (visit?.fevered && state.fever.activeUntil != null) {
@@ -362,9 +366,9 @@ function drawTable(ctx, state, p, T, f, tb, t, luxurious, stageRain, view) {
     if (held >= 0) served = served.filter((_, i) => i !== held);
     served = served.slice(-2);
     served.forEach((o, i) => {
-      const cx = p.x + T * (served.length === 1 ? 0.5 : 0.33 + i * 0.34), cy = p.y + T * 0.55;
-      ctx.fillStyle = '#fffaf2'; ctx.beginPath(); ctx.arc(cx, cy, T * 0.15, 0, Math.PI * 2); ctx.fill();
-      drawFood(ctx, o.menuId, cx, cy + T * 0.07, T * (served.length === 1 ? 0.5 : 0.4));
+      const {x,y,size}=dishSpot(p,T,i);
+      ctx.fillStyle='#fffaf2';ctx.beginPath();ctx.ellipse(x,y-T*.06,T*.26,T*.1,0,0,Math.PI*2);ctx.fill();
+      drawFood(ctx,o.menuId,x,y,size);
     });
   }
   // 테이블 번호(색만이 아니라 숫자로)
