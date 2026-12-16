@@ -28,7 +28,11 @@ try{
   const music=await status();console.log(stage,width,music.source,music.context);
   const snap=tag=>p.screenshot({path:dir+'/'+stage+width+'-'+tag+'.png'});
   await snap('field');
-  assert.equal(music.source,offline||stage==='keep'?'score':'destinycafe-05');
+  if(stage==='keep'){
+   for(let i=0;i<60&&!(await status()).streaming;i++)await p.waitForTimeout(150);
+   console.log('keep stream',await status());
+   assert.equal((await status()).source,'dest1nova-37');
+  }else assert.equal(music.source,offline?'score':'destinycafe-05');
   await p.locator('[data-op="unit:neo"]').first().click();
   const cells=await p.evaluate(async stage=>{
     const {center,cam}=await import('/src/rpg/paint.js'),{cost,reachable}=await import('/src/rpg/board.js');

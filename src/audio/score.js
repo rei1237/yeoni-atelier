@@ -1,3 +1,4 @@
+import {program,streamMusic} from './service-bgm.js';
 import {loadSamples} from './soundtrack.js';
 import {compose,interval,themeFor} from './score-notes.js';
 import {battleSound,cafeEffect,effects,buttons} from './score-fx.js';
@@ -24,12 +25,13 @@ function read(){
 const mix=read();
 let buffers=new Map();
 let ctx,buses,noise,waves,active,retiring,timer,controller,theme='title',reserved=false;
+let musicScene=theme;
 const effectsPlaying=new Set(),last=new Map(),subscribers=new Set();
 export function scoreVolume(channel){return mix.mute?0:mix[channel]}
 export function onMixChange(handler){subscribers.add(handler);return ()=>subscribers.delete(handler)}
 export function effectsBus(){return buses?.sfx}
 export function scoreStatus(){
- return {theme,source:active?.recording?'destinycafe-05':'score',samples:buffers.size,playing:!!timer,context:ctx?.state||'locked',voices:effectsPlaying.size,
+ return {theme,source:active?.stream?.id||(active?.recording?'destinycafe-05':'score'),streaming:!!active?.stream?.id,samples:buffers.size,playing:!!timer,context:ctx?.state||'locked',voices:effectsPlaying.size,
   notes:(active?.notes.size||0)+(retiring?.notes.size||0),mix:{...mix}};
 }
 export function scoreControls(){
@@ -37,7 +39,7 @@ export function scoreControls(){
   const n=Math.round(100*mix[k]);
   return `<label style="display:grid;grid-template-columns:4em minmax(64px,1fr) 44px;gap:10px;align-items:center;padding:0;min-height:44px">${label}<input style="width:100%;height:40px;accent-color:#975036;margin:0" type="range" min="0" max="100" step="1" data-score="${k}" aria-label="${label} 음량" value="${n}"><span style="text-align:right" aria-hidden="true">${n}%</span></label>`;
  }).join('');
- return `<div class="score-mix" role="group" aria-label="소리 설정"><label style="min-height:44px;display:flex;align-items:center"><input type="checkbox" data-score="mute" ${mix.mute?'checked':''}>전체 음소거</label><small>${active?.recording?'Moonlit Tea House':'장면 음악'} · 가사 없는 연주곡</small>${rows}</div>`;
+ return `<div class="score-mix" role="group" aria-label="소리 설정"><label style="min-height:44px;display:flex;align-items:center"><input type="checkbox" data-score="mute" ${mix.mute?'checked':''}>전체 음소거</label><small>${active?.stream?.name||(active?.recording?'Moonlit Tea House':'장면 음악')} · 가사 없는 연주곡</small>${rows}</div>`;
 }
 function change(e){
  const el=e.target,k=el.dataset?.score;
@@ -54,6 +56,8 @@ function change(e){
 }
 function volumes(){
  if(!buses)return;
+ if(active?.stream)active.stream.setVolume(scoreVolume('music'));
+ else if(active)startStream(active);
  for(const k in names)buses[k].gain.setTargetAtTime(scoreVolume(k),ctx.currentTime,.009);
 }
 const partials={
@@ -128,6 +132,7 @@ function silence(voices){
 }
 function dispose(track){
  if(!track)return;
+ track.stream?.stop();
  silence(track.notes);track.music.disconnect();track.air.disconnect();
 }
 function ramp(bus,to,duration){
@@ -144,7 +149,7 @@ function schedule(){
  if(part.next<ctx.currentTime)part.next=ctx.currentTime+.01;
  while(part.next<=ctx.currentTime+.19){
   compose(part.id,part.index++,part.next,(kind,f,level,dur,at,air)=>{
-   if(!air&&(part.loading||part.recording))return;
+   if(!air&&(part.loading||part.recording||(part.stream&&!part.stream.failed)))return;
    if(!scoreVolume(air?'air':'music'))return;
    play(air?part.air:part.music,part.notes,kind,f,level,dur,at,air);
   });
@@ -177,16 +182,29 @@ async function playTeaHouse(part){
  }catch{/* 로컬 파일을 읽을 수 없으면 다음 박부터 장면 악보가 이어진다. */}
  finally{part.loading=false}
 }
+function startStream(part){
+ if(part.program&&scoreVolume('music')>0&&typeof Audio!=='undefined'){
+  part.stream=streamMusic(part.program,scoreVolume('music'));
+ }
+}
 function arrange(){
- if(!ctx||reserved||document.hidden||active?.id===theme)return;
+ if(!ctx||reserved||document.hidden)return;
+ const tracks=program(musicScene);
+ if(active?.id===theme&&active.program===tracks)return;
+ // 영업 준비·영업·피버 사이에는 같은 곡을 끊지 않는다.
+ if(tracks&&active?.program===tracks&&active.stream&&!active.stream.failed){
+  active.id=theme;return;
+ }
  dispose(retiring);retiring=active;
  if(retiring){
+  retiring.stream?.stop();retiring.stream=null;
   retiring.ends=ctx.currentTime+.61;
   ramp(retiring.music,0,.59);ramp(retiring.air,0,.59);
  }
  const level=retiring?0:.75;
- active={id:theme,music:gain(buses.music,level),air:gain(buses.air,level),notes:new Set(),index:0,next:ctx.currentTime+.012};
+ active={id:theme,program:tracks,music:gain(buses.music,level),air:gain(buses.air,level),notes:new Set(),index:0,next:ctx.currentTime+.012};
  if(!cafeOnly&&theme==='battle')playTeaHouse(active);
+ else startStream(active);
  ramp(active.music,1,retiring?.56:.18);ramp(active.air,1,.67);
  if(!timer)timer=setInterval(schedule,55);
  schedule();
@@ -231,7 +249,7 @@ function listen(){
  window.addEventListener('pageshow',e=>{if(e.persisted&&ctx)unlockScore()},{signal});
 }
 export function scoreScene(id,result){
- listen();theme=themeFor(id,result);arrange();
+ listen();theme=themeFor(id==='deep'?'pursuit':id,result);musicScene=id==='deep'&&!result?'deep':theme;arrange();
 }
 // 공연과 선곡 스트리밍이 직접 재생하는 동안 배경음과 환경음 모두 양보한다.
 export function reserveScore(on){

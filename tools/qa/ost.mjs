@@ -2,6 +2,8 @@ import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 import {MUSIC_CATALOG} from '../../src/data/music-catalog.js';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
+import {program} from '../../src/audio/service-bgm.js';
+const allowed=new Set(['title','cafe','shift','farm','journey','boss','eclipse','return'].flatMap(program).map(id=>MUSIC_CATALOG.find(t=>t.id===id).url));
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
 try{
  const p=await browser.newPage({viewport:{width:360,height:740},hasTouch:true});
@@ -24,7 +26,7 @@ try{
   await p.evaluate(async()=>{window.mix=await import('/src/audio/score.js')});
   for(const scene of ['title','prologue','cafe','shift','farm','journey','camp','battle','boss','eclipse','victory','return']){
    await p.evaluate(id=>mix.scoreScene(id),scene);
-   await p.waitForFunction(()=>mix.scoreStatus().notes>0);
+   await p.waitForFunction(()=>mix.scoreStatus().notes>0||mix.scoreStatus().streaming);
    assert.equal(await p.evaluate(()=>mix.scoreStatus().theme),scene);
   }
   await p.goto(origin+'/?dev=1&visit=home');
@@ -36,7 +38,7 @@ try{
   await p.keyboard.press('Shift');
   await p.evaluate(async()=>{window.a=await import('/src/ui/audio.js');window.mix=await import('/src/audio/score.js')});
   await p.waitForFunction(()=>mix.scoreStatus().playing);
-  assert.deepEqual(requests,[]);console.log(mode,'자동 외부 요청 0');
+  assert.ok(requests.every(url=>allowed.has(url)),requests.join(' '));console.log(mode,'연주곡 목록 검사',requests.length);
  }
  const pick=id=>p.evaluate(id=>a.audioAction('track',id),id);
  for(const id of ['yeoni-08','destinycafe-05','destinycafe-06','yeoni-02','yeoni-09','yeoni-04']){
@@ -53,5 +55,5 @@ try{
  await p.route('https://music.code-destiny.com/**',r=>r.abort());
  await pick('yeoni-04');
  await p.waitForFunction(()=>a.audioStatus().error&&mix.scoreStatus().playing);
- assert.deepEqual(errors,[]);console.log('선곡 종료·재시작·요청 실패 시 악보 OK');
+ assert.deepEqual(errors,[]);console.log('선곡 종료·재시작·요청 실패 시 자동 모드 복귀 OK');
 }finally{await browser.close()}

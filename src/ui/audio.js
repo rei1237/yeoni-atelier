@@ -37,7 +37,7 @@ const localTheme=()=>!stageTrack&&!manual;
 function route(){
  if(!score||lab)return;
  const defense=activityAudio&&document.body?.dataset.activity==='defense';
- const next=defense?'siege':({story:'prologue',title:'title',farm:'farm',world:'journey',huntPrep:'journey',hunt:'pursuit',huntBoss:'pursuitBoss',huntDeep:'pursuit',huntResult:'return',shift:'shift',fever:'shift'})[scene]||
+ const next=defense?'siege':({story:'prologue',title:'title',farm:'farm',world:'journey',huntPrep:'journey',hunt:'pursuit',huntBoss:'pursuitBoss',huntDeep:'deep',huntResult:'return',shift:'shift',fever:'shift'})[scene]||
   (document.body?.dataset.mode==='shift'?'shift':'cafe');
  if(latestScene!==next){
   if(scene!=='story'||!document.querySelector('#novel.postcard'))score.scoreScene(next);
@@ -183,7 +183,7 @@ export function audioSheet(){
  const button=(key,label,value,cls='')=>btn({action:'audio.change',args:{key,...(value==null?{}:{value})},label,cls});
  return `<section class="music-room"><h2>달빛 음악실${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2><p class="music-tagline">꽃향기와 함께 듣는 Code Destiny · ${MUSIC_CATALOG.length}곡</p>
  ${score?score.scoreControls()+button('score','장면 음악으로 듣기',null,localTheme()?'on':'')+button('music',settings.music?'음악 끄기':'음악 켜기'):''}
- ${localTheme()?'<p class="small" role="status">'+(settings.music?'카페와 모험을 잇는 장면 음악':'장면 음악 일시정지')+' · 아래에서 직접 곡을 선택할 수도 있어요.</p>':''}
+ ${localTheme()?'<p class="small" role="status">'+(settings.music?'장면에 맞는 연주곡 재생 중':'장면 음악 일시정지')+' · 아래에서 직접 곡을 선택할 수도 있어요.</p>':''}
  <section class="music-now" aria-label="현재 곡"${localTheme()?' hidden style="display:none"':''}><div class="music-now-head"><div class="music-cover">${track.cover?`<img src="${esc(track.cover)}" alt="${esc(track.artistName)} 앨범 표지" loading="lazy" referrerpolicy="no-referrer">`:'<span aria-label="표지 없는 명상 앨범">☾</span>'}</div><div><small>${esc(track.artistName)}</small><h3>${esc(track.name)}</h3><p role="status">${error||(!unlocked?'재생 버튼을 눌러 음악을 시작하세요':pending?'연결 중…':!settings.music?'일시정지':player.paused?'재생 준비 중':'재생 중')}</p></div></div>
  <label class="music-seek"><span class="sr-only">곡 탐색</span><input type="range" data-audio-input="seek" min="0" max="${duration||1}" step="1" value="${Math.floor(time)}" ${duration?'':'disabled'} aria-label="현재 곡 재생 위치"><span>${stamp(time)} / ${stamp(duration)}</span></label>
  <div class="music-transport">${btn({action:'audio.change',args:{key:'previous'},label:transportIcon('previous'),title:'이전 곡'})}${btn({action:'audio.change',args:{key:'music'},cls:'primary',label:transportIcon(settings.music&&unlocked?'pause':'play'),title:settings.music&&unlocked?'일시정지':'재생'})}${btn({action:'audio.change',args:{key:'next'},label:transportIcon('next'),title:'다음 곡'})}</div></section>
