@@ -5,7 +5,7 @@ import {activityVolume,cafeSound} from './audio.js';
 import {PERFORMANCE_TRACKS,DIFFICULTIES,chartFor} from '../data/rhythm-charts.js';
 import {mountReview} from './recital-review.js';
 import {createPlay,advancePlay,applyInput,WINDOWS,summarizePlay} from '../game/rhythm.js';
-import {audibleTime,inputTime} from './rhythm-clock.js';
+import {audibleTime,inputTime,timingReport} from './rhythm-clock.js';
 import {stageField} from './rhythm-field.js';
 import {startCalibration} from './rhythm-calibration.js';
 
@@ -24,7 +24,7 @@ function settingsHtml(options){
   const labels={volume:'공연 음량',input:'입력 보정',display:'표시 보정',speed:'노트 이동 시간'};
   return '<details class="rh-settings"><summary>속도·음량·보정</summary>'+
     Object.entries(labels).map(([k,label])=>'<label>'+label+' <output data-for="'+k+'">'+options[k]+(k==='volume'?'%':' ms')+'</output><input aria-label="'+label+'" type="range" data-option="'+k+'" min="'+config[k][0]+'" max="'+config[k][1]+'" step="'+(k==='speed'?50:k==='volume'?1:5)+'" value="'+options[k]+'"></label>').join('')+
-    '<p>늦게 누르면 입력 보정을 높이세요. 표시 보정이 높을수록 노트가 먼저 내려옵니다.</p>'+button('calibrate','터치 박자 측정')+'</details>';
+    '<p>늦게 누르면 입력 보정을 높이세요. 표시 보정을 높이면 노트만 먼저 내려와요. 무대는 음악에 맞춰 움직여요.</p>'+button('calibrate','터치 박자 측정')+'</details>';
 }
 export function mountPerformance(root,{state,send,exit,monthly=false,expedition=false}){
   const abort=new AbortController(),signal=abort.signal;
@@ -34,7 +34,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   media.preload='auto';media.volume=activityVolume('music',options.volume/100);media.playsInline=true;
   const host=document.createElement('section');host.className='rh-stage';root.append(host);
   let track=PERFORMANCE_TRACKS[0],difficulty='normal',phase='select',run=null,play=null,log=[],raf=0,timer=0,loadTimer=0,generation=0,field=null,context=null,node=null,closed=false;
-  let scoredPlay,scoredPoints,closeEcho;
+  let scoredPlay,scoredPoints,closeEcho,offsets=[];
   let lastPaint=-1,playedUntil=0,info='',receipt=state.activity?.receipt||null,stopCalibration=null;
   const keyOwners=new Map(),pressed=new Map();
   const $=q=>host.querySelector(q);
@@ -103,7 +103,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   }
   function showField(){
     phase='loading';
-    host.innerHTML=heading()+'<div class="rh-session"><div class="rh-line"><span>'+DIFFICULTIES[difficulty]+'</span><b data-score aria-label="점수">0</b><strong data-combo>0 COMBO</strong><output data-judge aria-label="판정"></output>'+button('pause','잠시 멈춤')+'</div><progress class="rh-progress" aria-label="연주 진행" max="'+play.chart.end+'" value="0"></progress><div class="rh-board"><canvas aria-label="네 레인과 판정선"></canvas><div class="rh-curtain" role="status"></div></div><div class="rh-pads" aria-label="리듬 레인">'+['D','F','J','K'].map((k,i)=>'<button type="button" data-lane="'+i+'" aria-label="'+(i+1)+'번 레인 '+k+'">'+k+'</button>').join('')+'</div><p class="rh-message" role="status">두 엄지 또는 D · F · J · K로 연주하세요.</p></div>';
+    host.innerHTML=heading()+'<div class="rh-session"><div class="rh-line"><span>'+DIFFICULTIES[difficulty]+'</span><b data-score aria-label="점수">0</b><strong data-combo>0 COMBO</strong><output data-judge aria-label="판정"></output>'+button('pause','잠시 멈춤')+'</div><progress class="rh-progress" aria-label="연주 진행" max="'+play.chart.end+'" value="0"></progress><div class="rh-board"><canvas aria-label="네 레인과 판정선"></canvas><div class="rh-curtain" role="status"></div></div><div class="rh-pads" aria-label="리듬 레인">'+['D','F','J','K'].map((k,i)=>'<button type="button" data-lane="'+i+'" aria-label="'+(i+1)+'번 레인 '+k+'">'+k+'</button>').join('')+'</div><p class="rh-message rh-time"><span data-stage-time>첫 음 준비</span><span>터치 또는 D · F · J · K</span></p></div>';
     field=stageField($('canvas'),expedition);
     redraw(0);cover('음원을 준비하고 있어요.');
   }
@@ -118,20 +118,29 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     if(!run||!play)return;
     const time=Math.round(Math.max(0,Math.min(play.chart.end+499,Math.max(log.at(-1)?.t||0,t))));
     const event={kind,lane,t:time},previous=play.last;log.push(event);applyInput(play,event);
-    if(expedition&&kind==='down'&&play.last!==previous&&play.last?.lane===lane&&play.last.judge!=='Miss')cafeSound({type:'rhythmHit'});
+    if(kind==='down'&&play.last!==previous&&play.last?.lane===lane&&Number.isFinite(play.last.offset)){
+      offsets.push(play.last.offset);
+      if(expedition)cafeSound({type:'rhythmHit'});
+    }
   }
   function redraw(ms){
     if(!field||!play)return;
-    field.draw(play,ms+options.display,options.speed,pressed);
+    field.draw(play,ms,options.speed,pressed,options.display);
     const combo=$('[data-combo]'),judge=$('[data-judge]'),bar=$('.rh-progress');
     if(scoredPlay!==play||scoredPoints!==play.earned){
       scoredPlay=play;scoredPoints=play.earned;
       $('[data-score]').textContent=summarizePlay(play).score.toLocaleString('ko-KR');
     }
     const c=play.combo+' COMBO';if(combo.textContent!==c)combo.textContent=c;
-    const j=play.last&&ms-play.last.at<430?play.last.judge:'';
+    const j=play.last&&play.time-play.last.at<430?play.last.judge:'';
     if(judge.textContent!==j)judge.textContent=j;
-    if(Math.abs(bar.value-ms)>120)bar.value=ms;
+    if(Math.abs(bar.value-ms)>100){
+      bar.value=ms;
+      const part=play.chart.sections.filter(x=>x.at<=ms).at(-1);
+      const label=(part?.name||'첫 음 준비')+'　'+timeLabel(ms)+' / '+timeLabel(play.chart.end);
+      const clock=$('[data-stage-time]');
+      if(clock.textContent!==label)clock.textContent=label;
+    }
   }
   function complete(){
     phase='settling';cleanupTime();media.pause();
@@ -141,7 +150,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   }
   function frame(now){
     if(closed||phase!=='playing')return;
-    const ms=audibleTime(media,now,context);
+    const ms=audibleTime(media,performance.now(),context);
     playedUntil=Math.max(playedUntil,ms);
     if(ms>=play.chart.end){complete();return;}
     // 입력 이벤트 전달 순서가 한 프레임 뒤로 밀려도 판정 창을 먼저 닫지 않는다.
@@ -219,7 +228,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     stopPreview();stopCalibration?.();stopCalibration=null;
     const r=send({type:'rhythm.begin',songId:track.id,difficulty});
     if(!r.ok){message(r.reason);return;}
-    run=r.performanceSessionId;playedUntil=0;log=[];play=createPlay(chartFor(track.id,difficulty));
+    run=r.performanceSessionId;playedUntil=0;log=[];offsets=[];play=createPlay(chartFor(track.id,difficulty));
     showField();void prime();
   }
   function abandon(){
@@ -233,6 +242,11 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     if(receipt.encore){
       const {marks,newMarks,bestCombo}=receipt.encore;
       $('.rh-result>strong').insertAdjacentHTML('afterend',ribbons(marks)+'<p>최고 '+bestCombo+' 콤보 · 새 도장 '+newMarks.filter(Boolean).length+'개</p>');
+    }
+    const timing=timingReport(offsets,options.input);
+    if(timing){
+      const note=document.createElement('p');note.className='rh-timing';note.textContent=timing;
+      $('.rh-result dl').after(note);
     }
     mountReview($('.rh-result'),chartFor(track.id,difficulty),receipt,play);
   }

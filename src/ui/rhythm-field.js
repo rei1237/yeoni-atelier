@@ -19,7 +19,7 @@ export function stageField(canvas,expedition=false){
     c.setTransform(ratio,0,0,ratio,0,0);
   });
   resize.observe(canvas);
-  function draw(play,ms,travel,pressed){
+  function draw(play,ms,travel,pressed,display=0){
     if(!w||!h)return;
     const stage=Math.max(45,Math.min(198,h*.28));
     const laneW=(w-12)/4,judge=h-18,top=stage+7;
@@ -44,7 +44,7 @@ export function stageField(canvas,expedition=false){
     const concert=atlas('../stride/concert'),ticks=RHYTHM_GRID[play.chart.songId]?.ticks;
     if(concert&&ticks){
       // 채보의 여덟분음표 사이를 세분해 두 박에 한 번씩 동작을 마친다.
-      const time=play.time;
+      const time=ms;
       while(tick>0&&(tick>=ticks.length-1||ticks[tick]>time))tick--;
       while(tick<ticks.length-2&&ticks[tick+1]<=time)tick++;
       const phase=Math.max(0,tick+(time-ticks[tick])/(ticks[tick+1]-ticks[tick]));
@@ -82,7 +82,7 @@ export function stageField(canvas,expedition=false){
       c.fillStyle=beam;c.fillRect(x+3,judge-34,laneW-6,34);
       c.fillStyle=lamp[l];c.fillRect(x+3,judge,laneW-6,3);
     }
-    const yFor=at=>judge-((at-ms)/travel)*(judge-top);
+    const yFor=at=>judge-((at-ms-display)/travel)*(judge-top);
     c.save();c.beginPath();c.rect(0,top,w,h-top);c.clip();
     for(const n of play.chart.notes){
       const s=play.states[n.id].phase;

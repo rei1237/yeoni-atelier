@@ -17,3 +17,19 @@ export function inputTime(media,event,offset,context=null){
   const sinceEvent=Math.max(0,now-eventTime(event.timeStamp,performance.timeOrigin,now));
   return Math.max(0,audibleTime(media,now,context)-sinceEvent-offset);
 }
+
+// 판정 지연과 입력 보정은 안무에 적용하지 않는다. 홀드 꼬리와 놓친 음은 표본에서 제외한다.
+export function timingReport(offsets,input){
+  if(offsets.length<8)return '';
+  const median=values=>{
+    const sorted=values.slice().sort((a,b)=>a-b);
+    return Math.round((sorted[(sorted.length-1)>>1]+sorted[sorted.length>>1])/2);
+  };
+  const delta=median(offsets);
+  const spread=median(offsets.map(n=>Math.abs(n-delta)));
+  const text='입력 중앙값 · '+(delta===0?'정박':Math.abs(delta)+' ms '+(delta>0?'늦음':'빠름'));
+  if(spread>30)return text+' · 편차가 커요. 박자 측정으로 확인해 보세요.';
+  if(Math.abs(delta)<20)return text;
+  const suggested=Math.max(-240,Math.min(240,Math.round((input+delta)/5)*5));
+  return text+' · 다음 연주에 입력 보정 '+(suggested>0?'+':'')+suggested+' ms를 시도해 보세요.';
+}
