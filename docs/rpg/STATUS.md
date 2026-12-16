@@ -348,3 +348,14 @@ Playwright에서 클릭, 키보드, 터치로 조작하고 저장과 캡처를 �
 - Chrome 1440×900에서 Playwright로 첫날 일반 정산 저장 사본을 불러와 훈련·수프 구매 후 이동·카드 선택·전투·귀환까지 진행했다. [첫 보스](poses16/boss.png)는 70.733초, 66처치, 1단계 클리어. 훈련·이동·수프 없이 [영냥이 쓰러짐](poses16/fall.png)은 45.736초, 48처치. 보스와 영냥이의 마지막 12컷을 각각 캔버스 호출로 확인했다. 이 PC 기록 이후 정찰병 등 4종의 동작을 보완했다.
 - 최종 [390×844](poses16/portrait-turn.png)와 [844×390](poses16/landscape-walk.png) Chrome 모의 기기에서 144px 영냥이 셀, 이동과 방향 전환, 첫 처치, 귀환 및 음악 키 dest1nova-38을 확인했다. 음악은 이번에 변경하지 않았다. [캔버스 출력 셀 수](poses16/draws.txt)는 방향별로 다른 셀을 합산한 값이다. 모바일 검사는 첫 처치 전 귀환하던 경로를 수정 후 다시 통과했다.
 - npm.cmd test 740개 통과. node tools/check-assets.mjs 574/574. node tools/expedition.mjs 52전 × 2 경로 승리. node tools/moon-art/check.mjs는 두 규격 8,544칸의 크기·경계·공백·동작별 중복을 검사했다. node tools/qa/moon-action.mjs는 4,272칸 렌더 호출, 전 종 표본 출력과 새 그림 요청 실패 시 대체 경로 반환을 확인했다. 후반 적까지 모든 전투를 손으로 진행하거나 실기기 성능을 측정한 결과는 아니다. [인계](../handoff/atelier-poses-2026-12-16.md)
+
+## 2026-12-16 · 달빛 사냥터 일러스트 재제작
+
+바로 앞 기록의 도형판은 반려됐다. b8da28a에서 영냥이·정찰병 원화를, 6511f8d에서 나머지 방향과 보완 원화 및 프롬프트를 보존했다. 0360505에서 22종의 새 WebP와 재생·검사 코드를 연결했다. 생성 PNG 41장, 게임용 WebP 44장(두 규격 합계 14,932,348바이트). [규격](../ASSETS.md) · [인계](../handoff/atelier-hunt-illustration-2026-12-16.md)
+
+- [반려 화면](poses16/hunt.png) · [새 참격](illustration16/hunt.png) · [보스전](illustration16/boss.png) · [처치 직후](illustration16/boss-fall.png) · [귀환 정산](illustration16/result.png) · [영냥이 쓰러짐](illustration16/fall.png)
+- [전체 표본](illustration16/poses.png)과 [6종 느린 재생](illustration16/motion.gif). GIF는 reel.mjs의 셀 비교용이며 실제 전투 속도와 그림자 기준 위치 이동은 게임에서 확인한다. 모자 금사와 볼 털, 정찰병의 깃털과 쌍안경을 PC 원배율과 확대 화면에서 확인했다. 방향별 붓질과 털·장식의 세부 모양에는 차이가 남는다.
+- 별도 Chrome 프로필과 일반 첫날 정산 사본으로 Playwright 입력을 자동화했다. 기존 5298 포트가 점유 중이고 대체 서버 연결도 시간 초과여서 로컬 요청을 같은 체크아웃의 파일로 응답했다. 사용자 저장에는 접근하지 않았다. 수동 플레이나 물리 기기의 성능 측정은 하지 않았다.
+- 1440×900 hunt-play.mjs first는 85.612초 81처치 후 보스전 패배, down은 45.725초 48처치 후 패배했다. 이후 거대한 검은 손의 뒷모습과 박쥐 날개 기준점을 보완했다. close는 70.309초 67처치로 1단계를 클리어하고 귀환했다. 영냥이 걷기·참격 각 24셀과 보스의 마지막 3셀을 실제 캔버스에서 확인했다.
+- [390×844 세로](illustration16/portrait-battle.png)와 [844×390 가로](illustration16/landscape-battle.png)는 각각 이동·전환·참격·피격·첫 처치·귀환을 확인했다. 후반 적은 전투 진행 대신 Chrome 렌더러에서 검사했다.
+- npm.cmd test 741개, node tools/check-assets.mjs 574/574, node tools/expedition.mjs 52전 × 2경로 승리. node tools/moon-art/check.mjs에서 두 해상도 2,440셀 경계 접촉·공백·동작 내 중복 0건. node tools/qa/moon-action.mjs에서 1,220셀, 동작 줄이기 자세, 21종 180마리 동시 그리기와 새 프로필에서 시트 요청 차단 시 대체 경로 반환을 확인했다. 기존 프로필에서 실패를 재현하려고 하면 이미 디코딩한 그림이 남아 있어 새 프로필로 분리했다.

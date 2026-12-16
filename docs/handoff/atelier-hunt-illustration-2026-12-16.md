@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-16
-next: 기존 HD 원화와 반려 화면을 직접 비교하고 내장 image_gen으로 영냥이와 청토끼 정찰병의 투명 일러스트 동작 시트를 그려 실게임에 넣은 뒤 적 전 종까지 이어간다.
+next: 로컬 구현 완료. 검수 결과와 제한은 docs/rpg/STATUS.md의 일러스트 재제작 절 참조.
 ---
 
 # 달빛 사냥터 일러스트 재제작
@@ -41,7 +41,13 @@ src/render/hunt-view.js → moon-actor.js → moon-layout.js가 출력 경로다
 ## 단계
 
 - [x] 문제 화면과 원화 경로, 사용자가 거부한 방식과 보존 대상 확인
-- [ ] 영냥이와 청토끼 정찰병 원화 기반 이미지 시트 제작 후 사냥터에 적용해 실제 화면·재생 품질 비교와 수정
-- [ ] 영냥이와 모든 적의 앞·뒤·좌·우 이동·공격·피격·쓰러짐, 대기 및 영냥이 시전 제작과 연결. 종별 진척과 미완료 항목을 기록하며 계속 진행
-- [ ] 별도 Chrome 프로필에서 PC와 모바일 양방향 플레이, 첫 보스·패배·귀환, 시트 실패·동작 줄이기, 다수 적 동시 출력 검사. 이전 5298 서버 상태부터 확인. tmp/normal/day1.json은 이전 격리 일반 영업 정산 사본이다. 존재하면 새 ATELIER_QA_DIR/return.json으로 복사해 hunt-play first, down, portrait landscape를 폴더별 실행한다. 사용자 저장은 쓰지 않는다.
-- [ ] npm.cmd test를 커밋 전마다 실행하고 node tools/check-assets.mjs, node tools/expedition.mjs와 새 시트 검사를 실행한다. docs/rpg/STATUS.md와 이 문서에 검수 자료·직접 플레이와 자동 검사 구분·한계·SHA를 기록한다. 새 채팅에서 한국어로 실제 결과를 보고한다.
+- [x] 영냥이와 청토끼 정찰병 원화 기반 이미지 시트 제작 후 사냥터에 적용해 실제 화면·재생 품질 비교와 수정
+- [x] 영냥이와 모든 적의 앞·뒤·좌·우 이동·공격·피격·쓰러짐, 대기 및 영냥이 시전 제작과 연결. 종별 진척과 미완료 항목을 기록하며 계속 진행
+- [x] 별도 Chrome 프로필에서 PC와 모바일 양방향 플레이, 첫 보스·패배·귀환, 시트 실패·동작 줄이기, 다수 적 동시 출력 검사. 이전 5298 서버 상태부터 확인. tmp/normal/day1.json은 이전 격리 일반 영업 정산 사본이다. 존재하면 새 ATELIER_QA_DIR/return.json으로 복사해 hunt-play first, down, portrait landscape를 폴더별 실행한다. 사용자 저장은 쓰지 않는다.
+- [x] npm.cmd test를 커밋 전마다 실행하고 node tools/check-assets.mjs, node tools/expedition.mjs와 새 시트 검사를 실행한다. docs/rpg/STATUS.md와 이 문서에 검수 자료·직접 플레이와 자동 검사 구분·한계·SHA를 기록한다. 새 채팅에서 한국어로 실제 결과를 보고한다.
+
+## 완료 기록
+
+game/lab01-20261213, atelier-integration에서 6ae0223부터 이어서 진행했다. b8da28a 영냥이와 정찰병, 6511f8d 적 20종과 추가 작화, 0360505 게임 적용·검증. 앞의 시작 상태와 과거 규격은 작업 전 기록이다. 원본 41장과 프롬프트를 저장했고 왼쪽도 별도 작화했다. [검수 결과](../rpg/STATUS.md#2026-12-16--달빛-사냥터-일러스트-재제작)와 [22종 표본](../rpg/illustration16/poses.png)을 참조한다.
+
+실제 Chrome 자동 조작으로 1단계 패배와 첫 보스 처치·귀환, 모바일 세로·가로를 확인했다. 후반 종은 렌더러 검사다. 두 해상도 2,440셀, 테스트 741개, 에셋 574개, 원정 104경로가 통과했다. 원본 그림은 art/moon-original에 두고 tools/pack-moon.mjs로 패킹한다. 보스 손 뒷모습은 손목이 보이는 추가 원화로 바꿨다. 전투·저장·보상·카페·전술·인증·결제 변경, 유료 API 사용, 외부 배포와 푸시는 없었다.

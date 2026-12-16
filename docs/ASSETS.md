@@ -933,12 +933,17 @@ src/render/hunt-classic.js는 기존 actors/neo_cat, neo_cat_attack, neo_cat_cas
 
 ## 달빛 사냥터 방향별 동작 (2026-12-16)
 
-기존 영냥이와 적 원화의 실루엣·색·복장을 참고해 tools/moon-art에서 부위별 곡선을 그린다. 원본의 픽셀을 변형하지 않는다. 별도 로드하는 art/moon-motion/{id}.webp와 small/{id}.webp는 기존 neo_cat과 ENEMIES의 21개 키를 사용한다. assets/ 기본 시트는 실패할 때도 필요하다.
+내장 image_gen으로 제작한 PNG 41장은 art/moon-original에, 참조 파일과 프롬프트는 [art-prompts.json](art-prompts.json)의 moon/ 항목에 보존한다. 기존 HD 시트와 art/stride의 해당 종 시트(폭 400px 참조본), 검은 호랑이 원화와 art/lantern/hanbi.png를 참고했다. 서한비 외부 참조 원본은 배포하지 않는다.
 
-| 대상 | 기본 셀 | 모바일 셀 | 방향당 컷 |
-| --- | --- | --- | --- |
-| 영냥이 | 240 | 144 | 60 |
-| 일반·정예 | 144 | 96 | 48 |
-| 보스 | 192 | 128 | 48 |
+| 대상 | 기본 셀 | 모바일 셀 | 방향당 컷 | 열 |
+| --- | --- | --- | --- | --- |
+| 영냥이 | 240 | 144 | 30 | 12 |
+| 청토끼·정찰병·변이 청토끼 | 144 | 96 | 16 | 8 |
+| 변이 청토끼 대장·거대한 검은 손 | 192 | 128 | 16 | 8 |
+| 그림자 박쥐 | 144 | 96 | 15 | 12 |
+| 나머지 일반·정예 | 144 | 96 | 12 | 12 |
+| 나머지 보스 | 192 | 128 | 12 | 12 |
 
-12열. 앞·왼쪽·오른쪽·뒤 순서로 방향마다 이동 12, 공격 12, 피격 8, 대기 4, 쓰러짐 12, 영냥이만 시전 12. 발은 너비의 50%, 높이의 83% 지점이다. src/render/moon-layout.js를 공유한다. 제작 환경에서 @napi-rs/canvas와 sharp를 NODE_PATH로 연결하면 node tools/moon-art/forge.mjs [키 ...]로 다시 그리며 node tools/moon-art/check.mjs로 두 규격의 크기·경계·빈 셀·동작 내 중복을 확인한다. 게임 실행 시 제작 도구가 필요하지 않다.
+방향 순서는 앞·왼쪽·오른쪽·뒤다. 이동·공격·피격·대기·쓰러짐과 영냥이 시전을 src/render/moon-layout.js에서 찾는다. 쓰러짐은 피격 2컷에 이어 전용 3컷을 재생한다. 영냥이는 이동·공격·대기·시전 각 6컷, 적은 종별 이동 3~6컷과 공격 2~6컷을 사용한다. 짧은 이동과 공격은 대기 자세도 함께 사용한다. 두 규격의 art/moon-motion 시트는 기존 키로 지연 로드한다. 실패하면 hunt-classic.js가 기본 일러스트를 읽는다.
+
+제작 환경에서 sharp를 NODE_PATH로 연결하고 node tools/pack-moon.mjs [키 ...]로 패킹한다. 실루엣 연결 성분과 주변 장식을 분리해 발 기준점 50%·83%에 맞춘다. 왼쪽 원화는 left_0~7, 추가 연속 동작은 extra_*, 보스 손 뒷모습은 hand_reverse다. 도형 생성 진입점은 이 패커로 교체했다. node tools/moon-art/check.mjs로 크기·경계·공백·동작 내 중복을 확인한다. [최종 표본](rpg/illustration16/poses.png)
