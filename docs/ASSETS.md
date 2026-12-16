@@ -930,3 +930,15 @@ art/salon의 원본 PNG 세 장을 게임에서 직접 사용한다. 배포용 a
 
 ## 2026-12-16 달빛 사냥터
 src/render/hunt-classic.js는 기존 actors/neo_cat, neo_cat_attack, neo_cat_cast의 4방향 시트와 enemies의 기본·HD 시트를 읽는다. 셀은 원본 기준 128×128과 192×160이다. 모바일은 기본 해상도를 사용한다. 장식은 캔버스에서 그리며 새 외부 원화와 추가 키는 없다. [표본](rpg/moon16/poses.png)
+
+## 달빛 사냥터 방향별 동작 (2026-12-16)
+
+기존 영냥이와 적 원화의 실루엣·색·복장을 참고해 tools/moon-art에서 부위별 곡선을 그린다. 원본의 픽셀을 변형하지 않는다. 별도 로드하는 art/moon-motion/{id}.webp와 small/{id}.webp는 기존 neo_cat과 ENEMIES의 21개 키를 사용한다. assets/ 기본 시트는 실패할 때도 필요하다.
+
+| 대상 | 기본 셀 | 모바일 셀 | 방향당 컷 |
+| --- | --- | --- | --- |
+| 영냥이 | 240 | 144 | 60 |
+| 일반·정예 | 144 | 96 | 48 |
+| 보스 | 192 | 128 | 48 |
+
+12열. 앞·왼쪽·오른쪽·뒤 순서로 방향마다 이동 12, 공격 12, 피격 8, 대기 4, 쓰러짐 12, 영냥이만 시전 12. 발은 너비의 50%, 높이의 83% 지점이다. src/render/moon-layout.js를 공유한다. 제작 환경에서 @napi-rs/canvas와 sharp를 NODE_PATH로 연결하면 node tools/moon-art/forge.mjs [키 ...]로 다시 그리며 node tools/moon-art/check.mjs로 두 규격의 크기·경계·빈 셀·동작 내 중복을 확인한다. 게임 실행 시 제작 도구가 필요하지 않다.
