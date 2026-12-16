@@ -1,0 +1,16 @@
+1 hunt 18133 120 9 0 true
+1 hunt 33033 93 22 0 true
+1 hunt 55433 123 48 2 true
+result 1 retreat 1 66 70733 1080 167
+first {"neo_cat idle":6,"shade_hand walk":48,"neo_cat walk":48,"rabbit_scout walk":48,"neo_cat attack":48,"rabbit_scout attack":48,"rabbit_scout fall":48,"shade_hand attack":43,"neo_cat hit":32,"shade_hand fall":48,"shade_hand hit":32,"rabbit_scout hit":21,"boss_hand walk":42,"boss_hand attack":23,"boss_hand hit":23,"boss_hand fall":12}
+1 hunt 18183 70 13 0 true
+1 hunt 33239 45 30 0 true
+result 1 down 0 48 45736 14880 16
+down {"neo_cat idle":4,"shade_hand walk":48,"rabbit_scout walk":48,"rabbit_scout attack":48,"neo_cat attack":48,"rabbit_scout fall":48,"shade_hand attack":33,"neo_cat hit":9,"shade_hand fall":48,"rabbit_scout hit":22,"shade_hand hit":3,"neo_cat fall":12}
+portrait dest1nova-38
+result 1 retreat 0 1 5759 14880 1
+portrait {"neo_cat idle":4,"rabbit_scout walk":24,"neo_cat walk":24,"rabbit_scout attack":12,"neo_cat attack":22,"neo_cat hit":7,"rabbit_scout fall":12}
+landscape dest1nova-38
+result 1 retreat 0 1 5627 14880 1
+landscape {"neo_cat idle":5,"neo_cat walk":24,"rabbit_scout walk":24,"shade_hand walk":12,"rabbit_scout attack":11,"neo_cat attack":23,"neo_cat hit":8,"rabbit_scout fall":11}
+4272 셀 호출 · 22종 표본 · 로드 실패 시 기존 렌더러에 위임
