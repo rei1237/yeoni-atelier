@@ -457,6 +457,13 @@ const ACTIONS = {
   // 10-29 사냥터 전체화면: 페이지 전체를 띄우고, 다시 누르면 창 모드로
   'hunt.fullscreen': () => { const on=!document.fullscreenElement;const p=on?document.documentElement.requestFullscreen({navigationUI:'hide'}):document.exitFullscreen();ui.huntFullscreen=on;p?.catch?.(()=>toast('이 브라우저에서는 전체화면을 열 수 없어요.','bad')); },
   'hunt.depart': async d => { if(ui.huntLoading)return;ui.huntLoading=true;const departing=state;try{if((ui.hunterId||'neo')==='neo')warmMoon('neo_cat');const keys=huntAssets(ui.hunterId||'neo',ASSETS.enemies);await loadAssetImages(undefined,{keys});if(state!==departing||ui.sheet?.kind!=='hunt')return;if(keys.some(id=>!imageFor(id))){toast('사냥터 그림을 불러오지 못했어요. 연결을 확인하고 다시 출발해 주세요.');return;}if (run({ type: 'hunt.start', depth: n(d.depth), hunterId:ui.hunterId||'neo' }).ok) ui.sheet = null;}finally{ui.huntLoading=false;render(true);} },
+  'farm.donate': d => run({type:'farm.donate',id:d.id,day:n(d.day)}),
+  'farm.festival': d => run({type:'farm.festival',id:d.id,day:n(d.day)}),
+  'farm.tab': d => {ui.farmTab=n(d.index);el.sheet.scrollTop=0},
+  'farm.trail': d => {ui.trail=n(d.index)},
+  'farm.walk': d => run({type:'farm.walk',index:n(d.index),gesture:n(d.gesture),day:n(d.day)}),
+  'farm.bake': d => run({type:'farm.bake',id:d.id,day:n(d.day)}),
+  'farm.ornament': d => run({type:'farm.ornament',index:n(d.index),day:n(d.day)}),
   'farm.select': d => { ui.farmCrop = d.id; },
   'farm.plot': d => { ui.farmPlot = n(d.index); },
   'world.delegate': d => {ui.delegate=ui.delegate===d.id?null:d.id;},
@@ -903,6 +910,7 @@ function handleEvents(events) {
         floater(cssW/2,cssH*.72,`${ev.wealthId==='tycoon'?'대부호':'통큰'} 손님 팁 +${ev.tip}G`,'#c9962e');break;}
       case 'counterDemandDone': {const k=DEMAND_KINDS[ev.kind];sound('coin');toast(`${k.icon} ${k.done}${ev.tip?` · 팁 +${ev.tip}G`:''}`,'good',2400);break;}
       case 'takeawayDone': toast('포장 완료 · 손님이 계산대에서 받아 갔어요','good');break;
+      case 'gardenCard': toast(ev.text,'good',5000);break;
       case 'farmAction': ui.farmFeedback=ev.text;queueFarmMotion(ui,ev,performance.now());if(ui.sheet?.kind!=='farm')toast(ev.text,'good');break;
       case 'shiftStart': letter?.nextMorning(state);ui.talk=newTalk(); sound('open'); startShiftMusic(); toast(`☀ ${dateLabel(state, ev.day)} 영업 시작 · 10:00`, 'good'); gagOnce('start', pickLine(GAG_SHIFT_START), 0); break;
       case 'closingStart': sound('close'); toast('🌙 마감 30초 전 · 새 손님은 받지 않아요. 남은 주문은 끝나도 매출로 잡혀요', '', 3600); sayTalk(ui.talk??=newTalk(),state,'luna_sis','설거지랑 청소, 시작할게요. 괜찮아요, 남은 주문도 끝까지 챙길게요.',performance.now()); break;

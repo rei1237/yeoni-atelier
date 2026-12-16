@@ -36,6 +36,7 @@ import * as recipe from './recipe.js';
 import * as town from './town.js';
 import * as bonds from './bonds.js';
 import * as armory from './moka-armory.js';
+import {gardenAction} from './garden-life.js';
 import * as farm from './farm.js';
 import { unlockOutfit } from './outfits.js';
 import { autoStep } from './auto.js';
@@ -81,7 +82,7 @@ function route(state, cmd) {
 function execute(state, cmd) {
   const t = cmd?.type;
   if(state.interior.draft?.checkoutPreview&&!t?.startsWith('interior.')&&t!=='tutorial.seen')return {ok:false,reason:'계산대 미리보기를 적용하거나 취소한 뒤 이용해 주세요'};
-  if(state.foodGifts?.job&&['shift.start','hunt.start','branch.switch','interior.begin','farm.plant','farm.water','farm.tend','farm.harvest','farm.careAll','farm.harvestAll','bond.talk'].includes(t))return {ok:false,reason:'진행 중인 여분 조리를 마치거나 취소해 주세요'};
+  if(state.foodGifts?.job&&['shift.start','hunt.start','branch.switch','interior.begin','farm.plant','farm.water','farm.tend','farm.harvest','farm.careAll','farm.harvestAll','farm.bake','farm.donate','bond.talk'].includes(t))return {ok:false,reason:'진행 중인 여분 조리를 마치거나 취소해 주세요'};
   if (state.paused && !ALLOWED_WHILE_PAUSED.has(t) && !(t==='hunt.finish' && state.mode==='hunt' && state.hunt && state.hunt.status!=='running')) return { ok: false, reason: '일시정지 중입니다 — 계속하기를 눌러 주세요' };
   if (state.calendar?.endingId === 'bad' && !state.calendar?.freePlay && !AFTER_BAD_END.has(t)) return { ok: false, reason: '결말을 확인하고 자유 플레이를 시작해 주세요' };
   if (SHIFT_ONLY.has(t) && state.mode !== 'shift') return { ok: false, reason: '정규 영업 중에만 할 수 있습니다' };
@@ -145,6 +146,7 @@ function execute(state, cmd) {
     case 'shop.deliver':return orderDelivery(state,cmd.items,cmd.requestId);
     case 'order.table':return cookTable(state,Number(cmd.no),cmd.timing);
     case 'shop.buy': return eco.buy(state, cmd.ingredientId, cmd.qty);
+    case 'farm.donate':case 'farm.festival':case 'farm.walk':case 'farm.bake':case 'farm.ornament':return gardenAction(state,cmd);
     case 'farm.order': return deliverFarmOrder(state);
     case 'farm.plant': return farm.plant(state, cmd.cropId, cmd.index);
     case 'farm.water': return farm.care(state, cmd.index, 'water',cmd.helperId==='neo'?'영냥이':undefined);

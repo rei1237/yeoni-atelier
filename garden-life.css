@@ -1,0 +1,49 @@
+/* 달빛 농장 · 실내 장부와 바깥 풍경을 연결하는 종이 수첩 */
+#sheet:has(.life-tabs){--leaf:#194d43;--dark:#2b3834;--sun:#e3bc77;color:var(--dark);background:linear-gradient(130deg,#fffaf0,#fff4dc)}
+#sheet:has(.life-tabs) h2{border-radius:12px 12px 2px 2px;background:linear-gradient(110deg,#15443f,#253f4b);color:#ffe6ae}
+#sheet .life-tabs,#sheet .life-choices,#sheet .life-decor,#sheet .life-land>div{display:flex;gap:5px;margin:8px 0}
+body[data-mode] #sheet .life-tabs button,body[data-mode] #sheet .garden-life button{
+ color:var(--leaf);background:#fffaf0;border:1px solid #bf9d64;box-shadow:0 2px 3px #45250618;
+ padding:6px 4px;font-weight:700;font-size:clamp(13px,1.1vw,17px);line-height:1.35;min-height:44px;flex:1;min-width:0;
+ border-radius:9px;white-space:normal;word-break:keep-all;image-rendering:auto
+}
+body[data-mode] #sheet .life-tabs button[aria-pressed=true],body[data-mode] #sheet .garden-life button[aria-pressed=true]{
+ background:var(--leaf);color:#ffebbc;box-shadow:inset 0 0 0 2px #1a453f,inset 0 0 0 3px #ddb16b
+}
+#sheet .life-tabs button:last-child{flex:1.48}
+#sheet .garden-life{margin:8px auto;max-width:1080px;color:#374537;line-height:1.65;word-break:keep-all}
+#sheet .garden-life h3{font-size:1.16em;color:#743f2e;margin:7px 0}
+#sheet .garden-life img,#sheet .garden-art img{width:clamp(46px,6vw,82px);height:auto;aspect-ratio:1;object-fit:contain;image-rendering:auto}
+#sheet .life-land{
+ isolation:isolate;position:relative;display:flex;flex-direction:column;justify-content:flex-start;
+ border:2px solid #c98d54;border-radius:16px 4px;min-height:clamp(200px,36vh,430px);
+ background:linear-gradient(180deg,#08243d9e,transparent 38%,transparent 62%,#0b1f2baf),url('assets/backgrounds/river_night.webp') center 54%/cover;
+ padding:12px;color:#fff4d3;text-shadow:0 2px 5px #182330
+}
+#sheet .life-land.trail-1{background-image:linear-gradient(180deg,#08243d99,transparent 50%,#13352555),url('assets/illustrated/backgrounds/farm_ground.webp')}
+#sheet .life-land.trail-2{background-image:linear-gradient(180deg,#08243d99,transparent 50%,#13352555),url('assets/illustrated/guides/tutorial-trail.webp')}
+#sheet .life-land.summer{background-color:#195849;background-blend-mode:normal,soft-light}
+#sheet .life-land.autumn{background-color:#90402e;background-blend-mode:normal,soft-light}
+#sheet .life-land.winter{background-color:#53658d;background-blend-mode:normal,luminosity}
+#sheet .life-land strong{font-size:clamp(20px,2vw,30px);font-family:serif}
+#sheet .life-land>div{margin:auto 0 0;padding-top:78px}
+#sheet .garden-art{position:absolute;top:5px;left:5px;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #24170d66)}
+#sheet .life-land .garden-art{left:auto;right:8%;top:37%}
+#sheet .life-note,#sheet .life-grid article,#sheet .life-grid section{
+ border:1px solid #d3b88a;border-radius:12px;background:#fffdf5;padding:10px;box-shadow:0 3px 8px #52331412
+}
+#sheet .life-note,#sheet .life-grid section div{display:flex;align-items:center;gap:12px;margin-block:10px}
+#sheet .life-note b,#sheet .life-grid b{color:var(--leaf)}
+#sheet .garden-life p{margin:4px 0 8px;color:inherit;line-height:1.55}
+#sheet .garden-life small{display:block;font-size:.87em;color:inherit}
+#sheet .life-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:9px}
+#sheet .life-grid aside{display:grid;gap:6px;border-top:1px solid #e0c499;padding-top:8px}
+#sheet .life-grid article{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px}
+#sheet .life-grid article>:is(button,small){grid-column:1/-1}
+#sheet .life-decor button{display:flex;flex-direction:column;align-items:center;justify-content:center}
+@media(min-width:1000px){
+ #sheet:has(.garden-life){width:min(1080px,94vw);max-width:94vw}
+ #sheet .garden-life:has(.life-land){display:grid;grid-template-columns:1.45fr 1fr;gap:12px 20px;align-items:center}
+ #sheet .life-land{grid-row:1/6;height:clamp(360px,50vh,530px)}
+ #sheet .life-grid:has(section){grid-template-columns:repeat(2,1fr)}
+}

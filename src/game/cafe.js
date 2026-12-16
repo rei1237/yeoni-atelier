@@ -1,3 +1,4 @@
+import {tasting} from './garden-life.js';
 import {referralTip} from './referrals.js';
 import { cheerOnServe } from './fans.js';
 import {trafficStep,cafeActors,guestOnChair,entranceBusy} from './cafe-traffic.js';
@@ -397,6 +398,7 @@ function recordServe(state, order, item, opts = {}) {
   state.shift.sales += revenue;
   state.shift.servedCount += 1;
   state.stats.served += 1;
+  if (!opts.closing) tasting(state);
   if (!opts.closing) cheerOnServe(state); // 멤버 합류 뒤: 서빙마다 손님 응원이 피버 게이지를 채운다
   if(MENUS[order.menuId].reputationBonus)changePopularity(state,MENUS[order.menuId].reputationBonus);
 
