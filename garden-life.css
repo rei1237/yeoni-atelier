@@ -69,3 +69,13 @@ body[data-mode] #sheet .farm-tools .seed-shelf:not(.expanded) img{width:42px;hei
  body[data-mode] #sheet:has(.life-tabs) .farm-action-dock button{padding:4px;min-height:48px;flex-direction:row}
  body[data-mode] #sheet:has(.life-tabs) .life-tabs{margin-block:5px}
 }
+
+/* 수첩을 읽다가도 밭과 산책길로 돌아간다. */
+#sheet .life-tabs{position:sticky;top:0;z-index:5;background:#fff4dc;padding-block:3px}
+#sheet .life-grid aside small{color:#714226}
+#sheet .life-grid aside strong{color:#166253;font-size:14px}
+#sheet .life-grid section:first-child{border-color:#b58545}
+@media(max-width:480px){
+ body[data-mode] #sheet .life-tabs button{padding-inline:2px;line-height:1.2;font-size:12px;min-width:0}
+ #sheet .life-tabs button:nth-child(2){flex:1.25}
+}

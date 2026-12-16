@@ -168,7 +168,14 @@ function concertButton(state){
  return btn({action:'terrace.open',cls:'concertbtn',title:chk.ok?`행동력 ${TEMP.CONCERT.AP} · ${q.seats}석 × ${q.ticket}G · 멤버 전원 팬 +${q.fans}`:chk.reason,label:`🎶 외부 테라스 · 정기 콘서트 <small>${chk.ok?`예상 ${won(q.gold)}`:esc(chk.reason)}</small>`});
 }
 // 청토끼 통첩 중이면 영업 화면 위에 남은 금액·순을 띄운다(누르면 상환 창)
-function creditorAlert(state){const u=creditorView(state)?.ultimatum;return u?btn({action:'sheet.open',args:{sheet:'debt'},cls:'creditor-alert',label:`청토끼 통첩 · ${won(u.need)} 더 갚기 · ${u.turnsLeft}순 남음`}):'';}
+function creditorAlert(state){
+ const view=creditorView(state),u=view?.ultimatum,ms=view?.milestone;
+ if(state.mode==='prep'&&state.calendar?.turnsPerMonth===4&&ms?.need){
+  const left=(ms.monthIdx+1)*state.calendar.turnsPerMonth-state.day+1;
+  if(left<=4)return btn({action:'sheet.open',args:{sheet:'debt'},cls:'creditor-alert',
+   label:(left===1?'이번 마감 전':'기한까지 '+left+'순')+' · '+won(ms.need)+' 더 갚기 ›'});
+ }
+ return u?btn({action:'sheet.open',args:{sheet:'debt'},cls:'creditor-alert',label:`청토끼 통첩 · ${won(u.need)} 더 갚기 · ${u.turnsLeft}순 남음`}):'';}
 // 넓은 화면에서 수첩의 주요 항목을 바로 연다. 원래 수첩과 같은 조건을 쓴다.
 function notebookShortcuts(state){
  const wanted=new Set(['quests','fortune','debt','companions','gameroom','tutorial']);

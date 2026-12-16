@@ -34,7 +34,7 @@ export function settlementView(state) {
   for (const c of crew) { c.hosted = hosted[c.id] || 0; c.mvp = Object.keys(mvps).filter(f => mvps[f] === c.id); }
   crew.sort((a, b) => b.mvp.length - a.mvp.length || (a.field === 'hall' ? 0 : 1) - (b.field === 'hall' ? 0 : 1) || b.n - a.n);
   const tips = s.baseTips + s.feverTips + (s.stageTips || 0), income = s.sales + (s.hostFees || 0) + tips;
-  const monthEnd = (s.payroll?.closed ? s.payroll.paid : 0) + (s.loanInterest?.due ? s.loanInterest.paid : 0) + (s.interest?.due ? s.interest.paid : 0);
+  const monthEnd = (s.payroll?.closed ? s.payroll.paid : 0) + (s.loanInterest?.due ? s.loanInterest.paid : 0) + (s.interest?.due ? s.interest.paid : 0) + (s.creditor?.paid||0);
   const line = best ? '오늘이 우리 카페 최고 기록이야! 별자리가 다 같이 웃어 준 날이네, 다들 고마워.' : past.length === 0 ? '우리 카페 첫 영업 끝! 첫 점괘처럼 좋은 시작이야, 같이 해 줘서 고마워.' : GRADES[grade].line;
   return { rate, grade, ...GRADES[grade], best, first: past.length === 0, crew, mvps, tips, income, monthEnd, line };
 }
@@ -88,12 +88,12 @@ export function settlementScreen(state,ui={}) {
     ${closingNotes(state,s.day)}
     <div class="settle-tiles">${tiles}</div>
     ${visit?'':flow+crew}
-    <div class="settle-wallet"><span>보유 골드 <b>${won(s.gold)}</b></span><span>남은 빚 <b>${won(s.debt)}</b></span>${v.monthEnd ? `<span class="month">월말 정산 <b>−${won(v.monthEnd)}</b></span>` : ''}</div>
+    <div class="settle-wallet"><span>보유 골드 <b>${won(s.gold)}</b></span><span>남은 빚 <b>${won(s.debt)}</b></span>${v.monthEnd ? `<span class="month">월말 정산 <b>−${won(v.monthEnd)}</b></span>` : ''}${s.interest?.added?`<span class="month">미납 이자 <b>+${won(s.interest.added)}</b>가 빚에 붙었어요.</span>`:''}</div>
     <details class="settle-ledger"><summary>자세한 장부 보기</summary>${visit?flow+crew:''}
       <div class="kv"><span>판매 금액(서빙 완료분)</span><b>${won(s.sales)}</b><span>재료비</span><b>−${won(s.ingredientCost)}</b>
       ${host ? `<span>지명료</span><b>${won(s.hostFees || 0)}</b>` : ''}<span>기본 팁</span><b>${won(s.baseTips)}</b>${host ? `<span>피버 추가 팁</span><b>${won(s.feverTips)}</b>` : ''}${s.stages ? `<span>무대 ${s.stages}회 · 공연 팁</span><b>${won(s.stageTips || 0)}</b>${s.stageFans ? `<span>출연진이 얻은 팬 합계</span><b>+${s.stageFans}명</b>` : ''}` : ''}
       <span class="sum">영업 결과</span><b class="sum">${s.result >= 0 ? '' : '−'}${won(Math.abs(s.result))}</b>
-      ${s.payroll?.closed ? `<span>월말 동료 급여</span><b>−${won(s.payroll.paid)}</b>${s.payroll.arrears ? `<span>미지급 급여</span><b>${won(s.payroll.arrears)}</b>` : ''}` : ''}${s.loanInterest?.due ? `<span>운영 대출 이자</span><b>−${won(s.loanInterest.paid)}${s.loanInterest.added ? ` · 원금 가산 ${won(s.loanInterest.added)}` : ''}</b>` : ''}${interestRows(s.interest)}
+      ${s.payroll?.closed ? `<span>월말 동료 급여</span><b>−${won(s.payroll.paid)}</b>${s.payroll.arrears ? `<span>미지급 급여</span><b>${won(s.payroll.arrears)}</b>` : ''}` : ''}${s.loanInterest?.due ? `<span>운영 대출 이자</span><b>−${won(s.loanInterest.paid)}${s.loanInterest.added ? ` · 원금 가산 ${won(s.loanInterest.added)}` : ''}</b>` : ''}${interestRows(s.interest)}${s.creditor?.paid?`<span>분기 자동 상환</span><b>−${won(s.creditor.paid)}</b>`:''}
       ${Number.isFinite(s.openingGold)?`<span>개점 때 보유 골드</span><b>${won(s.openingGold)}</b><span>개점 후 잔액 변화</span><b>${s.gold>=s.openingGold?'+':'−'}${won(Math.abs(s.gold-s.openingGold))}</b>`:''}
       <span>보유 골드</span><b>${won(s.gold)}</b><span>남은 빚</span><b>${won(s.debt)}</b></div>
       <p class="small muted">영업 결과는 사용한 재료의 원가를 뺀 금액이에요. 실제 잔액에는 재료를 산 시점의 지출과 배달비도 반영돼요.</p>

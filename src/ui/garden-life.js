@@ -1,12 +1,20 @@
 import {btn} from './dom.js';
-import {CROPS,SEASONS,WEATHER} from '../data/farm.js';
+import {CROPS,SEASONS,WEATHER,farmLevel} from '../data/farm.js';
 import {INGREDIENTS} from '../data/menus.js';
 import {keepsakes,festivalReady,donated,finds,trails,gestures,treats,ornaments,ornamentNames,needed,seasonOf,journal,foundCount,special,hasHarvest,todayTrail,forecastTomorrow} from '../game/garden-life.js';
 
 const image=path=>'<img alt="" src="assets/illustrated/'+path+'.webp">';
 const object=id=>image('objects/'+id);
+export function seasonPlan(s){
+ const season=seasonOf(s),span=(s.calendar?.turnsPerMonth||3)*3;
+ const left=span-(s.day-1)%span;
+ const walked=trails.filter((_,i)=>journal(s).found?.[season+'-'+i]).length;
+ const crops=keepsakes[season].slice(1,3);
+ return {season,left,walked,crops,ready:festivalReady(s,season)&&!s.ledger.rewards['festival:'+season]};
+}
 export function gardenTabs(s,ui){
- return '<nav class="life-tabs" aria-label="농장 생활">'+['텃밭','산책','간식 공방','사계절 수첩'].map((label,index)=>
+ const {walked,ready}=seasonPlan(s);
+ return '<nav class="life-tabs" aria-label="농장 생활">'+['텃밭','산책 '+walked+'/3','간식 공방',ready?'축제 열기':'사계절 수첩'].map((label,index)=>
   btn({action:'farm.tab',args:{index},pressed:(ui.farmTab||0)===index,label})).join('')+'</nav>';
 }
 export const decoration=s=>journal(s).ornament!=null?'<span class="garden-art">'+object(ornaments[journal(s).ornament])+'</span>':'';
@@ -30,20 +38,29 @@ function picnic(s){
     (cards[key]?'<small>'+treats[key][3]+'</small>':'')+'</article>';
   }).join('')+'</div>';
 }
+function ingredientPlan(s,id){
+ const crop=CROPS[id],have=s.stock[crop.ingredient]||0,known=hasHarvest(s,id);
+ if(donated(s,id))return '<strong>✓ '+crop.name+' 준비 완료</strong>';
+ if(known&&have>=3)return btn({action:'farm.donate',args:{day:s.day,id},
+  label:crop.name+' · '+INGREDIENTS[crop.ingredient].name+' 3개 보내기 ('+have+'개 보유)'});
+ const index=s.farm.plots.findIndex(p=>p?.cropId===id),empty=s.farm.plots.indexOf(null);
+ const reason=index>=0?'':farmLevel(s.farm)<crop.level?'농장 Lv.'+crop.level+'에 열려요':
+  !s.farm.greenhouse&&!crop.seasons.includes(seasonOf(s))?crop.seasons.map(k=>SEASONS[k]).join('·')+' 또는 온실에서 심어요':
+  empty<0?'빈 밭이 필요해요':'';
+ const hint=known?INGREDIENTS[crop.ingredient].name+' '+(3-have)+'개 부족':'첫 수확 필요';
+ return '<small>'+crop.name+' · '+hint+'</small>'+(reason?'<b>'+reason+'</b>':
+  btn({action:'farm.locate',args:{index:index>=0?index:empty,id},label:index>=0?(index+1)+'번 밭 보기':crop.name+' 씨앗 고르기'}));
+}
 function festival(s,season){
  const [title,a,b,who,question,answer]=keepsakes[season];
  if(s.ledger.rewards['festival:'+season])return '<aside><b>'+title+' · 추억</b><p>'+who+'　'+question+'</p><p>영냥이　'+answer+'</p></aside>';
- return '<aside><b>'+title+'</b>'+[a,b].map(id=>{
-  const crop=CROPS[id],have=s.stock[crop.ingredient]||0;
-  return btn({action:'farm.donate',args:{day:s.day,id},disabled:donated(s,id)||!hasHarvest(s,id)||have<3,
-   label:crop.name+' · '+(donated(s,id)?'준비 완료':!hasHarvest(s,id)?'첫 수확 필요':INGREDIENTS[crop.ingredient].name+' 3개 보내기 ('+have+'개 보유)')});
- }).join('')+btn({action:'farm.festival',args:{day:s.day,id:season},disabled:!festivalReady(s,season),label:'축제 열기 · 농장 경험치 +30'})+'</aside>';
+ return '<aside><b>'+title+'</b>'+[a,b].map(id=>ingredientPlan(s,id)).join('')+btn({action:'farm.festival',args:{day:s.day,id:season},disabled:!festivalReady(s,season),label:'축제 열기 · 농장 경험치 +30'})+'</aside>';
 }
 function notebook(s){
- const book=journal(s),count=foundCount(s);
+ const book=journal(s),count=foundCount(s),current=seasonOf(s);
  return '<h3>정원 꾸미기 · 산책 기록 '+count+' / 12</h3><div class="life-decor">'+ornaments.map((key,index)=>
   btn({action:'farm.ornament',args:{index,day:s.day},pressed:book.ornament===index,disabled:count<needed[index],label:object(key)+ornamentNames[index]+(count<needed[index]?'<small>기록 '+needed[index]+'개</small>':'')})).join('')+'</div>'+
- '<p>계절마다 산책 기록 세 개와 두 작물을 모으면 축제를 열 수 있어요. 지난 계절의 준비물도 언제든 보낼 수 있어요.</p><div class="life-grid">'+Object.entries(finds).map(([season,rows])=>'<section><h3>'+SEASONS[season]+'</h3>'+rows.map(([name,art,,,text],i)=>'<div>'+(book.found?.[season+'-'+i]?object(art)+'<p><b>'+name+'</b><br>'+text+'</p>':'<small>'+trails[i]+' · 아직 안 가 본 길</small>')+'</div>').join('')+festival(s,season)+'</section>').join('')+'</div>'+
+ '<p>계절마다 산책 기록 세 개와 두 작물을 모으면 축제를 열 수 있어요. 지난 계절의 준비물도 언제든 보낼 수 있어요.</p><div class="life-grid">'+Object.entries(finds).sort(([a],[b])=>Number(b===current)-Number(a===current)).map(([season,rows])=>'<section><h3>'+SEASONS[season]+(season===current?' · 이번 계절':'')+'</h3>'+rows.map(([name,art,,,text],i)=>'<div>'+(book.found?.[season+'-'+i]?object(art)+'<p><b>'+name+'</b><br>'+text+'</p>':'<small>'+trails[i]+' · 아직 안 가 본 길</small>')+'</div>').join('')+festival(s,season)+'</section>').join('')+'</div>'+
  '<p>손님 엽서 '+Object.keys(book.cards||{}).length+' / 8 · 간식 공방에 모아 두었어요.</p>';
 }
 export function gardenPage(s,ui){

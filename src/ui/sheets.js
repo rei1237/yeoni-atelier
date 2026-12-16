@@ -417,7 +417,7 @@ function creditorCard(state) {
   const head = v.ultimatum
     ? `<span>청토끼 통첩</span><b class="bad">${won(v.ultimatum.need)} 더 갚기 · ${v.ultimatum.turnsLeft}순 남음</b>`
     : weekly ? '<span>분기 상환</span><b>기한에 부족하면 가게를 내줘요</b>' : `<span>청토끼 경고</span><b${v.warnings ? ' class="warn"' : ''}>${v.warnings ? `${v.warnings}회 · 다음 하순엔 붙은 이자보다 더 갚아 주세요` : '없음'}</b>`;
-  const ms = v.milestone ? `<span>다음 약속</span><b>${esc(when(v.milestone.monthIdx))}까지 누적 상환 ${Number((v.milestone.share * 100).toFixed(2))}% · ${v.milestone.need ? `${won(v.milestone.need)} 남음` : '달성'}</b>${weekly?'<span>기한 상환</span><b>부족분은 보유 골드에서 자동 상환</b>':''}` : '';
+  const ms = v.milestone ? `<span>다음 약속</span><b>${esc(when(v.milestone.monthIdx))}까지 누적 상환 ${Number((v.milestone.share * 100).toFixed(2))}% · ${v.milestone.need ? `${won(v.milestone.need)} 남음` : '달성'}</b>${weekly?'<span>기한 상환</span><b>월말 이자를 먼저 내고 남은 골드로 부족분을 자동 상환해요.</b>':''}` : '';
   return `<section class="card kv creditor-card" aria-label="청토끼 약속과 통첩">${head}${ms}</section>`;
 }
 
@@ -503,7 +503,12 @@ function moreSheet(state, ui) {
 }
 
 // ── 부채
+export function installment(state){
+ const need=state.calendar?.turnsPerMonth===4?creditorView(state)?.milestone?.need:0;
+ return Math.max(0,Math.min(need||0,state.debt,state.gold-TEMP.KEEP_FOR_INGREDIENTS_HINT));
+}
 function debtSheet(state) {
+  const part=installment(state),need=state.calendar?.turnsPerMonth===4?creditorView(state)?.milestone?.need:0;
   const ds = debtStage(state);
   const can = state.mode !== 'shift';
   const amounts = [[1000, '1,000G'], [5000, '5,000G'], [Math.min(state.gold, state.debt), '가진 만큼 전액']];
@@ -514,7 +519,8 @@ function debtSheet(state) {
     ${interestCard(state)}${creditorCard(state)}
     <p class="small muted">💡 다음 영업 재료비로 ${won(TEMP.KEEP_FOR_INGREDIENTS_HINT)} 정도는 남겨 두는 것을 권장합니다.</p>
     ${can ? '' : '<p class="small warn">상환은 영업 전이나 마감 후에 할 수 있습니다.</p>'}
-    <div class="btns debt-actions">${amounts.map(([a, l], i) => btn({ action: 'debt.repay', args: { amount: a }, cls: i === 2 ? 'primary' : '', disabled: !can || a <= 0 || state.gold < a || state.debt <= 0, label: l })).join('')}</div>`;
+    <div class="debt-actions">${need&&can?`<div class="quarter-payment"><small>${need>part?'재료비를 남기면 목표까지 '+won(need-part)+' 부족':'이번 분기 목표를 채울 수 있어요'}</small>${btn({action:'debt.repay',args:{amount:part},disabled:!part,cls:'primary installment',label:part?won(part)+' 갚기 · 잔액 '+won(state.gold-part):'재료비를 남길 골드가 부족해요'})}</div>`:''}
+    <div class="btns">${amounts.map(([a, l], i) => btn({ action: 'debt.repay', args: { amount: a }, cls: i === 2 && !need ? 'primary' : '', disabled: !can || a <= 0 || state.gold < a || state.debt <= 0, label: l })).join('')}</div></div>`;
 }
 
 // ── 동료

@@ -466,7 +466,14 @@ const ACTIONS = {
   'farm.walk': d => run({type:'farm.walk',index:n(d.index),gesture:n(d.gesture),day:n(d.day)}),
   'farm.bake': d => run({type:'farm.bake',id:d.id,day:n(d.day)}),
   'farm.ornament': d => run({type:'farm.ornament',index:n(d.index),day:n(d.day)}),
-  'farm.select': d => { ui.farmCrop = d.id; },
+  'farm.locate': d => {
+   ui.farmTab=0;ui.farmPlot=n(d.index);ui.farmCrop=d.id;ui.allSeeds=false;
+   requestAnimationFrame(()=>el.sheet.querySelector('.farm-tools .farm-action-dock')?.scrollIntoView({block:'center'}));
+  },
+  'farm.select': d => {
+   ui.farmCrop=d.id;
+   requestAnimationFrame(()=>el.sheet.querySelector('.seed-shelf .selected')?.scrollIntoView({block:'nearest'}));
+  },
   'farm.plot': d => { ui.farmPlot = n(d.index); },
   'world.delegate': d => {ui.delegate=ui.delegate===d.id?null:d.id;},
   'farm.order': () => {const r=run({type:'farm.order'});if(r.ok)toast(`농장 납품 완료 · ${r.gold.toLocaleString()}G`,'good');},
@@ -915,7 +922,7 @@ function handleEvents(events) {
       case 'guestStamp':case 'gardenCard': toast(ev.text,'good',5000);break;
       case 'farmAction': ui.farmFeedback=ev.text;queueFarmMotion(ui,ev,performance.now());if(ui.sheet?.kind!=='farm')toast(ev.text,'good');break;
       case 'shiftStart': letter?.nextMorning(state);ui.talk=newTalk(); sound('open'); startShiftMusic(); toast(`☀ ${dateLabel(state, ev.day)} 영업 시작 · 10:00`, 'good'); gagOnce('start', pickLine(GAG_SHIFT_START), 0); break;
-      case 'closingStart': sound('close'); toast('🌙 마감 30초 전 · 새 손님은 받지 않아요. 남은 주문은 끝나도 매출로 잡혀요', '', 3600); sayTalk(ui.talk??=newTalk(),state,'luna_sis','설거지랑 청소, 시작할게요. 괜찮아요, 남은 주문도 끝까지 챙길게요.',performance.now()); break;
+      case 'closingStart': sound('close'); ui.closingToast=toast('🌙 마감 30초 전 · 새 손님은 받지 않아요. 남은 주문은 끝나도 매출로 잡혀요', '', 3600); sayTalk(ui.talk??=newTalk(),state,'luna_sis','설거지랑 청소, 시작할게요. 괜찮아요, 남은 주문도 끝까지 챙길게요.',performance.now()); break;
       case 'served': floater(p?.x??cssW/2, (p?.y??cssH*.75) - 10, '주문 완료', '#b07a12'); if (state.stats.served % 4 === 0) gagOnce('kitchen', pickLine(GAG_KITCHEN), 45000); break;
       case 'nominationRequest': toast(`💌 ${ev.tableNo}번 손님이 ${personName(state, ev.nominee)} 지명 요청 — 테이블을 눌러 확인`, 'good', 3600); break;
       case 'nominationAccepted': toast(`🫖 ${ev.tableNo}번 접대 시작 · 60초 전담`, 'good'); gagLines(ev.gag); break;
@@ -982,7 +989,7 @@ function handleEvents(events) {
       case 'creditorNotice': toast(ev.need ? '✉️ 청토끼 · 다음 달 분기 상환을 확인해 주세요' : '✉️ 청토끼 · 이번 분기 상환 목표를 채웠어요', ev.need ? 'bad' : 'good', 3600); break;
       case 'creditorUltimatum': toast(`🟥 청토끼 통첩 · ${ev.need.toLocaleString('ko-KR')}G 더 갚기 · ${ev.turns}순 안에`, 'bad', 4200); break;
       case 'ultimatumCleared': toast('🕊️ 청토끼 통첩 해제 · 경고가 0회로 돌아갔어요', 'good', 3600); break;
-      case 'shiftClosed': ui.sheet = null; ui.selectedSlot = null; ui.chatter = null; save(); break; // 마감 화면을 가리는 영업 중 대사는 내린다
+      case 'shiftClosed': ui.closingToast?.remove();ui.closingToast=null;ui.sheet = null; ui.selectedSlot = null; ui.chatter = null; save(); break; // 마감 화면을 가리는 영업 중 대사는 내린다
       default: break;
     }
   }
