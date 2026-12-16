@@ -1,3 +1,4 @@
+import {skillsFor,levels} from './techniques.js';
 import {extraHeroes,jobOf} from './crew.js';
 import {randInt} from '../core/rng.js';
 import {actors,allies} from './board.js';
@@ -39,6 +40,7 @@ export function gain(s,u,xp,events){
   });
   if(u.level===3)u.learnedPassives.push(passive[u.id]);
   const level={kind:'level',id:u.id,level:u.level,before,after:stats.map(k=>u[k])};
+  if(s.prep?.growth===1&&levels.includes(u.level))level.learned=skillsFor(u)[levels.indexOf(u.level)];
   s.levels.push(level);events.push(level);
  }
  if(u.level===30)u.xp=0;
@@ -61,4 +63,14 @@ export function settle(s,events){
   const fields=['actorId','form','growthSeed','growthIndex','level','xp','statGains','growthCounters','learnedPassives','rewardIds'];
   s.profile[u.id]=Object.fromEntries(fields.map(k=>[k,structuredClone(u[k])]));
  }
+}
+
+// TEMP · 장 번호를 저장된 전장 ID에서 재구성한다. 증원도 같은 표를 쓴다.
+export function strengthen(s,u){
+ if(s.prep?.growth!==1||!u.enemy)return;
+ const tier=Math.floor((s.operation.n-1)/6);
+ u.level=1+tier*2;
+ u.hp=u.maxHp+=tier*(u.role==='boss'?4:2);
+ u.atk+=tier;
+ u.def+=Math.floor(tier/2);
 }

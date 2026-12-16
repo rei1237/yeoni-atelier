@@ -30,20 +30,21 @@ async function inspect(w,h){
     localStorage.setItem(SAVE_KEYS.dev,serialize(s));
   });
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-action="game.continue"]').click();
-  const board=page.locator('button[data-action="activities.defense"]').first();await board.waitFor();
+  const outings=page.locator('[data-sheet="outings"]:visible').first();await outings.waitFor();
+  const board=page.locator('button[data-action="activities.defense"]').first();
   await shot('cafe');row.cafe=true;
   const wall=page.locator('#hits [data-action="activities.wall"][data-kind="defense"]');
   row.wallBoard=await wall.isVisible();assert.equal(row.wallBoard,false);
   const play=page.locator('button[data-action="activities.performance"]').first();
-  await board.click();await page.locator('button[data-tac="prepare"]').waitFor();await page.locator('button[data-tac="prepare"]').click();await page.locator('[data-tac="launch"]').waitFor();await shot('tactics');
+  await outings.click();await board.click();await page.locator('button[data-tac="prepare"]').waitFor();await page.locator('button[data-tac="prepare"]').click();await page.locator('[data-tac="launch"]').waitFor();await shot('tactics');
   if(w===390){
     await page.locator('button[data-tac="exit"]').click();await page.locator('button[data-tac="stay"]').click();
     assert.equal(await page.evaluate(()=>window.__yeoni.state.activity.battle.paused),false);
   }
   await page.locator('button[data-tac="exit"]').click();if(await page.locator('button[data-tac="leave"]').count())await page.locator('button[data-tac="leave"]').click();
-  await board.waitFor();row.defense=true;
+  row.defense=true;if(!await play.isVisible())await outings.click();
   await play.click();await page.locator('[data-rhythm="exit"]').waitFor();await shot('songs');
-  await page.locator('[data-rhythm="exit"]').click();await board.waitFor();row.performance=true;
+  await page.locator('[data-rhythm="exit"]').click();if(await play.isVisible())await page.locator('#sheet-wrap [data-action="sheet.close"]').first().click();await outings.waitFor();row.performance=true;
   await page.locator('[data-action="sheet.open"][data-sheet="town"]').first().click();
   const moka=page.locator('.world-node[data-id="moka"]'),enterButton=page.locator('.island-actions [data-action="world.enter"]');
   if(w===390){

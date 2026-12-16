@@ -1,19 +1,13 @@
 import {btn} from './dom.js';
-const badge=file=>'<img alt="" src="assets/illustrated/'+file+'.webp">';
 
 export function activityBoard(visit=false,shift=false){
- if(visit){
-  const stop=(action,sheet,file,label,title)=>btn({action,args:sheet?{sheet}:{},title,
-   label:'<img alt="" src="assets/illustrated/'+file+'.webp"><span>'+label+'</span>'});
-  return '<nav class="activity-board visit-stops" aria-label="카페 활동">'+
-   stop('sheet.open','tea','icons/yeoni_moon_latte','티타임','동료와 티타임')+
-   stop('sheet.open','requests','badges/luna','의뢰','마을 의뢰 · 턴제 전투')+
-   stop('activities.defense',null,'objects/moon_lamp','방어전','거점 방어전 · 실시간 배치')+
-   stop('sheet.open','visit-neo','badges/neo_cat','사냥','영냥이 사냥')+
-   stop('activities.performance',null,'badges/moka','공연','리듬 공연')+'</nav>';
- }
- return '<nav class="activity-board" aria-label="카페 의뢰판과 무대">'+
-   (shift?'':btn({action:'sheet.open',args:{sheet:'companions'},title:'동료와 인연 · 방어대 합류 조건',label:badge('badges/luna')+'<span>동료</span>'}))+
-   btn({action:'activities.defense',label:badge('objects/moon_lamp')+'<span>방어전</span>'})+
-   btn({action:'activities.performance',label:badge('badges/moka')+'<span>공연</span>'})+'</nav>';
+ const stop=(sheet,file,label,title)=>btn({action:'sheet.open',args:{sheet},title,
+  label:'<img alt="" src="assets/illustrated/'+file+'.webp"><span>'+label+'</span>'});
+ if(visit)return '<nav class="activity-board visit-stops" aria-label="카페 활동">'+
+  stop('tea','icons/yeoni_moon_latte','티타임','동료와 티타임')+
+  stop('visit-door','objects/moon_lamp','외출','마을 의뢰 · 방어전 · 공연')+
+  stop('visit-neo','badges/neo_cat','사냥','영냥이 사냥')+'</nav>';
+ return '<nav class="activity-board" aria-label="동료와 마을 활동">'+
+  (shift?'':stop('companions','badges/luna','동료','동료와 인연 · 방어대 합류 조건'))+
+  stop('outings','objects/moon_lamp','마을 활동','방어전 · 공연')+'</nav>';
 }

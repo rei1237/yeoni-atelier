@@ -1,3 +1,4 @@
+import {skillsFor,skillLevel,describeSkill} from './techniques.js';
 import {jobOf,badgeId} from './crew.js';
 import {actors} from './board.js';
 import {equipment,crafts} from './career.js';
@@ -36,7 +37,9 @@ export function companionInfo(s,id){
   return {id:list.find(k=>k!==id),level:s.bonds[pair]||0};
  }).filter(Boolean).sort((a,b)=>b.level-a.level);
  return {u,role:jobs[job],links,gear:crafts[id].map((name,i)=>({name,level:gear[i],line:lines[i],icon:icons[i]})),
-  moves:skills[job].map(([type,icon,line])=>({name:names[type],icon,line})),
+  moves:skills[job].map(([type,icon,line])=>({name:names[type],icon,line})).concat(s.prep.growth===1?skillsFor(u).map(k=>({
+   name:names[k]+' · '+(u.level>=skillLevel(k)?'습득':'Lv.'+skillLevel(k)),icon:'aura',line:describeSkill(k)
+  })):[]),
   finisher:[...new Set([u.finisher,ultimate(u,'attack'),...skills[job].map(([type])=>ultimate(u,type))])]};
 }
 function overview(s,id,battle){

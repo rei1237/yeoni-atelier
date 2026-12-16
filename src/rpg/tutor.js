@@ -54,17 +54,18 @@ export function lesson(s,ui){
  if(ui.choice){
   const risk=ui.projection?.intents.flatMap(i=>i.hits).filter(h=>h.p===pv.p).reduce((n,h)=>n+h.amount,0);
   if(risk)return cue('confirm','그 자리엔 적의 공격이 닿는다. 취소하면 다른 길을 고를 수 있다.','confirm');
-  return cue('confirm',['attack','aim','smash'].includes(ui.choice.action)&&s.units[ui.choice.target]?.raid?'일반은 필살 기회, 조준과 강타는 표시된 피해다.':ui.choice.action==='attack'?'일반 피해와 받을 피해를 봐라. 확정해야 움직인다.':'결정했나? 확정 전엔 취소할 수 있다.','confirm');
+  return cue('confirm',['attack','aim','smash'].includes(ui.choice.action)&&s.units[ui.choice.target]?.raid?'일반은 필살 기회, 조준과 강타는 표시된 피해다.':ui.choice.action==='attack'?'일반 피해와 받을 피해를 봐라. 확정하면 공격한다.':'결정했나? 확정 전엔 취소할 수 있다.','confirm');
  }
  if(ui.aim)return cue('skill','같은 칸에 쓸 수 있는 행동이 여럿이다. 하나를 골라라.');
  // 기술창이 열린 채 대상 선택 단계가 되므로 ui.action이 먼저다.
+ if(ui.action&&!ui.targets.length)return cue('aim','지금은 닿는 대상이 없다. 취소하고 다른 수를 골라라.','cancel');
  if(ui.action)return cue('aim',targetHint[ui.action]||'표식이 뜬 칸을 골라라.',null,ui.targets[0]);
  if(ui.skills){
   const skill=pv.actions.find(a=>!['attack','wait','pass'].includes(a.action));
   return skill?cue('skill','밝게 표시된 기술을 골라라. 확정 전엔 취소해도 된다.','act:'+skill.action)
    :cue('skill','여기선 쓸 기술이 없다. 취소를 눌러 행동을 다시 골라라.','cancel');
  }
- if(pv.actions.some(a=>a.action==='attack'))return cue('act','이 길로 가겠나? 공격을 누르고 적을 골라라.','act:attack');
+ if(pv.actions.some(a=>a.action==='attack'))return cue('act','도착했다. 공격을 누르고 적을 골라라.','act:attack');
  if(pv.actions.some(a=>a.action!=='wait'&&a.action!=='pass'))return cue('skill','여기선 기술을 쓸 수 있다. 공격하려면 자리를 바꿔라.','skills');
  if(pv.state.intents.some(i=>i.hits.some(h=>h.p===pv.p&&h.amount>0)))
   return cue('wait','그 칸은 적이 노리고 있다. 취소하고 사선 밖을 살펴라.','cancel');

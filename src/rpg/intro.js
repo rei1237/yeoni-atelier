@@ -18,12 +18,12 @@ function scenery(number){
  if([43,42,40].includes(number))return 'guides/tutorial-branches';
  if([20,21,22,27,28,47,48].includes(number))return 'guides/music-v2';
 }
-export function encounterIntro(mode,onRead,career){
+export function encounterIntro(mode,onRead,career,battle){
  if(!fieldStory(mode))return;
  const {title,number}=episode(mode),scene=scenery(number);
  let cafe;
  if(mode==='road06')try{cafe=JSON.parse(localStorage.getItem(SAVE_KEYS.dev))}catch{}
- const beats=openingLines(mode,career,currentLetter(localStorage),cafe);
+ const beats=openingLines(mode,career,currentLetter(localStorage),cafe,battle);
  const lab=document.getElementById('lab');lab.inert=true;
  const done=()=>{lab.inert=false;document.getElementById('board').focus({preventScroll:true});onRead?.()};
  playNovel(beats,{duo:true,book:fieldBook(title),onEnd:done,onCancel:done});

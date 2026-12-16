@@ -11,23 +11,23 @@ const story=(opening,action,win,lost)=>({opening,action,win,lost});
 const pages=[
  // 꽃등 평원
  story([
-  luna('연이 언니, 저기! 분명 문을 열었는데 휴업이라고 붙여 놨어!','surprised'),
-  yeoni('꿀악! 루나한테 가게 빚을 떠넘기고 이젠 장사도 못 하게 해?','surprised'),
-  rabbit('어머~ 손님이 끊기면 가게를 싸게 넘겨주실까 해서요.'),
-  cat('붉은 사선은 적이 노리는 자리다. 종이 울리기 전에 비켜라.','serious'),
-  yeoni('골목을 막은 용역부터 몰아내자. 창가 손님한테 답장 써야지.','letter')
- ],[luna('언니, 테이블까지 들고 가!'),yeoni('거기 세워! 그건 루나가 닦아 둔 거야.')],
+  luna('연이 언니, 내가 떼면 저쪽에서 또 붙여. 저 파란 귀, 아까 장부 옆에 서 있던 애야!','surprised'),
+  yeoni('상환 영수증 잉크도 안 말랐는데 벌써 왔네. 청토끼, 네가 시켰지?','surprised'),
+  rabbit('어머~ 길이 막혀 매상이 줄면 또 저를 찾으실 테니까요.'),
+  cat('루나, 딱지는 내게 줘라. 네가 떼는 동안 연이가 벌써 두 번이나 네 앞을 막아섰다.','serious'),
+  yeoni('세 번째는 같이 막자. 창가 손님한테 답장도 같이 쓰고!','letter')
+ ],[luna('이번엔 내가 먼저 섰지?'),yeoni('응, 근데 귀 좀 접어 줘. 앞이 하나도 안 보여!')],
  yeoni('휴업 딱지를 다 뗐어! 이번엔 옆집 오븐도 봐 달래.'),
  cat('불이 남은 곳부터 다시 살펴라. 사선 밖에 길이 있다.')),
  story([
-  yun('빵집 오븐도 똑같이 휘었군. 내가 고치는 동안 저 뒷문을 부탁하네.'),
-  yeoni('어제 그 딸깍 소리야! 청토끼들이 밀가루 자루까지 끌어내고 있어.','surprised'),
-  yun('틀림없는 밀가루야. 발자국이 끊기는 데까지 가 보세.')
- ],[cat('네 손에 묻은 건 뭔가?'),yeoni('반죽이야. 경첩에 빵까지 달려 있었어!')],
+  yun('딱지가 떨어지자마자 이젠 경첩까지 뜯어 갔구먼. 연이, 잠깐 여기 좀 잡아 주겠나?'),
+  yeoni('나 양손 다 쓰고 있어! 한 손은 문, 한 손은 저 녀석 멱살!','surprised'),
+  yun('허, 바쁜 줄 몰랐네. 문은 내게 넘기고 뒷길을 부탁하네.')
+ ],[cat('그 손, 아직도 못 놓는 건가?'),yeoni('놨거든? 이번엔 쟤가 내 소매를 안 놔!')],
  yun('새 경첩을 달았네. 이제 반죽이 부풀어도 문을 붙들 필요 없겠어.'),
  yeoni('경첩은 내가 꼭 쥐고 있어. 손바닥 자국 좀 봐.')),
  story([
-  baker('제가 가루를 흘렸나 봐요. 죄송해요, 금방 치울게요.','tired'),
+  baker('윤달 씨가 문을 고쳐 주셨는데도 자꾸 가루가 새네요. 제가 제대로 안 묶었나 봐요.','tired'),
   luna('언니, 저거 봐! 자루가 혼자서 걸어가잖아!','surprised'),
   yeoni('발자국마다 빵 냄새가 나. 이번엔 내가 자루를 쫓을게.'),
   baker('잠깐만요. 저도 앞치마만 갈아입고 갈게요.')
@@ -35,7 +35,7 @@ const pages=[
  baker('가루를 다 털고 나니 앞치마가 가볍네요. 저도 가끔 밖에 나와도 될까요?'),
  luna('손 놓지 마, 언니. 눈을 감아도 냄새로 집을 찾을 수 있어.')),
  story([
-  luna('저 맷돌이 하루만 쉬어도 내일은 문을 못 열어.'),
+  luna('우리가 찾아온 자루를 내려놓자마자 맷돌이 멎었어.'),
   cat('나무 틈에 종이가 끼었다. 주문한 사람이 누구지?'),
   yeoni('루나 언니 글씨야. 제일 고운 가루로, 첫 손님 몫이래.','smile')
  ],[yeoni('맷돌을 이쪽으로 돌리면 돼?'),cat('맷돌을 잡고 있는 청토끼부터 떼어 내라.')],
@@ -58,7 +58,7 @@ const pages=[
  moka('상자는 여기 두고 가. 사과보다 너희가 더 멍들었어.')),
  story([
   luna('언니, 저 꽃잎은 왜 바람을 거슬러 날아갈까?'),
-  yeoni('꿀악! 얘 이빨 있어!','surprised'),
+  yeoni('꿀악, 얘 이빨 있어!','surprised'),
   cat('박쥐다. 입에 문 건 꽃잎이 아니라 우리 배달 지도군.')
  ],[cat('지도에 구멍이 세 개나 났군.'),yeoni('겹쳐 봐. 저기 길이 이어져!')],
  luna('바람개비가 그려진 모퉁이를 찾았어. 내일은 배달을 갈 수 있겠다!'),
@@ -79,11 +79,11 @@ const pages=[
  cat('구두끈이 길군. 매듭은 내가 풀 테니 다리를 살펴라.')),
  story([
   solv('구두 고마워! 건널 땐 내 발뒤꿈치만 봐.'),
-  luna('잠깐만, 난 쟁반을 들고 있어서…'),
-  solv('아, 미안. 한 박자 쉴게.'),
+  luna('잠깐, 뒤에 아이가 아직 한 발도 못 뗐어.'),
+  solv('그럼 저 아이가 첫 박을 주는 거야. 난 얼마든지 기다릴 수 있어.'),
   cat('솔브가 멈출 때마다 다리 밑에서 손이 올라온다. 이번엔 우리가 맞춰 주자.')
  ],[luna('한 발 더 가면 돼?'),cat('둘, 셋. 지금이다.')],
- solv('다 건넜지? 다음 연습은 아틀리에에서 하자. 쟁반 든 채로!'),
+ solv('끝까지 내 발을 보던 애가 마지막엔 날 끌고 뛰더라. 박자 한번 좋던데?'),
  solv('내가 너무 빨랐네. 이번엔 맨 뒤에서 출발할게.')),
  story([
   luna('정류장에 막차 표가 한 장 있어. 주인도 없는데 아직 따뜻해.'),
@@ -103,7 +103,7 @@ const pages=[
  story([
   luna('선착장이 접히고 있어! 두 번째 배는 어디다 세워?'),
   cat('끝을 잡아라. 저 모서리, 편지를 접을 때 생기는 금이다.'),
-  yeoni('내가 이쪽을 누를게. 저 배에 창가 손님이 탔을지도 몰라!')
+  yeoni('내가 이쪽을 누를게. 두 번째 배 손님들, 얼른 건너세요!')
  ],[luna('바람이 세다!'),yeoni('놓지 마, 우리 쪽으로 펴지고 있어!')],
  cat('선착장을 펴니 배달길까지 이어지는군. 수레바퀴 자국도 있다.'),
  yeoni('종이에 베였구나. 이리 와, 손부터 보자.')),
@@ -138,18 +138,18 @@ const pages=[
  cat('도장을 찍던 손들이 물러났다. 나루로 가서 장부의 주인을 만나자.'),
  yeoni('손도장은 안 찍었어. 잉크가 묻은 건 이쪽 귀니까.')),
  story([
-  rabbit('어머~ 빚은 다 갚으셨다고요? 그럼 수문 통행료로 빵 한 개씩 내셔요.'),
-  luna('배에 탄 분들이 다 굶었대. 먹을 걸 전부 내놓으라고?'),
-  rabbit('어머, 저도 내일 아침엔 먹고살아야죠.'),
-  yeoni('그러면 우리랑 내일을 찾아. 먼저 저 수문부터 열고!'),
-  cat('열쇠는 물가에 있다. 청토끼가 길을 막고 있군.')
+  rabbit('어머~ 도장도 안 찍고 오셨어요? 그럼 배가 여기서 밤을 보내겠네요.'),
+  luna('연이 언니, 저 종이 보지 마. 내가 읽었어.'),
+  rabbit('오늘 밤만 빌려 주시면 된다니까요. 내일은 이자가 조금 붙겠지만요~'),
+  yeoni('루나가 내 소매를 이렇게 꼭 쥐면, 그건 읽을 값어치도 없다는 뜻이야.'),
+  cat('두 손 다 비워 둬라. 내가 열쇠를 찾으면 너희가 수문을 열어라.')
  ],[cat('밧줄이 팽팽하다. 배가 떠밀린다.'),luna('이쪽 끝은 내가 붙들게!')],
- rabbit('주인님, 수문을 열겠습니다. 제 도장을 훔쳐 달아난 용역들도 같이 찾아요.'),
+ rabbit('주인님, 수문까지 여셨으니 이제 제 사정도 좀 봐주세요. 저희 애들이 제 도장을 들고 달아났거든요~'),
  rabbit('배는 조금 더 붙잡아 두죠. 다음엔 작은 글씨도 읽고 오세요.')),
  story([
   rabbit('주인님, 이 장부 좀 보셔요. 루나 씨한테 빌린 게 세 시간이라는데요.'),
   luna('내가 그날 언니 대신 홀을 봤어. 돈으로 갚을 필요 없는데…'),
-  cat('검은 손들이 그 시간을 긁어 가는군. 네 언니의 잠을 빼앗기게 둘 셈인가?')
+  cat('검은 손이 그 줄만 긁어 간다. 네가 언니한테 양보한 잠을 훔치는 거다.')
  ],[yeoni('세 시간이면 낮잠이 몇 번이지?'),cat('너라면 한 번이다.')],
  baker('오늘은 정말 세 시간이나 잤어요. 어쩐지 반죽도 잘 부푼다 했어요.'),
  luna('우리 언니 낮잠이 달아나겠어. 이 페이지는 내가 끌어안을래.')),
@@ -194,9 +194,9 @@ const pages=[
   yun('내가 만든 등불일세. 왜 멀쩡한 심지를 자르는 겐가?'),
   museong('불을 키울 때마다 입구에서 파수 보는 그림자도 자란다.'),
   cat('그래서 심지를 줄였군. 지금이라면 틈으로 들어갈 수 있겠다.'),
-  museong('안에서 기다리는 사람이 있다. 나도 가지.')
+  museong('광부가 아직 안에 있다. 불은 낮추고 내가 이름을 부르지.')
  ],[yun('심지에 날짜가 새겨져 있네.'),cat('불이 꺼지면 하루가 사라지는 건가.')],
- museong('다들 무사히 나왔다. 다음 교대까지는 나도 찻집에 앉아 쉬어 볼까.'),
+ museong('다들 무사히 나왔다. 내 목소리보다 자네들 발소리가 먼저 들렸다더군.'),
  yun('그 등불을 내려놓게. 자네 손에 물집이 잡혔어.')),
  story([
   yeoni('근무표에 쉬는 시간이 한 칸도 없어. 여기 의자는 장식이야?'),
@@ -390,9 +390,9 @@ const pages=[
   luna('연이 언니, 내일 주문이 하나 남았어. 창가에 따뜻한 차 한 잔.'),
   yeoni('컵은 데워 놨어?','smile'),
   luna('응! 언니가 제일 아끼는 연꽃 잔으로.','smile'),
-  cat('십자 빛이 닿는 자리를 피해라. 다음 파동은 우리가 서 있던 자리를 친다.'),
-  yeoni('그럼 다 같이 내일 문 열자. 영냥아, 첫 인사는 내가 할게!','letter')
- ],[yeoni('달력에 묻은 잉크가 말라 가!'),luna('찻잔 자국만 남겨 줘. 어디로 갈지 알게!')],
+  cat('십자 빛이 걷히면 봉인까지 달려라. 난 뒤를 맡겠다.'),
+  yeoni('뒤처지겠다는 소리면 별 하나야. 네 발소리 안 들리면 나도 멈출 거야.','letter')
+ ],[yeoni('루나야, 뒤에 발소리 들려?'),luna('응, 네 발 다 들려! 우리랑 나란히 뛰고 있어!')],
  yeoni('아침 여섯 시, 창가에 빵과 차가 놓였어. 어서 와요, 기다렸어요.','smile'),
  cat('창가를 봐라. 우릴 기다리는 불빛이 아직 남았다.'))
 ];
@@ -406,11 +406,11 @@ function speaker(id,mode,career){
  return alias[id]||id;
 }
 // 대화 상대를 바꿀 때 직전 화자는 그 자리에 둔다. 되돌려 읽어도 같은 배치가 남는다.
-export function openingLines(mode,career,letter=null,cafe=null){
+export function openingLines(mode,career,letter=null,cafe=null,battle=null){
  const opening=fieldStory(mode).opening.slice();
  if(mode==='garden'){
-  if(!letter||career?.wins?.garden)opening[4]=yeoni('상인회가 우릴 불렀어. 용역을 몰아내고 가게 앞길을 열자!');
-  else if(!letter.paid)opening[4]=yeoni('용역을 몰아내고 문틈에 있던 편지에 답장을 쓰자.','letter');
+  if(!letter||career?.wins?.garden)opening[4]=yeoni('세 번째부터는 같이 막자. 저 골목만 지키면 돼!');
+  else if(!letter.paid)opening[4]=yeoni('그럼 세 번째는 같이! 문틈에 있던 편지에 답장도 같이 쓰자.','letter');
  }
  const activity=livingLine(mode,career||{},cafe);
  const at=({road20:2,hunt:1})[mode]||0;
@@ -418,11 +418,40 @@ export function openingLines(mode,career,letter=null,cafe=null){
  if(mode==='road11')opening[1]=yeoni(letter?'이 찻잔 자국, 문에 남은 편지랑 크기가 똑같아.':'목적지 대신 찻잔 자국이 찍혔네. 우리 가게로 오는 표일까?','letter');
  if(mode==='road39')opening[1]=cat(letter?'창가를 물어본 편지와 같은 글씨다.':'표가 편지 노릇을 하는군. 받는 사람은 우리다.');
  if(mode==='road50'&&!letter)opening[0]=yeoni('빵을 반으로 잘랐는데 왜 큰 쪽이 내 접시에 있어?');
- if(mode==='road51'&&letter?.part!=='done')opening[2]=yeoni('내일은 저기 손님이 앉을 거야. 달한테는 너무 작아!','letter');
+ if(mode==='road51'&&letter?.part!=='done')opening[2]=yeoni('내일 저 자리는 손님 거야. 달이 앉기엔 작잖아!','letter');
  if(mode==='eclipse'){
-  opening[1]=luna(letter?.part==='done'?'연이 언니, 답장에 적은 창가 기억나? 내일 첫 잔은 거기야.':'연이 언니, 내일 첫 주문이야. 창가에 따뜻한 차 한 잔!');
-  opening[2]=yeoni('둘이 나눈 빵도 가져갈까?','smile');
-  opening[3]=luna('응! 연꽃 잔 옆에 두자.','smile');
+  opening[1]=luna(letter?.part==='done'?'연이 언니, 답장에 쓴 내일이 자꾸 지워져.':'연이 언니, 달력에 내일이 없어. 약속도 사라질까?');
+  opening[2]=yeoni('영냥아, 어제 빵 큰 쪽은 나한테 주고 넌 아침도 거를 생각이었어?','smile');
+  opening[3]=luna('그럼 내가 하나 더 구울게. 둘 다 큰 쪽으로 먹게!','smile');
+ }
+ // 현장 인사와 출전한 동료의 대답을 구분한다.
+ const o=battle?.operation;
+ if(o&&battle.field===mode){
+  const present=id=>battle.units[id]&&!battle.units[id].enemy;
+  const add=(a,b)=>{if(present(a.id)&&present(b.id))opening.push(a,b)};
+  if(mode==='garden')add(baker('루나야, 아까부터 언니 뒤로 자꾸 뭘 숨겨요?'),luna('언니가 떼고 온 딱지야. 이만큼이나 해냈다고 보여 주려고!'));
+  switch(o.n){
+   case 3:add(baker('루나, 눈 감아 봐요. 눈썹까지 하얘졌네.'),luna('언니도! 가만있어 봐. 이번엔 내가 털어 줄게.'));break;
+   case 7:
+    if(present('moka'))add(moka('저기 내 배달부가 매달려 있잖아! 뛰어내려!'),yeoni('잠깐, 내가 먼저 밑에 가서 설게!'));
+    else add(luna('지도 끝에 매달린 분, 배달부 아저씨잖아!'),cat('루나, 내 허리띠를 잡아라. 셋이 같이 날아가긴 싫다.'));
+    break;
+   case 8:add(moka('왼쪽 귀 좀 빌려 줘. 지도가 또 날아가.'),luna('양쪽 다 써! 난 앞만 보고 걸을게.'));break;
+   case 9:add(cat('구두 고치는 양반이 줄을 잘못 잡았군.'),yeoni('내가 끈을 풀게. 넌 저분 발 좀 녹여 줘.'));break;
+   case 10:add(solv('루나, 돌아갈 땐 네가 맨 뒤에서 박자를 세 줄래?'),luna('응. 저 아이 발이 닿을 때마다 한 번씩!'));break;
+   case 15:add(bambi('루나야, 내 목소리 작아지면 어떻게 하기로 했지?'),luna('네 옆에 딱 붙어서 같이 부르기. 나 안 잊었어.'));break;
+   case 17:add(yeoni('영냥아, 계약서 모서리만 살짝 물어. 증거로 가져가게.'),cat('알고 있다. …이미 난 이빨 자국은 내 게 아니다.'));break;
+   case 20:add(lune('맨 뒤에서 내 얼굴이 보일까?'),cat('손을 흔들어 봐라. 저분도 네가 보이길 기다리고 있다.'));break;
+   case 24:add(moka('빵은 두 개씩 들고 가자. 연이 넌 하나만 들어.'),yeoni('혹시 내가 하나 먹을까 봐? …어떻게 알았지?'));break;
+   case 25:add(museong('저 안에서 벽을 두드리는 소리가 세 번씩 들린다.'),cat('세 번 답해라. 그 틈에 내가 들어가지.'));break;
+   case 28:add(raven('이 줄은 남겨 둬. 둘이 부르는 부분이야.'),yeoni('내 이름이 지워진 줄 알았는데… 네가 기억해 줬네.'));break;
+   case 30:add(luna('내 발자국 밟으면서 오면 돼! 영냥아, 왜 네가 따라와?'),cat('뒤에 한 쌍 더 있다. 돌아보면 부끄러워하니 계속 걸어라.'));break;
+   case 37:add(museong('내 의자를 가져가. 난 서서 먹어도 된다.'),yun('그럴 줄 알고 자네 거는 내 옆에 못으로 박아 뒀네.'));break;
+   case 38:add(yeoni('손님 한 분 더요! 영냥아, 앞발 들어 봐.'),cat('내가 들면 두 명으로 센다. 네가 들어라.'));break;
+   case 43:add(cat('교대는 둘씩 한다. 먼저 눈 좀 붙여라.'),luna('그래서 내가 왔지. 오늘은 영냥이 네 차례야.'));break;
+   case 48:add(solv('어때, 마지막 인사까지 박자가 맞았지?'),bambi('한 박자 남았어. 저 사람 손 잡고 내려오면 딱 맞아.'));break;
+   case 50:add(yeoni('영냥아, 반씩 나눠 들자. 이번엔 내가 자를게.'),cat('좋다. 대신 어느 쪽을 들지는 내가 고르겠다.'));break;
+  }
  }
  const pair=[opening[0].id,opening.find(l=>l.id!==opening[0].id).id];
  if(pair[1]==='yeoni'||pair[0]==='neo'&&pair[1]!=='shadow_tiger')pair.reverse();
@@ -447,7 +476,7 @@ export function encounterEnding(mode,result,career,next,letter=null){
   else if(result==='win'&&career?.wins?.road02)line=yeoni('꽃등이 다시 켜졌어. 이제 마을 사람들이 길을 찾겠다.');
  }
  if(mode==='hunt'&&result==='win'&&career?.recruits?.includes('seohanbi'))line=hanbi('이미 한 차례 넘은 문이군요. 이번엔 함께 돌아가요.');
- if(mode==='river'&&result==='win'&&career?.wins?.river>1)line=rabbit('주인님, 배는 묶어 두었습니다. 돌아가는 길도 한번 보고 올게요.');
+ if(mode==='river'&&result==='win'&&career?.wins?.river>1)line=rabbit('배는 묶어 뒀어요. 어머, 이번에도 통행료는 못 받겠네요.');
  const name=SPEAKERS[speaker(line.id,mode,career)].name;
  return '<strong class="last-voice">'+name+'</strong>　'+line.text+(result==='win'?'':'<br>'+next);
 }

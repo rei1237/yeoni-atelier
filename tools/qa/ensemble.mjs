@@ -40,7 +40,7 @@ try{
  const click=sel=>p.locator(sel).first().click();
  await click('.day-crew');await click('#sheet .crew-guide summary');await shot('friends');
  assert.doesNotMatch(await p.locator('#sheet .crew-guide').innerText(),/서한비/);
- await p.reload();await click('.visit-stops [data-action="activities.defense"]');await click('[data-tac=prepare]');
+ await p.reload();await click('.visit-stops [data-sheet="visit-door"]');await click('#sheet [data-action="activities.defense"]');await click('[data-tac=prepare]');
  assert.equal(await p.locator('[data-tac=piece][data-id=seohanbi]').count(),0);
  await shot('guard-locked');
  // 전투실 모드를 쓰지 않고 이미 영입한 저장의 편성·실전 조작을 확인한다.
@@ -50,7 +50,7 @@ try{
  }
  await p.goto(origin+'/lab.html');
  await p.evaluate(([key,val])=>localStorage.setItem(key,val),[SAVE_KEYS.dev,serialize(s)]);
- await p.goto(origin+'/?dev=1&visit=home');await click('.visit-stops [data-action="activities.defense"]');await click('[data-tac=prepare]');
+ await p.goto(origin+'/?dev=1&visit=home');await click('.visit-stops [data-sheet="visit-door"]');await click('#sheet [data-action="activities.defense"]');await click('[data-tac=prepare]');
  const piece=id=>'[data-tac=piece][data-id='+id+']';
  for(const id of ['yun','museong','moka','seohanbi'])assert.equal(await p.locator(piece(id)).count(),1,id);
  async function place(id,x,y,dir){
@@ -69,15 +69,9 @@ try{
  await p.goto(world);await op('prep');await shot('prep');await op('contacts');await shot('contacts');
  assert.equal(await p.locator('[data-op="invite:seohanbi"]').count(),0);
  await op('close');await op('swap:yun');await shot('yun');
- // 3개 전장의 승리 직후인 별도 테스트 기록에서 초대와 교대를 직접 누른다.
- await p.evaluate(async()=>{
-  const {key,data}=await import('/src/rpg/save4.js');
-  Object.assign(data.career.wins,{road06:1,mine:1,hunt:1});
-  localStorage.setItem(key,JSON.stringify(data));
- });
- await p.goto(world);await op('prep');
+ // 카페의 영입 명단으로 승리 전부터 교대한다.
  for(const [i,id] of ['moka','museong','seohanbi'].entries()){
-  await op('slot:'+i);await op('contacts');await op('invite:'+id);await click('dialog[open] [data-op="swap:'+id+'"]');
+  await op('slot:'+i);await op('contacts');await click('dialog[open] [data-op="swap:'+id+'"]');
   assert.ok(await p.locator('[data-op="swap:'+id+'"]').isDisabled());
  }
  await shot('squad');await screen(390,844,'squad-phone');await screen(844,390,'squad-land');

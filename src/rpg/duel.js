@@ -1,3 +1,4 @@
+import {techniqueNames} from './techniques.js';
 import {statNames,passive} from './growth.js';
 import {fields} from './fields.js';
 import {imageFor,hdImageFor} from '../render/assets.js';
@@ -13,7 +14,7 @@ if(typeof document!=='undefined'){
 
 const portrait=u=>'<img alt="" src="assets/illustrated/portraits/'+(u.id==='yun'?'yun':badgeId(u.form))+'.webp">';
 const lines={
- neo:['이제 네 찻잔까지 지킬 수 있겠군.','다음 잔은 내가 사겠다. 물 말고, 차로.'],
+ neo:['다음엔 내 뒤에 숨지 않아도 되겠군.','그래도 위험하면 불러라. 들린다.'],
  yeoni:['꿀악! 아까보다 지팡이가 가벼워졌어!','오늘의 나한테는 별 다섯 개야!'],
  luna:['언니, 봤어? 나 이번엔 안 울었어!','다들 무사해서 정말 다행이야.'],
  yun:['빈틈이 보이는군. 다음은 내게 맡기게.','자네들 덕에 한 수 배웠군.'],
@@ -27,13 +28,14 @@ const lines={
  seohanbi:['제게도 지킬 자리가 생겼군요.','이번에는 놓치지 않겠어요.']
 };
 export function growthCard(u,e){
+ const learned=e.learned&&techniqueNames[e.learned];
  const line=lines[u.id][e.level%2];
  const rows=statNames.map((name,i)=>{
   const diff=e.after[i]-e.before[i];
   return '<div><dt>'+name+'</dt><dd>'+e.before[i]+(diff?'<em>↑ +'+diff+'</em>':'')+'</dd></div>';
  }).join('');
  return '<div class="ascend"><h2>레벨 업</h2><h3>'+u.name+'　Lv. '+(e.level-1)+' → '+e.level+'</h3><dl>'+rows+
-  '</dl>'+(e.level===3?'<p>습득 · '+passive[u.id]+'</p>':'')+'</div>'+portrait(u)+
+  '</dl>'+(learned||e.level===3?'<p>습득 · '+(learned||passive[u.id])+'</p>':'')+'</div>'+portrait(u)+
   '<div class="ascend-line"><b>'+u.name+'</b>'+line+'</div>';
 }
 // 결과는 전투 기록에서 매번 다시 조립한다. 저장된 보상이나 출전 명단을 변경하지 않는다.
@@ -75,7 +77,7 @@ export function stageClash(flash,attacker,defender,e,options){
  function frame(t,impact){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
-  const dpr=Math.min(2,devicePixelRatio,Math.sqrt(1800000/(w*h)));
+  const dpr=Math.min(2,Math.max(devicePixelRatio,w>=960?1.5:1),Math.sqrt(5000000/(w*h)));
   const width=Math.round(w*dpr),height=Math.round(h*dpr);
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
   c.imageSmoothingQuality='high';c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);

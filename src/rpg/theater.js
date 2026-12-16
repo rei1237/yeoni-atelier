@@ -1,3 +1,4 @@
+import {techniqueNames} from './techniques.js';
 import {stageClash,growthCard} from './duel.js';
 import {passive} from './growth.js';
 import {ultimate} from './actions.js';
@@ -64,7 +65,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
     u.guard=true;
     await play(350,t=>({guard:u.id,p:pos(u),t,text:'방어 +2'}));
    }
-   if(!['attack','aim','smash','cut','break','wait'].includes(e.action)){
+   if(!techniqueNames[e.action]&&!['attack','aim','smash','cut','break','wait'].includes(e.action)){
     const a=center(pos(u)),b=center(v?pos(v):e.to);
     if(u.id!==v?.id)u.facing=direction(a,b);
     await play(special?690:410,t=>({special,cast:u.id,dir:u.facing,t,a,b,skill:e.action}));
@@ -83,7 +84,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    }
 
    const defender=v||(e.dodge&&Object.values(view.units).find(w=>w.hp&&pos(w)===e.p));
-   const clash=defender&&stageClash(flash,u,defender,e,{quiet:pref.quiet,special,skill:moveName});
+   const clash=!e.splash&&defender&&stageClash(flash,u,defender,e,{quiet:pref.quiet,special,skill:moveName});
    if(clash){
     try{
      if(enemy&&!area)cue('windup');
@@ -93,19 +94,19 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
      if(e.amount)await play(special?80:43,()=>clash.frame(0,true));
      const down=defender.hp===e.amount;
      if(down&&defender.enemy)cue('vanish');
-     await play(down?565:special?520:438,t=>clash.frame(t,true));
+     await play(down&&defender.enemy?940:down?565:special?540:465,t=>clash.frame(t,true));
      if(v)v.hp-=e.amount;
     }finally{clash.close()}
     if(!skip())paint({});
     continue;
    }
-   if(!area){
+   if(!area&&!e.splash){
     if(enemy)cue('windup');
     await play(windup*.6,t=>({...cast,t:t*.6}));
    }
    if(skip())break;
    if(v||!area||e.dodge)battleCue(e);
-   const follow=t=>!area&&t<.5?{...cast,castT:.6+t*.8}:{};
+   const follow=t=>!area&&!e.splash&&t<.5?{...cast,castT:.6+t*.8}:{};
    if(v){
     const down=v.hp===e.amount,block=e.amount===0;
     const range=Math.max(1,Math.hypot(b[0]-a[0],b[1]-a[1]));
@@ -114,7 +115,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
      shake:pref.quiet||block?0:(special?4:2.2)*Math.sin(36*t)*Math.max(0,1-4*t)});
     if(!area&&!block)await play(special?72:34,()=>impact(0));
     if(down&&v.enemy)cue('vanish');
-    await play(down?520:390,impact);
+    await play(down&&v.enemy?910:down?520:420,impact);
     v.hp-=e.amount;
    }else if(!area||e.dodge)await play(310,t=>({...follow(t),p:e.p,t,evade:e.dodge?Object.values(view.units).find(w=>w.hp&&pos(w)===e.p)?.id:null,text:e.dodge?'회피':'빗나감'}));
   }else if(e.kind==='heal'||e.kind==='shield'){
@@ -131,7 +132,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   }else if(e.kind==='level'){
    if(u.hp)u.hp+=e.after[0]-e.before[0];
    u.maxHp=e.after[0];
-   hint(u.name+' Lv.'+e.level+(e.level<=3?'　'+(e.level===3?'습득':'Lv.3 예정')+' · '+passive[u.id]:''));
+   hint(u.name+' Lv.'+e.level+(e.learned?'　기술 습득 · '+techniqueNames[e.learned]:e.level<=3?'　'+(e.level===3?'습득':'Lv.3 예정')+' · '+passive[u.id]:''));
    flash.dataset.scene='ascend';
    flash.innerHTML=growthCard(u,e);
    try{await play(e.level===3?2680:2140,()=>null)}

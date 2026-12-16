@@ -16,29 +16,27 @@ try{
   const errors=[];
   p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack?.slice(0,400))});
   p.on('dialog',async d=>{errors.push(d.message());console.log(d.message());await d.dismiss()});
+  // 이 검사는 로컬 일러스트와 명단만 읽는다. 외부 음원은 요청하지 않는다.
+  await p.route('https://music.code-destiny.com/**',r=>r.abort());
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
   const button=op=>p.locator('[data-op="'+op+'"]').first();
   const click=op=>button(op).click();
   const shot=async name=>{await p.waitForTimeout(230);await p.screenshot({path:dir+'/'+width+'-'+name+'.png',scale:'css'})};
   await p.goto(origin);
-  await button('members').waitFor();await click('members');
-  assert.equal(await p.locator('[data-member]').count(),4);
-  await p.evaluate(async key=>{
+  await p.evaluate(async ({key,extraHeroes})=>{
    const {newCareer}=await import('/src/rpg/career.js');
-   const {fields}=await import('/src/rpg/fields.js');
+   const {createGame}=await import('/src/game/state.js');
+   const {SAVE_KEYS,serialize}=await import('/src/core/save.js');
+   const cafe=createGame({dev:true});
+   for(const id of ['yun',...extraHeroes])cafe.roster[id]={usableFrom:1};
+   localStorage.setItem(SAVE_KEYS.dev,serialize(cafe));
    const career=newCareer();
-   career.wins=Object.fromEntries(Object.keys(fields).map(id=>[id,1]));
+   career.wins={river:1};
    localStorage.setItem(key,JSON.stringify({career,profile:null,run:null}));
    localStorage.setItem(key+'.intro.garden','1');
-  },key);
+  },{key,extraHeroes});
   await p.goto(origin+'&open=members');
-  await button('invite:seohanbi').waitFor();
-  await shot('crew-invite');
-  for(const id of extraHeroes){
-   await click('invite:'+id);
-   if(id!==extraHeroes.at(-1))await p.locator('dialog [data-op="members"]').click();
-  }
-  await click('book:seohanbi');await shot('crew-book');
+  await p.locator('[data-member="seohanbi"]').click();await shot('crew-book');
   assert.equal(await p.locator('[data-member]').count(),4+extraHeroes.length);
   assert.equal(await p.locator('.unit-page').getAttribute('data-id'),'seohanbi');
   await p.keyboard.press('ArrowDown');assert.equal(await p.locator('.unit-page').getAttribute('data-id'),'neo');
@@ -58,7 +56,7 @@ try{
   assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).run.prep.team,key),team);
   assert.deepEqual(errors,[]);await p.close();console.log('동료 12명 · 정찰 · 재개 · 출전',width,height);
  }
- // 엔진 명령을 전부 재생한 직후의 v4를 열어 승리 화면에서 실제 초대장으로 간다.
+ // 기존 승리 기록만으로는 이야기 명단에 없는 동료가 생기지 않는다.
  const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
  p.setDefaultTimeout(7500);
  const won=trial('hunt');
@@ -71,13 +69,12 @@ try{
   localStorage.setItem(key,JSON.stringify({career,run,profile}));
  },{key,run:record(won),profile:won.profile});
  await p.goto(origin.replace('world&at=garden','hunt'));
- await p.getByRole('link',{name:'동료 초대'}).click();
- await p.locator('[data-op="invite:seohanbi"]').click();
- assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).career.recruits,key),['seohanbi']);
+ await p.locator('.victory').waitFor();
+ assert.equal(await p.getByRole('link',{name:'동료 초대'}).count(),0);
  await p.goto(origin);
  await p.locator('[data-op="prep"]').click();
- assert.equal(await p.locator('[data-op="swap:seohanbi"]').count(),1);
+ assert.equal(await p.locator('[data-op="swap:seohanbi"]').count(),0);
  assert.equal(await p.locator('[data-op="swap:bambi"]').count(),0);
  assert.equal(await p.locator('[data-op=scout]').count(),0);
- console.log('32전 승리 기록 → 초대장 → 단독 영입·나머지 미개방');
+ console.log('32전 승리 기록만으로 동료를 영입하지 않음');
 }finally{await browser.close()}

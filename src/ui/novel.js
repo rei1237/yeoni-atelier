@@ -17,6 +17,8 @@ export function playNovel(input,{onEnd,onChoose,onGuideSeen,onCancel,duo=false,b
  root.hidden=false;root.classList.add('focus-speaker');document.documentElement.classList.add("novel-open");
  root.innerHTML='<div class="nv-bg"><div class="nv-bg-layer a"></div><div class="nv-bg-layer b"></div></div><div class="nv-portraits">'+['l','c','r'].map(k=>'<canvas class="nv-pt '+k+'" width="384" height="460" aria-hidden="true"></canvas>').join('')+'</div><div class="nv-chapter" hidden><b></b></div><div class="nv-box" role="button" tabindex="0" aria-label="다음 대사"><div class="nv-name"></div><p class="nv-text" aria-live="polite"></p><span class="nv-next">다음 ▾</span></div><section class="nv-choice-panel" hidden aria-label="대화 선택지"></section><nav class="nv-tools"><button data-nv="back" aria-label="이전 대사">이전</button><button data-nv="auto">자동</button><button data-nv="log">기록</button><button data-nv="end" class="nv-end">건너뛰기</button></nav><div class="nv-log" hidden><div class="nv-log-list"></div><button data-nv="log">닫기</button></div>';
  const q=s=>root.querySelector(s),box=q('.nv-box'),text=q('.nv-text'),name=q('.nv-name'),next=q('.nv-next'),panel=q('.nv-choice-panel');
+ // 데스크톱에서는 대화 캔버스를 연이의 편지 원화 한 컷 크기에 맞춘다.
+ if(innerWidth>=960)for(const cv of root.querySelectorAll('.nv-pt')){cv.width=480;cv.height=576}
  const pts=Object.fromEntries(['l','c','r'].map(k=>[k,q('.nv-pt.'+k)])),layers=[q('.a'),q('.b')],slots={l:null,c:null,r:null};
  let idx=-1,full='',shown=0,typing=false,mode=false,timer=0,wait=0,raf=0,front=0,bgName='',speaker=null,pauseUntil=0,choiceLocked=false,backFloor=0,guideDone=false,transformCancel=null,closed=false;
  const log=[],focusBefore=document.activeElement;

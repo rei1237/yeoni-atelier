@@ -127,3 +127,13 @@ function makeRow(u,row,columns,pixels=frameSize){
  }
  return atlas;
 }
+
+// 접촉 직후 빠르게 밀린 뒤 일반 피격은 발을 다시 딛고, 격파는 착지 자세를 남긴 뒤 걷어낸다.
+export function reaction(t,down){
+ const push=1-(1-Math.min(1,t/.28))**3;
+ const settle=Math.max(0,(t-.28)/.72);
+ const shift=down?.19*push-.04*settle:.16*push*(1-settle)**2;
+ const pose=down?Math.min(1,t/.76):Math.min(1,t*1.08);
+ const alpha=down?Math.min(1,Math.max(0,(1-t)/.14)):1;
+ return {shift,pose,alpha};
+}

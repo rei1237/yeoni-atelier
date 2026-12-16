@@ -1,3 +1,4 @@
+import {reaction} from './motion.js';
 import {animated} from './reels.js';
 // 원정 시트의 접근, 공격, 필살, 회피, 피격, 쓰러짐 행과 적 HD 동작을 이어 붙인다.
 // 단위는 전투원의 한 변 길이. 아군은 항상 왼쪽, 적은 항상 오른쪽을 지킨다.
@@ -73,12 +74,13 @@ export function drawClash(c,w,h,state,t,impact){
  const leap=cast?.07:.16;
  const reach=cast?.08*size:Math.max(0,w-2*margin-size*.86);
  const travel=reach*lunge-(impact?0:sweep(clamp(t*1.7))*.055*size);
- const retreat=recoil*(dodge?.22:.145)*size;
+ const hit=impact&&!foe&&!block&&!dodge?reaction(p,down):null;
+ const retreat=hit?hit.shift*size:recoil*(dodge?.22:.145)*size;
  const left=margin+(foe?-retreat:travel),right=w-margin+(foe?-travel:retreat);
  const altitude=(cast?sweep(lunge):sweep(lunge*.66))*size*leap;
  const jump=recoil*(dodge?.28:.12)*size;
  const flying=['shade_bat','clock','heukwol_fragment'].includes(foe?attacker.form:state.defender.form);
- const alpha=down?clamp(1.85-2*p):1;
+ const alpha=hit?hit.alpha:down?clamp(1.85-2*p):1;
  const color=ink[attacker.id]||'#be90ff';
  c.save();
  if(impact&&!block&&!dodge&&!quiet)c.translate(Math.sin(t*34)*clamp(1-t*3)*(special?5:2.8),0);
@@ -89,7 +91,10 @@ export function drawClash(c,w,h,state,t,impact){
  const action=impact?.58+.42*t:.58*t;
  function performer(unit,dir,attack,x){
   const clip=attack?special?'special':'attack':!impact?'idle':dodge||block?'guard':down?'fall':'hit';
-  return animated(c,unit,dir,clip,attack?action:p,x,base-(attack?altitude:jump),size*1.19);
+  c.save();
+  if(!attack)c.globalAlpha*=alpha;
+  const played=animated(c,unit,dir,clip,attack?action:hit?.pose??p,x,base-(attack?altitude:jump),size*1.19);
+  c.restore();return played;
  }
  if(!performer(foe?state.defender:attacker,2,!foe,left)){
  if(state.left)strip(c,state.left,foe?hurtIndex:attackIndex,left,base-(foe?jump:altitude),size,foe?alpha:1);

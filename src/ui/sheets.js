@@ -1,3 +1,4 @@
+import {defenseHint,defenseOpen} from '../game/interference.js';
 import {defenders} from './defenders.js';
 import {teaTable} from './window-table.js';
 import {VISITS,expeditionLink} from './expedition-link.js';
@@ -105,6 +106,7 @@ export function sheetHtml(state, ui) {
     case 'staffing': return ui.expeditionVisit?visitStaffing(state):staffingSheet(state);
     case 'grounds': return groundsSheet(state,ui);
     case 'branches': return branchLock(state)?`${head('지점 관리')}${lockedRoom(branchLock(state))}`:branchesSheet(state,ui);
+    case 'outings': return head('마을 활동')+outings(state);
     case 'manage': return ui.expeditionVisit?visitNotebook(state):manageSheet(state);
     case 'table': return tableSheet(state, s.no, ui);
     case 'craft': return craftingSheet(state, ui);
@@ -768,6 +770,6 @@ function visitNotebook(state){
  </article>`;
 }
 function outings(state){
- return '<div class="btns" aria-label="마을 활동">'+btn({action:'activities.defense',label:'방어 의뢰 · 거점 방어전'})+btn({action:'activities.performance',label:'달빛 공연'})+'</div>';
+ return '<div class="btns" aria-label="마을 활동">'+(defenseOpen(state)?btn({action:'activities.defense',label:'방어 의뢰 · 거점 방어전'}):'<p>거점 방어전 · '+defenseHint+'</p>')+btn({action:'activities.performance',label:'달빛 공연'})+'</div>';
 }
 function manageSheet(state){return `${head('카페 수첩')}${outings(state)}${NOTEBOOK.map(([group,items])=>`<section class="notebook-group"><h3>${group}</h3><div class="notebook-menu">${items.map(([id,title,line,icon,lock])=>{const why=lock?.(state);return btn({action:'sheet.open',args:{sheet:id},cls:`notebook-link${why?' locked':''}`,label:`<i class="nb-icon">${assetIcon(icon)}${why?'<em aria-hidden="true">🔒</em>':''}</i><span class="nb-text"><b>${title}</b><small>${why||line}</small></span>`});}).join('')}</div></section>`).join('')}<div class="title-secondary">${btn({action:'game.title',label:'메인 화면으로'})}${btn({action:'game.exit',label:'저장하고 종료'})}</div><div class="manage-auto">${automationRow(state, 'hall')}${automationRow(state, 'hall_neo')}${automationRow(state, 'kitchen')}</div>`;}

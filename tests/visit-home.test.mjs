@@ -23,7 +23,7 @@ test('개발 방문의 배우·출입구와 동선은 준비 중에만 열고 �
  assert.doesNotMatch(panelHtml(s,ui),/visit-stops/);
  assert.match(journeyHtml(s,ui),/첫 영업/);
 });
-test('아틀리에 안내 장수와 완료 명령은 기존 카페와 일치하고 원정에 턴 제한 안내가 없다',()=>{
+test('아틀리에 안내 장수와 완료 명령은 기존 카페와 일치하고 일반 연습과 방어전의 목표를 구분한다',()=>{
  for(const [id,lines] of Object.entries(VISIT_LINES)){
   assert.equal(lines.length,GUIDES[id].steps.length);
   for(const [guideStep,line] of lines.entries()){
@@ -34,4 +34,5 @@ test('아틀리에 안내 장수와 완료 명령은 기존 카페와 일치하�
   }
  }
  assert.match(GUIDES.lab.steps.join(''),/턴 제한은 없/);
+ assert.match(GUIDES.lab.steps.join(''),/입구를 지킬 턴 수/);
 });

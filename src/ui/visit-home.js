@@ -64,17 +64,18 @@ function walk(s,id,label,desc){
 export function doorstep(s,neo){
  const {trail,destination,memory}=story?.doorStory(s)||{};
  const hunt=walk(s,'hunt','영냥이와 사냥','실시간 사냥 · 하루 한 번, 행동력 1');
- const intro=neo?'사냥은 내게 맡겨라. 네가 자매들과 가게를 보는 동안 월정석을 모아 오겠다.':'상인들이 문틈에 의뢰를 두고 갔어. 오늘은 가게만 봐도 돼!';
+ const ready=defenseOpen(s);
+ const intro=!neo&&!ready?'오늘은 어디로 나갈까? 마을을 둘러보고 돌아와서 같이 문 열자.':neo?'사냥은 내게 맡겨라. 네가 자매들과 가게를 보는 동안 월정석을 모아 오겠다.':'상인들이 문틈에 의뢰를 두고 갔어. 오늘은 가게만 봐도 돼!';
  return `<div class="visit-book">
   ${neo?btn({action:'sheet.open',args:{sheet:'tea'},label:'인간 모습의 네오와 티타임'}):''}
   <p>${assetIcon('portraits/'+(neo?'neo_cat':'yeoni'))}<span><b>${neo?'영냥이':'연이'}</b>${intro}</span></p>
   ${neo?hunt:''}
   ${memory?'<p>'+memory+'</p>':''}
-  ${trail?'<a class="expedition-link" href="lab.html?dev=1&amp;stage=world&amp;at='+destination+'">'+trail+' 〉</a>':''}
-  ${btn({action:'sheet.open',args:{sheet:'requests'},label:'주민 방어 의뢰와 사례금'})}
-  ${btn({action:"activities.defense",label:"거점 방어전"})}
+  ${ready&&trail?'<a class="expedition-link" href="lab.html?dev=1&amp;stage=world&amp;at='+destination+'">'+trail+' 〉</a>':''}
+  ${ready?btn({action:'sheet.open',args:{sheet:'requests'},label:'주민 방어 의뢰와 사례금'}):'<p>마을 의뢰 · '+defenseHint+'</p>'}
+  ${ready?btn({action:"activities.defense",label:"거점 방어전"}):""}
   ${btn({action:"activities.performance",label:"달빛 공연"})}
-  ${expeditionLink()}
+  ${ready?expeditionLink():""}
   <nav aria-label="원정 수첩">
    ${route('원정 일지','title','log')}${route('야영지 인연','world','camp')}
    ${route('원정 공방','world','forge')}${route('오늘의 축복','world','lookout')}

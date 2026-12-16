@@ -212,7 +212,7 @@ function cafePanel(state,ui){
   content='<div class="ledger-tools">'+[
    ['sheet.open','book','카페 수첩',{sheet:'manage'}],
    ['sheet.open','music','음악과 소리',{sheet:'audio'}],
-   ['activities.defense','orders',ui.expeditionVisit?'거점 방어전':'방어 의뢰'],['activities.performance','music','공연'],
+   ['sheet.open','orders','마을 활동',{sheet:'outings'}],
    ['game.save','flower','저장하기'],['game.title','home','저장하고 타이틀로']
   ].map(([action,key,label,args])=>btn({action,args:args||{},label:icon(key)+label})).join('')+musicToggle(shift,true)+'</div>';
  }

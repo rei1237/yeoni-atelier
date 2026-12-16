@@ -15,10 +15,10 @@ export function attackRange(pv,id){
  }
  return cells;
 }
-export function rangeTile(c,x,y,edges){
+export function rangeTile(c,x,y,edges,fill='#ffc7584d',edgeColor='#ffd585'){
  c.save();c.translate(x,y);
- c.fillStyle='#ffc7584d';c.fillRect(-49,-49,98,98);
- c.lineWidth=4;c.strokeStyle='#ffd585';c.setLineDash([10,5]);c.beginPath();
+ c.fillStyle=fill;c.fillRect(-49,-49,98,98);
+ c.lineWidth=4;c.strokeStyle=edgeColor;c.setLineDash([10,5]);c.beginPath();
  for(const edge of edges){
   if(edge){c.moveTo(-49,-47);c.lineTo(49,-47)}
   c.rotate(Math.PI/2);

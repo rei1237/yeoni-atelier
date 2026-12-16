@@ -19,6 +19,9 @@ test('새 카페의 의뢰 승리만 한 번 정산하고 금고와 원장을 �
  const s=createGame({dev:true}),start=s.gold;
  const prep={raid:1,requestOwner:s.meta.createdAt};
  assert.ok(!eligible(s,'garden',{}));
+ const early=record(trial('garden',613,false,{...prep,growth:1,operation:1}));
+ assert.equal(dispatch(s,{type:'defense.request',proof:early}).ok,false);
+ assert.equal(s.gold,start);
  s.ledger.story['ev:obstruction']=true;
  assert.ok(eligible(s,'garden',{}));
  assert.ok(!eligible(s,'eclipse',{}));

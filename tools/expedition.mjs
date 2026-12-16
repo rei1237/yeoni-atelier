@@ -5,8 +5,8 @@ import {actions} from '../src/rpg/actions.js';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 // 실제 이동과 행동만 보내는 회귀용 자동 플레이. 게임 화면에 정답을 노출하지 않는다.
-export function trial(id,seed=613,normal=false,prep={},avoidRisk=true){
- let s=expedition(id,prep,seed);
+export function trial(id,seed=613,normal=false,prep={},avoidRisk=true,profile=null){
+ let s=expedition(id,prep,seed,profile);
  const roll=normal?()=>9999:undefined;
  const send=c=>{const r=step(s,c,roll);assert.ok(r.ok);s=r.state};
  while(!s.result&&s.round<=40){

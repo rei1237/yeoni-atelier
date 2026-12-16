@@ -1,6 +1,6 @@
 /* 카페의 활동은 아이콘과 짧은 이름을 짝지어 세로에서도 한 줄로 표시한다. */
 body.expedition-visit[data-mode] #app #panel .house-desk .visit-stops{
- display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#164546;
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:#164546;
  padding:4px;border:1px solid #aa8146;border-radius:14px 4px;box-shadow:0 3px 8px #64431f26;
  & button{
   display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;

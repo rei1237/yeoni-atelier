@@ -45,7 +45,7 @@ const chapters={
   original(97,'neo','smile')
  ],
  night:[
-  line(pig,'갚은 돈을 보더니 청토끼 표정이 굳던데. 내일 아침엔 뭘 먹지?','normal',cat,{bg:'atelier_dark',sound:'cup'}),
+  line(pig,'영냥아, 우리 이번엔 돈 빌리지 말자. 그러면 내일 아침은 뭘 먹지?','normal',cat,{bg:'atelier_dark',sound:'cup'}),
   line(cat,'장부대로라면 물이다.'),
   line(pig,'꿀악! 그럼 오늘 저녁은?','surprised'),
   line(cat,'……둘이 나눠 먹을 빵은 남겨 뒀다.'),
@@ -55,11 +55,11 @@ const chapters={
   line(pig,'내일도 오시랬는데… 손님이 이걸 보면 그냥 돌아가시잖아!','surprised',cat,{eclipse:true}),
   line(cat,'상인회에서 사람을 보냈다. 문틈에 편지도 끼어 있군.','normal',pig,{bg:'atelier_dark',sound:'door',inspect:'letter'}),
   line(pig,'내일도 여기서 따뜻한 차를 마실 수 있을까요?','letter',cat,{paper:true}),
-  line(pig,'창가에 남은 찻잔 자국이랑 똑같아. 아까 계산할 때 이걸 두고 가셨구나.','letter',cat,{paper:true}),
+  line(pig,'창가에 앉던 손님 글씨야. 처음 계산하던 날에도 내일 또 오겠다고 하셨는데.','letter',cat,{paper:true}),
   line(cat,'저 파란 귀가 보이나? 네 빵 그림이 있는 달력까지 떼어 가는군.','normal',pig,{bg:'river_night'}),
   line(pig,'나 저 손님한테 내일 또 오라고 했어. 문 열어 놓겠다고.'),
   line(cat,'상인회가 우리에게 골목을 맡기고 싶다는군. 저 녀석들이 카페 앞까지 왔다.'),
-  line(pig,'루나야, 오늘은 네가 정해. 가게를 볼까, 이웃들을 도울까?','smile')
+  line(pig,'가게 문은 루나가 봐 준대. 영냥아, 우리도 나가 볼까?','smile')
  ],
  return:[
   line('luna','연이 언니! 상인회에서 딱지를 다 떼고 꽃등도 켰대!','smile',pig,{bg:'atelier_lit',sound:'tick'}),

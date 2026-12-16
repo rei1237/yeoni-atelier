@@ -12,7 +12,7 @@ const shot=name=>page.screenshot({path:dir+'/'+name+'.png'});
 const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEYS.normal);
 const dump=async()=>page.evaluate(()=>[document.body.dataset.mode,document.body.innerText.slice(-370),Array.from(document.querySelectorAll('button:not([disabled])')).filter(e=>e.offsetWidth&&!e.closest('[hidden],[inert]')).map(e=>[e.dataset.action||e.dataset.nv||e.dataset.tac,e.textContent.trim().slice(0,15)].join('/')).join(' ')]);
 // 직전 정상 플레이에서 저장한 일반 슬롯을 빈 브라우저에 한 번만 복원한다.
-const start=process.argv[2]||'day1';
+const start=process.argv[2]||'after-obstruction';
 const seed=await readFile(dir+'/'+start+'.json','utf8');
 assert.equal(JSON.parse(seed).meta.devData,false);
 const q=(a,more='')=>page.locator('[data-tac="'+a+'"]'+more).first();
@@ -57,13 +57,15 @@ try{
    moved=true;await page.keyboard.down('ArrowUp');await timed(4000);await page.keyboard.up('ArrowUp');await shot('first-hunt');
    await page.keyboard.down('ArrowRight');await timed(4400);await page.keyboard.up('ArrowRight');continue
   }
+  const defense=page.locator('[data-action="activities.defense"]:visible').first();
+  if(await defense.count()){await defense.click();await timed(550);continue}
   const hunt=page.locator('[data-action="hunt.pick"]:visible,[data-action="hunt.chest"]:visible,[data-action="hunt.finish"]:visible,[data-action="hunt.retreat"]:visible,[data-action="sheet.close"]:visible').first();
   if(await hunt.count()){await hunt.click();continue}
   if(await q('lobby').count()){await go('lobby');break}
   if(await q('prepare').count())break;
   const back=page.locator('[data-action="world.enter"]:visible').first();
   if(await back.count()){await back.click({timeout:900}).catch(()=>{});await timed(1400);continue}
-  const wall=page.locator('[data-action="activities.defense"]:visible').first();
+  const wall=page.locator('[data-sheet=outings]:visible').first();
   if(await wall.count()){await wall.click();await timed(550);continue}
   if(i===26)console.log('waiting',await dump());
  }

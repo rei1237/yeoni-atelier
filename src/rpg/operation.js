@@ -1,3 +1,4 @@
+import {strengthen} from './growth.js';
 // 새로 출전한 주민 의뢰만 사용하는 시나리오 규칙 1. 위치와 대사는 명령 재생으로 재구성한다.
 import {pos,xy,coord,neighbors,dist,at,allies,cost,tile,spawnUnits} from './board.js';
 import {episode} from './episodes.js';
@@ -123,6 +124,7 @@ function enter(s,events,id,cells,raid){
  const u=s.units[id]={...spawnUnits(true).left,...xy(p),id,actorId:id,form:'blue_rabbit',raid,
   role:ambush?'flank':'rush',name:ambush?'청토끼 매복병':'청토끼 날쌘발',move:3,range:1,
   hp:7+s.difficulty*2,maxHp:7+s.difficulty*2,atk:4+s.difficulty,joins:s.round};
+ strengthen(s,u);
  events.push({kind:'arrival',id,p,unit:{...u}});
  return true;
 }

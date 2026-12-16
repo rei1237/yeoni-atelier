@@ -4,9 +4,9 @@ import {district} from './road.js';
 // 한 쌍이 주고받는 대사다. 사건을 겪은 시점에 둘 다 출전해 있어야 한다.
 const local={
  garden:{
-  signal:['luna','언니, 주문 종이 울려! 손님이 몇 분이야?','neo','두 귀에 한 명씩 세지 마라. 지원군이다.'],
-  stop:['yeoni','종은 압수! 우리 카페에 달까?','neo','그걸 치면 청토끼가 온다.'],
-  wave:['yeoni','단체 손님은 예약하랬잖아!','luna','언니, 저 사람들 의자도 들고 가!'],
+  signal:['luna','영냥아, 저 애가 손을 들 때마다 귀가 두 개씩 늘어나!','neo','귀로 세지 마라. 곧 네 귀까지 셀 기세군.'],
+  stop:['yeoni','신호는 끊었어. 나 방금 꽤 빨랐지?','neo','인정한다. 칭찬을 기다리는 시간만 줄이면 되겠군.'],
+  wave:['yeoni','꿀악! 저쪽 골목에서도 나와!','luna','연이 언니, 등 좀 빌릴게. 서로 뒤를 봐 주자!'],
   scout:['luna','밀가루 발자국이 뒷문까지 나 있어!','yeoni','쉿, 따라가 보자. 빵이 제 발로 걸어올 리는 없잖아.'],
   trap:['yeoni','꿀악! 반죽에 귀가 두 개 돋았어!','neo','반죽은 도망가지 않는다. 옆을 봐라.']
  },
@@ -47,34 +47,32 @@ const local={
   wave:['luna','저 애들도 내일 아침이 무서운 걸까?','yeoni','그럼 같이 먹자고 하자. 일단 장부는 내려놓고!']
  }
 };
-const pairs=[
- ['luna_sis','괜찮아요. 밀대도 챙겨 왔어요.','luna','언니, 그건 왜 또 두 개야?'],
- ['moka','이 배달길은 별 반 개야.','yeoni','반 개는 나 마중 나왔다고 준 거지?'],
- ['solv','셋에 맞춰 가자. 하나, 둘…','neo','이미 지나갔다.'],
- ['bambi','조용히 갈게. 한 소절만.','luna','밤비야, 나도 모르게 박수 칠 뻔했어!'],
- ['lune','조명은 나한테 맡겨.','yeoni','내 그림자 다리 좀 길게 부탁해!'],
- ['museong','저 나무로 의자 두 개는 나오겠군.','yun','자네도 일할 생각부터 나는가?'],
- ['raven','한 마디 쉬어. 지금.','neo','좋다. 발소리가 들린다.'],
- ['seohanbi','발톱을 숨기고 걷는 연습부터 해 볼까요?','neo','나는 늘 그렇게 걷는다.'],
- ['luna','영냥아, 저쪽에 귀가 보여!','neo','그건 네 그림자다. 옆에 하나 더 있다.'],
- ['yeoni','작전 끝나면 뭐 먹을래?','neo','네가 반으로 자르고 큰 쪽을 내게 줘라.'],
- ['yun','자네 모자에 흙이 묻었네.','neo','전투가 끝나도 그 얘긴 비밀이다.']
-];
+// 실제로 돌봄을 주고받은 두 사람의 대사만 기록한다.
+function afterAction(events,key){
+ if(key==='firstAid'){
+  const e=events.find(e=>e.kind==='heal'&&!e.terrain&&e.target!==e.id);
+  if(!e)return;
+  const answer={neo:'그만 묶어도 된다. 꼬리는 멀쩡하다.',yeoni:'다 나았다니까. 이제 손 놔도 돼.',yun:'허, 자네 손이 약손이구먼.',solv:'이제 다시 박자 맞출 수 있겠어.',museong:'고맙다. 이제 내 뒤에 서라.',seohanbi:'제 손을 이렇게 오래 잡아 준 사람은 드문데요.'};
+  const care={luna:'잠깐만, 아까도 두 걸음 만에 휘청했잖아.',luna_sis:'붕대 끝만 묶고요. 풀리면 또 넘어져요.',bambi:'내가 한 소절 부를 동안만 더 쉬어.'};
+  return [e.target,answer[e.target]||'이제 괜찮아. 혼자 걸을 수 있어.',e.id,care[e.id]];
+ }
+ if(key==='combo'){
+  const e=events.find(e=>e.kind==='hit'&&!e.splash);
+  if(e?.id==='neo')return ['neo','매듭을 조금만 늦게 풀어라.','yeoni','네 꼬리도 같이 묶였는데 괜찮겠어?'];
+  if(e?.id==='raven')return ['raven','딱 한 박자만 더 잡아 줘.','yeoni','너랑은 작전 짜는 것도 꼭 노래 같아.'];
+ }
+}
 const scenes={
  stop:['neo','신호는 끊었다.','luna','그럼 내가 대신 종 칠게. 아, 치면 안 되지!'],
  trap:['luna','발소리가 우리 쪽으로 오는데?','neo','그럼 우리가 먼저 얼굴을 보여 주자.'],
  scout:['neo','수풀 속에 귀가 두 쌍이다.','luna','한 쌍은 내 거야! 나머진 도망갔어.'],
  block:['yeoni','오늘은 만석이에요!','neo','골목도 빈자리가 없군.'],
  danger:['luna','문 열어 놓으라고 했는데 어떡해!','yeoni','손님한테만! 저 귀부터 내보내자.'],
- rescue:['luna','내 손 꼭 잡아. 같이 가자!','neo','내 꼬리는 손이 아니다.'],
- cargo:['yeoni','무거운 쪽은 내가 들게!','luna','언니, 왜 둘 다 가벼운 쪽만 남았지?'],
- firstAid:['yeoni','다 나았어! 이번엔 디저트로 부탁해.','luna','그건 처방전이 두 장 필요해!'],
- combo:['neo','내가 묶인 쪽을 맡겠다.','yeoni','역시 우리 호흡 별 다섯 개!'],
  bread:['luna','언니, 밀가루가 뒷문에서 뚝 끊겨!','neo','그 옆을 봐라. 재채기 참는 귀가 보인다.']
 };
 const fallback={
  signal:'신호가 간다. 다음 골목을 경계하자.',wave:'지원군이다. 옆길을 조심해!',trap:'숨어 있던 녀석이 나왔어!',
- stop:'신호가 끊겼어!',scout:'복병이 들켰어. 길이 비었어!',rescue:'집까지 함께 가자.',cargo:'짐을 찾았어!',danger:'입구를 되찾자!',block:'골목을 막았어!',seal:'봉인이 풀렸어!'
+ stop:'신호가 끊겼어!',scout:'복병이 들켰어. 길이 비었어!',danger:'입구를 되찾자!',block:'골목을 막았어!',seal:'봉인이 풀렸어!'
 };
 export function banter(s,events,key){
  const o=s.operation;
@@ -83,11 +81,27 @@ export function banter(s,events,key){
  if(party.length<2)return;
  const present=id=>party.some(v=>v.id===id);
  const suitable=line=>line&&present(line[0])&&present(line[2]);
- const line=[local[district(s.field)]?.[key],scenes[key]].find(suitable);
- const guests=pairs.find(p=>suitable(p)&&!o.spoken.includes(p[0]));
- if(!line&&!guests&&!fallback[key])return;
- const [id,a,other,b]=line||guests||[party[0].id,fallback[key],party[1].id,'좋아, 같이 가자!'];
+ // 사건과 무관한 농담이 증원이나 구출 안내를 대신하지 않게 한다.
+ const place=district(s.field);
+ const specific=place==='garden'&&o.n!==2&&['scout','trap'].includes(key)?null:local[place]?.[key];
+ const escort=key==='cargo'||key==='rescue';
+ const escortLines={
+  3:['luna','언니, 손 여기! 가루 묻어도 돼.','yeoni','늦었어. 우리 둘 다 눈사람이야!'],
+  7:['yeoni','배달부 아저씨는 잡았는데… 나도 좀 잡아 줄래?','neo','잡았다. 이제야 다들 땅을 밟는군.'],
+  14:['luna','수레가 갑자기 가벼워졌어!','neo','기뻐하기 전에 고삐부터 잡아라. 내리막이다.'],
+  17:['neo','계약서는 내가 맡겠다.','yeoni','왼쪽 모서리만 조심해. 거기 네 이빨 자국 있어.'],
+  25:['yun','자네, 업을 수 있겠나?','museong','이미 업었다. 등불을 부탁하지.'],
+  30:['luna','내 손 꼭 잡아. 같이 가자!','neo','내 꼬리는 손이 아니다.'],
+  41:['luna','영냥아, 긴바늘이 자꾸 네 쪽을 가리켜.','neo','그쪽이 집이다. 계속 걸어라.'],
+  50:['yeoni','무거운 쪽은 내가 들게!','luna','언니, 왜 내 쪽이 더 크지?']
+ };
+ const line=[afterAction(events,key),specific,escort?escortLines[o.n]:scenes[key]].find(suitable);
+ // 반복 임무는 확보 안내가 따로 있다. 같은 농담으로 매번 동행을 끊지 않는다.
+ if(escort&&!line)return;
+ if(!line&&!fallback[key])return;
+ const reply={signal:'신호를 보낸 쪽을 볼게.',wave:'등은 맡겨!',trap:'내 쪽으로 끌어낼게.',stop:'이제 앞에만 집중하자.',scout:'지금이야, 지나가!',danger:'옆으로 돌아갈게!',block:'여기서 버티자.',seal:'저 빛이 약해졌어!'};
+ const lead=party.find(v=>v.id===o.carrier)||party[0],mate=party.find(v=>v!==lead);
+ const [id,a,other,b]=line||[lead.id,fallback[key],mate.id,reply[key]];
  o.spoken.push(key);
- if(!line&&guests)o.spoken.push(id);
  events.push({kind:'talk',id,a,other,b,incident:key});
 }

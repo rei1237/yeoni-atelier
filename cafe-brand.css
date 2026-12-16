@@ -98,7 +98,8 @@ body:not([data-mode=hunt]) #topbar>.status{grid-column:4/6;grid-row:2;min-width:
 .sp-sys .nv-text{color:#e5dcff}
 .nv-name{max-width:70%;white-space:nowrap}
 .novel.focus-speaker .nv-pt.show{left:16%;right:auto;width:68%;transform:none}
-.novel.focus-speaker .nv-portraits{bottom:calc(86px + env(safe-area-inset-bottom,0px) + var(--nv-box-height,160px))}
+.novel.focus-speaker .nv-portraits{bottom:calc(54px + env(safe-area-inset-bottom,0px) + var(--nv-box-height,160px))}
+.novel.focus-speaker .nv-pt{object-position:center bottom}
 .novel.focus-speaker .nv-name{position:static;display:table;transform:none;margin:0 0 12px;padding:3px 12px}
 .novel.focus-speaker .nv-name[hidden]{display:none}
 .novel.focus-speaker .nv-box{max-height:40svh;padding:18px 20px 30px}

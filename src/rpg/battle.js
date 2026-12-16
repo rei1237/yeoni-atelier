@@ -7,7 +7,7 @@ import {provision} from './provisions.js';
 import {exchange} from './dialogue.js';
 import {HUNT,tile,spawnUnits,parseBoard,ECLIPSE,GARDEN,LAB,pos,at,xy,reachable,allies,damage,tide,direction} from './board.js';
 import {plan,refresh} from './intents.js';
-import {initGrowth,settle,activity} from './growth.js';
+import {initGrowth,settle,activity,strengthen} from './growth.js';
 import {tactics,attackStyle} from './raiders.js';
 import {actions,perform} from './actions.js';
 
@@ -32,7 +32,11 @@ export function expedition(field,prep={},seed=613,profile=null,revision=0){
   recipes:Object.keys(meals).filter(id=>prep.recipes?.includes(id)),bonds:ranks(prep.bonds),packed:null,ate:false,
   boardChanges:{bridge:false,gate:false},round:1,phase:'player',revision,initialRevision:revision,commandLog:[],
   objective:{ground:data.key,holder:null,trail:[]},pendingLink:null,linkUsed:false,result:null,history:[]};
- initGrowth(s);train(s);if(prep.operation===1)prepareOperation(s);plan(s);return s;
+ initGrowth(s);train(s);if(prep.operation===1){
+  prepareOperation(s);
+  for(const u of Object.values(s.units))strengthen(s,u);
+ }
+ plan(s);return s;
 }
 export function command(s,id,p,action,target=null,to=null){
  const path=reachable(s,s.units[id]).stops[p]?.path;

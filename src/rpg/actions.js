@@ -1,3 +1,4 @@
+import {techniqueNames,skillsFor,skillLevel,areaSkill,splash,radius} from './techniques.js';
 import {canScout,scout} from './operation.js';
 import {tactics} from './raiders.js';
 import {jobOf} from './crew.js';
@@ -6,7 +7,7 @@ import {units,allies,pos,dist,damage,reach,vacant,direction} from './board.js';
 import {support} from './bonds.js';
 export const ultimate=(unit,action)=>unit.id==='luna'?({attack:'월광심판',pull:'은월의 인도'}[action]||unit.finisher):unit.finisher;
 import {activity} from './growth.js';
-export const names={...tactics,scout:'정찰',attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
+export const names={...techniqueNames,...tactics,scout:'정찰',attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
 const clamp=(min,max,n)=>Math.min(max,Math.max(min,n));
 const near=(u,v)=>dist(pos(u),pos(v))===1;
 function closest(s,u,filter=()=>true){
@@ -39,17 +40,22 @@ export function actions(s,u){
  add('wait');
  if(canScout(s,u))list.push({action:'scout',target:null,to:s.operation.hide,chance:null});
  const bridge=s.field?s.bridge:!s.clear?'D5':null;
- if(bridge&&job==='yeoni'&&!s.boardChanges.bridge&&dist(pos(u),bridge)<=3)add('bridge',null,bridge);
+ if(bridge&&job==='yeoni'&&!s.boardChanges.bridge&&dist(pos(u),bridge)<=radius(s,u,'bridge'))add('bridge',null,bridge);
  for(const v of units(s)){
   const d=dist(pos(u),pos(v));
   if(v.enemy){
    if(job==='yun'&&d===1&&u.cool<s.round&&!v.bound)add('break',v,null,Math.max(1,damage(s,u,v)-1));
-   if(d<=reach(s,u)&&damage(s,u,v))add('attack',v,null,damage(s,u,v));
-   if(job==='yeoni'&&d<=3&&!v.bound)add('bind',v);
+   if(d<=reach(s,u)&&damage(s,u,v)){
+    add('attack',v,null,damage(s,u,v));
+    if(s.prep?.growth===1&&!(u.skillRest>=s.round))for(const k of skillsFor(u)){
+     if(u.level>=skillLevel(k))add(k,v,null,damage(s,u,v)+(areaSkill(k)?0:2));
+    }
+   }
+   if(job==='yeoni'&&d<=radius(s,u,'bind')&&!v.bound)add('bind',v);
    if(job==='neo'&&d===1&&u.cool<s.round&&((['bell','eclipse'].includes(v.id)&&s.intents.some(i=>i.id===v.id))||s.operation?.waves.some(w=>w.status==='waiting'&&w.source===v.id)))add('cut',v,null,damage(s,u,v));
   }else{
    if(d===1&&s.objective.holder===u.id)add('pass',v);
-   if(job==='luna'&&d<=2){
+   if(job==='luna'&&d<=radius(s,u,'heal')){
     if(v.hp<v.maxHp)add('heal',v,null,5+Math.floor((u.level-1)/2)+(u.level>=3&&!u.usedHeal?2:0));
     if(d===2)for(const to of vacant(s,pos(v)))if(dist(pos(u),to)===1)add('pull',v,to);
    }
@@ -69,18 +75,27 @@ export function perform(s,u,a,events,arrive,roll){
  const look=v?pos(v):to;
  if(look&&look!==pos(u))u.facing=direction(pos(u),look);
  const special=rank===1;
- events.push({kind:'action',id,action,target,to,chance,rank,line:special?(jobOf(id)===id?lines[id][action]:u.finisher+'!'):''});
+ events.push({kind:'action',id,action,target,to,chance,rank,line:special?(techniqueNames[action]|| (jobOf(id)===id?lines[id][action]:u.finisher+'!')):''});
  function heal(w,n){
   const amount=Math.min(w.maxHp-w.hp,n);
   w.hp+=amount;
   if(amount)events.push({kind:'heal',id,target:w.id,amount,p:pos(w)});
  }
- switch(action){
+ const learned=!!techniqueNames[action];
+ switch(learned?'technique':action){
+  case 'technique':
   case 'aim':case 'smash':case 'break':case 'attack':case 'cut':{
    const amount=Math.min(v.hp,chance.amount[rank]);
    v.hp-=amount;kill=!v.hp;base=12;
    events.push({kind:'hit',id,target,amount,p:pos(v)});
-   if(action==='break'){
+   if(learned){
+    u.skillRest=s.round+1;
+    for(const w of splash(s,action,v)){
+     const n=Math.min(w.hp,Math.max(1,Math.floor(chance.amount[rank]/2)));
+     w.hp-=n;kill||=!w.hp;
+     events.push({kind:'hit',id,target:w.id,amount:n,p:pos(w),splash:true});
+    }
+   }else if(action==='break'){
     u.cool=s.round+1;v.bound=s.round;base=16;
     v.def=Math.max(0,v.def-(u.level>=3?2:1));
    }else if(action==='cut'){

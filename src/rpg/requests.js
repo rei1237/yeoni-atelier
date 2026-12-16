@@ -104,6 +104,8 @@ export function eligible(s,id,wins){
   !s.interior?.draft&&episode(id)&&canVisit(id,wins)&&!s.ledger.rewards[receiptKey(id)];
 }
 export function verifiedReward(s,proof){
+ // 기존 승리의 미정산 영수증은 유지하고 새 출전은 사건을 본 카페에서만 정산한다.
+ if(proof?.prep?.growth===1&&!defenseOpen(s))return;
  if(!s?.meta?.devData||!s.meta.createdAt||s.mode!=='prep'||s.activity||s.paused||s.interior?.draft||
    proof?.prep?.requestOwner!==s.meta.createdAt||proof?.prep?.raid!==1||proof?.rulesVersion!==4)return;
  try{
