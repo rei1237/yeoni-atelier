@@ -740,7 +740,7 @@ function recruitDialog(state, id) {
 }
 
 function financeLoanHtml(state,c){
- return `<h3>확장을 앞당기는 운영 대출</h3><p class="small">청토끼: “기회는 빌려줄게. 이자까지 챙기는 건 네 몫이지!”</p><div class="kv"><span>대출 한도 / 사용 중</span><b>${won(c.limit)} / ${won(c.balance)}</b><span>월 이율</span><b>${c.rate*100}% · 복리</b><span>다음 월말 예상 이자</span><b>${won(c.nextInterest)}</b></div><p class="small muted">월말에 이자를 내며, 못 낸 이자는 대출 잔액에 더해져요. 마감 직전 빌려도 한 달 이자가 발생해요. 본래 인수 빚은 별도이며 지금 월 ${Math.round(interestRate(state)*100)}%입니다. 시설 확장 후 늘어날 수익과 비교하세요.</p><div class="btns">${[10000,50000,200000,1000000].map(amount=>btn({action:'finance.borrow',args:{amount},disabled:c.available<amount,label:`${won(amount)} 빌리기`})).join('')}</div><h3>골드 · 월정석으로 상환</h3>${[['inheritance','인수 빚',state.debt],['loan','운영 대출',c.balance]].map(([target,name,debt])=>`<div class="card"><b>${name} ${won(debt)}</b><div class="btns">${btn({action:'finance.repay',args:{target,currency:'gold',amount:Math.min(debt,state.gold)},disabled:!debt||!state.gold,label:'가진 골드로 갚기'})}${btn({action:'finance.repay',args:{target,currency:'moonstone',amount:Math.min(state.moonstone,Math.ceil(debt/exchangeRate(state)))},disabled:!debt||!state.moonstone,label:'월정석으로 갚기'})}</div></div>`).join('')}<p class="small muted">월정석은 우대 환율까지 동일하게 적용해요. 빚보다 많이 환산된 잔액은 골드로 돌려드려요.</p>`;
+ return `<h3>운영 대출</h3><p class="small">청토끼가 상환 장부 위에 새 계약서를 밀어 놓는다. “어머~ 이렇게 또 빌리시면 저랑 오래오래 만나시겠네요.”</p><div class="kv"><span>대출 한도 / 사용 중</span><b>${won(c.limit)} / ${won(c.balance)}</b><span>월 이율</span><b>${c.rate*100}% · 복리</b><span>다음 월말 예상 이자</span><b>${won(c.nextInterest)}</b></div><p class="small muted">월말에 이자를 내며, 못 낸 이자는 대출 잔액에 더해져요. 마감 직전 빌려도 한 달 이자가 발생해요. 본래 인수 빚은 별도이며 지금 월 ${Math.round(interestRate(state)*100)}%입니다. 시설 확장 후 늘어날 수익과 비교하세요.</p><div class="btns">${[10000,50000,200000,1000000].map(amount=>btn({action:'finance.borrow',args:{amount},disabled:c.available<amount,label:`${won(amount)} 빌리기`})).join('')}</div><h3>골드 · 월정석으로 상환</h3>${[['inheritance','인수 빚',state.debt],['loan','운영 대출',c.balance]].map(([target,name,debt])=>`<div class="card"><b>${name} ${won(debt)}</b><div class="btns">${btn({action:'finance.repay',args:{target,currency:'gold',amount:Math.min(debt,state.gold)},disabled:!debt||!state.gold,label:'가진 골드로 갚기'})}${btn({action:'finance.repay',args:{target,currency:'moonstone',amount:Math.min(state.moonstone,Math.ceil(debt/exchangeRate(state)))},disabled:!debt||!state.moonstone,label:'월정석으로 갚기'})}</div></div>`).join('')}<p class="small muted">월정석은 우대 환율까지 동일하게 적용해요. 빚보다 많이 환산된 잔액은 골드로 돌려드려요.</p>`;
 }
 
 // 10-29 카페 수첩: 묶음별 2열 도트 타일. 잠긴 칸은 흐리게 두고 열리는 조건을 적는다
@@ -760,11 +760,14 @@ function visitNotebook(state){
  const index=[0,2].map(from=>`<div class="book-leaf">${groups.slice(from,from+2).join('')}</div>`).join('');
  return `<article class="visit-sheet ledger" data-key="manage">
   <h2>${inkIcon('book')}카페 수첩<small>${esc(dateLabel(state,state.day))}</small>${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2>
-  <nav aria-label="수첩 차례">${index}</nav>
+  ${outings(state)}<nav aria-label="수첩 차례">${index}</nav>
   <details><summary>동료들의 자동 서빙과 조리</summary>
    ${['hall','hall_neo','kitchen'].map(id=>automationRow(state,id)).join('')}
   </details>
   <footer>${btn({action:'game.title',label:'메인 화면으로'})}${btn({action:'game.exit',label:'저장하고 종료'})}</footer>
  </article>`;
 }
-function manageSheet(state){return `${head('카페 수첩')}${NOTEBOOK.map(([group,items])=>`<section class="notebook-group"><h3>${group}</h3><div class="notebook-menu">${items.map(([id,title,line,icon,lock])=>{const why=lock?.(state);return btn({action:'sheet.open',args:{sheet:id},cls:`notebook-link${why?' locked':''}`,label:`<i class="nb-icon">${assetIcon(icon)}${why?'<em aria-hidden="true">🔒</em>':''}</i><span class="nb-text"><b>${title}</b><small>${why||line}</small></span>`});}).join('')}</div></section>`).join('')}<div class="title-secondary">${btn({action:'game.title',label:'메인 화면으로'})}${btn({action:'game.exit',label:'저장하고 종료'})}</div><div class="manage-auto">${automationRow(state, 'hall')}${automationRow(state, 'hall_neo')}${automationRow(state, 'kitchen')}</div>`;}
+function outings(state){
+ return '<div class="btns" aria-label="마을 활동">'+btn({action:'activities.defense',label:'방어 의뢰 · 거점 방어전'})+btn({action:'activities.performance',label:'달빛 공연'})+'</div>';
+}
+function manageSheet(state){return `${head('카페 수첩')}${outings(state)}${NOTEBOOK.map(([group,items])=>`<section class="notebook-group"><h3>${group}</h3><div class="notebook-menu">${items.map(([id,title,line,icon,lock])=>{const why=lock?.(state);return btn({action:'sheet.open',args:{sheet:id},cls:`notebook-link${why?' locked':''}`,label:`<i class="nb-icon">${assetIcon(icon)}${why?'<em aria-hidden="true">🔒</em>':''}</i><span class="nb-text"><b>${title}</b><small>${why||line}</small></span>`});}).join('')}</div></section>`).join('')}<div class="title-secondary">${btn({action:'game.title',label:'메인 화면으로'})}${btn({action:'game.exit',label:'저장하고 종료'})}</div><div class="manage-auto">${automationRow(state, 'hall')}${automationRow(state, 'hall_neo')}${automationRow(state, 'kitchen')}</div>`;}

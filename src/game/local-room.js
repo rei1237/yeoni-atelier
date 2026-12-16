@@ -5,7 +5,7 @@ import {pendingStory} from './calendar.js';
 export const LOCAL_GAMES=Object.freeze([
  {id:'cafe',name:'카페 영업',hint:'주문을 받고 음식을 만들어 손님께 내어 주세요.'},
  {id:'host',name:'호스트 접대',hint:'영업을 시작하고 손님의 지명을 받아 주세요. 접대는 60초예요.'},
- {id:'stage',name:'데스티노바 공연',hint:'카페의 공연 포스터를 열고 곡과 난이도를 골라 연주하세요.'},
+ {id:'stage',name:'데스티노바 공연',hint:'카페의 공연 메뉴를 열고 곡과 난이도를 골라 연주하세요.'},
  {id:'farm',name:'연이의 농장',hint:'씨앗을 심고 물을 주세요. 영업을 마치면 작물이 자라요.'},
  {id:'hunt',name:'달빛 사냥터',hint:'사냥꾼과 단계를 고른 뒤 출발하세요.'},
  {id:'defense',name:'청토끼 방어전',hint:'방어 의뢰판에서 경로를 살피고 방어대를 배치하세요.'},

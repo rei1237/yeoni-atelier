@@ -43,6 +43,7 @@ import {DEFENSE} from '../src/game/cafe-defense.js';
 test('경비는 직접 선택한 영업에만 시작하고 연습과 실전의 영수증을 구분한다',()=>{
  for(const practice of [true,false]){
   let s=createGame({dev:true,seed:613});
+  s.ledger.story['ev:obstruction']=true;
   if(!practice){s.day=3;s.repaidTotal=10;s.hostbar.open=true}
   assert.ok(dispatch(s,{type:'shift.start',gardenWatch:true}).ok);
   s=deserialize(serialize(s)).state;

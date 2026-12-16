@@ -24,9 +24,3 @@ body[data-activity] #app,body[data-activity] #world-screen,body[data-activity] #
 
 @keyframes island-fade{from{opacity:.25}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.island-postcard{animation:island-fade .12s linear both}}
-
-#hits .cafe-wall-notices{position:absolute;display:flex;gap:4px;width:100px;height:44px;pointer-events:none}
-#hits .cafe-wall-notices button{position:relative;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;touch-action:manipulation;width:48px;height:44px;min-width:0;padding:0;border:3px ridge #b5966a;border-radius:2px;color:#fff6df;background:#79624a url('assets/illustrated/guides/hunt.webp') center 42%/cover;box-shadow:1px 3px 3px #422a244d;cursor:pointer}
-#hits .cafe-wall-notices button:nth-child(2){background-image:url('assets/illustrated/guides/music-v2.webp');border-color:#c2aa83}
-#hits .cafe-wall-notices button span{width:100%;color:#fff4de;background:#402b2dea;font-size:10px;line-height:13px;white-space:nowrap}
-#hits .cafe-wall-notices button:focus-visible{outline:3px solid #fff0a2;outline-offset:2px}

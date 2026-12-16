@@ -12,7 +12,7 @@ try {
  const errors=[];p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});p.setDefaultTimeout(35000);
  await p.goto(origin+'/lab.html?dev=1&stage=title');
  await p.waitForSelector('[data-op=cafe]');await p.waitForTimeout(950);
- await p.screenshot({path:dir+'/title.png'});await p.click('[data-op=cafe]');await p.waitForURL('**/*story=arrival');await p.waitForSelector('#boot-screen',{state:'hidden',timeout:45000});await p.waitForTimeout(650);
+ await p.screenshot({path:dir+'/title.png'});await p.click('[data-op=cafe]');await p.click('[data-nv=end]');await p.click('.skip-letter[open] button:last-child');await p.waitForURL('**/*story=arrival');await p.waitForSelector('#boot-screen',{state:'hidden',timeout:45000});await p.waitForTimeout(650);
  for(let i=0;i<6;i++){
  const b=p.locator('[data-nv=end]:visible,[data-action="guide.next"]:visible').first();
  if(!await b.count())break; await b.click();await p.waitForTimeout(500);

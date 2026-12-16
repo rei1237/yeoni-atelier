@@ -63,7 +63,7 @@ try{
   if(await q('prepare').count())break;
   const back=page.locator('[data-action="world.enter"]:visible').first();
   if(await back.count()){await back.click({timeout:900}).catch(()=>{});await timed(1400);continue}
-  const wall=page.locator('[data-action="activities.wall"][data-kind=defense]:visible').first();
+  const wall=page.locator('[data-action="activities.defense"]:visible').first();
   if(await wall.count()){await wall.click();await timed(550);continue}
   if(i===26)console.log('waiting',await dump());
  }

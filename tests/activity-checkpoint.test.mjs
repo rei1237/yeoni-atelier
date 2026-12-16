@@ -8,7 +8,7 @@ import {createSaveSlot} from '../src/ui/save-slot.js';
 
 const checkpoint=s=>structuredClone([s.day,s.shift,s.stations,s.stock,s.orders,s.visits,s.customers,s.tray,s.ap,s.huntVisits,s.rng,s.gold]);
 for(const kind of ['defense','performance']) test('두 주문이 있는 카페에서 '+kind+'에 들어갔다 복귀한다',()=>{
- const s=createGame({dev:true,seed:42});assert.ok(dispatch(s,{type:'shift.start'}).ok);
+ const s=createGame({dev:true,seed:42});s.ledger.story['ev:obstruction']=true;assert.ok(dispatch(s,{type:'shift.start'}).ok);
  const guest=spawnCustomer(s,{kind:'regular'});
  for(let i=0;i<500&&s.customers[guest.id].state==='entering';i++)tick(s,100);
  const visit=s.visits[guest.visitId];placeOrder(s,visit,'americano');placeOrder(s,visit,'fortune_latte');
@@ -56,7 +56,7 @@ test('저장 용량 부족과 다른 탭의 변경은 기존 체크포인트를 
 });
 
 test('종료 또는 다른 게임 진입 뒤 원래 세션으로 전송한 결과만 재조회한다',()=>{
- const s=createGame({dev:true,seed:512});
+ const s=createGame({dev:true,seed:512});s.ledger.story['ev:obstruction']=true;
  const {id:sessionId}=dispatch(s,{type:'session.open',kind:'defense'});
  dispatch(s,{type:'tactics.prepare',sessionId,map:'cafe',level:1});
  const b=s.activity.battle,runId=b.runId;
@@ -78,7 +78,7 @@ test('읽을 수 없는 이전 체크포인트와 용량 초과를 함께 만나
 });
 
 test('재로드한 편성 화면에서 배치 가능하고 읽을 수 없는 전투는 카페로 복구한다',()=>{
- const s=createGame();const {id:sessionId}=dispatch(s,{type:'session.open',kind:'defense'});
+ const s=createGame();s.ledger.story['ev:obstruction']=true;const {id:sessionId}=dispatch(s,{type:'session.open',kind:'defense'});
  dispatch(s,{type:'tactics.prepare',sessionId,map:'cafe',level:1});
  assert.equal(deserialize(serialize(s)).state.activity.battle.paused,false);
  s.activity.battle={phase:'fighting',runId:'stale'};const loaded=deserialize(serialize(s)).state;

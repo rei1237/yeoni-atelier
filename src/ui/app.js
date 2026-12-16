@@ -405,7 +405,6 @@ const ACTIONS = {
     if(lock){toast(lock);return;}
     navigateScreen('world');requestTravel(d.id);
   },
-  'activities.wall':d=>activityScreen.open(d.kind),
   'activities.defense':()=>activityScreen.open('defense'),
   'activities.performance':()=>activityScreen.open('performance'),
   'world.close': () => navigateScreen(null),

@@ -41,7 +41,7 @@ export function seatedPayment(state){
 }
 export function windowText(part,index,m){
  if(part==='night'&&!m?.paid)return ({
-  7:'휴업이라니? 오늘 막 문을 열었는데!',
+  7:'휴업이라니? 이제 겨우 자리를 잡았는데!',
   9:'내일 아침, 창가에서 차 한 잔 마셔도 될까요?',
   10:'이름도 없네. 문틈에 이 편지만 두고 갔나 봐.',
   12:'답장도 못 했는데… 저 사람들이 손님까지 쫓아내면 어떡해?'

@@ -1,3 +1,4 @@
+import {defenseOpen} from '../game/interference.js';
 import {eligible} from './requests.js';
 import {dispatch,registerLab} from '../game/engine.js';
 import {SAVE_KEYS} from '../core/save.js';
@@ -22,6 +23,7 @@ function migrate(){
    }
   }catch{/* v3 보존 */}
  }
+ if(!Object.keys(profile).length)p.storyCrew=true;
  return {career:p,profile:Object.keys(profile).length?profile:null,run:null};
 }
 registerLab((s,c)=>s.mapId==='EXP/career'?progress(s.value,c):step(s,c));
@@ -52,6 +54,9 @@ export function save(s){
  write({...data,...(requests?{requests}:{}),run,career:s.result==='win'?advance(data.career,{type:'win',state:s}):data.career,
   profile:s.result==='win'?s.profile:data.profile});
 }
+export function campaignOpen(){
+ try{return !!data.run||Object.keys(data.career.wins).length>0||defenseOpen(read(SAVE_KEYS.dev))}catch{return false}
+}
 export function make(id,prep={}){
  let cafe;try{cafe=read(SAVE_KEYS.dev)}catch{}
  const owner=eligible(cafe,id,data.career.wins)?{requestOwner:cafe.meta.createdAt}:{};
@@ -67,6 +72,7 @@ export function current(id){
 }
 export function sync(){
  const cafe=read(SAVE_KEYS.dev);
+ update({type:'story',cafe});
  if(cafe?.meta?.devData)update({type:'sync',cafe});
 }
 export const settings={fast:'빠른 연출',reduce:'연출 생략',mute:'효과음 끄기'};

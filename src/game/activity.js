@@ -1,3 +1,4 @@
+import {defenseOpen,defenseHint} from './interference.js';
 import { nextId } from './state.js';
 import {MAPS} from '../data/tactics.js';
 import { concertCheck } from './fans.js';
@@ -9,6 +10,7 @@ export function activityCommand(state, cmd) {
     if (!['prep','shift','settlement'].includes(state.mode) || state.interior.draft || state.outdoor?.draft)
       return fail('카페로 돌아온 뒤 시작할 수 있어요.');
     if (!['defense','performance'].includes(cmd.kind)) return fail('게임을 찾을 수 없어요.');
+    if(cmd.kind==='defense'&&!defenseOpen(state))return fail(defenseHint);
     const monthly = cmd.kind === 'performance' && cmd.monthly === true;
     if (monthly) {
       const eligible = concertCheck(state);

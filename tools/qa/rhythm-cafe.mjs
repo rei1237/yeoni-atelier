@@ -28,7 +28,7 @@ try{
     await page.locator('[data-action="game.continue"]').click();
   };
   await resume();
-  await page.locator('[data-action="activities.wall"][data-kind="performance"]').click();
+  await page.locator('[data-action="activities.performance"]:visible').click();
   const initial=await page.evaluate(()=>window.__yeoni.state.gold);
   const url='**/Fate%20Rider.mp3';
   await page.route(url,r=>r.abort('failed'));

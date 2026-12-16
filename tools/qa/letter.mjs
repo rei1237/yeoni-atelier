@@ -33,9 +33,9 @@ async function play([width,height],full){
   throw Error('진행 불가 '+part);
  };
  try{
-  await p.goto(title);await loc('[data-op=new]').waitFor();
+  await p.goto(title);await loc('[data-op=cafe]').waitFor();
   await p.evaluate(()=>localStorage.setItem('yeoni-atelier.save.v1','keep-normal'));
-  await op('new');await loc(box).waitFor();
+  await op('cafe');await loc(box).waitFor();
   await p.waitForFunction(()=>document.querySelector('.postcard .nv-pt.l')?.classList.contains('show'));
   await p.waitForTimeout(950);await shot('opening');
   const fit=await p.evaluate(()=>[...document.querySelectorAll('.nv-tools button,.nv-box')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&r.height>=44}));
@@ -50,7 +50,7 @@ async function play([width,height],full){
   await p.waitForSelector('.nv-pt.r[data-character=yeoni]');
   await nv('log');await loc('.nv-log-list p').first().waitFor();await tap('.nv-log button');
   if(width===390||width===844){
-   await p.reload();await op('continue');await loc(box).waitFor();assert.equal((await mark()).index,2);
+   await p.reload();await op('cafe');await loc(box).waitFor();assert.equal((await mark()).index,2);
    await change.waitFor({state:'detached'});
    await nv('end');await tap('dialog[open] button');assert.equal((await mark()).index,2);
   }
@@ -77,13 +77,11 @@ async function play([width,height],full){
   await shot('promise');
   await p.evaluate(()=>{window.__yeoni.ui.speed=60});
   await loc('[data-action="settlement.close"]').waitFor({timeout:65000});await shot('settled');await action('settlement.close');
-  await loc(box).waitFor();await read('night',{5:'calendar',6:'anomaly',8:'letter',11:'ink',12:'promise-night'});
-  await shot('departure');await tap('.departure button:last-child');await loc('[data-op=prep]').waitFor();
-  assert.equal((await mark()).part,'journey');
-  await shot('destination');await op('prep');await op('deploy');
-  await p.waitForURL('**/*stage=garden');await shot('field-arrival');await nv('end');await loc('#board').waitFor();await shot('first-battle');
-  await p.context().storageState({path:dir+'/arrival.json'});
-  console.log('첫 주문·결산·편지·출전 OK');
+  await p.waitForTimeout(450);
+  assert.equal((await mark()).part,'cafe');
+  console.log('첫 정산까지 완료 · 상환 전에는 방해 사건 대기');
+  await p.context().storageState({path:dir+'/first-shift.json'});
+  console.log('첫 주문·결산 OK');
  }catch(e){await shot('letter-error');await dump();throw e}finally{await p.close()}
 }
 try{

@@ -1,8 +1,8 @@
 // 지역별로 높이와 해안을 바꾸는 양피지 지도. 그림의 좌표계는 1000 × 660이다.
 export function drawRegion(canvas,zone,points){
  const ctx=canvas.getContext('2d');
- canvas.width=1500;canvas.height=990;
- const scale=1.5;
+ const scale=innerWidth>=1200?3:2;
+ canvas.width=1000*scale;canvas.height=660*scale;
  ctx.scale(scale,scale);
  const color=[
  ['#9cc077','#e8d890','#546e49','#649991','#ffd4c6'],

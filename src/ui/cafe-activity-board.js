@@ -17,13 +17,3 @@ export function activityBoard(visit=false,shift=false){
    btn({action:'activities.defense',label:badge('objects/moon_lamp')+'<span>방어전</span>'})+
    btn({action:'activities.performance',label:badge('badges/moka')+'<span>공연</span>'})+'</nav>';
 }
-
-export function wallNotices(view,visit=false){
- const width=100, left=Math.round(view.ox+7.5*(view.pitch||view.tile)-width/2);
- const top=Math.max(4,Math.round(view.oy-2.45*view.tile));
- // 표지판이 벽 밖으로 나가면 하단 의뢰판으로 계속 접근할 수 있다.
- if(top+44>view.oy || left<0 || left+width>view.w)return '';
- return `<nav class="cafe-wall-notices" aria-label="카페 벽 게시판" style="left:${left}px;top:${top}px">
- ${btn({action:visit?'sheet.open':'activities.wall',args:visit?{sheet:'requests'}:{kind:'defense'},title:'벽에 걸린 방어 의뢰판 열기',label:'<span>'+(visit?'마을 의뢰':'방어 의뢰')+'</span>'})}
- ${btn({action:'activities.wall',args:{kind:'performance'},title:'벽에 걸린 공연 포스터 열기',label:'<span>공연</span>'})}</nav>`;
-}

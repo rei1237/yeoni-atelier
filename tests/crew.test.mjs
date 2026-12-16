@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCareer,progress,loadout} from '../src/rpg/career.js';
-import {availableHeroes,invitations,extraHeroes,waiting} from '../src/rpg/crew.js';
+import {availableHeroes,invitations,extraHeroes} from '../src/rpg/crew.js';
 import {command,expedition,preview,step,record,replay} from '../src/rpg/battle.js';
 import {gain,settle} from '../src/rpg/growth.js';
 import {companionInfo} from '../src/rpg/companions.js';
@@ -19,28 +19,23 @@ test('기존 v4 기록은 기본 4인을 유지하고 세 수문장의 순서를
  }
 });
 
-test('각 승리 후 한 명씩 선택 영입하고 중복·잠긴 출전·강화를 차단한다',()=>{
- let career=newCareer();career.ore=30;
- for(const id of extraHeroes){
-  const {after}=invitations[id],invite={type:'invite',id},team=[id,'neo','yeoni'];
-  assert.equal(progress(career,invite),career);
-  assert.equal(progress(career,{type:'forge',slot:0,id,level:0}),career);
-  assert.throws(()=>expedition('garden',{...loadout(career),team}),/배치/);
-  const state=expedition(after);
-  assert.equal(progress(career,{type:'win',state}),career);
-  career=progress(career,{type:'win',state:{...state,result:'win'}});
-  assert.deepEqual(waiting(career),[id]);assert.ok(!availableHeroes(career).includes(id));
-  career=progress(career,invite);assert.equal(progress(career,invite),career);
-  career=progress(career,{type:'forge',slot:0,id,level:0});
-  assert.deepEqual(career.gear[id],[1,0,0]);
- }
- assert.equal(availableHeroes(career).length,12);
- assert.deepEqual(waiting(career),[]);
- assert.equal(career.spent,16);
+const sync=(career,roster)=>progress(career,{type:'story',cafe:{meta:{devData:true},day:1,roster}});
+const everyone=Object.fromEntries(['yun',...extraHeroes].map(id=>[id,{usableFrom:1}]));
+test('새 명단은 이야기 영입만 반영하고 기존 동료와 장비를 보존한다',()=>{
+ let p=sync({...newCareer(),storyCrew:true,wins:{road06:1,hunt:1}},{moka:{usableFrom:2}});
+ assert.deepEqual(availableHeroes(p),['yeoni','neo','luna','luna_sis']);
+ assert.equal(progress(p,{type:'invite',id:'moka'}),p);
+ assert.throws(()=>expedition('garden',{...loadout(p),team:['neo','luna','yun']}),/배치/);
+ assert.ok(expedition('hunt',loadout(p)).units.yeoni);
+ p=sync(p,everyone);assert.equal(availableHeroes(p).length,12);
+ p.gear.moka[1]=3;
+ assert.deepEqual(sync(p,{}),p);
+ assert.deepEqual(sync(p,everyone),p);
+ assert.equal(progress(p,{type:'sync',cafe:{meta:{devData:false}}}),p);
 });
 
 test('신규 8인의 실전 공격·기술·성장·복원·첫 승리 보상은 각각 독립적이다',()=>{
- const career=extraHeroes.reduce((p,id)=>progress({...p,wins:{...p.wins,[invitations[id].after]:1}},{type:'invite',id}),newCareer());
+ const career=sync(newCareer(),everyone);
  for(const id of extraHeroes){
   const s=expedition('garden',{...loadout(career),team:[id,'neo','yeoni']});
   const info=companionInfo(s,id);

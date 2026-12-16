@@ -1,3 +1,4 @@
+import {defenseOpen} from '../game/interference.js';
 import {registerDefenseRequests} from '../game/engine.js';
 import {verifiedReward,pendingRequests,money} from './requests.js';
 registerDefenseRequests(verifiedReward);
@@ -44,7 +45,7 @@ const chapters={
   original(97,'neo','smile')
  ],
  night:[
-  line(pig,'이제야 좀 조용해졌네. 내일 아침엔 뭘 먹지?','normal',cat,{bg:'atelier_dark',sound:'cup'}),
+  line(pig,'갚은 돈을 보더니 청토끼 표정이 굳던데. 내일 아침엔 뭘 먹지?','normal',cat,{bg:'atelier_dark',sound:'cup'}),
   line(cat,'장부대로라면 물이다.'),
   line(pig,'꿀악! 그럼 오늘 저녁은?','surprised'),
   line(cat,'……둘이 나눠 먹을 빵은 남겨 뒀다.'),
@@ -192,6 +193,7 @@ export function interlude(state,refresh){
  if(won&&m.part==='cafe'){
   save({...m,part:'done',index:0,morning:true,direct:true});return false;
  }
+ if(m.part==='cafe'&&!defenseOpen(state))return false;
  if(m.quick&&m.part==='cafe'&&state.mode==='prep'&&state.stats.shiftsCompleted){
   save({...m,part:'journey',index:0});
   windowNote('루나','언니, 창가에 앉고 싶다는 편지야. 상인회도 청토끼를 막아 달라고 부탁했어!');

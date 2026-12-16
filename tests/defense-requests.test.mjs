@@ -18,6 +18,8 @@ test('방어 의뢰 52건 · 의뢰별 사연과 특별 사례금',()=>{
 test('새 카페의 의뢰 승리만 한 번 정산하고 금고와 원장을 함께 복원한다',()=>{
  const s=createGame({dev:true}),start=s.gold;
  const prep={raid:1,requestOwner:s.meta.createdAt};
+ assert.ok(!eligible(s,'garden',{}));
+ s.ledger.story['ev:obstruction']=true;
  assert.ok(eligible(s,'garden',{}));
  assert.ok(!eligible(s,'eclipse',{}));
  const proof=record(trial('garden',613,false,prep)),cmd={type:'defense.request',proof};

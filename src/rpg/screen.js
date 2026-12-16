@@ -10,7 +10,7 @@ import {attackRange} from './tactical-tiles.js';
 import {rememberWin,recollection,lastWin} from './homecoming.js';
 import {currentLetter} from './bookmark.js';
 import {encounterEnding} from './field-story.js';
-import {waiting,jobOf,badgeId,costumedBoss} from './crew.js';
+import {jobOf,badgeId,costumedBoss} from './crew.js';
 import {glyph} from './glyph.js';
 import {encounterIntro} from './intro.js';
 import {dispatch} from '../game/engine.js';
@@ -387,7 +387,7 @@ function result(){
  pay+'<p class="prize">'+(won?reward+(mode==='river'?' · 청토끼가 출전 전에 정찰해 줘요.':''):'이번 전투의 성장은 저장되지 않아요.')+'</p>',
  (canRewind(s)?btn('rewind','되감기 '+(5-s.rewinds)):'')+btn('retry','재도전')+
  (won&&nextBattle(data.career.wins)?'<a href="lab.html?dev=1&stage=world&at='+nextBattle(data.career.wins)+'&open=route">이야기 '+routeNo(nextBattle(data.career.wins))+'전</a>':'')+
- (won&&waiting(data.career).length?'<a href="'+world+'&open=members">동료 초대</a>':'')+'<a href="'+world+'">원정 지도</a>'+'<a class="primary" href="./?dev=1&visit=home&story=return">카페로 귀환하기</a>');
+ '<a href="'+world+'">원정 지도</a>'+'<a class="primary" href="./?dev=1&visit=home&story=return">카페로 귀환하기</a>');
  curtainCall(modal,s,group);
 }
 function panel(op){

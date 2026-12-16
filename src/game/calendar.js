@@ -1,3 +1,4 @@
+import {interferenceReady} from './interference.js';
 import {yeoniEffects} from './yeoni-growth.js';
 import {pendingBranchStory} from './branches.js';
 // 달력: 정규 영업 1회 = 한 순(상순·중순·하순). 3순이 한 달, 3월에서 시작해 정해진 달까지 간다(프린세스 메이커식 월 단위 진행).
@@ -123,6 +124,7 @@ export function pendingStory(state) {
   if (rate) return rate;
   const dun = pendingCreditorStory(state); // 청토끼 경고·통첩·해제
   if (dun) return dun;
+  if (!state.ledger.story['ev:obstruction'] && interferenceReady(state)) return 'ev:obstruction';
   // 첫 영업을 마친 뒤에야 「돈 벌어 와, 네오!」가 나온다
   if (!state.huntUnlocked && !state.ledger.story['ev:hunt'] && state.stats.shiftsCompleted >= 1) return 'ev:hunt';
   // 첫 원정에서 돌아오면 네오의 투정 → 청토끼 환전, 그다음 윤달 공방의 첫 강화로 이어진다

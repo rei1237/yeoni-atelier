@@ -1,3 +1,4 @@
+import {defenseOpen} from '../game/interference.js';
 import {episode,fieldOrder} from './episodes.js';
 import {canVisit,nextBattle} from './road.js';
 import {expeditionKey} from './bookmark.js';
@@ -99,7 +100,7 @@ export function cafeBoard(s,store){
  return {...q,resume:!!data?.resume,paid,attached:!data?.resume||data.run.prep?.requestOwner===s.meta.createdAt};
 }
 export function eligible(s,id,wins){
- return !!s?.meta?.devData&&s.meta.createdAt&&s.mode==='prep'&&!s.activity&&!s.paused&&
+ return defenseOpen(s)&&!!s?.meta?.devData&&s.meta.createdAt&&s.mode==='prep'&&!s.activity&&!s.paused&&
   !s.interior?.draft&&episode(id)&&canVisit(id,wins)&&!s.ledger.rewards[receiptKey(id)];
 }
 export function verifiedReward(s,proof){

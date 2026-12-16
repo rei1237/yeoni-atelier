@@ -2,7 +2,7 @@ import {shortIngredients} from '../game/delivery.js';
 import {referralPreview} from '../game/referrals.js';
 import {available as defends} from '../game/tactics.js';
 import {PIECES,isHero} from '../data/tactics.js';
-import {activityBoard,wallNotices} from './cafe-activity-board.js';
+import {activityBoard} from './cafe-activity-board.js';
 import {visitSpots,requestCard} from './visit-home.js';
 import {defenseHud} from './cafe-defense.js';
 import {NOTEBOOK} from './notebook.js';
@@ -231,7 +231,7 @@ function counterLetter(s,shift,pending,ready,seats){
  const total=Object.values(s.customers).length;
  const ids=Object.keys(PIECES).filter(id=>isHero(id)&&defends(s,id));
  const crew=btn({action:'sheet.open',args:{sheet:'companions'},cls:'day-crew',
-  label:'<span class="day-faces">'+ids.slice(0,4).map(id=>'<img alt="" src="assets/illustrated/badges/'+({neo:'neo_cat',yeoni:'yeoni_pig'}[id]||id)+'.webp">').join('')+'</span><b>방어대 '+ids.length+'명</b><span>동료와 인연 〉</span>'});
+  label:'<span class="day-faces">'+ids.slice(0,4).map(id=>'<img alt="" src="assets/illustrated/badges/'+({neo:'neo_cat',yeoni:'yeoni_pig'}[id]||id)+'.webp">').join('')+'</span><b>동료 '+ids.length+'명</b><span>동료와 인연 〉</span>'});
  const debt=btn({action:'sheet.open',args:{sheet:'debt'},cls:'cafe-balance',label:'<span>남은 인수 빚</span><b>'+won(s.debt)+'</b><i aria-hidden="true">〉</i>'});
  return '<aside class="house-letter"><div class="window-seat" aria-hidden="true"></div>'+
   '<div class="day-book"><header><h2>'+(shift?'영업 중':'오늘의 영업')+'</h2><small>'+seats+'석　·　'+s.stats.shiftsCompleted+'회 영업 완료</small></header>'+
@@ -345,13 +345,12 @@ export function hitsHtml(state, v, ui) {
   if (state?.interior.draft) return decorStageHtml(state, ui, v);
   if (!state || !['shift','prep'].includes(state.mode) || !v || state.interior.draft) return '';
   const musicHits=state.interior.furniture.filter(f=>f.defId==='record_player'&&f.x!=null).map(f=>{const cells=furnitureCells(f),x=cells.reduce((n,c)=>n+c.x,0)/cells.length+.5,y=Math.max(...cells.map(c=>c.y))+1,p=cellToPx(v,x,y);return `<button class="hit record-player-hit" data-action="sheet.open" data-sheet="audio" aria-label="LP 플레이어 · 음악 켜기와 곡 선택" style="left:${p.x-v.tile*1.25}px;top:${p.y-v.tile*2.7}px;width:${Math.max(44,v.tile*2.5)}px;height:${Math.max(44,v.tile*2.7)}px"></button>`;}).join('');
-  const notices=wallNotices(v,ui.expeditionVisit&&state.mode==='prep');
-  if(state.mode==='prep')return notices+musicHits+(ui.expeditionVisit&&state.meta.devData&&!ui.sheet&&!ui.screen?visitSpots(state,v):'');
+  if(state.mode==='prep')return musicHits+(ui.expeditionVisit&&state.meta.devData&&!ui.sheet&&!ui.screen?visitSpots(state,v):'');
   const size = Math.max(44, Math.round(v.tile * 1.3));
   const sel = ui.selectedSlot != null ? state.tray[ui.selectedSlot] : null;
   const target = sel && !sel.reservedFor ? findServeTarget(state, sel) : null;
   const fixtures=cafeLayout(state).fixtures.filter(f=>!f.wall).map(f=>{const x=f.cells.reduce((n,c)=>n+c[0],0)/f.cells.length+.5,y=f.cells.reduce((n,c)=>n+c[1],0)/f.cells.length+1,p=cellToPx(v,x,y);return `<button class="hit fixture-hit" data-key="fixture-${f.id}" data-action="cafe.drawer" data-tab="${f.id==='counter'?'counter':'kitchen'}" aria-label="${f.name} 누르기" style="left:${p.x-30}px;top:${p.y-36}px;width:60px;height:44px"></button>`;}).join('');
-  return notices+musicHits+fixtures+state.tables.map(t => {
+  return musicHits+fixtures+state.tables.map(t => {
     const p = cellToPx(v, t.table.x + 0.5, t.table.y + 0.5);
     const cls = target === t.no ? 'hit target' : 'hit';
     return `<button type="button" class="${cls}" data-key="h${t.no}" data-action="table.tap" data-no="${t.no}" aria-label="${t.no}번 테이블" style="left:${Math.round(p.x - size / 2)}px;top:${Math.round(p.y - size / 2)}px;width:${size}px;height:${size}px"></button>`;

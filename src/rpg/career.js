@@ -1,8 +1,9 @@
+import {STAFF_CREW} from '../data/companions.js';
 import {heroes} from './fields.js';
-import {invitations,extraHeroes,canDeploy,readyToInvite} from './crew.js';
+import {invitations,extraHeroes,canDeploy} from './crew.js';
 import {pairs,ranks} from './bonds.js';
 import {recipes} from '../data/field-meals.js';
-// TEMP · 기존 카페 장부는 읽기만 한다. 정산 실적의 최고치와 사용한 광석만 보관한다.
+// TEMP · 개발 카페 장부는 읽기만 한다. 정산 실적의 최고치와 사용한 광석만 보관한다.
 export const crafts={
  ...Object.fromEntries(extraHeroes.map(id=>[id,invitations[id].gear])),
  yeoni:['홍련 지팡이','연화 예복','꽃비 장식'],
@@ -34,7 +35,16 @@ export const newCareer=()=>({points:[0,0,0,0,0],ore:0,spent:0,visits:0,gear:Obje
 const nat=n=>Number.isSafeInteger(n)&&n>0?n:0;
 export function progress(base,c){
  const p=structuredClone(base);
- if(c.type==='sync'){
+ // 기존 원정은 윤달을 유지한다. 그림자 손님을 포함한 신규 동료는 만남 완료 명단만 읽는다.
+ if(c.type==='story'){
+  for(const id of ['yun',...extraHeroes]){
+   if(canDeploy(p,id))continue;
+   if(!STAFF_CREW.includes(id)&&!(c.cafe?.meta?.devData&&c.cafe.roster?.[id]?.usableFrom<=c.cafe.day))continue;
+   (p.recruits??=[]).push(id);
+   p.gear[id]??=[0,0,0];
+  }
+  if(p.recruits?.length===base.recruits?.length)return base;
+ }else if(c.type==='sync'){
   const a=c.cafe;
   if(!a?.meta?.devData)return base;
   const rewards=Object.entries(a.ledger?.rewards||{});
@@ -45,10 +55,6 @@ export function progress(base,c){
   p.visits=Math.max(p.visits,Object.keys(a.ledger?.tips||{}).length);
   p.recipes=[...new Set([...p.recipes,...recipes(a)])];
   p.ore=Math.max(p.ore,Math.floor(p.points[2]/5)+2*sum('stage:')+p.points[0]+p.points[3]+p.points[4]+Math.floor(p.points[1]/3));
- }else if(c.type==='invite'){
-  if(!readyToInvite(p,c.id))return base;
-  p.recruits=[...(p.recruits||[]),c.id];
-  p.gear[c.id]??=[0,0,0];
  }else if(c.type==='forge'){
   if(!canDeploy(p,c.id)||![0,1,2].includes(c.slot))return base;
   const lv=p.gear[c.id][c.slot],n=price(lv);
@@ -69,7 +75,7 @@ export function progress(base,c){
 export function loadout(p,day){
  const bonds=ranks(p.ranks);
  for(const k of Object.keys(bonds))bonds[k]=Math.min(5,bonds[k]+Math.min(2,Math.floor(p.visits/5)));
- return {...(p.recruits?.length?{recruits:[...p.recruits]}:{}),recipes:p.recipes,bonds,gear:p.gear,boost:benefits(p.points),blessing:p.blessing&&p.blessing.day===day?p.blessing.choice:null};
+ return {...(p.storyCrew?{storyCrew:true}:{}),...(p.recruits?.length?{recruits:[...p.recruits]}:{}),recipes:p.recipes,bonds,gear:p.gear,boost:benefits(p.points),blessing:p.blessing&&p.blessing.day===day?p.blessing.choice:null};
 }
 export function train(s){
  const {boost=[0,0,0,0,0],gear={},blessing}=s.prep;

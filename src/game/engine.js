@@ -1,3 +1,4 @@
+import {defenseOpen,defenseHint} from './interference.js';
 import {train} from './hunt-training.js';
 import {activityCommand} from './activity.js';
 import {tacticsCommand} from './tactics.js';
@@ -102,6 +103,7 @@ function execute(state, cmd) {
     case 'neo.cafeForm':return setCafeCat(state,cmd.on);
     case 'shift.start': {
       const watch=cmd.gardenWatch===true&&state.meta?.devData?watchPlan(state):null;
+      if(watch&&!defenseOpen(state))return {ok:false,reason:defenseHint};
       const started=shift.startShift(state);
       if(started.ok&&watch)state.shift.gardenWatch=watch;
       return started;

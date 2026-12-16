@@ -1,3 +1,4 @@
+import {defenseOpen,defenseHint} from '../game/interference.js';
 // 원정에서 찾아온 준비 시간에만 노출한다. 실제 이동과 대화 권한은 기존 명령이 판단한다.
 import {cellToPx,prepSpots} from '../render/cafe-view.js';
 import {SPOTS} from '../data/layout.js';
@@ -9,6 +10,7 @@ const story=expeditionVisit(globalThis.location?.search)?await import('../rpg/ho
 
 const board=story?await import('../rpg/requests.js'):null;
 export function requestCard(state){
+ if(!defenseOpen(state))return '<p>'+(state.stats.shiftsCompleted?defenseHint:'오늘은 첫 손님을 맞아 보세요. 영업을 마치면 영냥이의 이야기가 이어져요.')+'</p>';
  const q=board?.cafeBoard(state,globalThis.localStorage);
  if(!q)return '<p>카페 입구에서 지난 의뢰와 전투 지도를 살펴볼 수 있어요.</p>';
  const url='lab.html?dev=1&amp;stage='+(q.resume?q.id:'world&amp;at='+q.id+'&amp;open=prep');
@@ -16,6 +18,7 @@ export function requestCard(state){
  return '<article class="commission"><header><b>턴제 의뢰　'+q.client+'</b><span>'+reward+'</span></header><h3>'+q.title+'</h3><p>'+q.reason+'</p><a href="'+url+'">'+(q.resume?'전투 이어하기':'의뢰 준비하기')+' 〉</a></article>';
 }
 export function requestBook(state){
+ if(!defenseOpen(state))return requestCard(state);
  return '<div class="request-book">'+requestCard(state)+'<p>영업만 해도 괜찮아요. 각 의뢰에서 처음 이기고 돌아오면 상인회가 모은 사례금을 카페 금고에 넣어 드려요.</p>'+
  '<p>날쌘 적은 조준, 방패병과 짐꾼은 강타에 약해요. 일반 공격에는 필살 기회가 있어요.</p>'+
  '<details class="bounty"><summary>상인회 특별 의뢰와 사례금</summary>'+
@@ -69,6 +72,8 @@ export function doorstep(s,neo){
   ${memory?'<p>'+memory+'</p>':''}
   ${trail?'<a class="expedition-link" href="lab.html?dev=1&amp;stage=world&amp;at='+destination+'">'+trail+' 〉</a>':''}
   ${btn({action:'sheet.open',args:{sheet:'requests'},label:'주민 방어 의뢰와 사례금'})}
+  ${btn({action:"activities.defense",label:"거점 방어전"})}
+  ${btn({action:"activities.performance",label:"달빛 공연"})}
   ${expeditionLink()}
   <nav aria-label="원정 수첩">
    ${route('원정 일지','title','log')}${route('야영지 인연','world','camp')}

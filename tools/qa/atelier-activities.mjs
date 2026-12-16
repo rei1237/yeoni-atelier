@@ -25,7 +25,7 @@ async function inspect(w,h){
     const {createGame}=await import('/src/game/state.js'),{serialize,SAVE_KEYS}=await import('/src/core/save.js');
     const {GUIDES}=await import('/src/ui/tutorials.js'),{dispatch}=await import('/src/game/engine.js'),{pendingStory}=await import('/src/game/calendar.js');
     const s=createGame({dev:true,seed:381});s.tutorials=Object.fromEntries(Object.keys(GUIDES).map(k=>[k,true]));
-    s.ledger.story.prologue=true;s.ledger.story['visit:moka']=true;
+    s.ledger.story.prologue=true;s.ledger.story['ev:obstruction']=true;s.ledger.story['visit:moka']=true;
     for(let i=0;i<30&&pendingStory(s);i++)dispatch(s,{type:'story.seen',id:pendingStory(s)});
     localStorage.setItem(SAVE_KEYS.dev,serialize(s));
   });
@@ -33,9 +33,9 @@ async function inspect(w,h){
   const board=page.locator('button[data-action="activities.defense"]').first();await board.waitFor();
   await shot('cafe');row.cafe=true;
   const wall=page.locator('#hits [data-action="activities.wall"][data-kind="defense"]');
-  row.wallBoard=await wall.isVisible();if(h>=600)assert.ok(row.wallBoard);
+  row.wallBoard=await wall.isVisible();assert.equal(row.wallBoard,false);
   const play=page.locator('button[data-action="activities.performance"]').first();
-  await (row.wallBoard?wall:board).click();await page.locator('button[data-tac="prepare"]').waitFor();await page.locator('button[data-tac="prepare"]').click();await page.locator('[data-tac="launch"]').waitFor();await shot('tactics');
+  await board.click();await page.locator('button[data-tac="prepare"]').waitFor();await page.locator('button[data-tac="prepare"]').click();await page.locator('[data-tac="launch"]').waitFor();await shot('tactics');
   if(w===390){
     await page.locator('button[data-tac="exit"]').click();await page.locator('button[data-tac="stay"]').click();
     assert.equal(await page.evaluate(()=>window.__yeoni.state.activity.battle.paused),false);

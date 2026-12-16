@@ -1,16 +1,19 @@
+import {defenseHint} from '../game/interference.js';
 import {side} from './pointer.js';
 import {vista} from './field-guide.js';
 import {missionText,objectiveTip} from './operation.js';
-import {availableHeroes,readyToInvite,invitations,waiting,badgeId,jobOf} from './crew.js';
+import {MONTHLY_CAST} from '../data/monthly-cast.js';
+import {DEST1NOVA_CAST} from '../data/dest1nova-cast.js';
+import {availableHeroes,invitations,badgeId,jobOf} from './crew.js';
 import {guideCard,rememberGuide} from './guide.js';
 import {scoreScene,scoreControls,cue} from '../audio/score.js';
-import {readMark,writeMark,destination,currentLetter,bread} from './bookmark.js';
+import {readMark,destination,currentLetter,bread} from './bookmark.js';
 import {SAVE_KEYS} from '../core/save.js';
 import {drawRegion} from './region.js';
 import {glyph} from './glyph.js';
 import {landscape} from './landscape.js';
 import {meals} from '../data/field-meals.js';
-import {data,make,save,key,sync,update,settings,pref,today} from './save4.js';
+import {campaignOpen,data,make,save,key,sync,update,settings,pref,today} from './save4.js';
 import {district,canVisit,nextBattle,chapterOf,routeNo,groundHint} from './road.js';
 import {request,money,receiptKey} from './requests.js';
 import {lastWin,homeNote,routeNote,recollection} from './homecoming.js';
@@ -46,7 +49,7 @@ const coords=[[43,50],[24,25],[74,28],[61,70],[25,30],[35,68],[58,47],[77,69],[2
 const img=(file,cls='')=>'<img alt="" class="'+cls+'" src="assets/'+file+'.webp">';
 const form=k=>k==='yun'?'yun':badgeId(actors[k]?.[1]||k);
 const memberName=k=>invitations[k]?.name||actors[k][0];
-const guestLabel=()=>glyph('guide')+(waiting(data.career).length?'동료 +':'동료');
+const guestLabel=()=>glyph('guide')+'동료';
 const badge=k=>img('illustrated/badges/'+form(k),'badge');
 const skill=k=>img('illustrated/skills/'+k,'gem');
 const guide=id=>img('illustrated/guides/'+scenes[district(id)],'vista');
@@ -108,18 +111,18 @@ const head=(op,label,title,extra='')=>'<header>'+button(op,'‹ '+label)+'<h1>'+
 function title(){
  const m=bookmark(),reading=!cafe&&m?.part==='opening';
  const hasRoute=!!(resume||data.run||Object.keys(data.career.wins).length);
- const aside=reading?button('continue','이야기 이어 읽기'):!cafe?button('new','토끼 자매를 만난 날'):button('log','이야기 수첩');
+ const aside=cafe?button('log','이야기 수첩'):button('log','원정 기록');
  page('title',`
   <div class="cafe-illustration"><img src="assets/illustrated/backgrounds/title-landscape-hd.webp" alt="꽃이 핀 테라스에서 손님을 맞는 연이와 동료들" fetchpriority="high"></div>
   <section class="cafe-welcome">
    <div class="cafe-monogram"><img src="assets/illustrated/icons/yeoni_moon_latte.webp" alt=""></div>
-   <span class="cafe-edition">토끼 자매의 카페</span>
+   <span class="cafe-edition">토끼 자매와 함께</span>
    <h1>연이의 아틀리에</h1>
-   <p>청토끼에게 속아 빚을 떠안은 루나와 언니.<br>오늘부터 연이와 함께 이 가게를 꾸려 가요.</p>
-   ${button('cafe',cafe?'카페 운영 이어하기':'카페 운영 시작하기','serve-first')}
+   <p>${cafe?'오늘도 루나 자매가 문을 열 준비를 마쳤어요.<br>장부를 펼치고 오늘 할 일을 골라 보세요.':'강가에서 만난 두 자매에게 남은 건 가게 한 채와 빚.<br>연이와 함께 첫 손님을 맞아 보세요.'}</p>
+   ${button('cafe',cafe?'카페 운영 이어하기':reading?'이야기 이어 읽기':'카페 이야기 시작하기','serve-first')}
    ${resume?button('resume',name(resume)+' · '+active.round+'턴 이어하기','continue-raid'):''}
-   <div class="cafe-books">${aside}${button('map',hasRoute?'전투 지도':'전투 둘러보기')}${button('settings','환경 설정')}</div>
-   <footer>${!cafe?button('log','원정 기록','archive'):''}<a href="/?dev=1">개발 저장 메뉴</a></footer>
+   <div class="cafe-books">${aside}${button('map',hasRoute?'원정 지도':campaignOpen()?'마을 의뢰':'의뢰 열리는 조건')}${button('settings','환경 설정')}</div>
+   <footer><a href="/?dev=1">개발 저장 메뉴</a></footer>
   </section>`);
 }
 function info(){
@@ -232,14 +235,16 @@ function squadSlots(s){
 const roleOf=k=>({yeoni:'원거리',luna:'지원',neo:'기동',yun:'전열'})[jobOf(k)];
 function recruitList(){
  const career=data.career,roster=availableHeroes(career);
- const contacts=Object.entries(invitations).map(([id,guest])=>{
-  const joined=roster.includes(id),ready=readyToInvite(career,id);
-  const secret=id==='seohanbi'&&!ready&&!joined;
-  const status=joined?'합류 완료':ready?'초대할 수 있어요':name(guest.after)+' 승리 후 초대';
-  const invite=ready?button('invite:'+id,'초대','accent'):joined&&!crew.team.includes(id)?button('swap:'+id,'교대'):'';
-  return '<li>'+(secret?'<i>?</i>':badge(id))+'<div><b>'+(secret?'검은 호랑이':guest.name+' · '+roleOf(id))+'</b><small>'+status+'</small></div>'+invite+'</li>';
+ const contacts=Object.entries({yun:{name:'윤달'},...invitations}).map(([id,guest])=>{
+  const joined=roster.includes(id),secret=id==='seohanbi'&&!joined;
+  const c=[...MONTHLY_CAST,...DEST1NOVA_CAST].find(v=>v.id===id);
+  const condition=c?.condition;
+  const status=joined?'합류 완료':secret?'달그늘에서 만난 손님의 이야기':id==='luna_sis'?'토끼 자매의 개업':id==='museong'||id==='yun'?c.meetEvent.title:
+   condition?.month+'월 만남'+(condition?.neoAffinity?' · 네오 인연 '+condition.neoAffinity:'');
+  const swap=joined&&!crew.team.includes(id)?button('swap:'+id,'교대'):'';
+  return '<li>'+(secret?'<i>?</i>':badge(id))+'<div><b>'+(secret?'검은 호랑이':guest.name+' · '+roleOf(id))+'</b><small>'+status+'</small></div>'+swap+'</li>';
  });
- pop('원정 동료','<p>원정에서 받은 초대장은 여기서 열어요. 교대하면 '+(slot+1)+'번 '+memberName(crew.team[slot])+' 자리에 들어와요.</p><ul class="contacts">'+contacts.join('')+'</ul>');
+ pop('원정 동료','<p>이야기에서 영입한 동료가 함께해요. 교대하면 '+(slot+1)+'번 '+memberName(crew.team[slot])+' 자리에 들어와요.</p><ul class="contacts">'+contacts.join('')+'</ul>');
 }
 function prep(){
  const activeOp=root.contains(document.activeElement)?document.activeElement.dataset.op:null;
@@ -294,18 +299,19 @@ function prep(){
   const crop=roster.querySelector('.start-map canvas');
   if(tab!=='lineup')return;
   const x=Math.max(0,Math.min(s.width-9,u.x-4)),y=Math.max(0,Math.min(s.height-7,u.y-3));
-  crop.width=360;crop.height=280;
+  crop.width=720;crop.height=560;
   const ctx=crop.getContext('2d');
-  ctx.drawImage(cv,x*50,y*50,450,350,0,0,360,280);
+  ctx.scale(2,2);ctx.imageSmoothingQuality='high';
+  ctx.drawImage(cv,x*100,y*100,900,700,0,0,360,280);
   ctx.strokeStyle='#ffe678';ctx.lineWidth=6;
   ctx.strokeRect((u.x-x)*40+1,(u.y-y)*40+1,38,38);
  });
 }
 function drawSurvey(cv,s){
  const c=cv.getContext('2d');
- cv.width=s.width*50;cv.height=s.height*50;
+ cv.width=s.width*100;cv.height=s.height*100;
  c.drawImage(landscape(s),0,0,cv.width,cv.height);
- c.textAlign='center';c.textBaseline='middle';c.font='800 34px AtelierSans';
+ c.scale(2,2);c.textAlign='center';c.textBaseline='middle';c.font='800 34px AtelierSans';
  for(const v of units(s)){
   const x=v.x*50+25,y=v.y*50+25;
   c.beginPath();c.arc(x,y,23,0,Math.PI*2);
@@ -365,8 +371,7 @@ function act(op){
  switch(k){
  case 'cafe':
   if(cafe){leave(home);break}
-  if(!writeMark(localStorage,{part:'arrival',index:0,quick:true})){pop('카페를 열 수 없어요','저장 공간을 확인하고 다시 눌러 주세요.');break}
-  leave(home+'&story=arrival');break;
+  return act(bookmark()?.part==='opening'?'continue':'new');
  case 'new':case 'continue':case 'read':{
   const dest=destination(bookmark(),!!cafe,resume);
   if(k==='continue'&&dest==='world'){map();break}
@@ -379,7 +384,7 @@ function act(op){
   }).catch(()=>pop('이야기를 열지 못했어요','저장 공간과 연결을 확인한 뒤 다시 눌러 주세요.')).finally(()=>{locked=false;root.removeAttribute('aria-busy')});
   break;
  }
- case 'map':map();break;
+ case 'map':if (!campaignOpen())return pop('꽃등 상인회',defenseHint);map();break;
  case 'route':chapters();break;
  case 'chapter':chapters(i);break;
  case 'episode':{
@@ -406,6 +411,7 @@ function act(op){
  case 'fit':scale=1;ret.center();pop('전체 지역',groups.map((g,i)=>'<article><h3>'+regions[i]+'</h3>'+g.map(id=>button('goto:'+id,name(id))).join('')+'</article>').join(''));break;
  case 'tab':tab=a;prep();break;
  case 'prep':{
+  if(!campaignOpen())return pop('꽃등 상인회',defenseHint);
   tab='lineup';
   const s=make(locationId,{front:1}),team=Object.keys(s.units).filter(k=>!s.units[k].enemy);
   crew={front:1,team,starts:team.map(k=>pos(s.units[k])),difficulty:0};slot=0;prep();break;
@@ -437,20 +443,7 @@ function act(op){
     (i.hits.map(h=>side(s,h.p)+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''));
   break;
  }
- case 'invite':{
-  if(!readyToInvite(data.career,a))return;
-  update({type:'invite',id:a});
-  if(root.classList.contains('preparation'))prep();
-  else root.querySelector('[data-op=members]').innerHTML=guestLabel();
-  pop(invitations[a].name+' 합류','<p>'+badge(a)+' 출전 준비에서 자리를 고르고 새 동료와 교대할 수 있어요.</p>'+
-   (root.classList.contains('preparation')?button('swap:'+a,(slot+1)+'번으로 교대','accent'):'')+button('book:'+a,'동료 수첩','accent')+(waiting(data.career).length?button('members','다른 초대장'):''));break;
- }
- case 'members':{
-  const guests=waiting(data.career);
-  if(!guests.length){act('book');break}
-  pop('원정 초대장',button('book','동료 수첩')+'<p>원정에 함께할 동료를 맞이하세요. 남은 초대장은 여기에 보관해 둘게요.</p>'+
-   guests.map(id=>'<article><b>'+badge(id)+' '+invitations[id].name+'</b><p>“'+invitations[id].line+'”</p>'+button('invite:'+id,'동료로 맞이하기','accent')+'</article>').join(''));break;
- }
+ case 'members':
  case 'book':{
   // 대기 중인 동료도 같은 성장·장비·축복을 적용한 다음 출전 수치로 보여 준다.
   const field=fields[locationId]?locationId:'garden',preparing=root.classList.contains('preparation');
@@ -523,5 +516,5 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();ret.pick(zones[(zones.indexOf(district(locationId))+d+zones.length)%zones.length]);
  root.querySelector('.point .on')?.focus({preventScroll:true});cue('paper');
 });
-if(q.get('stage')==='world'){map();if(q.get('open')==='prep'&&locationId===q.get('at')&&fieldOrder.includes(locationId)&&!resume)act('prep')}else title();
+if(q.get('stage')==='world'&&campaignOpen()){map();if(q.get('open')==='prep'&&locationId===q.get('at')&&fieldOrder.includes(locationId)&&!resume)act('prep')}else title();
 if(['log','camp','lookout','forge','members','route'].includes(q.get('open')))act(q.get('open'));

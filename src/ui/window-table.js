@@ -1,3 +1,4 @@
+import {defenseOpen,defenseHint} from '../game/interference.js';
 import {btn,esc} from './dom.js';
 import {watchPlan,defenseTowers,DEFENSE} from '../game/cafe-defense.js';
 import {placeLock} from '../game/unlocks.js';
@@ -42,6 +43,6 @@ export function teaTable(s,ui){
   ${btn({action:'sheet.open',args:{sheet:'requests'},label:'<b>주민 방어 의뢰</b><small>동료 셋이 출전하는 턴제 전투</small>'})}
   ${btn({action:'sheet.open',args:{sheet:'grounds'},label:'<b>정원 경비 · '+towers.length+'개 배치</b><small>세 갈래 길에 방어 기물 놓기</small>'})}
   ${btn({action:'activities.defense',label:'<b>거점 방어전</b><small>별도 전장에서 전술 연습</small>'})}
-  </div><p class="tea-caption">${incident} 정원에 놓은 기물이 자동으로 공격해요. 빈 길은 직접 지원하세요.</p>
-  ${btn({action:'watch.open',cls:'primary',label:watch.practice?'경비 연습과 함께 영업 시작':'정원 경비와 함께 영업 시작'})}`;
+  </div><p class="tea-caption">${defenseOpen(s)?incident:defenseHint} 정원에 놓은 기물이 자동으로 공격해요. 빈 길은 직접 지원하세요.</p>
+  ${btn({action:'watch.open',disabled:!defenseOpen(s),cls:'primary',label:watch.practice?'경비 연습과 함께 영업 시작':'정원 경비와 함께 영업 시작'})}`;
 }

@@ -54,7 +54,7 @@ export function buildField(id,prep){
  const f=terrain(id,prep.front===1&&prep.operation===1),{width,height,board,setup}=f;
  const area=areaOf(id),at=(dx,dy)=>coord(width/2-1+dx,height/2-1+dy);
  const difficulty=[0,1,2].includes(prep.difficulty)?prep.difficulty:0;
- const crew=prep.team||(['hunt','mine'].includes(id)?['neo','yun','luna']:['neo','yeoni','luna']);
+ const crew=prep.team||(['hunt','mine'].includes(id)&&canDeploy(prep,'yun')?['neo','yun','luna']:['neo','yeoni','luna']);
  const starts=prep.starts||[setup[1],setup[0],setup[2]];
  if(!Array.isArray(crew)||crew.length!==3||new Set(crew).size!==3||crew.some(k=>!canDeploy(prep,k))||
   !Array.isArray(starts)||starts.length!==3||new Set(starts).size!==3||starts.some(p=>!setup.includes(p)))throw Error('출전 배치를 확인하세요.');
