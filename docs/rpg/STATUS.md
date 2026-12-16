@@ -328,3 +328,13 @@ Playwright에서 클릭, 키보드, 터치로 조작하고 저장과 캡처를 �
 - `node tools/expedition.mjs` 기본 104회, `node tools/qa/front-balance.mjs` 확장 [52전 × 3난이도](growth/trials.csv) 156회 승리. 확장은 시드 613의 자동 탐색으로 공략 가능성을 확인했다. 체감 난이도나 이용자 승률은 별도 검증이 필요하다.
 - [악보와 녹음 9종](SOUNDTRACK.md) 및 변경 전 [영업](growth/before-shift.wav)·[농장](growth/before-farm.wav)·[전투 악보](growth/before-battle.wav). Chrome 믹서의 대표 구간을 녹음해 직접 듣고 비교했다. 실제 스피커와 모든 곡의 전 구간은 검수하지 않았다. 서비스 연주곡의 여러 구간을 확인했고, 불러오기 실패 시 악보로 이어졌다.
 - `npm.cmd test` 732개, `node tools/check-assets.mjs` 574/574. Chrome 스크립트는 tools/qa의 hunt-play, hunt-result, front-play, listen, lantern, ost를 사용했다. 5281 대신 격리된 5296 서버에서 실행했다.
+
+## 2026-12-16 · 카페 연주곡과 달빛 사냥터 이전 원화
+
+시작 4a0ae97. bb57f48에서 기존 서비스의 무가사 연주곡을 연결하고 e424fc7에서 사냥 중 영냥이와 적 20종의 시트와 동작을 고쳤다. 서한비는 별도 전용 시트를 유지했다. 저장·보상·충돌·공격 판정은 그대로다.
+
+- [일반 영업](moon16/cafe.png)에서 첫 서빙 후 Kindness 재생. [곡 목록과 청취 범위](SOUNDTRACK.md), [서비스 디코딩 로그](moon16/playback.txt). Chrome service-bgm에서 영업·피버 연속 재생, 다음 곡 전환, 사냥 장면별 분리, 음소거, 공연과 방어전, 연결 실패를 확인했다. ost, lantern에서 선곡·복귀와 원정 음악도 확인했다. score와 listen은 외부 음원 요청을 차단한 뒤 합성 출력과 이전 음량 0을 검증했다.
+- [이전](moon16/before.png)과 [수정 후](moon16/after.png)는 같은 일반 첫날 정산에서 출발한 별도 플레이의 38초 부근이다. [첫 보스](moon16/boss.png), [귀환](moon16/return.png). Chrome에서 hunt-play first로 키·버튼을 실시간 입력해 89,689ms에 91마리 처치, 1단계 클리어와 정산을 확인했다. 플레이마다 입력 시점은 다르다.
+- [390×844](moon16/portrait.png)와 [844×390](moon16/landscape.png)은 독립 브라우저에서 이동·방향 전환·귀환과 The war 재생을 확인했다. 초기에 다음 날 준비 저장에서 PC 바로가기를 찾던 검사는 모바일에서 실패해 첫 정산에서 열리는 공통 준비 화면으로 경로를 맞췄다. 모바일 가로 시야 배율도 보완했다.
+- [시트 동작 비교](moon16/poses.png)는 classic-art로 실제 렌더러를 호출한 표본이다. 사냥터의 모든 단계와 모든 적을 수동으로 잡은 기록은 아니다. 네 방향 원화와 디딤·공격 동작, 적의 공격·피격·퇴장 셀 범위는 자동 검사했다.
+- npm.cmd test 736개, node tools/check-assets.mjs 574/574. 사용자 저장은 사용하지 않았다. [인계](../handoff/atelier-moon-2026-12-16.md)

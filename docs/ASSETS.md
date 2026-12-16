@@ -927,3 +927,6 @@ art/salon의 원본 PNG 세 장을 게임에서 직접 사용한다. 배포용 a
 | observatory.png | 흑월 권역의 천문대 |
 
 사냥터와 전장은 원화를 읽는 동안 기존 지형을 그린다. 캐릭터 충돌과 이동, 성숙도, 연주 판정은 배경 이미지와 독립적이다.
+
+## 2026-12-16 달빛 사냥터
+src/render/hunt-classic.js는 기존 actors/neo_cat, neo_cat_attack, neo_cat_cast의 4방향 시트와 enemies의 기본·HD 시트를 읽는다. 셀은 원본 기준 128×128과 192×160이다. 모바일은 기본 해상도를 사용한다. 장식은 캔버스에서 그리며 새 외부 원화와 추가 키는 없다. [표본](rpg/moon16/poses.png)

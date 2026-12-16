@@ -1,0 +1,11 @@
+destinycafe-03 [["Kindness.mp3",0.51171,0.2288,21600]]
+destinycafe-03 [["Kindness.mp3",0.518453,0.2288,21600]]
+destinycafe-05 [["Moonlit%20Tea%20House.mp3",0.522402,0.2288,23520]]
+dest1nova-34 [["Dream.mp3",0.517743,0.1872,18816]]
+dest1nova-35 [["Moonlit%20Strategy%20Map.mp3",0.512614,0.1872,20352]]
+dest1nova-38 [["The%20war.mp3",0.507935,0.1872,10728]]
+dest1nova-39 [["White%20Lion.mp3",0.507619,0.1872,18624]]
+dest1nova-37 [["The%20Moonlit%20War%20Room.mp3",0.507599,0.1872,14136]]
+dest1nova-34 [["Dream.mp3",0.504193,0.1872,18144]]
+dest1nova-36 [["Moonlit%20War%20Command%20Chamber.mp3",0.504083,0.1872,8256]]
+오프라인 악보 OK

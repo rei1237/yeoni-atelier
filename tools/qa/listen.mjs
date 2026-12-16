@@ -7,6 +7,8 @@ assert.ok(['127.0.0.1','localhost'].includes(new URL(origin).hostname));
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
 try{
  const p=await browser.newPage();
+ // 저작권이 있는 스트리밍은 저장하지 않고 오프라인 장면 악보만 녹음한다.
+ await p.route('https://music.code-destiny.com/**',r=>r.abort());
  await p.goto(origin+'/src/audio/score-notes.js');
  await p.evaluate(()=>{
   document.body.innerHTML='<button>장면 연주</button>';

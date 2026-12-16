@@ -5,9 +5,11 @@ import {mkdir,writeFile} from 'node:fs/promises';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
 const field=process.argv.includes('--field');
-const origin='http://127.0.0.1:5281',dir=(process.env.ATELIER_QA_DIR||'tmp/score')+(field?'/field':'');
+const origin=process.env.ATELIER_PREVIEW||'http://127.0.0.1:5281',dir=(process.env.ATELIER_QA_DIR||'tmp/score')+(field?'/field':'');
 await mkdir(dir,{recursive:true});
 const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+// 공개 미디어 재생은 service-bgm에서 확인하고 여기서는 연결 실패 시 믹서의 출력을 측정한다.
+await p.route('https://music.code-destiny.com/**',r=>r.abort());
 const errors=[],measures=[];
 p.setDefaultTimeout(45000);
 p.on('pageerror',e=>{console.error(e);errors.push(e.message)});
