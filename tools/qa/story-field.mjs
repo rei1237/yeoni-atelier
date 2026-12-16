@@ -119,7 +119,7 @@ await p.goto(url+'/lab.html?dev=1&stage=title');await op('cafe').waitFor();
   assert.match(report,/단골 모임/);return;
  }
  await p.goto(url+'/lab.html?dev=1&stage=title');await click('map');await op('prep').waitFor();await p.waitForTimeout(450);await shot('world');
- await click('prep');await click('front');await p.waitForTimeout(450);await shot('prep');
+ await click('prep');await click('diff:2');await p.waitForTimeout(350);await shot('elite');await click('diff:0');await click('front');await p.waitForTimeout(450);await shot('prep');
  await click('members');await shot('contacts');assert.doesNotMatch(await loc('dialog[open]').innerText(),/서한비/);await p.keyboard.press('Escape');
  await click('deploy');await loc('[data-nv=end]').waitFor();await p.waitForTimeout(1850);await shot('intro');await skip();
  await loc('#novel').waitFor({state:'hidden'});const recon=loc('dialog.recon[open]');

@@ -1,4 +1,4 @@
-import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy,cost,travelCost} from './board.js';
+import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy,cost,tile,travelCost} from './board.js';
 
 // 4방향 가중 거리. 강을 건너는 우회 경로도 추적하고 같은 칸은 먼저 온 적에게 양보한다.
 function distances(s,goal,u){
@@ -61,7 +61,12 @@ export function plan(s){
    const strike=options.filter(range).sort(order)[0];
    const d=strike?{}:distances(s,goal,u);
    const best=strike||options.sort((a,b)=>d[a.p]-d[b.p]||order(a,b))[0];
-   s.intents.push({id,path:best?.path||[],cells:strike?[goal]:[],goal,reason:(u.role==='flank'?'측면 · ':u.role==='guard'?'수비 · ':'')+target.name+(strike?' 조준':' 추적')});
+   // 난이도별로 넓히는 칸도 아군 차례 전에 고정한다. 이동이 막히면 refresh에서 다시 사거리를 거른다.
+   const spread=s.prep.pace===1&&s.difficulty>0;
+   const end=best?.p||pos(u);
+   const cells=spread?Object.keys(s.board).filter(p=>p!==end&&Number.isFinite(cost(s,p))&&
+    dist(p,end)<=reach(s,u,end)&&dist(p,goal)<=s.difficulty&&!(tile(s,p)==='f'&&dist(p,end)>=2)):strike?[goal]:[];
+   s.intents.push({id,path:best?.path||[],cells,goal,reason:(u.role==='flank'?'측면 · ':u.role==='guard'?'수비 · ':'')+target.name+(spread&&cells.length?' 길목 차단':strike?' 조준':' 추적')});
    continue;
   }
   const carrier=s.objective.holder;

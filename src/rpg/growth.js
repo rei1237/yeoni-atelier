@@ -15,6 +15,11 @@ export function initGrowth(s){
   stats.forEach((k,i)=>u[k]+=u.statGains[i]);u.hp=u.maxHp;
  }
 }
+// TEMP · 첫 기술을 배운 뒤에는 전장 진도에 맞춰 성장한다. 뒤늦게 출전한 동료는 원래 경험치를 받는다.
+export const fieldLevel=n=>Math.min(30,1+Math.floor((n-1)*.57));
+function paced(s,u){
+ return s.prep?.pace===1&&u.level>=Math.max(5,fieldLevel(s.operation.n));
+}
 function draw(u,i){
  let seed=u.growthSeed;
  for(const ch of [u.actorId,u.level,stats[i]].join('/'))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
@@ -50,7 +55,8 @@ export function activity(s,u,base,kill,events){
   s.ledger['hour/'+u.id]=true;base=Math.max(18,base);
  }
  const prev=u.roundXP[s.round]||0;
- const xp=Math.min(30-prev,75-u.activity,Math.floor((base+(kill?10:0))*(u.level+2<= (s.recommended||1)?1.5:1)));
+ const cap=paced(s,u)?32:75;
+ const xp=Math.min(30-prev,Math.max(0,cap-u.activity),Math.floor((base+(kill?10:0))*(u.level+2<= (s.recommended||1)?1.5:1)));
  u.activity+=xp;u.roundXP[s.round]=prev+xp;gain(s,u,xp,events);
 }
 export function settle(s,events){
@@ -59,7 +65,10 @@ export function settle(s,events){
  for(const u of Object.values(s.units).filter(v=>!v.enemy)){
   const key=[s.profileId,s.mapId,'first',u.id].join('/');
   if(u.rewardIds.includes(key))continue;
-  u.rewardIds.push(key);gain(s,u,65,events);
+  u.rewardIds.push(key);
+  const gap=s.prep?.pace===1?fieldLevel(s.operation.n)-u.level:0;
+  const training=Math.min(200,Math.max(0,gap-2)*20);
+  gain(s,u,paced(s,u)?27:65+training,events);
   const fields=['actorId','form','growthSeed','growthIndex','level','xp','statGains','growthCounters','learnedPassives','rewardIds'];
   s.profile[u.id]=Object.fromEntries(fields.map(k=>[k,structuredClone(u[k])]));
  }
@@ -74,6 +83,15 @@ export function strengthen(s,u){
   if(u.raid==='seohanbi_tiger')u.range=2;
  }
  if(s.prep?.growth!==1)return;
+ if(s.prep.pace===1){
+  const level=fieldLevel(s.operation.n),d=s.difficulty;
+  const stage=level-1,extra=Math.floor(stage*d/10);
+  u.level=level;
+  u.hp=u.maxHp+=Math.floor(stage*(u.role==='boss'?1.5:.76))+extra;
+  u.atk+=Math.floor(stage*.42)+extra;
+  u.def+=Math.floor(stage*.19)+Math.floor(extra/2);
+  return;
+ }
  const tier=Math.floor((s.operation.n-1)/6);
  u.level=1+tier*2;
  u.hp=u.maxHp+=tier*(u.role==='boss'?4:2);
