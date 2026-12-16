@@ -11,6 +11,7 @@ const shot=(p,name)=>p.screenshot({path:dir+'/'+(wide?'wide-':'')+name+'.png',sc
 try{
  const p=await browser.newPage({viewport:wide?{width:1366,height:768}:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  watch(p);
+ p.on('response',r=>{if(r.status()>=400)console.log('blocked/missing',new URL(r.url()).pathname.slice(-110))});
  const open=async()=>{await p.goto(origin+'/?dev=1&visit=farm');await p.locator('.farm-playfield').waitFor({timeout:14000})};
  const tap=sel=>p.locator(sel).first().tap({timeout:6000});
  const op=k=>tap('[data-op="'+k+'"]');
@@ -60,12 +61,25 @@ try{
   await tap('[data-action="farm.walk"][data-gesture="'+gesture+'"]');
   await tab(3);await tap('[data-action="farm.ornament"][data-index="0"]');
   await shot(p,'journal');
+  await tab(1);
+  for(const i of [1,2]){
+   await tap('[data-action="farm.trail"][data-index="'+i+'"]');
+   const action=await p.evaluate(async i=>{
+    const m=await import('/src/game/garden-life.js');
+    return m.finds[m.seasonOf(window.__yeoni.state)][i][2];
+   },i);
+   await tap('[data-action="farm.walk"][data-gesture="'+action+'"]');
+  }
+  assert.equal(Object.keys((await state()).farm.journal.found).length,3);
   await tab(2);const stock=(await state()).stock.tea;
   await tap('[data-action="farm.bake"][data-id="tea"]');await p.waitForTimeout(400);await shot(p,'bake');
   await open();const s=await state();
   assert.equal(s.stock.tea,stock-2);assert.equal(s.farm.journal.ornament,0);
   assert.equal(s.ledger.rewards['bake:'+s.day].id,'tea');
-  await shot(p,'garden');assert.deepEqual(errors,[]);
+  await p.waitForTimeout(300);await shot(p,'garden');
+  await tap('[data-action="farm.catalog"]');
+  assert.equal(await p.locator('.seed-shelf.expanded .crop-card').count(),8);
+  assert.deepEqual(errors,[]);
  }else{
  await p.goto(origin+'/lab.html?dev=1&stage=garden');await tap('[data-nv="end"]');
  const save=()=>p.evaluate(k=>localStorage.getItem(k),key);

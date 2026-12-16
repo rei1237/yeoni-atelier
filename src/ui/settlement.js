@@ -1,3 +1,4 @@
+import {closingNotes} from './promise-book.js';
 import {referralNote} from '../game/referrals.js';
 import {activityBoard} from './cafe-activity-board.js';
 // 영업 마감 화면: 결산 원장의 실제 숫자만 쓴다. 평가 도장은 서빙률, 최고 기록은 이전 결산과 비교해 정한다.
@@ -84,6 +85,7 @@ export function settlementScreen(state,ui={}) {
     </section>
     ${visit?`<dl class="closing-totals"><dt>판매</dt><dd>${won(s.sales)}</dd><dt>재료비</dt><dd>${s.ingredientCost?'−':''}${won(s.ingredientCost)}</dd>${host?`<dt>지명료</dt><dd>${won(s.hostFees||0)}</dd>`:''}<dt>보유 골드</dt><dd>${won(s.gold)}</dd></dl>`:`<div class="settle-talk">${assetIcon('portraits/yeoni')}<p><b>연이</b>${esc(line)}</p>${note}</div>`}
     ${visit?note:''}
+    ${closingNotes(state,s.day)}
     <div class="settle-tiles">${tiles}</div>
     ${visit?'':flow+crew}
     <div class="settle-wallet"><span>보유 골드 <b>${won(s.gold)}</b></span><span>남은 빚 <b>${won(s.debt)}</b></span>${v.monthEnd ? `<span class="month">월말 정산 <b>−${won(v.monthEnd)}</b></span>` : ''}</div>

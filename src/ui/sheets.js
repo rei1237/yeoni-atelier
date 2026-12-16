@@ -700,7 +700,7 @@ export const tiredLine = id => id === 'seohanbi' ? '오늘 사냥은 여기까�
 function stageClearDialog(state) {
   const h = state.hunt, c = h.stageChoice;
   const story = h.hunterId === 'neo' && c.first && HANBI_STAGES.includes(c.stage) && !state.roster.seohanbi;
-  return `<div class="dialog stage-clear night" role="dialog" aria-modal="true">${NIGHT_ORN}<h2>${c.stage}단계 클리어</h2>
+  return `<div class="dialog stage-clear night" role="dialog" aria-modal="true">${NIGHT_ORN}<h2>${c.stage}단계 클리어</h2>${c.steady?'<p class="trail-trial">달빛 발자국 ✓ 체력 70% 이상</p>':''}
     <p>${c.first ? `첫 클리어 보너스 · 월정석 +${c.bonus}개를 가방에 담았어요.` : '이미 클리어한 단계예요. 첫 클리어 보너스는 한 번만 받아요.'}</p>
     ${story ? '<p class="ok">달그늘 깊은 곳에서 무언가가 지켜보고 있었어요. 귀환하면 이야기가 이어져요.</p>' : ''}
     <div class="kv"><span>가방 월정석</span><b>${h.bag.moonstone || 0}</b><span>처치</span><b>${h.kills}</b><span>남은 체력</span><b>${Math.ceil(h.hp)} / ${h.maxHp}</b><span>열린 단계</span><b>${state.hunter.maxStage}단계</b></div>
@@ -769,7 +769,8 @@ function visitNotebook(state){
   <footer>${btn({action:'game.title',label:'메인 화면으로'})}${btn({action:'game.exit',label:'저장하고 종료'})}</footer>
  </article>`;
 }
+import {outingBook} from './outing-book.js';
 function outings(state){
- return '<div class="btns" aria-label="마을 활동">'+(defenseOpen(state)?btn({action:'activities.defense',label:'방어 의뢰 · 거점 방어전'}):'<p>거점 방어전 · '+defenseHint+'</p>')+btn({action:'activities.performance',label:'달빛 공연'})+'</div>';
+ return outingBook(state)+'<div class="btns" aria-label="마을 활동">'+(defenseOpen(state)?btn({action:'activities.defense',label:'방어 의뢰 · 거점 방어전'}):'<p>거점 방어전 · '+defenseHint+'</p>')+btn({action:'activities.performance',label:'달빛 공연'})+'</div>';
 }
 function manageSheet(state){return `${head('카페 수첩')}${outings(state)}${NOTEBOOK.map(([group,items])=>`<section class="notebook-group"><h3>${group}</h3><div class="notebook-menu">${items.map(([id,title,line,icon,lock])=>{const why=lock?.(state);return btn({action:'sheet.open',args:{sheet:id},cls:`notebook-link${why?' locked':''}`,label:`<i class="nb-icon">${assetIcon(icon)}${why?'<em aria-hidden="true">🔒</em>':''}</i><span class="nb-text"><b>${title}</b><small>${why||line}</small></span>`});}).join('')}</div></section>`).join('')}<div class="title-secondary">${btn({action:'game.title',label:'메인 화면으로'})}${btn({action:'game.exit',label:'저장하고 종료'})}</div><div class="manage-auto">${automationRow(state, 'hall')}${automationRow(state, 'hall_neo')}${automationRow(state, 'kitchen')}</div>`;}

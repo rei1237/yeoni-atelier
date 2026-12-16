@@ -1,3 +1,4 @@
+import {outingBook} from './outing-book.js';
 import {defenseOpen,defenseHint} from '../game/interference.js';
 // 원정에서 찾아온 준비 시간에만 노출한다. 실제 이동과 대화 권한은 기존 명령이 판단한다.
 import {cellToPx,prepSpots} from '../render/cafe-view.js';
@@ -69,7 +70,7 @@ export function doorstep(s,neo){
  return `<div class="visit-book">
   ${neo?btn({action:'sheet.open',args:{sheet:'tea'},label:'인간 모습의 네오와 티타임'}):''}
   <p>${assetIcon('portraits/'+(neo?'neo_cat':'yeoni'))}<span><b>${neo?'영냥이':'연이'}</b>${intro}</span></p>
-  ${neo?hunt:''}
+  ${neo?hunt:outingBook(s)}
   ${memory?'<p>'+memory+'</p>':''}
   ${ready&&trail?'<a class="expedition-link" href="lab.html?dev=1&amp;stage=world&amp;at='+destination+'">'+trail+' 〉</a>':''}
   ${ready?btn({action:'sheet.open',args:{sheet:'requests'},label:'주민 방어 의뢰와 사례금'}):'<p>마을 의뢰 · '+defenseHint+'</p>'}
@@ -83,7 +84,7 @@ export function doorstep(s,neo){
   <h3>재성의 섬</h3>
   ${neo?btn({action:'world.companion',args:{id:'neo'},label:'네오와 대화 · 인연'}):''}
   ${neo?'':hunt}
-  ${walk(s,'farm','강가의 농장','수확한 작물로 원정 도시락을 열어요')}
+  ${walk(s,'farm','강가의 농장','사계절 산책 · 간식 공방 · 원정 도시락')}
   ${walk(s,'gear','윤달의 무기 공방','사냥꾼 장비와 기술을 살펴봐요')}
   ${btn({action:'sheet.open',args:{sheet:'fortune'},disabled:!s.ledger.story['ev:fortune'],title:s.ledger.story['ev:fortune']?'연이의 운세 수첩':'두 번째 영업을 마친 뒤 수첩 이야기를 확인하세요',label:s.ledger.story['ev:fortune']?'연이의 운세 수첩':'운세 수첩 · 두 번째 영업 후'})}
   ${btn({action:'sheet.open',args:{sheet:'town'},label:'섬 지도 펼치기'})}

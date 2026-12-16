@@ -90,6 +90,7 @@ test('준비 시간이 끝나면 보스가 반드시 나오고, 처치해야 클
   // 끝없는 들판이라 한 방향으로만 달리면 보스가 못 따라온다. 제자리에서 상대한다
   untilClear(s, 600000, { x: 0, y: 0 });
   assert.ok(s.hunt.stageChoice?.first);
+  assert.ok(s.ledger.rewards['moonwalk:neo:1']);
   const moon = s.hunt.bag.moonstone;
   assert.equal(s.hunter.maxStage, 2);
   // 같은 단계를 다시 깨면 해금·보상이 겹치지 않는다

@@ -1,0 +1,53 @@
+/* 마감 엽서와 공연 도장 */
+#panel .guest-book,.closing-notes{
+ border:1px solid #dbb271;border-radius:14px 4px;background:#fff9e9;color:#493127;
+ padding:12px;margin:5px 0 12px;word-break:keep-all
+}
+#panel .guest-book h3,.closing-notes b{color:#823950}
+#panel .guest-book p,.closing-notes p{margin:6px 0;line-height:1.55}
+#panel .guest-book button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:48px;margin:4px 0;padding:6px 9px;font-size:14px}
+#panel .guest-book button span{font-size:13px}
+body[data-mode] #panel .guest-book button[aria-pressed=true]{background:#ffedbb!important;color:#15534f!important;border:2px solid #16605a!important;box-shadow:none}
+body[data-mode] #panel .guest-book button[aria-pressed=true]>*{color:#15534f!important}
+#panel .guest-book button[aria-pressed=true] b:before{content:'✓ '}
+#sheet .outing-book{background:#fcf4dd;color:#183f3f;border:1px solid #c09962;border-radius:8px;margin:8px 0;padding:6px 10px}
+#sheet .outing-book summary{font-weight:750;padding:8px 0;cursor:pointer;min-height:42px}
+#sheet .outing-book>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(226px,100%),1fr));gap:10px}
+#sheet .outing-book article{display:flex;align-items:center;gap:9px;border-top:1px solid #c6a06c80;padding:7px}
+#sheet .outing-book article>div{width:100%}
+#sheet .outing-book article img{width:46px;height:48px;object-fit:contain;image-rendering:auto}
+#sheet .outing-book article small{display:block;color:#554334;font-size:13px}
+#sheet .outing-book progress{accent-color:#1b645b;width:100%;height:8px}
+.trail-trial{color:#ffdd94;background:#112d3e;border:1px solid #c49b58;border-radius:7px;padding:7px 10px;font-size:14px}
+#panel .day-book .commission{padding-block:6px}
+#panel .day-book .commission :is(h3,p){margin:4px 0}
+#panel .day-book button.promise-line{color:#fff5d8;background:#15534f;border:1px solid #ad8140}
+#panel .day-book .promise-line{margin:3px auto;display:block;width:100%;text-align:center;border-radius:6px;padding:7px;font-size:15px;font-weight:700}
+#panel .day-faces img,#panel .activity-board button img{object-fit:contain;object-position:center}
+.rh-stage .rh-ribbons{display:flex;gap:5px;margin:7px 0 2px;flex-wrap:wrap}
+.rh-stage .rh-ribbons span{font-size:13px;color:#e1e2ee;background:#1a293de6;padding:4px 7px;border:1px solid #a4a4b2;border-radius:6px}
+.rh-stage .rh-ribbons span.earned{color:#ffdc8b;background:#663b49;border-color:#e9ad61}
+.rh-result .rh-ribbons{justify-content:center}
+.rh-stage .rh-selector .rh-cover{display:flex;flex-direction:column;align-items:start;justify-content:space-between;gap:5px;padding:9px}
+.rh-stage .rh-cover>div{display:flex;gap:4px;flex-wrap:wrap}
+.rh-stage .rh-cover>b{background:#192c49dd;padding:6px;border-radius:5px}
+.rh-stage .rh-cover [data-rhythm=echo]{background:#fff0cd;color:#462a34;border-color:#ffcc7d}
+dialog.rh-echo{
+ margin:auto;max-height:90dvh;width:min(590px,94vw);padding:clamp(14px,2vw,28px);
+ border:3px double #e8b364;border-radius:18px 6px;color:#fff1cf;background:linear-gradient(#0c162fb5,#0a192ef5),url('assets/illustrated/guides/music-v2.webp') center/cover;
+ font:600 16px/1.6 sans-serif;word-break:keep-all;box-shadow:0 12px 44px #030a1e99
+}
+dialog.rh-echo::backdrop{background:#0c1425a6;backdrop-filter:blur(5px)}
+.rh-echo :is(header,footer,.echo-strip,.echo-pads){display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rh-echo header b{font-size:1.24em;color:#ffe1a0}
+.rh-echo p{font-size:15px;color:#fbf1df}
+.rh-echo output{display:block;text-align:center;color:#ffdb93;margin:16px 0;min-height:1.6em}
+.rh-echo .echo-pads button{flex:1;background:#173048;color:white;min-height:clamp(62px,14vh,126px);font:bold 26px serif;border:2px solid #e6c999;border-radius:12px;touch-action:manipulation}
+.rh-echo .echo-strip{justify-content:center}
+.rh-echo .echo-strip b{min-width:24px;text-align:center;border-bottom:2px solid #dcac5f}
+.rh-echo footer{margin-top:16px}.rh-echo button:disabled{opacity:.52}
+@media(max-width:600px),(max-height:510px){
+ .rh-stage .rh-ribbons span{font-size:12px;padding:2px 5px}
+ .rh-stage .rh-selector .rh-cover [data-rhythm]{font-size:13px;padding:4px 7px}
+ .rh-echo p{margin:4px 0}.rh-echo output{margin:6px 0}
+}

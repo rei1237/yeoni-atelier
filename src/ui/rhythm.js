@@ -1,3 +1,4 @@
+import {ribbons,rehearsal} from './encore.js';
 import {expeditionLink} from './expedition-link.js';
 import {rhythmSteps} from './visit-lessons.js';
 import {activityVolume,cafeSound} from './audio.js';
@@ -33,7 +34,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   media.preload='auto';media.volume=activityVolume('music',options.volume/100);media.playsInline=true;
   const host=document.createElement('section');host.className='rh-stage';root.append(host);
   let track=PERFORMANCE_TRACKS[0],difficulty='normal',phase='select',run=null,play=null,log=[],raf=0,timer=0,loadTimer=0,generation=0,field=null,context=null,node=null,closed=false;
-  let scoredPlay,scoredPoints;
+  let scoredPlay,scoredPoints,closeEcho;
   let lastPaint=-1,playedUntil=0,info='',receipt=state.activity?.receipt||null,stopCalibration=null;
   const keyOwners=new Map(),pressed=new Map();
   const $=q=>host.querySelector(q);
@@ -47,7 +48,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     if(key){key.setAttribute('aria-pressed','false');key.textContent='미리 듣기';}
   }
   async function preview(){
-    if(phase!=='select'||!expedition)return;
+    if(phase!=='select')return;
     if(previewing){stopPreview();return;}
     if($('.rh-calibration')){message('박자 측정을 끝낸 뒤 들어 주세요.');return;}
     if(!activityVolume('music',options.volume)){message('음소거와 공연 음량을 확인해 주세요.');return;}
@@ -84,6 +85,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   function cleanupTime(){clearTimeout(timer);clearTimeout(loadTimer);cancelAnimationFrame(raf);timer=0;loadTimer=0;raf=0;}
   function clearSources(){
     stopPreview();
+    if($('.rh-echo'))closeEcho?.();
     stopCalibration?.();stopCalibration=null;
     cleanupTime();generation++;phase='idle';media.pause();media.removeAttribute('src');media.load();
     field?.dispose();field=null;keyOwners.clear();pressed.clear();
@@ -93,7 +95,11 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     const chart=chartFor(track.id,difficulty);
     const last=state.performanceRecords?.[chart.key+'@'+chart.version];
     host.innerHTML=heading()+'<div class="rh-selector"><div class="rh-cover" role="img" aria-label="달빛 음악실 일러스트"></div><div class="rh-program">'+(expedition?expeditionLink():'')+'<h3>'+(expedition?'맨 뒷줄까지 들려줄 곡':'오늘의 곡')+'</h3><div class="rh-tracklist">'+PERFORMANCE_TRACKS.map((s,i)=>'<button type="button" data-song="'+s.id+'" aria-pressed="'+(s===track)+'"><small>0'+(i+1)+'</small><span><b>'+s.name+'</b><em>'+s.artistName+'</em></span></button>').join('')+'</div><h3>난이도</h3><div class="rh-difficulties">'+Object.entries(DIFFICULTIES).map(([id,name])=>'<button type="button" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'">'+name+'</button>').join('')+'</div><p class="rh-meta">'+timeLabel(chart.end)+' 무대 편곡 · '+chart.notes.length+'노트 · '+(last?'최고 '+last.score.toLocaleString():'첫 도전')+'</p>'+settingsHtml(options)+button('start','연주 준비하기','rh-primary')+'<p class="rh-message" role="status"></p></div></div>';
-    if(expedition)selectionTools();
+    selectionTools();
+    const record=state.encores?.[chart.key+'@'+chart.version];
+    $('.rh-cover>div').insertAdjacentHTML('beforeend',button('echo','합주 연습'));
+    $('.rh-meta').insertAdjacentHTML('beforeend',ribbons(record?.marks));
+    if(record) $('.rh-meta').insertAdjacentText('beforeend',' 최고 '+record.combo+' 콤보');
   }
   function showField(){
     phase='loading';
@@ -224,6 +230,10 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     clearSources();phase='result';run=null;
     track=PERFORMANCE_TRACKS.find(it=>it.id===receipt.songId)||track;difficulty=receipt.difficulty;
     host.innerHTML=heading()+'<div class="rh-result"><div class="rh-rank">'+receipt.rank+'</div><h3>'+(receipt.record?'개인 최고 기록':'연주 완료')+'</h3><strong>'+receipt.score.toLocaleString()+'점</strong><p>'+DIFFICULTIES[difficulty]+' · 정확도 '+receipt.accuracy.toFixed(2)+'% · 최대 '+receipt.maxCombo+' 콤보</p><dl>'+Object.entries(receipt.counts).map(([j,n])=>'<div><dt>'+j+'</dt><dd>'+n+'</dd></div>').join('')+'</dl><p>공연 수입 +'+receipt.gold.toLocaleString()+'G · 최고 '+receipt.bestScore.toLocaleString()+'점</p>'+(receipt.score>0?'<p>“여기서 차도 팔아요?” 관객들이 다음 영업에 두 팀을 소개해 줬어요.</p>':'')+'<p>'+(receipt.missedBars.length?'다시 연습할 마디 · '+receipt.missedBars.join(' · '):'모든 노트를 연주했어요.')+'</p><div>'+(monthly?'':button('again','다시 연주','rh-primary')+button('select','다른 곡 선택'))+button('exit','카페로 돌아가기')+'</div></div>';
+    if(receipt.encore){
+      const {marks,newMarks,bestCombo}=receipt.encore;
+      $('.rh-result>strong').insertAdjacentHTML('afterend',ribbons(marks)+'<p>최고 '+bestCombo+' 콤보 · 새 도장 '+newMarks.filter(Boolean).length+'개</p>');
+    }
     mountReview($('.rh-result'),chartFor(track.id,difficulty),receipt,play);
   }
   function down(owner,lane,event){
@@ -242,6 +252,10 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     const action=el.dataset.rhythm;
     if(el.dataset.song){track=PERFORMANCE_TRACKS.find(t=>t.id===el.dataset.song);select();if(expedition)$('[data-song][aria-pressed=true]').focus({preventScroll:true});}
     else if(el.dataset.level){difficulty=el.dataset.level;select();if(expedition)$('[data-level][aria-pressed=true]').focus({preventScroll:true});}
+    else if(action==='echo'){
+      stopPreview();
+      closeEcho=rehearsal(host,chartFor(track.id,difficulty),Math.max(420,60000/track.bpm),activityVolume('music',options.volume/100));
+    }
     else if(action==='preview')void preview();
     else if(action==='guide'){
       const guide=$('.visit-lesson'),toggle=$('.rh-cover [data-rhythm=guide]');
@@ -288,7 +302,8 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   host.addEventListener('pointercancel',e=>up('p'+e.pointerId,e,'cancel'),{signal});
   host.addEventListener('lostpointercapture',e=>up('p'+e.pointerId,e,'cancel'),{signal});
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&expedition&&phase==='select'&&!$('.visit-lesson').hidden){
+    if($('.rh-echo[open]'))return;
+    if(e.key==='Escape'&&phase==='select'&&!$('.visit-lesson').hidden){
       e.preventDefault();e.stopImmediatePropagation();$('.rh-cover [data-rhythm=guide]').click();return;
     }
     const lane=keys.indexOf(e.code);

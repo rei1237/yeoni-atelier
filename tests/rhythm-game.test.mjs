@@ -97,6 +97,8 @@ test('결과 새로고침과 카페 복귀 후 재전송은 같은 공연 영수
   const {receipt}=dispatch(state,cmd),gold=state.gold;
   state=deserialize(serialize(state)).state;
   assert.deepEqual(state.activity.receipt,receipt);
+  assert.deepEqual(receipt.encore.newMarks,[true,true,true]);
+  assert.equal(state.encores[chart.key+'@'+chart.version].combo,chart.units);
   assert.deepEqual(dispatch(state,cmd).receipt,receipt);
   assert.ok(dispatch(state,{type:'session.close',sessionId}).ok);
   assert.deepEqual(dispatch(state,cmd).receipt,receipt);

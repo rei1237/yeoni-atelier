@@ -1,3 +1,4 @@
+import {choosePromise} from './promises.js';
 import {defenseOpen,defenseHint} from './interference.js';
 import {train} from './hunt-training.js';
 import {activityCommand} from './activity.js';
@@ -88,6 +89,7 @@ function execute(state, cmd) {
   if (SHIFT_ONLY.has(t) && state.mode !== 'shift') return { ok: false, reason: '정규 영업 중에만 할 수 있습니다' };
   if(t?.startsWith('grounds.'))return groundCommand(state,cmd);
   switch (t) {
+    case 'cafe.promise': return choosePromise(state,cmd.id);
     case 'defense.repel': return repel(state,Number(cmd.lane));
     case 'postgame.open':
       if(!state.calendar?.ended||!state.ledger.story?.[`ending:${state.calendar.endingId}`])return {ok:false,reason:'결말을 본 뒤 자유 플레이를 열 수 있어요'};

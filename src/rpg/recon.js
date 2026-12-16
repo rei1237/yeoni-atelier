@@ -5,8 +5,8 @@ import {threatZones} from './techniques.js';
 import {weakness} from './raiders.js';
 
 // 원정 명령이나 되감기와 독립적인 읽음 표시. 대화 중에는 맵만 활성 상태로 그린다.
-export function recon(s,canvas,key,face,restore,manual=false){
- const scenes=sightings(s).filter(a=>manual||localStorage.getItem(key+'.sight.'+a.id)!=='1');
+export function recon(s,canvas,key,face,restore,manual=false,only){
+ const scenes=sightings(s,only).filter(a=>manual||localStorage.getItem(key+'.sight.'+a.id)!=='1');
  if(!scenes.length)return;
  const saved={...cam},box=document.createElement('dialog');
  box.className='recon';box.setAttribute('aria-label','정찰 대화');

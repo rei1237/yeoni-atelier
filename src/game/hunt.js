@@ -703,7 +703,9 @@ function clearStage(state, w, def) {
   state.hunter.maxStage = Math.max(state.hunter.maxStage || 1, n + 1);
   // 한 번 출발에 STAGES_PER_RUN 단계까지. 그 뒤로는 귀환만 남는다
   const tired = hs.cleared >= H.STAGES_PER_RUN;
-  hs.stageChoice = { stage: n, first, bonus, next: !tired, tired };
+  const steady=hs.hp>=hs.maxHp*.7;
+  if(steady)state.ledger.rewards['moonwalk:'+hs.hunterId+':'+n]??={day:state.day};
+  hs.stageChoice = { stage: n, first, bonus, next: !tired, tired, steady };
   w.sweep = true;
   w.banner = { label: `${def.name} 처치 · ${n}단계 클리어!`, warn: false, until: hs.elapsedMs + 2400 };
   emit('huntEvent', { kind: 'bossDown', label: `${n}단계 클리어!`, warn: false });

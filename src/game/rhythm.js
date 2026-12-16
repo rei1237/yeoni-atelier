@@ -1,3 +1,4 @@
+import {encoreRecord} from './encore.js';
 import {recommend} from './referrals.js';
 import {chartFor, CHART_VERSION} from '../data/rhythm-charts.js';
 import {concertCheck,holdConcert} from './fans.js';
@@ -125,7 +126,7 @@ export function rhythmCommand(state,cmd){
   const records=state.performanceRecords??={};
   const key=chart.key+'@'+chart.version,previous=records[key];
   const record=!previous||result.score>previous.score;
-  const summary={...result,gold,record,bestScore:record?result.score:previous.score,performanceSessionId:run.id,sessionId:act.id,songId:run.songId,difficulty:run.difficulty,version:run.version,monthly:!!act.monthly};
+  const summary={...result,encore:encoreRecord(state,key,result),gold,record,bestScore:record?result.score:previous.score,performanceSessionId:run.id,sessionId:act.id,songId:run.songId,difficulty:run.difficulty,version:run.version,monthly:!!act.monthly};
   if(record)records[key]={score:result.score,maxCombo:result.maxCombo,accuracy:result.accuracy};
   state.ledger.rewards['performance:'+run.id]=summary;
   if(result.score>0)recommend(state,'stage');

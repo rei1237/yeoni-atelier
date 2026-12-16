@@ -252,10 +252,13 @@ function render(){
   const impact=hits.map(h=>h.amount?'피해 '+h.amount:'회피').join(' / ');
   const wave=st.operation?.waves.find(v=>v.source===w.id&&v.status==='waiting');
   const trait=weakness(w)||(w.move?'이동 '+w.move+'칸':'고정형');
-  hint='<span class="inspected">'+face(w)+'</span><b>'+w.name+(w.level?' Lv.'+w.level:'')+'</b> HP '+w.hp+'/'+w.maxHp+' · 공격 '+w.atk+' · 방어 '+w.def+' · 사거리 '+reach(st,w)+'<br>'+
-   '<b>'+trait+'</b> · '+(st.prep.traits===1?traitText(st,w)+' · ':wave?wave.round+'턴 증원 신호 · ':'')+(i?i.reason+' · '+(i.route.length?i.route.length+'칸 이동':'제자리')+' · '+(i.hits.length?'조준 '+i.hits.length+'칸'+(impact?' · '+impact:''):'공격 없음'):'이번 턴 공격 없음')+
-   '<br><small>주홍 · 제자리　보라 · 이동 후 추가　사선 · 이번 공격</small>';
-  opts=(ready.length?btn('target',w.name+' 상대하기','accent'):'')+cancel+btn('forecast','전체 예고');
+  const rule=st.prep.traits===1?traitText(st,w):wave?wave.round+'턴 증원 신호':'';
+  const next=i?i.reason+' · '+(i.route.length?i.route.length+'칸 이동':'제자리')+' · '+(i.hits.length?'조준 '+i.hits.length+'칸'+(impact?' · '+impact:''):'공격 없음'):'이번 턴 공격 없음';
+  hint='<div class="enemy-brief"><span class="inspected">'+face(w)+'</span><div><b>'+w.name+(w.level?' Lv.'+w.level:'')+'</b>　HP '+w.hp+'/'+w.maxHp+
+   '　공격 '+w.atk+' · 방어 '+w.def+' · 사거리 '+reach(st,w)+
+   '<div class="enemy-life"><i style="width:'+w.hp*100/w.maxHp+'%"></i></div><b>'+trait+'</b>'+(rule?'　'+rule:'')+'<br>'+next+
+   '<div class="enemy-legend"><span>제자리</span><span>이동 후 추가</span><span>이번 공격</span></div></div></div>';
+  opts=(ready.length?btn('target',w.name+' 상대하기','accent'):'')+cancel+(!ready.length&&s.prep.traits===1?btn('tale','대처법'):'')+btn('forecast','전체 예고');
  }else if(!u){
   const last=s.history.at(-1)?.events.at(-1);
   const effect=terrainEffects(s,s.history.at(-1)?.events||[]).map(row=>row[1]).join(' · ');
@@ -540,6 +543,7 @@ function handle(op){
  if(k==='bring')return send({type:'pack',crop:arg});
  if(k==='serve')return pop('<h2>'+s.units[arg].name+' · '+meals[s.packed].name+'</h2><p>'+effect(s.packed)+'</p>',btn('meal','취소')+btn('eat:'+arg,'사용하기','primary'));
  if(k==='eat')return send({type:'eat',id:arg});
+ if(k==='tale'&&ui.inspect){survey(true,ui.inspect);return}
  if(k==='recon'){modal.close();survey(true);return}
  if(k==='intro'){modal.close();encounterIntro(mode,undefined,data.career,s);return}
  if(k==='close'){modal.close();return}
@@ -584,9 +588,9 @@ modal.onchange=e=>{
  try{localStorage.setItem(key+'.'+k,e.target.checked?'1':'0')}catch{}
  ui.hover=null;render();
 };
-function survey(manual=false){
+function survey(manual=false,only){
  if(!manual&&pref.reduce)return;
- recon(ui.preview?.state||s,canvas,key,face,()=>{lab.inert=false;render();canvas.focus({preventScroll:true})},manual);
+ recon(ui.preview?.state||s,canvas,key+'.'+(s.prep.requestOwner||'local'),face,()=>{lab.inert=false;render();canvas.focus({preventScroll:true})},manual,only);
  if(document.querySelector('dialog.recon[open]'))lab.inert=true;
 }
 function home(){

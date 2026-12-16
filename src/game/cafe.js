@@ -1,3 +1,4 @@
+import {creditPromise} from './promises.js';
 import {tasting} from './garden-life.js';
 import {referralTip} from './referrals.js';
 import { cheerOnServe } from './fans.js';
@@ -411,6 +412,7 @@ function recordServe(state, order, item, opts = {}) {
   Object.assign(order,{quality,qualityDelta:rating.qualityDelta,foodBase:rating.base,foodScore:food,jobId:item?.jobId||null,servedItemId:item?.id||order.itemId||null});
   visit.foodScores.push(food);
   if (opts.closing) return; // 영업 종료 정산: 장부만 남기고 식사·대화·연출은 생략
+  creditPromise(state,order);
   const c = state.customers[visit.customerId];
   if (c) {
     c.action = 'eat'; c.actionUntil = now + TEMP.EAT_MS;

@@ -64,16 +64,59 @@ await p.goto(url+'/lab.html?dev=1&stage=title');await op('cafe').waitFor();
  await p.waitForTimeout(450);await shot('cafe');
  assert.equal(await p.locator('.cafe-wall-notices, #panel [data-action^="activities."]').count(),0);
  assert.ok(await p.evaluate(()=>window.__yeoni.state.ledger.story['ev:obstruction']));
- if(width>1000){
+ const leisure=process.argv.includes('--leisure');
+ if(leisure){
+  await loc('[data-action="cafe.drawer"][data-tab=prepare]:visible').click();
+  await loc('[data-action="cafe.promise"][data-id=friends]').click();await shot('promise');
+  assert.equal(await p.evaluate(()=>window.__yeoni.state.cafePromise.id),'friends');
+  await loc('[data-action="cafe.drawer.close"]').click();
+ }
+ if(width>1000||leisure){
   const sheet=()=>loc('[data-action="sheet.open"][data-sheet=visit-door]:visible').click();
   await sheet();await shot('book');
+  if(leisure){
+   await loc('.outing-book summary').click();await shot('stamps');
+   await loc('.outing-book summary').click();
+  }
   await loc('#sheet-wrap [data-action="activities.defense"]:visible').click();
+  if(leisure)await shot('contracts');
   await loc('[data-tac=prepare]').click();await loc('[data-tac=launch]').waitFor();await shot('defense');
   await loc('[data-tac=exit]').click();if(await loc('[data-tac=leave]').isVisible())await loc('[data-tac=leave]').click();
   if(!await loc('#sheet-wrap [data-action="activities.performance"]:visible').isVisible())await sheet();
   await loc('#sheet-wrap [data-action="activities.performance"]:visible').click();
-  await loc('[data-rhythm=exit]').waitFor();await shot('performance');await loc('[data-rhythm=exit]').click();
+  await loc('[data-rhythm=exit]').waitFor();await shot('performance');
+  if(leisure){
+   await loc('[data-rhythm=echo]').click();await loc('dialog.rh-echo[open]').waitFor();
+   for(let round=0;round<3;round++){
+    const lanes=await p.evaluate(async round=>{
+     const {phrase}=await import('./src/game/encore.js');
+     const {chartFor}=await import('./src/data/rhythm-charts.js');
+     return phrase(chartFor(document.querySelector('[data-song][aria-pressed=true]').dataset.song,document.querySelector('[data-level][aria-pressed=true]').dataset.level),round);
+    },round);
+    await p.locator('.rh-echo output').filter({hasText:'네 차례'}).waitFor();
+    for(const i of lanes)if(width>1000)await p.keyboard.press('dfjk'[i]);else await loc('[data-pad="'+i+'"]').tap();
+    if(round<2)await loc('[data-echo=next]').click();
+   }
+   assert.match(await loc('.rh-echo output').innerText(),/완주/);await shot('echo');
+   await loc('[data-echo=close]').click();
+   assert.equal(await p.evaluate(()=>!!window.__yeoni.state.activity.run),false);
+  }
+  await loc('[data-rhythm=exit]').click();
   await loc('[data-action="shift.start"]:visible').waitFor();
+ }
+ if(leisure){
+  // 정산 화면 검수용 사본에서만 자동 영업 시계를 진행한다.
+  const report=await p.evaluate(async()=>{
+   const {dispatch,tick}=await import('./src/game/engine.js');
+   const {settlementScreen}=await import('./src/ui/settlement.js');
+   const s=structuredClone(window.__yeoni.state);
+   s.auto=true;
+   if(!dispatch(s,{type:'shift.start'}).ok)throw Error('약속 영업 시작 불가');
+   tick(s,600000);
+   if(!s.cafePromise.done)throw Error('약속 달성 실패');
+   return settlementScreen(s,{expeditionVisit:true});
+  });
+  assert.match(report,/단골 모임/);return;
  }
  await p.goto(url+'/lab.html?dev=1&stage=title');await click('map');await op('prep').waitFor();await p.waitForTimeout(450);await shot('world');
  await click('prep');await click('front');await p.waitForTimeout(450);await shot('prep');
@@ -88,7 +131,9 @@ await p.goto(url+'/lab.html?dev=1&stage=title');await op('cafe').waitFor();
  if(await op('dismiss').isVisible())await click('dismiss');
  if(width<1000){if(!await op('out').isVisible())await click('lens');await click('out');if(await op('lens').isVisible())await click('lens')}
  await tap('D9');await op('forecast').waitFor();await p.waitForTimeout(1400);await shot('danger');
- assert.match(await loc('#hint').innerText(),/조준.*2/);await cancel();
+ assert.match(await loc('#hint').innerText(),/조준.*2/);
+ await click('tale');assert.match(await recon.innerText(),/날쌘발/);
+ await loc('[data-way=next]').click();await op('forecast').waitFor();await cancel();
  await click('unit:neo');
  if(width>1000){
   await tap('D10');await cancel();await op('stay').waitFor();
@@ -185,4 +230,4 @@ await p.goto(url+'/lab.html?dev=1&stage=title');await op('cafe').waitFor();
  }catch(e){await shot('failure');console.log(p.url(),(await p.locator('body').innerText()).slice(-400));throw e}
  finally{await p.close()}
 }
-try{for(const size of process.argv.includes('--mobile')?[[390,844],[844,390]]:[[1366,768]])await play(...size);assert.deepEqual(errors,[])}finally{await browser.close()}
+try{for(const size of process.argv.includes('--mobile')?[[390,844],[844,390]]:process.argv.includes('--hd')?[[1920,1080]]:[[1366,768]])await play(...size);assert.deepEqual(errors,[])}finally{await browser.close()}
