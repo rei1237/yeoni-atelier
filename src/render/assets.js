@@ -90,9 +90,13 @@ const LEGACY_ASSETS = {
     rug: object('rug', '꽃무늬 러그', { w: 2, h: 2 }, '#e9a9b6'),
     pot: object('pot', '조합 냄비', { w: 1, h: 1 }, '#b8a28a'),
   },
-  // 96×96 아이콘: 재료·메뉴·사냥 줍기·무기
+  // 기본 아이콘 96×96, 카페 메뉴 128×128
   icons: {
-    ...Object.fromEntries([...Object.values(INGREDIENTS),...Object.values(MENUS)].map(d => [d.id, icon(d.id,d.name,d.color)])),
+    ...Object.fromEntries(Object.values(INGREDIENTS).map(d => [d.id, icon(d.id,d.name,d.color)])),
+    // 같은 메뉴 키를 주방, 영수증, 운반과 테이블에서 함께 사용한다.
+    ...Object.fromEntries(Object.values(MENUS).map(({id,name,color})=>[id,{
+      ...icon(id,name,color),path:'assets/illustrated/pantry/'+id+'.webp',px:128,dimensions:[128,128]
+    }])),
     bean: icon('bean', '원두', '#7a4b2a'), milk: icon('milk', '우유', '#f3efe2'), tea: icon('tea', '찻잎', '#7fa65a'),
     flour: icon('flour', '밀가루', '#efe3c4'), egg: icon('egg', '달걀', '#f6d77a'), sugar: icon('sugar', '설탕', '#ffffff'),
     night_dew: icon('night_dew', '밤이슬', '#6f7fe8'),

@@ -35,7 +35,7 @@ export function teaTable(s,ui){
  const incident=watch.practice?'영업 15초 뒤 경비 연습이 시작돼요. 연습에는 사례금이 없어요.':'영업 '+DEFENSE.startMs/60000+'분 뒤 습격이 시작돼요. 입구를 지키면 '+DEFENSE.reward+'G를 받아요.';
  return `<article class="tea-scene" data-mood="${mood}">
   <div class="neo-bust" role="img" aria-label="네오"></div>
-  <section><small>창가의 티타임　/　${s.day}일째</small><h3>${title}</h3>
+  <section><img class="window-cup" alt="" src="assets/illustrated/pantry/teatime.webp"><small>창가의 티타임　/　${s.day}일째</small><h3>${title}</h3>
   <p><b>${friend}</b> ${line}</p><p><b>네오</b> ${neo}</p>
   ${mood?'<p class="tea-end">'+(mood===1?endA:endB)+'</p>'+turn(id,0,'다시 읽기'):turn(id,1,a)+turn(id,2,b)}
   </section></article>

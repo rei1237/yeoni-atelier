@@ -1,5 +1,11 @@
 # 일러스트 에셋 규격과 생성 기록
 
+## 2026-12-17 주방과 간식 공방
+
+- 카페 25종은 아래 icons 키로 주문표·레시피·조리·선물·서빙에서 같은 그림을 부른다. 공방 8종과 창가 티타임은 전용 그림을 직접 표시한다.
+- art/pantry 아래 투명 PNG 원화 네 장, previous 아래 교체 전 WebP 25개를 보존했다. 실제 지시문과 왼쪽 위부터의 순서는 docs/art-prompts.json 첫 네 항목에 있다. kitchen의 마지막 두 칸은 재료 습작이라 메뉴로 쓰지 않는다.
+- sharp가 있는 환경에서 `node tools/pantry.cjs`로 assets/illustrated/pantry의 투명 WebP 34개를 다시 만든다. 128×128 안에서 긴 변 118px에 맞춘다. 기존 전송량 상한은 유지한다.
+
 2026-10-25 최신 사용자 요청: 도트 대신 고급스러운 생성 일러스트·스프라이트. 기존 32색·32px·최근접 보간 규칙을 대체한다. 게임 로직과 저장 값은 그림 유무에 의존하지 않는다.
 
 ## 공통 규격
@@ -147,18 +153,18 @@
 | icons/egg | assets/sprites/icons/egg.webp | 96×96 | 완료 |
 | icons/sugar | assets/sprites/icons/sugar.webp | 96×96 | 완료 |
 | icons/night_dew | assets/sprites/icons/night_dew.webp | 96×96 | 완료 |
-| icons/lotus_berry_tart | assets/sprites/icons/lotus_berry_tart.webp | 96×96 | 완료 |
-| icons/moon_rice_bowl | assets/sprites/icons/moon_rice_bowl.webp | 96×96 | 완료 |
-| icons/golden_pumpkin_soup | assets/sprites/icons/golden_pumpkin_soup.webp | 96×96 | 완료 |
-| icons/fortune_latte | assets/sprites/icons/fortune_latte.webp | 96×96 | 완료 |
-| icons/starlight_tea | assets/sprites/icons/starlight_tea.webp | 96×96 | 완료 |
-| icons/flower_cookie | assets/sprites/icons/flower_cookie.webp | 96×96 | 완료 |
-| icons/moon_pudding | assets/sprites/icons/moon_pudding.webp | 96×96 | 완료 |
-| icons/lucky_sand | assets/sprites/icons/lucky_sand.webp | 96×96 | 완료 |
-| icons/moon_milk_tea | assets/sprites/icons/moon_milk_tea.webp | 96×96 | 완료 |
-| icons/stardust_castella | assets/sprites/icons/stardust_castella.webp | 96×96 | 완료 |
-| icons/oink_cream_latte | assets/sprites/icons/oink_cream_latte.webp | 96×96 | 완료 |
-| icons/night_dew_latte | assets/sprites/icons/night_dew_latte.webp | 96×96 | 완료 |
+| icons/lotus_berry_tart | assets/illustrated/pantry/lotus_berry_tart.webp | 128×128 | 완료 |
+| icons/moon_rice_bowl | assets/illustrated/pantry/moon_rice_bowl.webp | 128×128 | 완료 |
+| icons/golden_pumpkin_soup | assets/illustrated/pantry/golden_pumpkin_soup.webp | 128×128 | 완료 |
+| icons/fortune_latte | assets/illustrated/pantry/fortune_latte.webp | 128×128 | 완료 |
+| icons/starlight_tea | assets/illustrated/pantry/starlight_tea.webp | 128×128 | 완료 |
+| icons/flower_cookie | assets/illustrated/pantry/flower_cookie.webp | 128×128 | 완료 |
+| icons/moon_pudding | assets/illustrated/pantry/moon_pudding.webp | 128×128 | 완료 |
+| icons/lucky_sand | assets/illustrated/pantry/lucky_sand.webp | 128×128 | 완료 |
+| icons/moon_milk_tea | assets/illustrated/pantry/moon_milk_tea.webp | 128×128 | 완료 |
+| icons/stardust_castella | assets/illustrated/pantry/stardust_castella.webp | 128×128 | 완료 |
+| icons/oink_cream_latte | assets/illustrated/pantry/oink_cream_latte.webp | 128×128 | 완료 |
+| icons/night_dew_latte | assets/illustrated/pantry/night_dew_latte.webp | 128×128 | 완료 |
 | icons/gem_s | assets/sprites/icons/gem_s.webp | 96×96 | 완료 |
 | icons/gem_m | assets/sprites/icons/gem_m.webp | 96×96 | 완료 |
 | icons/gem_l | assets/sprites/icons/gem_l.webp | 96×96 | 완료 |
@@ -364,12 +370,12 @@
 | services/delivery | assets/illustrated/services/delivery.webp | 720×480 | 완료 |
 | services/quests | assets/illustrated/services/quests.webp | 720×480 | 완료 |
 | services/more | assets/illustrated/services/more.webp | 720×480 | 완료 |
-| icons/lotus_moon | assets/illustrated/icons/lotus_moon.webp | 160×160 | 완료 |
-| icons/honey_peach | assets/illustrated/icons/honey_peach.webp | 160×160 | 완료 |
-| icons/star_black_tea | assets/illustrated/icons/star_black_tea.webp | 160×160 | 완료 |
-| icons/gold_cinnamon | assets/illustrated/icons/gold_cinnamon.webp | 160×160 | 완료 |
-| icons/white_lotus_healing | assets/illustrated/icons/white_lotus_healing.webp | 160×160 | 완료 |
-| icons/black_moon_brown_rice | assets/illustrated/icons/black_moon_brown_rice.webp | 160×160 | 완료 |
+| icons/lotus_moon | assets/illustrated/pantry/lotus_moon.webp | 128×128 | 완료 |
+| icons/honey_peach | assets/illustrated/pantry/honey_peach.webp | 128×128 | 완료 |
+| icons/star_black_tea | assets/illustrated/pantry/star_black_tea.webp | 128×128 | 완료 |
+| icons/gold_cinnamon | assets/illustrated/pantry/gold_cinnamon.webp | 128×128 | 완료 |
+| icons/white_lotus_healing | assets/illustrated/pantry/white_lotus_healing.webp | 128×128 | 완료 |
+| icons/black_moon_brown_rice | assets/illustrated/pantry/black_moon_brown_rice.webp | 128×128 | 완료 |
 | objects/basic_table | 256×256 | 완료 | 사용자 전달 원본 · 비율 유지/프레임 정규화 |
 | objects/basic_chair | 128×128 | 완료 | 사용자 전달 원본 · 비율 유지/프레임 정규화 |
 | objects/basic_drink | 256×192 | 완료 | 사용자 전달 원본 · 비율 유지/프레임 정규화 |
@@ -588,7 +594,7 @@ comparison-00~19.jpg를 직접 열어 변경 전후를 비교했다. 마을 4계
 | ui/botanical_divider | 256×68 | 완료 | 사용자 전달 원본 · 비율 유지/프레임 정규화 |
 | ui/botanical_pot | 128×160 | 완료 | 사용자 전달 원본 · 비율 유지/프레임 정규화 |
 | actors/yeoni_idle_right | 512×512 | 완료 | 사용자 전달 원본 · 비율 유지/프레임 정규화 |
-| icons/americano | 96×96 | 완료 | 사용자 전달 원본 · 비율 유지/프레임 정규화 |
+| icons/americano | assets/illustrated/pantry/americano.webp | 128×128 | 완료 |
 | ui/neo_cat_tired | 256×256 | 완료 | 사용자 전달 원본 · 비율 유지/프레임 정규화 |
 | actors/customer_seated@look0 | 512×512 | 완료 | 사용자 전달 원본 · 비율 유지/프레임 정규화 |
 | actors/customer_seated@look1 | 512×512 | 완료 | 사용자 전달 원본 · 비율 유지/프레임 정규화 |
@@ -702,9 +708,9 @@ KFP player 원본은128px격자로 자르지 않는다. check-sprites.py가 실�
 | actors/raven_stage | 레이븐 카페 무대 공연(노래·춤·인사) | 512×384 | 완료 |
 | actors/yeoni_cheer | 연이 무대 응원(박수·응원봉·금화 받기) | 512×384 | 완료 |
 | actors/neo_close | 네오 마감 걸레질·컵 세척 | 512×384 | 완료 |
-| icons/yeoni_moon_latte | moon-latte | 128×128 | 완료 |
-| icons/yeoni_rose_mille | rose-mille | 128×128 | 완료 |
-| icons/yeoni_garden_quiche | garden-quiche | 128×128 | 완료 |
+| icons/yeoni_moon_latte | assets/illustrated/pantry/yeoni_moon_latte.webp | 128×128 | 완료 |
+| icons/yeoni_rose_mille | assets/illustrated/pantry/yeoni_rose_mille.webp | 128×128 | 완료 |
+| icons/yeoni_garden_quiche | assets/illustrated/pantry/yeoni_garden_quiche.webp | 128×128 | 완료 |
 | objects/counter_right | 입구 왼쪽 측면 계산대 · 손님 오른쪽 | 192×256 | 완료 |
 
 2026-10-28: 장식 가구 22종은 asset-updates의 contentRect로 투명 여백을 제외하고, FURNITURE.renderSize로 입면 크기를 지정한다. 충돌 칸·구매 가격·기존 가구 위치는 보존한다.
@@ -755,9 +761,9 @@ KFP player 원본은128px격자로 자르지 않는다. check-sprites.py가 실�
 
 | 키 | 이름 | 크기 | 상태 |
 | --- | --- | --- | --- |
-| icons/luna_crescent_latte | 초승달 크림 커피 | 128×128 | 완료 |
-| icons/luna_berry_mille | 딸기 장미 밀푀유 | 128×128 | 완료 |
-| icons/luna_pumpkin_quiche | 황금 호박 키슈 | 128×128 | 완료 |
+| icons/luna_crescent_latte | assets/illustrated/pantry/luna_crescent_latte.webp | 128×128 | 완료 |
+| icons/luna_berry_mille | assets/illustrated/pantry/luna_berry_mille.webp | 128×128 | 완료 |
+| icons/luna_pumpkin_quiche | assets/illustrated/pantry/luna_pumpkin_quiche.webp | 128×128 | 완료 |
 
 - 2026-10-30: 섬 산책·퀘스트·음악 안내에 장면별 생성 이미지 `guides/world`, `guides/quests`, `guides/music` (720×464 WebP)을 추가했다. 모카 배달과 상점 안내에는 기존 모카 그림을 유지한다.
 

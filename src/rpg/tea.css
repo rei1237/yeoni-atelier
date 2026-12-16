@@ -33,10 +33,11 @@ body.expedition-visit[data-mode] #app #panel .house-desk .host-prep{
 #sheet .neo-bust{position:absolute;inset:0 auto 0 0;width:37%;z-index:-1;background:url(../../art/operations/neo.png) left 45%/300% auto no-repeat;animation:tea-arrive .32s ease-out;mask-image:linear-gradient(90deg,#000 87%,transparent)}
 #sheet [data-mood="1"] .neo-bust{background-position:50% 45%}
 #sheet [data-mood="2"] .neo-bust{background-position:right 45%}
+#sheet .tea-scene .window-cup{float:left;width:68px;margin-right:10px;filter:drop-shadow(0 5px 6px #18132a88)}
 #sheet .tea-scene section{margin-left:36%;padding:23px 20px 20px 8px;word-break:keep-all}
 #sheet .tea-scene h3{font:700 clamp(21px,2vw,29px) var(--display);color:#fff6de;margin:8px 0 16px}
 #sheet .tea-scene :is(small,b){color:#ffd590}
-#sheet .tea-scene p{margin:10px 0;line-height:1.55;font-size:16px;color:#fff4e2}
+#sheet .tea-scene p{clear:left;margin:10px 0;line-height:1.55;font-size:16px;color:#fff4e2}
 #sheet .tea-scene .tea-end{border-top:1px solid #f4d39877;padding-top:10px}
 #sheet .tea-scene button,#sheet .tea-pages button{font-size:14px;min-height:40px;border-radius:6px;margin:3px;color:#532c1e;background:#fff5e2;border:1px solid #c59052}
 #sheet .tea-pages{display:flex;overflow:auto;margin:6px 0}
@@ -50,6 +51,7 @@ body.expedition-visit[data-mode] #app #panel .house-desk .host-prep{
 body.expedition-visit .defense-rabbit{background:url(../../art/operations/cast/runner-0.webp) 0 0/800% 800% no-repeat;animation:guard-hop .74s steps(1) infinite;width:36px;height:36px}
 @keyframes guard-hop{0%{background-position:85.714% 0}12.5%{background-position:100% 0}25%{background-position:0 14.286%}37.5%{background-position:14.286% 14.286%}50%{background-position:28.571% 14.286%}62.5%{background-position:42.857% 14.286%}75%{background-position:57.143% 14.286%}87.5%{background-position:71.429% 14.286%}}
 @media(max-width:590px){
+ #sheet .tea-scene .window-cup{width:49px;margin:0 6px 0 0}
  #sheet .tea-scene section{margin-left:0;padding:15px}
  #sheet .tea-scene .neo-bust{width:100px;height:138px;left:auto;right:0;mask-image:linear-gradient(#000 75%,transparent)}
  #sheet .tea-scene h3{padding:4px 84px 0 0;min-height:66px}

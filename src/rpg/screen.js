@@ -320,13 +320,13 @@ function render(){
  lab.classList.toggle('dueling',!!$('wings').innerHTML);
  const looking=ui.inspect||ui.id;
  displayProbe(ui.hover||ui.cursor);
- const cursor=ui.cursor||pv?.p||(ui.id&&pos(u));
+ const cursor=ui.inspect?pos(s.units[ui.inspect]):ui.cursor||pv?.p||(ui.id&&pos(u));
  canvas.setAttribute('aria-label',cursor?(at(s,cursor)?.name||tileName[tile(s,cursor)]):'전장');
  readGround(pv?.p||ui.hover||ui.cursor||ui.ground||ui.beacon||(looking&&pos(s.units[looking])));
  draw(canvas,s,ui);
  if(ui.reply){
   const w=s.units[ui.reply],[x,y]=center(pos(w));
-  replyAt(canvas,cam.left+x*cam.size/100,cam.top+(y-91)*cam.size/100,w.enemy?weakness(w)||w.name:fieldReply(w),pref.reduce);
+  replyAt(canvas,cam.left+x*cam.size/100,cam.top+(y-91)*cam.size/100,fieldReply(w),pref.reduce);
   if(!pref.reduce)document.querySelector('#party .on :is(.face,.badge)')?.animate([{translate:'0 0'},{translate:'0 -4px'},{translate:'0 0'}],{duration:280});
   ui.reply=null;
  }
@@ -391,7 +391,7 @@ function tap(p){
  if(ui.inspect){const same=ui.inspect===w?.id;ui.inspect=null;render();if(same||!w?.enemy&&!ui.stops?.[p])return}
  if(s.pendingLink){if(s.pendingLink.cells.includes(p))send({type:'link',to:p});else cue('bad');return}
  if(w?.enemy&&(!ui.action||!ui.targets.includes(p)||ui.choice)){
-  ui.inspect=w.id;ui.reply=w.id;cue('target');
+  ui.inspect=w.id;ui.reply=null;cue('target');
  }else if(ui.preview&&ui.targets.includes(p)){
   cue('target');
   const list=ui.preview.actions.filter(a=>targetCell(a)===p&&(!ui.action||ui.action===a.action));

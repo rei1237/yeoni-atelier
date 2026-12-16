@@ -7,7 +7,7 @@ import {foundCount} from '../game/garden-life.js';
 export function milestones(s){
  const earned=s.ledger.rewards;
  const rows=[
-  ['icons/yeoni_moon_latte','카페','약속 세 종류 달성',Object.keys(s.guestStamps||{}).length,3],
+  ['pantry/yeoni_moon_latte','카페','약속 세 종류 달성',Object.keys(s.guestStamps||{}).length,3],
   ['objects/flower_cart','산책','사계절 풍경',foundCount(s),12],
   ['objects/harvest_basket','간식','손님 엽서',Object.keys(s.farm?.journal?.cards||{}).length,8],
   ['objects/fire_lantern','축제','계절의 추억',Object.keys(earned).filter(k=>k.startsWith('festival:')).length,4],

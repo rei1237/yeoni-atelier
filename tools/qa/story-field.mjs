@@ -130,8 +130,14 @@ await p.goto(url+'/lab.html?dev=1&stage=title');await op('cafe').waitFor();
  await p.waitForTimeout(800);await shot('field');
  if(await op('dismiss').isVisible())await click('dismiss');
  if(width<1000){if(!await op('out').isVisible())await click('lens');await click('out');if(await op('lens').isVisible())await click('lens')}
+ if(width>1000){
+  await tap('H5');await op('forecast').waitFor();
+  assert.match(await loc('.enemy-brief').innerText(),/방패 청토끼[\s\S]*강타/);
+  assert.equal(await loc('#board').getAttribute('aria-label'),'방패 청토끼');
+  await p.waitForTimeout(420);await shot('shield');await cancel();
+ }
  await tap('D9');await op('forecast').waitFor();await p.waitForTimeout(1400);await shot('danger');
- assert.match(await loc('#hint').innerText(),/조준.*2/);
+ assert.match(await loc('#hint').innerText(),/날쌘발 청토끼[\s\S]*조준.*2/);
  await click('tale');assert.match(await recon.innerText(),/날쌘발/);
  await loc('[data-way=next]').click();await op('forecast').waitFor();await cancel();
  await click('unit:neo');

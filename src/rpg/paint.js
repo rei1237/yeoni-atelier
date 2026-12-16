@@ -156,6 +156,7 @@ export function draw(canvas,s,ui,fx={}){
  }
  // 아군을 통과할 때 이동 중인 동료와 발끝을 가리지 않는다.
  if(fx.move)actors.sort((a,b)=>Number(a.id===fx.move)-Number(b.id===fx.move));
+ let identified;
  for(const u of actors){
   const moving=fx.move===u.id, [x,y]=moving?fx.point:center(pos(u));
   if(x*size/100+left < -size||y*size/100+top < -size||x*size/100+left>r.width+size||y*size/100+top>r.height+size)continue;
@@ -228,11 +229,8 @@ export function draw(canvas,s,ui,fx={}){
   }
   c.restore();
   if(fx.down&&fx.hurt===u.id)continue;
+  if(!moving&&u.enemy&&(ui.inspect?ui.inspect===u.id:pos(u)===(ui.hover||ui.cursor)))identified={u,x,y};
   const badge=marker(s,pos(u));
-  if(!badge&&!moving&&u.form==='blue_rabbit'&&u.raid&&!ui.targets?.includes(pos(u))){
-   const tag={guard:'방패',porter:'짐꾼',lurker:'매복',signal:'신호',runner:'속공'}[u.raid];
-   if(tag)label(tag,x,y+25,'#ffedc2',18,'#573147');
-  }
   if(badge&&!moving)label(badge[0],x,y-45,'#fff6db',20,badge[1]);
   if(moving&&fx.stride.moving===1)continue;
   c.save();
@@ -246,6 +244,10 @@ export function draw(canvas,s,ui,fx={}){
   c.restore();
  }
  // 얼굴 중앙과 오른쪽 위험 표식을 비우고, 세로 대열에서는 초상을 안쪽으로 줄인다.
+ if(identified&&!fx.hurt&&!fx.cast&&!fx.victory){
+  const {u,x,y}=identified;
+  label(u.name,x,top+y*size/100<size*.67+12?y+65:y-67,'#fff5d8',Math.max(22,Math.min(33,1250/size)),'#57203af5');
+ }
  if(!fx.move&&!fx.cast&&!fx.hurt&&!fx.victory&&!fx.pulse)for(const u of actors){
   if(u.enemy||u.hp<=0||size<36&&u.id!==ui.id)continue;
   const face=imageFor('badges/'+u.form),plate=face||imageFor('portraits/'+u.form);

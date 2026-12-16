@@ -147,7 +147,10 @@ function drawWorkProps(ctx, o, sock, scale, frame) {
 export function drawFood(ctx, menuId, x, bottom, px) {
   const img = imageFor(`icons/${menuId}`);
   if (!img) return drawIcon(ctx, menuId, x, bottom - px / 2, px);
+  const smooth = ctx.imageSmoothingEnabled, quality = ctx.imageSmoothingQuality;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, x - px / 2, bottom - px * .88, px, px);
+  ctx.imageSmoothingEnabled = smooth; ctx.imageSmoothingQuality = quality;
 }
 
 function roundRect(ctx, x, y, w, h, r) {

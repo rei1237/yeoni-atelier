@@ -8611,68 +8611,6 @@ export const ASSET_UPDATES = {
       "opaque": true
     }
   },
-  "icons": {
-    "lotus_moon": {
-      "kind": "icon",
-      "label": "lotus_moon",
-      "path": "assets/illustrated/icons/lotus_moon.webp",
-      "dimensions": [
-        160,
-        160
-      ],
-      "px": 160
-    },
-    "honey_peach": {
-      "kind": "icon",
-      "label": "honey_peach",
-      "path": "assets/illustrated/icons/honey_peach.webp",
-      "dimensions": [
-        160,
-        160
-      ],
-      "px": 160
-    },
-    "star_black_tea": {
-      "kind": "icon",
-      "label": "star_black_tea",
-      "path": "assets/illustrated/icons/star_black_tea.webp",
-      "dimensions": [
-        160,
-        160
-      ],
-      "px": 160
-    },
-    "gold_cinnamon": {
-      "kind": "icon",
-      "label": "gold_cinnamon",
-      "path": "assets/illustrated/icons/gold_cinnamon.webp",
-      "dimensions": [
-        160,
-        160
-      ],
-      "px": 160
-    },
-    "white_lotus_healing": {
-      "kind": "icon",
-      "label": "white_lotus_healing",
-      "path": "assets/illustrated/icons/white_lotus_healing.webp",
-      "dimensions": [
-        160,
-        160
-      ],
-      "px": 160
-    },
-    "black_moon_brown_rice": {
-      "kind": "icon",
-      "label": "black_moon_brown_rice",
-      "path": "assets/illustrated/icons/black_moon_brown_rice.webp",
-      "dimensions": [
-        160,
-        160
-      ],
-      "px": 160
-    }
-  },
   "interactions": {
     "tray-down": {
       "kind": "ui",
@@ -9949,7 +9887,6 @@ ASSET_UPDATES.ui["botanical_right"] = {"path":"assets/illustrated/ui/botanical_r
 ASSET_UPDATES.ui["botanical_divider"] = {"path":"assets/illustrated/ui/botanical_divider.webp","dimensions":[256,68],"kind":"ui","size":{"w":1,"h":1}};
 ASSET_UPDATES.ui["botanical_pot"] = {"path":"assets/illustrated/ui/botanical_pot.webp","dimensions":[128,160],"kind":"ui","size":{"w":1,"h":1}};
 ASSET_UPDATES.actors["yeoni_idle_right"] = {"kind":"actor","label":"customer","path":"assets/illustrated/actors/yeoni_idle_right.webp","dimensions":[512,512],"frame":{"w":128,"h":128},"anchor":{"x":64,"y":122},"columns":4,"directionRows":4,"directions":["right"],"stateRows":{"idle":0,"welcome":1,"bow":2,"cashier":3},"states":{"idle":{"frames":4,"fps":3,"loop":true},"welcome":{"frames":4,"fps":3,"loop":true},"bow":{"frames":4,"fps":3,"loop":true},"cashier":{"frames":4,"fps":3,"loop":true}},"fallback":{"shape":"person","body":"#51486b","skin":"#ffe6da","hair":"#332344"}};
-ASSET_UPDATES.icons["americano"] = {"kind":"icon","label":"새벽별 아메리카노","path":"assets/sprites/icons/americano.webp","image":null,"px":96,"fallback":{"color":"#684732"},"dimensions":[96,96],"size":{"w":1,"h":1}};
 ASSET_UPDATES.ui["neo_cat_tired"] = {"path":"assets/illustrated/ui/neo_cat_tired.webp","dimensions":[256,256],"kind":"ui","size":{"w":1,"h":1}};
 ASSET_UPDATES.actors["luna_sis_cook"] = {"kind":"actor","label":"루나 언니 조리 동작","path":"assets/illustrated/actors/luna_sis_cook.webp","dimensions":[512,384],"frame":{"w":128,"h":128},"anchor":{"x":64,"y":122},"columns":4,"directionRows":3,"directions":["up"],"stateRows":{"idle":0,"prepare":0,"extract":1,"bake":2,"plate":2},"states":{"idle":{"frames":4,"fps":6.25,"loop":true,"frameOffset":0},"prepare":{"frames":4,"fps":6.25,"loop":true,"frameOffset":0},"extract":{"frames":4,"fps":6.25,"loop":true,"frameOffset":0},"bake":{"frames":4,"fps":6.25,"loop":true,"frameOffset":0},"plate":{"frames":4,"fps":6.25,"loop":true,"frameOffset":0}},"cookSockets":{"verified":false}};
 ASSET_UPDATES.service["cook_bowl"] = {"kind":"object","label":"조리 소품 bowl","path":"assets/illustrated/service/cook_bowl.webp","dimensions":[128,128],"size":{"w":1,"h":1}};
@@ -10035,9 +9972,6 @@ ASSET_UPDATES.actors.yeoni_cook={"kind": "actor", "label": "연이 직접 조리
 // 10-28: 음료(그라인더·라테아트)와 베이킹(반죽·오븐 트레이)을 다른 시트로. hdPath는 데스크톱 CSS 전용 2배(256 셀).
 ASSET_UPDATES.actors.yeoni_cook_drink={"kind": "actor", "label": "연이 음료 만들기", "path": "assets/illustrated/actors/yeoni_cook_drink.webp", "hdPath": "assets/illustrated/actors/yeoni_cook_drink_hd.webp", "dimensions": [512, 384], "frame": {"w": 128, "h": 128}, "anchor": {"x": 64, "y": 122}, "columns": 4, "directionRows": 0, "directions": ["left"], "stateRows": {"prepare": 0, "extract": 1, "bake": 1, "plate": 2}, "states": {"prepare": {"frames": 4, "fps": 6.25, "loop": true}, "extract": {"frames": 4, "fps": 6.25, "loop": true}, "bake": {"frames": 4, "fps": 6.25, "loop": true}, "plate": {"frames": 4, "fps": 6.25, "loop": true}}};
 ASSET_UPDATES.actors.yeoni_cook_bake={"kind": "actor", "label": "연이 빵·쿠키 굽기", "path": "assets/illustrated/actors/yeoni_cook_bake.webp", "hdPath": "assets/illustrated/actors/yeoni_cook_bake_hd.webp", "dimensions": [512, 384], "frame": {"w": 128, "h": 128}, "anchor": {"x": 64, "y": 122}, "columns": 4, "directionRows": 0, "directions": ["left"], "stateRows": {"prepare": 0, "extract": 1, "bake": 1, "plate": 2}, "states": {"prepare": {"frames": 4, "fps": 6.25, "loop": true}, "extract": {"frames": 4, "fps": 6.25, "loop": true}, "bake": {"frames": 4, "fps": 6.25, "loop": true}, "plate": {"frames": 4, "fps": 6.25, "loop": true}}};
-ASSET_UPDATES.icons.yeoni_moon_latte={"kind": "icon", "label": "moon-latte", "path": "assets/illustrated/icons/yeoni_moon_latte.webp", "px": 128, "dimensions": [128, 128]};
-ASSET_UPDATES.icons.yeoni_rose_mille={"kind": "icon", "label": "rose-mille", "path": "assets/illustrated/icons/yeoni_rose_mille.webp", "px": 128, "dimensions": [128, 128]};
-ASSET_UPDATES.icons.yeoni_garden_quiche={"kind": "icon", "label": "garden-quiche", "path": "assets/illustrated/icons/yeoni_garden_quiche.webp", "px": 128, "dimensions": [128, 128]};
 
 ASSET_UPDATES.objects.counter_right={kind:"object",label:"오른쪽 손님용 측면 계산대",path:"assets/illustrated/objects/counter_right.webp",dimensions:[192,256]};
 
@@ -10102,7 +10036,6 @@ ASSET_UPDATES.backgrounds.ending_extend={"kind":"background","label":"계약서 
 ASSET_UPDATES.backgrounds.ending_bad={"kind":"background","label":"불 꺼진 계산대","path":"assets/illustrated/backgrounds/ending_bad.webp","dimensions":[960,640],"opaque":true};
 
 // 루나 언니 인연 메뉴: 새 일러스트 아이콘
-for(const key of ['luna_crescent_latte','luna_berry_mille','luna_pumpkin_quiche']) ASSET_UPDATES.icons[key]={kind:'icon',label:key,path:`assets/illustrated/icons/${key}.webp`,dimensions:[128,128],px:128};
 
 // 새 의상의 프레임·방향 규격은 첫인사 의상과 같다. 초상은 독립 원화다.
 for (const group of ['actors', 'portraits', 'wardrobe']) {

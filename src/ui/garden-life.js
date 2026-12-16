@@ -33,7 +33,7 @@ function picnic(s){
   '<p>'+(id?treats[id][0]+' 준비 완료 · 첫 주문을 전달하면 손님 엽서와 농장 경험치 10을 받아요.':'직접 수확해 본 작물로 한 순에 한 가지를 준비해요. 주방 재료 2개를 써요.')+'</p>'+
   '<div class="life-grid">'+Object.entries(treats).map(([key,[name,art]])=>{
    const c=CROPS[key],amount=s.stock[c.ingredient]||0,known=hasHarvest(s,key);
-   return '<article>'+image('icons/'+art)+'<div><b>'+name+'</b><small>'+INGREDIENTS[c.ingredient].name+' '+amount+'개 보유</small></div>'+
+   return '<article>'+image('pantry/'+art)+'<div><b>'+name+'</b><small>'+INGREDIENTS[c.ingredient].name+' '+amount+'개 보유</small></div>'+
     btn({action:'farm.bake',args:{id:key,day:s.day},disabled:!!id||!known||amount<2,label:id===key?'준비 완료':!known?c.name+' 첫 수확 필요':id?'다음 순에':amount<2?'재료 부족':'2개로 준비하기'})+
     (cards[key]?'<small>'+treats[key][3]+'</small>':'')+'</article>';
   }).join('')+'</div>';

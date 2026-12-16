@@ -1,3 +1,4 @@
+import {raidName} from './raiders.js';
 import {strengthen} from './growth.js';
 // 새로 출전한 주민 의뢰만 사용하는 시나리오 규칙 1. 위치와 대사는 명령 재생으로 재구성한다.
 import {pos,xy,coord,neighbors,dist,at,allies,cost,tile,spawnUnits} from './board.js';
@@ -59,9 +60,9 @@ function flanks(s,point){
  for(const [i,[dx,dy,role]] of outposts.entries()){
   const p=nearest(cells,point(dx,dy));
   cells.splice(cells.indexOf(p),1);
-  const id='wing'+i,shield=role==='guard',hp=(shield?10:7)+s.difficulty;
+  const id='wing'+i,shield=role==='guard',raid=shield?'guard':'runner',hp=(shield?10:7)+s.difficulty;
   s.units[id]={...spawnUnits(true).left,...xy(p),id,actorId:id,form:'blue_rabbit',
-   raid:shield?'guard':'runner',name:shield?'청토끼 방패병':'청토끼 날쌘발',role,
+   raid,name:raidName(raid),role,
    move:shield?2:3,range:role==='flank'?2:1,hp,maxHp:hp,def:shield?2:0,atk:4+s.difficulty+(s.difficulty===2?1:0)};
  }
 }
@@ -91,7 +92,7 @@ export function prepareOperation(s){
   const recruit=s.prep.traits===1&&['bat','guard'].includes(u.raid);
   if(recruit||u.raid==='porter'||u.raid==='runner'||wide&&u.raid==='guard'){
    if(recruit)u.form='blue_rabbit';
-   u.raid='signal';u.name='청토끼 신호수';
+   u.raid='signal';u.name=raidName(u.raid);
   }
  }
  return op;
@@ -126,7 +127,7 @@ function enter(s,events,id,cells,raid){
  if(!p)return false;
  const ambush=raid==='lurker';
  const u=s.units[id]={...spawnUnits(true).left,...xy(p),id,actorId:id,form:'blue_rabbit',raid,
-  role:ambush?'flank':'rush',name:ambush?'청토끼 매복병':'청토끼 날쌘발',move:3,range:1,
+  role:ambush?'flank':'rush',name:raidName(raid),move:3,range:1,
   hp:7+s.difficulty*2,maxHp:7+s.difficulty*2,atk:4+s.difficulty,joins:s.round};
  strengthen(s,u);
  events.push({kind:'arrival',id,p,unit:{...u}});

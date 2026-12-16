@@ -83,3 +83,18 @@ body[data-mode] #sheet .farm-tools .seed-shelf:not(.expanded) img{width:42px;hei
 }
 
 #sheet-wrap #sheet .farm-cell.ripe:not(.selected) .plot-sign small{color:#62361d}
+
+/* 일러스트 가장자리를 작은 주문표에서도 부드럽게 축소한다. */
+img[src*="/illustrated/pantry/"]{image-rendering:auto!important;object-fit:contain}
+#sheet .recipe-list .item>img.pixel-icon{
+ width:clamp(56px,7vw,82px);height:clamp(56px,7vw,82px);flex-shrink:0;
+ filter:drop-shadow(0 3px 2px #88471421)
+}
+#sheet .recipe-list .meta{min-width:0;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#sheet .recipe-list .item{gap:12px;padding:8px}
+#sheet .recipe-list .item b{font-size:15px}
+#sheet .recipe-list .item button{flex-shrink:0}
+@media(max-width:440px){
+ #sheet .recipe-list .item{padding-inline:0;gap:6px}
+ #sheet .recipe-list .item b{font-size:14px}
+}

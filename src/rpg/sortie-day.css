@@ -228,7 +228,7 @@
 @media(max-width:374px){
  #lab.preparation{
   & .lineup>.deploy-rules{justify-content:center}
-  & .deploy-rules>div:first-child{width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px}
+  & .deploy-rules>.mission-text{width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px}
   & .deploy-rules small{text-align:right}
   & .deployment .swaps button{display:flex;flex-direction:column;justify-content:center;padding-inline:0}
   & .swaps button small{display:none}
@@ -250,7 +250,7 @@
 @media(max-height:675px) and (orientation:portrait){
  #lab.preparation {
   & .lineup>.deploy-rules{display:grid;grid-template-columns:1fr auto;gap:3px}
-  & .deploy-rules>div:first-child{display:block;text-align:left}
+  & .deploy-rules>.mission-text{display:block;text-align:left}
   & .deploy-rules small{display:block;text-align:left}
   & .lineup>.deploy-rules button{padding:3px;font-size:12px}
   & .lineup .deployment{gap:3px;padding:6px}
@@ -299,4 +299,84 @@ dialog .contacts li i{display:grid;place-items:center;color:#75464c;font-size:22
 @media(max-width:760px),(max-height:560px){
  #lab .deploy-rules .tactic-note{font-size:12px}
  #lab .deploy-rules .sortie-heading{display:block}
+}
+
+/* 출전 세 자리와 대기 명단은 같은 순서로 키보드와 터치에서 순회한다. */
+#lab.preparation .lineup{
+ & .formation-picture canvas{object-fit:contain;object-position:center bottom;width:100%;height:100%}
+ & .formation-picture [hidden]{display:none}
+ & .talking canvas{filter:drop-shadow(0 1px 4px #fff7b7)}
+ & .briefing{display:flex;align-items:flex-start;gap:9px;padding:10px var(--gap);flex-wrap:wrap}
+ & .briefing .field-note{margin:0;max-width:100%;flex:none}
+ & .briefing .field-note[open]{width:100%}
+ & .small-talk{
+  flex:1 1 320px;padding:5px 6px 5px 14px;gap:6px 12px;display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;color:#fff9e9;background:#18283ff5;
+  border:1px solid #f0c278;border-radius:9px;box-shadow:0 3px 9px #371d2447;
+  font-size:clamp(14px,1.15vw,19px);word-break:keep-all;line-height:1.5
+ }
+ & .small-talk span{flex:1 1 210px}
+ & .small-talk b{color:#ffd884;margin-right:7px}
+ & .small-talk div{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}
+ & .small-talk button{background:#fff2ce;color:#623822;min-height:40px;padding:4px 10px;font-size:14px}
+ & .small-talk button:hover{background:#ffdb97}
+ & .deployment .party-title{display:flex;font-size:clamp(14px,1.2vw,21px);gap:5px}
+ & .party-title button{font-size:13px;min-height:40px;padding:3px 6px}
+ & .deployment .swaps{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ & .deployment .swaps .active-slot{
+  display:flex;flex-flow:row;justify-content:center;gap:5px;min-height:42px;padding:3px;
+  font-size:clamp(13px,1.1vw,18px)
+ }
+ & .deployment .swaps .active-slot small{display:block;margin:0;font-weight:800}
+ & .reserve-title{grid-column:1/-1;color:var(--jade);padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:15px}
+ & .reserve-title small{font-size:13px;color:#704d3a;font-weight:500}
+ & .deployment .swaps button.bench{
+  display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;gap:0 4px;
+  font-size:clamp(13px,1.07vw,18px);padding:4px;min-height:52px;text-align:left;line-height:1.25
+ }
+ & .swaps button.bench span:after{content:none}
+ & .deployment .swaps button.bench small{display:block;font-size:clamp(11px,.9vw,14px);margin:0;white-space:nowrap}
+ & .swaps .bench .badge{grid-row:1/3;width:clamp(25px,2.7vw,47px)}
+ & .deployment .positions{grid-template-columns:repeat(6,minmax(0,1fr));padding:0;border:0;background:none;gap:3px}
+ & .deployment .positions button:last-child{grid-column:auto}
+ & .deployment .positions button{font-size:13px;padding-inline:0}
+}
+@media(max-width:1150px),(max-height:560px){
+ #lab.preparation .lineup{
+  & .briefing{padding:5px;gap:5px}
+  & .small-talk{padding:4px 5px 4px 9px;gap:3px}
+  & .small-talk button{font-size:13px;padding:3px 6px}
+  & .deployment .swaps button.bench{gap:0 2px;padding:2px}
+  & .deployment .swaps .bench .badge{width:24px}
+  & .swaps .reserve-title small{font-size:12px}
+ }
+}
+@media(max-width:758px),(max-height:550px){
+ #lab.preparation .lineup{
+  & .briefing .field-note:not([open]) summary{font-size:0;padding:4px;gap:0}
+  & .briefing .field-note summary:after{content:'?';font-size:16px}
+  & .briefing .field-note summary img{display:none}
+  & .small-talk{flex-basis:215px;font-size:13px}
+  & .small-talk span{flex-basis:130px}
+  & .deployment .swaps button.bench{min-height:47px}
+  & .deployment .positions button{font-size:12px}
+ }
+}
+@media (max-width:355px),(min-width:759px) and (max-width:930px) and (orientation:landscape){
+ #lab.preparation .lineup .deployment .swaps button.bench{display:flex;flex-direction:column;justify-content:center}
+}
+
+#lab.preparation .deploy-rules .mission{display:none}
+#lab.preparation .briefing .field-note[open]{max-height:30dvh;overflow:auto}
+@media(min-width:759px) and (max-height:550px) and (orientation:landscape){
+ #lab.preparation .lineup{
+  & .deploy-rules{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-start}
+  & .deploy-rules .mission{display:inline-flex;color:#ffeaba;background:#14233b;border:1px solid #edbd6b}
+  & .deploy-rules :is(.mission-text,.tactic-note){display:none}
+  & .formation-picture{min-height:78px}
+  & .formation{min-height:136px}
+ }
+}
+@media(min-width:1000px) and (min-height:700px){
+ #lab.preparation .lineup>.deployment{gap:clamp(6px,1vh,12px)}
 }
