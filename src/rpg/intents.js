@@ -1,4 +1,4 @@
-import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy,cost} from './board.js';
+import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy,cost,travelCost} from './board.js';
 
 // 4방향 가중 거리. 강을 건너는 우회 경로도 추적하고 같은 칸은 먼저 온 적에게 양보한다.
 function distances(s,goal,u){
@@ -8,7 +8,7 @@ function distances(s,goal,u){
   const p=queue.shift();
   for(const q of neighbors(p)){
    if(!isFinite(cost(s,q)))continue;
-   const d=costs[p]+cost(s,p);
+   const d=costs[p]+travelCost(s,p,u);
    if(d<(costs[q]??Infinity)){costs[q]=d;queue.push(q)}
   }
  }
@@ -32,7 +32,8 @@ export function plan(s){
    continue;
   }
   if(id==='bell'){
-   if(s.round%2)s.intents.push({id,path:[],cells:neighbors(pos(u)),reason:u.form==='cheongtokki'?'홀수 턴 장부 봉인':u.form==='seohanbi_tiger'?'홀수 턴 포효':'홀수 라운드 울림'});
+   const roar=s.prep?.traits===1&&u.raid==='seohanbi_tiger';
+   if(s.round%2)s.intents.push({id,path:[],cells:roar?Object.keys(s.board).filter(p=>dist(pos(u),p)>0&&dist(pos(u),p)<=2):neighbors(pos(u)),reason:u.form==='cheongtokki'?'홀수 턴 장부 봉인':u.form==='seohanbi_tiger'?'홀수 턴 포효':'홀수 라운드 울림'});
    continue;
   }
   if(s.field){

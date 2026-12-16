@@ -67,7 +67,13 @@ export function settle(s,events){
 
 // TEMP · 장 번호를 저장된 전장 ID에서 재구성한다. 증원도 같은 표를 쓴다.
 export function strengthen(s,u){
- if(s.prep?.growth!==1||!u.enemy)return;
+ if(!u.enemy)return;
+ if(s.prep?.traits===1){
+  if(u.raid==='runner')u.move++;
+  if(u.raid==='lurker')u.role='flank';
+  if(u.raid==='seohanbi_tiger')u.range=2;
+ }
+ if(s.prep?.growth!==1)return;
  const tier=Math.floor((s.operation.n-1)/6);
  u.level=1+tier*2;
  u.hp=u.maxHp+=tier*(u.role==='boss'?4:2);

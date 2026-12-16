@@ -79,7 +79,12 @@ await p.goto(url+'/lab.html?dev=1&stage=title');await op('cafe').waitFor();
  await click('prep');await click('front');await p.waitForTimeout(450);await shot('prep');
  await click('members');await shot('contacts');assert.doesNotMatch(await loc('dialog[open]').innerText(),/서한비/);await p.keyboard.press('Escape');
  await click('deploy');await loc('[data-nv=end]').waitFor();await p.waitForTimeout(1850);await shot('intro');await skip();
- await loc('#novel').waitFor({state:'hidden'});await p.waitForTimeout(800);await shot('field');
+ await loc('#novel').waitFor({state:'hidden'});const recon=loc('dialog.recon[open]');
+ await recon.waitFor();await p.waitForTimeout(450);await shot('recon');
+ await loc('[data-way=next]').click();await loc('[data-way=prev]').click();
+ await loc('[data-way=skip]').click();assert.equal((await run()).commandLog.length,0);
+ await click('menu');await click('recon');await recon.waitFor();await p.keyboard.press('Escape');
+ await p.waitForTimeout(800);await shot('field');
  if(await op('dismiss').isVisible())await click('dismiss');
  if(width<1000){if(!await op('out').isVisible())await click('lens');await click('out');if(await op('lens').isVisible())await click('lens')}
  await tap('D9');await op('forecast').waitFor();await p.waitForTimeout(1400);await shot('danger');
@@ -94,7 +99,7 @@ await p.goto(url+'/lab.html?dev=1&stage=title');await op('cafe').waitFor();
  await cancel();assert.equal(await op('confirm').count(),0);await cancel();await op('act:attack').waitFor();await cancel();
  await op('stay').waitFor();assert.equal((await run()).commandLog.length,0);
  await click('unit:yeoni');await click('stay');await click('skills');await click('act:bind');await shot('magic');await cancel();await cancel();await cancel();
- if(width<1000)return;
+ if(width<1000||process.argv.includes('--survey'))return;
  if(process.argv.includes('--skills')){
   // 별도 브라우저 문맥에만 훈련된 대원을 넣는다. 전투 중에는 명령 기록만 재생한다.
   await p.evaluate(async key=>{

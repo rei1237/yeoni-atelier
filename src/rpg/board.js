@@ -62,6 +62,7 @@ export function spawnUnits(clear=false,boss=false,hunt=false){
   facing:0,enemy:!rates,finisher:finisher||'',acted:false,guard:false,bound:0,shield:0,miss:0,rest:0,cool:0,aura:0}]));
 }
 // 같은 비용은 먼저 삽입된 경로를 보존한다. 아군을 지나갈 수 있지만 멈출 수는 없다.
+export const travelCost=(s,p,u)=>s.prep?.traits===1&&u.raid==='bat'&&'rf'.includes(tile(s,p))?1:cost(s,p);
 export function reachable(s,u){
  const start=pos(u),queue=[{p:start,cost:0,path:[]}],pass={},stops={};
  while(queue.length){
@@ -71,7 +72,7 @@ export function reachable(s,u){
   pass[p]=item;
   if(start===p||!at(s,p))stops[p]=item;
   for(const q of neighbors(p)){
-   const other=at(s,q),n=item.cost+cost(s,q);
+   const other=at(s,q),n=item.cost+travelCost(s,q,u);
    if(n<=u.move&&!pass[q]&&(!other||other.enemy===u.enemy))queue.push({p:q,cost:n,path:[...path,q]});
   }
  }
@@ -81,6 +82,14 @@ export const vacant=(s,p)=>neighbors(p).filter(q=>isFinite(cost(s,q))&&!at(s,q))
 export const reach=(s,u,p=pos(u))=>u.range+Number(u.range>=2&&tile(s,p)==='h');
 export function damage(s,u,v,from=pos(u),to=pos(v)){
  if(tile(s,to)==='f'&&dist(from,to)>=2)return 0;
- return Math.max(1,u.atk+Number(support(s,u,from)>0)+Number(support(s,u,from)>=5)-Number(support(s,v,to)>=2)-Number(support(s,v,to)>=4)+Number(tile(s,to)==='w')-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
+ const close=dist(from,to)===1;
+ let bonus=0;
+ if(s.prep?.traits===1){
+  if(close&&u.raid==='porter')bonus+=2;
+  if(u.raid==='lurker'&&v.hp*2<=v.maxHp)bonus+=2;
+  if(!close&&v.raid==='guard')bonus-=2;
+  if(v.raid==='cheongtokki'&&!s.boardChanges.gate)bonus-=2;
+ }
+ return Math.max(1,u.atk+bonus+Number(support(s,u,from)>0)+Number(support(s,u,from)>=5)-Number(support(s,v,to)>=2)-Number(support(s,v,to)>=4)+Number(tile(s,to)==='w')-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
 }
 export const direction=(a,b)=>Math.abs(a.slice(1)-b.slice(1))>=Math.abs(a.charCodeAt(0)-b.charCodeAt(0))?(Number(a.slice(1))<Number(b.slice(1))?0:3):(a[0]<b[0]?2:1);

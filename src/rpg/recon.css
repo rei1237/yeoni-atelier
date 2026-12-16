@@ -1,0 +1,52 @@
+/* 야전 수첩의 청록 칠과 금박 모서리 */
+dialog.recon[open]{
+ position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;
+ border:0;background:transparent;box-shadow:none;overflow:hidden;color:#fff7de;
+ font:550 clamp(15px,1.2vw,21px)/1.45 var(--body);word-break:keep-all;
+}
+dialog.recon::backdrop{background:transparent;backdrop-filter:none}
+.recon .reticle{
+ position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+ border:2px solid #fff0a7;box-shadow:0 0 0 5px #65442ca8,0 0 0 6px #ffd382,0 0 0 200vmax #09172591
+}
+.recon section{
+ position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:min(870px,96vw);max-height:46vh;
+ overflow:auto;border:3px double #efc682;border-radius:20px 5px;
+ background:linear-gradient(113deg,#133c40fa,#142337 73%);box-shadow:0 12px 28px #08132380;
+ padding:clamp(9px,1vw,18px) 2%;box-sizing:border-box
+}
+.recon.high section{bottom:auto;top:2%}
+.recon header,.recon nav,.recon article{display:flex;align-items:center;gap:12px}
+.recon header{color:#ffdb92;border-bottom:1px solid #edc99466;padding-bottom:6px}
+.recon header b{font:700 1.3em var(--display);color:white}
+.recon header strong{margin-left:auto;font-size:.92em}
+.recon article{padding:2px 0}
+.recon .face{object-fit:contain;width:3.6em;height:3.6em;margin:0;flex:none}
+.recon p{margin:0;color:white}
+.recon p b{color:#8ee4d9;margin-right:8px}
+.recon aside{color:#ffe9ac;border-top:1px solid #edc99466;padding-top:6px}
+.recon nav{justify-content:end;margin-top:4px;gap:6px}
+.recon nav button{background:#102432;border:1px solid #dfba78;color:#ffebc9;border-radius:6px;min-height:42px;padding:4px 16px;font:inherit}
+.recon nav button:first-child{margin-right:auto;background:transparent;border-color:transparent}
+.recon nav button:last-child{background:#f9dea0;color:#29211b}
+.recon nav button:focus-visible,.recon nav button:hover{outline:2px solid white;outline-offset:2px}
+@media(max-width:600px){
+ .recon header{gap:6px;flex-wrap:wrap}.recon header b{font-size:17px}
+ .recon header strong{font-size:12px}.recon article{gap:4px}.recon .face{width:3em;height:3em}
+ .recon nav button{padding:4px 10px}.recon section{max-height:49dvh}
+}
+@media(orientation:landscape) and (max-height:580px){
+ .recon section,.recon.high section{top:4%;left:1%;transform:none;width:42%;max-height:92dvh;bottom:auto;padding:6px}
+ .recon.right section{left:auto;right:1%}
+ .recon header{flex-wrap:wrap;gap:4px}.recon header b{font-size:16px}.recon header strong{font-size:12px}
+ .recon article{gap:5px}.recon .face{height:3em;width:3em}.recon nav button{padding:2px 6px}
+}
+#lab.battle.dueling .orders #wings article :is(.face,.foe),
+#lab.battle .orders #party button .badge,#lab.battle .orders .inspected img{object-fit:contain;object-position:center;max-height:100%}
+#lab.battle.dueling .orders #wings article .foe{height:auto;max-width:var(--portrait);width:auto;aspect-ratio:1}
+#lab.battle .orders #party button .badge{border-radius:8px;background:linear-gradient(#fffbef,#efdfc4)}
+#lab.battle .orders #wings article{box-shadow:inset 0 0 0 1px #e6b56d}
+#lab.battle .orders #hint .numbers span{border-bottom:2px solid #b89365;padding-bottom:5px}
+#lab.battle .orders #hint .numbers span:last-child b{color:#136659}
+#lab.battle .orders #opts button:hover:enabled{box-shadow:inset 0 0 0 2px #dda64d}
+#lab.battle .orders #opts button:focus-visible{outline:3px solid #aa4e17;outline-offset:1px}

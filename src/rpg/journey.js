@@ -50,7 +50,7 @@ const img=(file,cls='')=>'<img alt="" class="'+cls+'" src="assets/'+file+'.webp"
 const form=k=>k==='yun'?'yun':badgeId(actors[k]?.[1]||k);
 const memberName=k=>invitations[k]?.name||actors[k][0];
 const guestLabel=()=>glyph('guide')+'동료';
-const badge=k=>img('illustrated/badges/'+form(k),'badge');
+const badge=k=>img('illustrated/portraits/'+form(k),'badge');
 const skill=k=>img('illustrated/skills/'+k,'gem');
 const guide=id=>img('illustrated/guides/'+scenes[district(id)],'vista');
 const button=(op,label,cls='',disabled=false)=>'<button data-op="'+op+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+label+'</button>';

@@ -13,7 +13,8 @@ const kinds={
 };
 export const tactics={aim:'조준',smash:'강타'};
 export const raider=u=>kinds[u?.raid];
-export function deployRaid(u){
+export function deployRaid(u,traits=false){
+ if(traits&&u.form==='shade_bat'){u.raid='bat';return}
  if(Object.hasOwn(kinds,u.form)){u.raid=u.form;return}
  if(u.role==='boss')return;
  if(u.id==='bell'){u.raid='clock';return}

@@ -1,4 +1,5 @@
 @import url('battle04.css');
+@import url('recon.css');
 /* 햇빛을 받은 장부와 원정대의 청록색 명패 */
 #lab.battle{
  --ivory:#fff8e8;--ink:#342727;--reef:#155d59;--foil:#c19253;--plum:#8c2949;

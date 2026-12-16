@@ -2,7 +2,9 @@ import {atlas as loadAtlas} from '../render/lantern-art.js';
 import {walks,enemySheet,raidForm} from '../render/stride-art.js';
 import {allySheets} from '../render/ensemble.js';
 import {probe,relative,side,narrative} from './pointer.js';
-import {onArtLoaded} from './reels.js';
+import {recon} from './recon.js';
+import {sightings,traitText} from './sighting.js';
+import {onArtLoaded,animated} from './reels.js';
 import {missionText,objectiveTip} from './operation.js';
 import {guide as operationGuide,briefing} from './field-guide.js';
 import {exposure,compareArrival} from './exposure.js';
@@ -104,9 +106,15 @@ const btn=(op,label,cls='',disabled=false)=>{
  return '<button data-op="'+op+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+(glyph(which)||(icon?'<img alt="" class="gem" src="assets/illustrated/skills/'+icon+'.webp">':''))+label+'</button>';
 };
 const artId=u=>u.id==='yun'?'yun':badgeId(u.form);
-const face=u=>u.form==='seohanbi_tiger'?'<i class="foe" style="background-image:url(art/lantern/hanbi.png);background-size:500% 500%"></i>':
+const face=u=>u.enemy&&u.form==='blue_rabbit'&&u.raid?'<canvas width="240" height="240" data-actor="'+u.id+'" class="foe"></canvas>':u.form==='seohanbi_tiger'?'<i class="foe" style="background-image:url(art/lantern/hanbi.png);background-size:500% 500%"></i>':
  u.enemy&&!costumedBoss(u)?'<i class="foe" style="background-image:url(assets/illustrated/enemies/'+u.form+(u.form==='heukwol_fragment'?'':'_hd')+'.webp)"></i>':'<img alt="" class="face" src="assets/illustrated/portraits/'+artId(u)+'.webp">';
-const badge=u=>'<img alt="" class="badge" src="assets/illustrated/badges/'+artId(u)+'.webp">';
+const badge=u=>'<img alt="" class="badge" src="assets/illustrated/portraits/'+artId(u)+'.webp">';
+function uniforms(){
+ for(const c of lab.querySelectorAll('canvas[data-actor]')){
+  const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,240,240);animated(ctx,s.units[c.dataset.actor],0,'idle',0,120,218,215);
+ }
+}
 function resetUI(){ui={cursor:ui.cursor||null}}
 function pop(html,buttons){
  modal.innerHTML=html+'<footer>'+buttons+'</footer>';
@@ -183,6 +191,12 @@ function duel(a,pv,after){
   ui.framed=a;
   const [x,y]=center(pv.p),[tx,ty]=center(pos(target));
   cam.x=(x+tx)/2;cam.y=(y+ty)/2;
+  // 예측창으로 세로 칸 수가 줄어들 때, 두 진형이 들어가면 잘리는 쪽을 안으로 당긴다.
+  lab.classList.add('dueling');
+  const half=canvas.clientHeight*50/cam.size;
+  const ys=units(pv.state).map(u=>center(pos(u))[1]);
+  if(Math.max(...ys)-Math.min(...ys)+150<=2*half)
+   cam.y=Math.max(Math.max(...ys)+65-half,Math.min(cam.y,Math.min(...ys)+half-85));
  }
  return '<div class="numbers"><span>예상 피해<b>'+a.chance.amount[0]+'</b></span><span>'+ultimate(actor,a.action)+'<b>'+(a.chance.F?a.chance.amount[1]:Object.hasOwn(tactics,a.action)?'없음':'휴식')+'</b></span><span>받을 피해<b>'+loss+'</b></span></div>';
 }
@@ -239,7 +253,7 @@ function render(){
   const wave=st.operation?.waves.find(v=>v.source===w.id&&v.status==='waiting');
   const trait=weakness(w)||(w.move?'이동 '+w.move+'칸':'고정형');
   hint='<span class="inspected">'+face(w)+'</span><b>'+w.name+(w.level?' Lv.'+w.level:'')+'</b> HP '+w.hp+'/'+w.maxHp+' · 공격 '+w.atk+' · 방어 '+w.def+' · 사거리 '+reach(st,w)+'<br>'+
-   '<b>'+trait+'</b> · '+(wave?wave.round+'턴 증원 신호 · ':'')+(i?i.reason+' · '+(i.route.length?i.route.length+'칸 이동':'제자리')+' · '+(i.hits.length?'조준 '+i.hits.length+'칸'+(impact?' · '+impact:''):'공격 없음'):'이번 턴 공격 없음')+
+   '<b>'+trait+'</b> · '+(st.prep.traits===1?traitText(st,w)+' · ':wave?wave.round+'턴 증원 신호 · ':'')+(i?i.reason+' · '+(i.route.length?i.route.length+'칸 이동':'제자리')+' · '+(i.hits.length?'조준 '+i.hits.length+'칸'+(impact?' · '+impact:''):'공격 없음'):'이번 턴 공격 없음')+
    '<br><small>주홍 · 제자리　보라 · 이동 후 추가　사선 · 이번 공격</small>';
   opts=(ready.length?btn('target',w.name+' 상대하기','accent'):'')+cancel+btn('forecast','전체 예고');
  }else if(!u){
@@ -298,7 +312,7 @@ function render(){
     actionButton('attack')+btn('skills',skillName(u),skillList(u).some(can)?'accent':'')+(can('scout')?actionButton('scout'):can('pass')?actionButton('pass'):'')+actionButton('wait')+cancel;
   }
  }
- $('hint').innerHTML=hint;$('opts').innerHTML=opts;
+ $('hint').innerHTML=hint;$('opts').innerHTML=opts;uniforms();
  coach();
  lab.classList.toggle('dueling',!!$('wings').innerHTML);
  const looking=ui.inspect||ui.id;
@@ -457,7 +471,7 @@ function panel(op){
  if(op==='forecast')pop('<h2>이번 적 차례</h2><p>조준한 칸은 바뀌지 않아요. 빈칸의 숫자는 방어 적용 전 공격력이에요.</p>'+
  (ui.preview?.state||s).intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+i.reason+'</b><br>'+i.route.length+'칸 이동'+' · '+(i.hits.map(h=>(at(ui.preview?.state||s,h.p)?.name||side(s,h.p))+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''),close);
  if(op==='stats')openCompanions(modal,{state:s,ids:group,selected:ui.id||group[0],battle:true,reduce:pref.reduce});
- if(op==='menu')pop('<h2>전장 메뉴</h2>'+btn('intro','대화 다시 보기')+btn('stats','동료 상세')+
+ if(op==='menu')pop('<h2>전장 메뉴</h2>'+btn('intro','대화 다시 보기')+(sightings(s).length?btn('recon','적 정찰 다시 보기'):'')+btn('stats','동료 상세')+
  Object.entries({fast:'빠르게 보기',reduce:'연출 생략',stillCamera:'화면 흔들림 줄이기'}).map(([k,label])=>'<label><input type="checkbox" data-pref="'+k+'" '+((k==='stillCamera'?quiet:pref[k])?'checked':'')+'>'+label+'</label>').join('')+scoreControls()+
  '<h3>전투 기록</h3>'+s.history.slice().reverse().map(h=>'<article><b>'+h.round+'라운드</b><br>'+h.events.map(report).filter(Boolean).join('<br>')+'</article>').join(''),
  close+btn('guide','전술 안내')+(s.result?btn('new','새 시드 전투'):btn('quit','전투 포기')));
@@ -499,6 +513,7 @@ async function send(cmd){
   if(s.result)result();
   else if(cmd.type==='retry'){home();render();canvas.focus({preventScroll:true})}
   else if(s.pendingLink||ui.cursor)canvas.focus({preventScroll:true});
+  if(!s.result&&r.events.some(e=>e.kind==='arrival'))survey();
  }
 }
 function handle(op){
@@ -525,6 +540,7 @@ function handle(op){
  if(k==='bring')return send({type:'pack',crop:arg});
  if(k==='serve')return pop('<h2>'+s.units[arg].name+' · '+meals[s.packed].name+'</h2><p>'+effect(s.packed)+'</p>',btn('meal','취소')+btn('eat:'+arg,'사용하기','primary'));
  if(k==='eat')return send({type:'eat',id:arg});
+ if(k==='recon'){modal.close();survey(true);return}
  if(k==='intro'){modal.close();encounterIntro(mode,undefined,data.career,s);return}
  if(k==='close'){modal.close();return}
  if(k==='new')return send({type:'retry',seed:crypto.getRandomValues(new Uint32Array(1))[0]});
@@ -568,10 +584,25 @@ modal.onchange=e=>{
  try{localStorage.setItem(key+'.'+k,e.target.checked?'1':'0')}catch{}
  ui.hover=null;render();
 };
+function survey(manual=false){
+ if(!manual&&pref.reduce)return;
+ recon(ui.preview?.state||s,canvas,key,face,()=>{lab.inert=false;render();canvas.focus({preventScroll:true})},manual);
+ if(document.querySelector('dialog.recon[open]'))lab.inert=true;
+}
 function home(){
  const p=pos(allies(s).find(u=>!u.acted)||allies(s)[0]||s.units[group[0]]);
  focus(p);cam.y-=s.operation?.kind==='defend'?155:215;
- cam.zoom=s.operation?.kind==='defend'&&innerWidth>=1100?.88:1;
+ cam.zoom=1;
+ if(innerWidth>=1000){
+  const r=canvas.getBoundingClientRect();
+  const xs=units(s).map(u=>u.x),ys=units(s).map(u=>u.y);
+  if(s.operation?.site){const {x,y}=xy(s.operation.site);xs.push(x);ys.push(y)}
+  const mid=a=>(Math.min(...a)+Math.max(...a)+1)*50;
+  const span=a=>Math.max(...a)-Math.min(...a)+2;
+  cam.x=mid(xs);cam.y=mid(ys);
+  const base=Math.min(124,Math.max(44,r.height/10.4,r.width/17.4));
+  cam.zoom=Math.max(.44,Math.min(1,r.height/span(ys)/base,(r.width-375)/span(xs)/base));
+ }
 }
 function zoom(f){cam.zoom=Math.min(2.3,Math.max(.44,cam.zoom*f));draw(canvas,s,ui)}
 function inspectAt(x,y){
@@ -658,10 +689,10 @@ document.addEventListener('keydown',e=>{
   ui.cursor||=ui.preview?.p||pos(s.units[ui.id||group[0]]);tap(ui.cursor);
  }
 });
-onArtLoaded(()=>{if(!busy&&!document.hidden)draw(canvas,view,ui)});
+onArtLoaded(()=>{if(!busy&&!document.hidden&&!lab.inert){draw(canvas,view,ui);uniforms()}});
 // 명령창이 접힐 때 재생 중인 첫 프레임을 정지 자세로 덮지 않는다.
 new ResizeObserver(()=>{
- if(!busy)draw(canvas,view,ui);
+ if(!busy&&!lab.inert)draw(canvas,view,ui);
 }).observe(canvas);
 // 대기 동작은 낮은 빈도로, 경로는 조작 중에만 그린다.
 let flowTimer=0;
@@ -676,11 +707,13 @@ function scheduleFlow(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)skip=true;else scheduleFlow()});
 modal.addEventListener('close',scheduleFlow);
-home();resetUI();render();
+resetUI();render();home();render();
 if(s.result)result();
 else if(!s.commandLog.length){
  const seen=key+'.intro.'+mode;
  if(localStorage.getItem(seen)!=='1')encounterIntro(mode,()=>{
   try{localStorage.setItem(seen,'1')}catch{}
+  survey();
  },data.career,s);
-}
+ else survey();
+}else survey();

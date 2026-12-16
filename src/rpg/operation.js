@@ -88,7 +88,11 @@ export function prepareOperation(s){
  if(wide&&kind==='defend'){op.turns=6;op.required=3+s.difficulty}
  for(const {source} of waves){
   const u=s.units[source];if(!u)throw Error('의뢰 신호수 누락');
-  if(u.raid==='porter'||u.raid==='runner'||wide&&u.raid==='guard'){u.raid='signal';u.name='청토끼 신호수'}
+  const recruit=s.prep.traits===1&&['bat','guard'].includes(u.raid);
+  if(recruit||u.raid==='porter'||u.raid==='runner'||wide&&u.raid==='guard'){
+   if(recruit)u.form='blue_rabbit';
+   u.raid='signal';u.name='청토끼 신호수';
+  }
  }
  return op;
 }
