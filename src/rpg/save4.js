@@ -1,4 +1,5 @@
-import {defenseOpen} from '../game/interference.js';
+import {routeAccess,fieldLock} from './access.js';
+import {moonClass} from '../game/route-gifts.js';
 import {eligible} from './requests.js';
 import {dispatch,registerLab} from '../game/engine.js';
 import {SAVE_KEYS} from '../core/save.js';
@@ -54,13 +55,22 @@ export function save(s){
  write({...data,...(requests?{requests}:{}),run,career:s.result==='win'?advance(data.career,{type:'win',state:s}):data.career,
   profile:s.result==='win'?s.profile:data.profile});
 }
-export function campaignOpen(){
- try{return !!data.run||Object.keys(data.career.wins).length>0||defenseOpen(read(SAVE_KEYS.dev))}catch{return false}
+export function access(zone=0){
+ return routeAccess(read(SAVE_KEYS.dev),data.career.wins,zone);
+}
+export function lockFor(id){
+ return fieldLock(read(SAVE_KEYS.dev),data.career.wins,id);
+}
+export function campaignOpen(id){
+ try{
+  if(data.run&&(!id||data.run.mapId==='EXP/'+id))return true;
+  return id?campaignIds.includes(id)&&!lockFor(id):access().open;
+ }catch{return false}
 }
 export function make(id,prep={}){
  let cafe;try{cafe=read(SAVE_KEYS.dev)}catch{}
  const owner=eligible(cafe,id,data.career.wins)?{requestOwner:cafe.meta.createdAt}:{};
- return expedition(id,{...loadout(data.career,today()),...prep,raid:1,operation:1,growth:1,traits:1,pace:1,...owner},613,data.profile);
+ return expedition(id,{...loadout(data.career,today()),...prep,raid:1,operation:1,growth:1,traits:1,pace:1,moonRank:moonClass(cafe,data.profile?.neo?.level).rank,...owner},613,data.profile);
 }
 export function current(id){
  if(data.run?.mapId==='EXP/'+id)return replay(data.run);

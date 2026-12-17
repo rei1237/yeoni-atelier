@@ -11,11 +11,11 @@ const story=(opening,action,win,lost)=>({opening,action,win,lost});
 const pages=[
  // 꽃등 평원
  story([
-  luna('연이 언니, 내가 떼면 저쪽에서 또 붙여. 저 파란 귀, 아까 장부 옆에 서 있던 애야!','surprised'),
-  yeoni('상환 영수증 잉크도 안 말랐는데 벌써 왔네. 청토끼, 네가 시켰지?','surprised'),
-  rabbit('어머~ 길이 막혀 매상이 줄면 또 저를 찾으실 테니까요.'),
-  cat('루나, 딱지는 내게 줘라. 네가 떼는 동안 연이가 벌써 두 번이나 네 앞을 막아섰다.','serious'),
-  yeoni('세 번째는 같이 막자. 창가 손님한테 답장도 같이 쓰고!','letter')
+  luna('언니, 나 벌써 다섯 장째야. 저 파란 귀가 내가 뗀 자리에 또 붙여!','surprised'),
+  yeoni('방금 빚 갚고 왔는데 휴업이라니? 청토끼, 이거 네 짓이지?','surprised'),
+  rabbit('어머, 손님이 못 오면 다음 달엔 어쩌시려고요? 돈이 급해지면 또 들르세요.'),
+  cat('루나, 이제 그만 떼라. 저 녀석이 풀 바르는 속도가 더 빠르다.','serious'),
+  yeoni('풀통은 내가 맡을게. 루나, 창가 손님이 오실 수 있게 골목 좀 부탁해!','letter')
  ],[luna('이번엔 내가 먼저 섰지?'),yeoni('응, 근데 귀 좀 접어 줘. 앞이 하나도 안 보여!')],
  yeoni('휴업 딱지를 다 뗐어! 이번엔 옆집 오븐도 봐 달래.'),
  cat('불이 남은 곳부터 다시 살펴라. 사선 밖에 길이 있다.')),
@@ -409,8 +409,8 @@ function speaker(id,mode,career){
 export function openingLines(mode,career,letter=null,cafe=null,battle=null){
  const opening=fieldStory(mode).opening.slice();
  if(mode==='garden'){
-  if(!letter||career?.wins?.garden)opening[4]=yeoni('세 번째부터는 같이 막자. 저 골목만 지키면 돼!');
-  else if(!letter.paid)opening[4]=yeoni('그럼 세 번째는 같이! 문틈에 있던 편지에 답장도 같이 쓰자.','letter');
+  if(!letter||career?.wins?.garden)opening[4]=yeoni('그럼 난 풀통부터 뺏을게. 루나, 너는 저쪽 골목 부탁해!');
+  else if(!letter.paid)opening[4]=yeoni('루나, 문틈에 끼워 둔 편지 기억나? 그 애가 들어올 길부터 열어 주자.','letter');
  }
  const activity=livingLine(mode,career||{},cafe);
  const at=({road20:2,hunt:1})[mode]||0;

@@ -1,7 +1,9 @@
 import {defenseHint} from '../game/interference.js';
 import {side} from './pointer.js';
-import {vista} from './field-guide.js';
-import {missionText,objectiveTip} from './operation.js';
+import {missionStats,deployment,scouting} from './scouting.js';
+import {districts as regions,moonClass,routeSeal} from '../game/route-gifts.js';
+import {routes} from './access.js';
+import {objectiveTip} from './operation.js';
 import {MONTHLY_CAST} from '../data/monthly-cast.js';
 import {DEST1NOVA_CAST} from '../data/dest1nova-cast.js';
 import {availableHeroes,invitations,badgeId,jobOf} from './crew.js';
@@ -12,7 +14,7 @@ import {readMark,destination,currentLetter,bread} from './bookmark.js';
 import {SAVE_KEYS} from '../core/save.js';
 import {drawRegion} from './region.js';
 import {glyph} from './glyph.js';
-import {landscape} from './landscape.js';
+import {access,lockFor} from './save4.js';
 import {meals} from '../data/field-meals.js';
 import {campaignOpen,data,make,save,key,sync,update,settings,pref,today} from './save4.js';
 import {district,canVisit,nextBattle,chapterOf,routeNo,groundHint} from './road.js';
@@ -32,7 +34,6 @@ import {gestures} from './gestures.js';
 import {gearIcons,gearLines,openCompanions} from './companions.js';
 const q=new URLSearchParams(location.search),root=document.getElementById('lab');
 const groups=[['garden','farm','home','hill'],['river','marsh','mill','camp'],['hunt','mine','forge','lookout'],['keep','forest','ruins','eclipse']];
-const regions=['꽃등 평원','연화 수계','영월 산맥','흑월 변경'];
 const sites={
  home:['연이의 아틀리에','카페 영업과 손님 지명, 공연과 방어 훈련으로 원정대를 키워요.'],
  farm:['달빛 농장','복숭아씨는 어디서 왔을까요? 농장에서는 수확한 작물로 원정 도시락을 열어요.'],
@@ -43,7 +44,6 @@ const sites={
  forest:['검은 숲','실시간 사냥으로 월정석을 모아요. 비석 앞의 턴제 원정과 별개예요.'],
  ruins:['망각의 유적','카페 손님이 부탁을 남겼어요. 마을로 들어오는 길에 동료를 배치해 주세요.']
 };
-const scenes={home:'tutorial-branches',farm:'tutorial-farm',mill:'music-v2',camp:'tutorial-bonds',forge:'armory',lookout:'fortune-yeoni-v2',forest:'tutorial-hunt',ruins:'tutorial-trail',garden:'world-v2',hill:'tutorial-expand',river:'tutorial-delivery',marsh:'tutorial-shelter',hunt:'hunt',mine:'tutorial-armory',keep:'tutorial-worldcast',eclipse:'fortune'};
 const zones=groups.flat(),region=id=>Math.floor(zones.indexOf(district(id))/4);
 const name=id=>fields[id]?.[0]||sites[id][0];
 const coords=[[43,50],[24,25],[74,28],[61,70],[25,30],[35,68],[58,47],[77,69],[21,58],[40,29],[56,66],[78,37],[25,69],[35,32],[61,55],[78,24]];
@@ -53,7 +53,7 @@ const memberName=k=>invitations[k]?.name||actors[k][0];
 const guestLabel=()=>glyph('guide')+'동료';
 const badge=k=>img('illustrated/portraits/'+form(k),'badge');
 const skill=k=>img('illustrated/skills/'+k,'gem');
-const guide=id=>img('illustrated/guides/'+scenes[district(id)],'vista');
+const guide=id=>'<img class="vista" alt="" src="art/routes/region'+region(id)+'.webp">';
 const button=(op,label,cls='',disabled=false)=>'<button data-op="'+op+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
 const visit=(id,label)=>'<a href="/?dev=1&visit='+id+'">'+label+' ›</a>';
 const path=id=>'lab.html?dev=1&stage='+id;
@@ -61,8 +61,8 @@ const portraitTest=new Image();
 portraitTest.onerror=()=>document.documentElement.classList.add('old-portrait');
 portraitTest.src='assets/illustrated/expedition/yeoni_letter.webp';
 const saved=localStorage.getItem(key+'.location');
-const allowed=id=>zones.includes(id)||fieldOrder.includes(id)&&canVisit(id,data.career.wins);
-let locationId=[q.get('at'),saved,nextBattle(data.career.wins),'garden'].find(allowed),crew,slot=0,smith='neo',ret;
+const allowed=id=>(zones.includes(id)||fieldOrder.includes(id)&&canVisit(id,data.career.wins))&&access(region(id)).open;
+let locationId=[q.get('at'),saved,nextBattle(data.career.wins),'garden'].find(allowed)||'garden',crew,slot=0,smith='neo',ret;
 try{sync()}catch(e){alert(e.message)}
 const active=data.run&&replay(data.run);
 const resume=active&&!active.result?active.field:null;
@@ -85,7 +85,7 @@ function summary(id){
 function payLine(s){
  const q=request(s.field);
  let paid=false;try{paid=JSON.parse(cafe)?.ledger?.rewards?.[receiptKey(s.field)]}catch{}
- return paid?'이미 받은 사례금':s.prep.requestOwner?'첫 승리 후 카페 금고 +'+money(q.gold):'카페를 열고 의뢰를 받으면 사례금이 있어요.';
+ return paid?'이미 받은 사례금':s.prep.requestOwner?'귀환 시 +'+money(q.gold)+' · 보급 상자':'카페를 열고 의뢰를 받으면 사례금이 있어요.';
 }
 function leave(url){
  if(locked)return;locked=true;root.setAttribute('aria-busy','true');location.assign(url);
@@ -128,14 +128,30 @@ function title(){
    <footer><a href="/?dev=1">개발 저장 메뉴</a></footer>
   </section>`);
 }
+const atFront=id=>{
+ const next=nextBattle(data.career.wins);
+ return next&&district(next)===id?next:id;
+};
+function accessNote(zone){
+ const rule=access(zone);
+ return '<p class="journey-lock">'+rule.name+' · '+rule.hint+'</p><a class="primary" href="'+home+'">카페 운영하기</a>';
+}
 function info(){
- const id=locationId,f=fields[id],wins=data.career.wins[id];
- const preview=f?make(id,{front:1}):null;
- document.querySelector('#place').innerHTML=guide(id)+'<article><small>'+regions[region(id)]+(f?' · '+routeNo(id)+'전':'')+'　/　'+(f?(wins?difficulties[wins-1]+' 승리':'전투'):'지원 거점')+'</small><h2>'+name(id)+'</h2><p>'+(f?summary(id):sites[id][1])+'</p>'+
- (f?'<div class="commission-vista" style="'+vista(id)+'"></div><strong>'+missionText(preview)+' · 확장 '+preview.width+' × '+preview.height+' · 기본 '+f[2]+' × '+f[3]+'</strong>':'')+'</article><footer>'+
- (id===resume?button('resume','이어하기','accent'):'')+
- (id==='hunt'?visit('hunt','실시간 사냥'):'')+
- ({farm:visit('farm','농장으로'),mill:visit('performance','공연하기'),forest:visit('hunt','사냥하기'),ruins:visit('defense','방어전')}[id]||button(f?'prep':id,f?'출전 준비':'들어가기','primary'))+'</footer>';
+ const id=locationId,f=fields[id],wins=data.career.wins[id],zone=region(id);
+ const lock=f&&lockFor(id),preview=f&&!lock?make(id,{front:1}):null;
+ const gift=routeSeal(zone);
+ const c=document.querySelector('#place');
+ c.classList.toggle('mission-card',!!f);
+ c.innerHTML=f?'<article><small>'+regions[zone]+'　/　'+routeNo(id)+'전　'+(wins?difficulties[wins-1]+' 승리':'')+'</small><h2>'+name(id)+'</h2>'+
+ (lock?'<p class="journey-lock">'+lock+'</p>':'<p>'+summary(id)+'</p>'+missionStats(preview)+
+ '<button class="mini-plan" data-op="layout" aria-label="적군 배치 확대"><canvas></canvas><span>적군 배치 보기　↗</span></button>'+
+ '<p class="mission-loot">'+(wins?'첫 승리 완료':'첫 승리　'+money(request(id).gold)+' · '+gift.name+' · 보급 상자')+'</p>')+'</article><footer>'+
+ (id===resume?button('resume','이어하기','accent'):'')+(lock?button('route','다음 전장 찾기','primary'):button('quiz','적군 연습')+button('prep','출전 준비','primary'))+'</footer>':
+ guide(id)+'<article><small>'+regions[zone]+'　/　지원 거점</small><h2>'+name(id)+'</h2><p>'+sites[id][1]+'</p></article><footer>'+
+ ({farm:visit('farm','농장으로'),mill:visit('performance','공연하기'),forest:visit('hunt','사냥하기'),ruins:visit('defense','방어전')}[id]||button(id,'들어가기','primary'))+'</footer>';
+ const cv=c.querySelector('canvas');
+ if(cv)fieldArt.then(()=>{if(cv.isConnected)deployment(cv,preview,units(preview).filter(u=>!u.enemy).map(u=>u.id))});
+ c.scrollTop=0;
 }
 let scale=1,tx=0,ty=0,fieldArt;
 function map(){
@@ -157,7 +173,7 @@ function map(){
   for(let i=0;i<4;i++)points[i]=order[i];
  }
  page('journey',head('title','타이틀','원정 지도',button('members',guestLabel())+button('support',glyph('flag')+'부대')+button('forge',glyph('forge')+'공방')+button('camp',glyph('heart')+'인연'))+
- '<nav>'+regions.map((t,i)=>button('region:'+i,t)).join('')+'</nav><div class="window"><div class="island"><canvas></canvas>'+
+ '<nav>'+regions.map((t,i)=>button('region:'+i,t+(access(i).open?'':' <small>Lv.'+routes[i].level+'</small>'),access(i).open?'':'pending')).join('')+'</nav><div class="window"><div class="island"><canvas></canvas>'+
  area.map((id,i)=>'<div class="point" style="left:'+points[i][0]+'%;top:'+points[i][1]+'%">'+button('site:'+id,'<span>'+glyph(data.career.wins[id]?'confirm':fields[id]?'attack':'flag')+name(id)+'</span>',fields[id]?'war':'')+'</div>').join('')+
  '<div class="traveler">'+img('illustrated/portraits/yeoni_pig')+'</div></div><div class="scale">'+button('minus',glyph('out')+'<span>축소</span>')+button('fit','전체 지역')+button('route','이야기 '+fieldOrder.filter(id=>data.career.wins[id]).length+'/52')+button('plus',glyph('in')+'<span>확대</span>')+'</div></div><div id="place"></div>');
  root.querySelector('.window').insertAdjacentHTML('beforeend',guideCard('map'));
@@ -185,6 +201,8 @@ function map(){
   ty=(ty-box.clientHeight/2)*scale/prev+box.clientHeight/2;apply();
  }
  function pick(id,restore=false){
+  if(!access(region(id)).open&&id!==resume)return pop('원정길을 여는 조건',accessNote(region(id)));
+  if(!restore&&zones.includes(id))id=atFront(id);
   if(region(id)!==zone){
    locationId=id;scale=1;map();return;
   }
@@ -256,6 +274,7 @@ function prep(){
  const panelTop=previous?.querySelector('.deployment')?.scrollTop||0;
  const s=make(locationId,crew),id=crew.team[slot],u=s.units[id],field=fields[locationId];
  const p=data.career,gear=p.gear[id],bonuses=equipment(gear);
+ const rank=moonClass(JSON.parse(cafe),u.level);
  const links=Object.entries(s.bonds).filter(([pair])=>pair.split('.').includes(id)).map(([pair,level])=>actors[pair.split('.').find(k=>k!==id)][0]+' Lv.'+level);
  const enemies=units(s).filter(v=>v.enemy);
  const reserve=availableHeroes(p).filter(k=>!crew.team.includes(k));
@@ -273,6 +292,7 @@ function prep(){
    '<span class="formation-hp">HP '+member.hp+' / '+member.maxHp+'<i class="hp-rule"><i style="width:'+100*member.hp/member.maxHp+'%"></i></i></span>',slot===i?'on':'');
  }).join('')+'</div>'+
  '<div class="deployment"><div class="line-status" aria-live="polite"><b>'+u.name+'</b><span>공격 '+u.atk+'</span><span>방어 '+u.def+'</span><span>이동 '+u.move+'</span></div>'+
+ (id==='neo'?'<p class="promotion"><b>'+rank.title+'　사거리 '+u.range+'칸</b> '+rank.hint+'</p>':'')+
  '<h3 class="party-title">'+(slot+1)+'번 '+u.name+' · 자리 교환'+button('contacts','동료 합류 조건')+'</h3>'+
  '<div class="swaps">'+crew.team.map((k,i)=>button('swap:'+k,'<small>'+(i+1)+'</small>'+memberName(k),'active-slot',id===k)).join('')+
  '<strong class="reserve-title">대기 '+reserve.length+'명 <small>'+(reserve.length?'선택하면 '+u.name+' 대신 출전':'이야기에서 만난 동료가 이곳에 합류해요')+'</small></strong>'+
@@ -280,7 +300,7 @@ function prep(){
  '<h3>시작 위치</h3><div class="positions">'+squadSlots(s)+'</div>'+
  '<p class="basket">'+glyph('meal')+'<span>도시락　'+(s.recipes.map(k=>meals[k].name).join(' · ')||'농장에서 수확해 준비하세요')+'</span>'+glyph('moon')+'<span>축복　'+(blessings[s.prep.blessing]||'선택 전')+'</span></p>'+
  '<div class="start-map"><div><canvas aria-label="선택한 출발 칸과 아군 배치"></canvas><div><strong>'+u.name+' · '+(slot+1)+'번 선택'+'</strong><p>'+crew.team.map((k,i)=>'<span><i>'+(i+1)+'</i>'+memberName(k)+'　'+roleOf(k)+'</span>').join('')+'</p></div></div></div></div></div>'+
- '<div class="survey"><canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>적군 '+enemies.length+'명 · 숫자는 아군 순서</p>'+(p.wins.river?button('scout',badge('cheongtokki')+'청토끼의 첫 턴 정찰','accent'):'')+'<div class="scouts">'+enemies.map(e=>'<span>'+e.name+' Lv.'+e.level+'　HP '+e.hp+'　공격 '+e.atk+'　방어 '+e.def+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');
+ '<div class="survey">'+button('quiz','영냥이의 작전 퀴즈')+'<canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>적군 '+enemies.length+'명 · 숫자는 아군 순서</p>'+(p.wins.river?button('scout',badge('cheongtokki')+'청토끼의 첫 턴 정찰','accent'):'')+'<div class="scouts">'+enemies.map(e=>'<span>'+e.name+' Lv.'+e.level+'　HP '+e.hp+'　공격 '+e.atk+'　방어 '+e.def+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');
  root.querySelector('.deploy-rules').insertAdjacentHTML('afterend','<div class="briefing">'+guideCard('prep')+'<div class="small-talk"></div></div>');
  if(tab==='lineup')waiting=standby(root,s,crew.team,slot,memberName,button,pref.reduce);
  const roster=root.querySelector('.roster');
@@ -300,7 +320,7 @@ function prep(){
  const cv=root.querySelector('.survey canvas');
  fieldArt.then(()=>{
   if(!cv.isConnected)return;
-  drawSurvey(cv,s);
+  deployment(cv,s,crew.team);
   // 큰 장부 하단에는 같은 지도의 출발지 주변만 확대한다.
   const crop=roster.querySelector('.start-map canvas');
   if(tab!=='lineup')return;
@@ -312,18 +332,6 @@ function prep(){
   ctx.strokeStyle='#ffe678';ctx.lineWidth=6;
   ctx.strokeRect((u.x-x)*40+1,(u.y-y)*40+1,38,38);
  });
-}
-function drawSurvey(cv,s){
- const c=cv.getContext('2d');
- cv.width=s.width*100;cv.height=s.height*100;
- c.drawImage(landscape(s),0,0,cv.width,cv.height);
- c.scale(2,2);c.textAlign='center';c.textBaseline='middle';c.font='800 34px AtelierSans';
- for(const v of units(s)){
-  const x=v.x*50+25,y=v.y*50+25;
-  c.beginPath();c.arc(x,y,23,0,Math.PI*2);
-  c.fillStyle=v.enemy?'#aa2641':'#116974';c.fill();c.strokeStyle='#fff6d4';c.lineWidth=3;c.stroke();
-  if(!v.enemy){c.fillStyle='white';c.fillText(crew.team.indexOf(v.id)+1,x,y)}
- }
 }
 function support(){
  const p=data.career,lv=levels(p.points),bonus=benefits(p.points);
@@ -351,9 +359,9 @@ function chapters(zone){
  const wins=data.career.wins,front=nextBattle(wins);
  const page=zone??(front?region(front):3);
  const entries=fieldOrder.filter(id=>chapterOf(episode(id).number)===page);
- const highlighted=entries.includes(front)?front:entries.findLast(id=>wins[id]);
+ const highlighted=entries.includes(front)&&!lockFor(front)?front:entries.findLast(id=>wins[id]);
  const rows=entries.map(id=>{
-  const available=canVisit(id,wins);
+  const available=canVisit(id,wins)&&!lockFor(id);
   const label=id===resume?'전투 중':wins[id]?difficulties[wins[id]-1]+' 승리':available?'다음 전장':'잠김';
   // 잠긴 인물과 이야기는 숨기고 진입할 지형만 미리 보여 준다.
   const title=available?episode(id).title:id.startsWith('road')?groundHint(id):name(id);
@@ -363,12 +371,13 @@ function chapters(zone){
  pop('원정 이야기 <small>'+count+' / '+entries.length+'</small>', '<div class="route-tabs">'+regions.map((t,i)=>button('chapter:'+i,t,i===page?'on':'')).join('')+'</div>'+
   '<div class="route-spread">'+(highlighted?'<figure class="route-view">'+guide(highlighted)+'<figcaption><small>'+regions[page]+' · '+routeNo(highlighted)+'전</small><h3>'+episode(highlighted).title+'</h3><p>'+summary(highlighted)+'</p><small>'+routeNote(highlighted,wins)+'</small>'+
    (highlighted===resume?button('resume','이어하기','primary'):button('episode:'+highlighted,highlighted===front?'출전 준비':'다시 도전','primary'))+'</figcaption></figure>':
-   '<p class="route-locked">'+regions[page]+'의 첫 이야기는 '+routeNo(fieldOrder[episode(entries[0]).number-2])+'전 승리 후 열려요.</p>')+
+   accessNote(page))+
   '<div class="route-entries" tabindex="0" aria-label="'+regions[page]+' 전장 목록">'+rows+'</div></div>');
  modal().querySelector('.route-tabs .on').focus({preventScroll:true});
  modal().querySelector('.route-entries .accent')?.scrollIntoView({block:'nearest'});
 }
 function depart(){
+ if(lockFor(locationId))return pop('출전 조건',lockFor(locationId));
  save(make(locationId,crew));leave(path(locationId));
 }
 function act(op){
@@ -390,10 +399,11 @@ function act(op){
   }).catch(()=>pop('이야기를 열지 못했어요','저장 공간과 연결을 확인한 뒤 다시 눌러 주세요.')).finally(()=>{locked=false;root.removeAttribute('aria-busy')});
   break;
  }
- case 'map':if (!campaignOpen())return pop('꽃등 상인회',defenseHint);map();break;
- case 'route':chapters();break;
+ case 'map':if (!campaignOpen())return pop('첫 원정 준비',accessNote(0));map();break;
+ case 'route':if(!campaignOpen())return pop('첫 원정 준비',accessNote(0));chapters();break;
  case 'chapter':chapters(i);break;
  case 'episode':{
+  if(fieldOrder.includes(a)&&a!==resume&&lockFor(a))return;
   if(!fieldOrder.includes(a)||!canVisit(a,data.career.wins))return;
   if(a===resume){leave(path(a));break}
   modal().close();locationId=a;localStorage.setItem(key+'.location',a);scale=1;act('prep');break;
@@ -409,14 +419,19 @@ function act(op){
  case 'settings':pop('환경 설정',scoreControls()+Object.entries(settings).filter(([k])=>k!=='mute').map(([k,v])=>'<label><input type="checkbox" data-setting="'+k+'" '+(pref[k]?'checked':'')+'>'+v+'</label>').join(''));break;
  case 'close':modal().close();break;
  case 'resume':leave(path(resume));break;
- case 'region':ret.pick(groups[i][0]);break;
+ case 'region':{const next=nextBattle(data.career.wins);ret.pick(next&&region(next)===i?next:fieldOrder[routes[i].start-1]);break;}
  case 'goto':modal().close();ret.pick(a);break;
  case 'site':ret.pick(a);break;
  case 'plus':ret.zoom(1.2);break;
  case 'minus':ret.zoom(1/1.2);break;
  case 'fit':scale=1;ret.center();pop('전체 지역',groups.map((g,i)=>'<article><h3>'+regions[i]+'</h3>'+g.map(id=>button('goto:'+id,name(id))).join('')+'</article>').join(''));break;
  case 'tab':tab=a;prep();break;
+ case 'quiz':case 'layout':{
+  if(lockFor(locationId))return;
+  scouting(make(locationId,root.classList.contains('preparation')?crew:{front:1}),k==='quiz');break;
+ }
  case 'prep':{
+  if(lockFor(locationId))return pop('출전 조건',lockFor(locationId));
   if(!campaignOpen())return pop('꽃등 상인회',defenseHint);
   tab='lineup';
   const s=make(locationId,{front:1}),team=Object.keys(s.units).filter(k=>!s.units[k].enemy);
@@ -525,4 +540,5 @@ document.addEventListener('keydown',e=>{
  root.querySelector('.point .on')?.focus({preventScroll:true});cue('paper');
 });
 if(q.get('stage')==='world'&&campaignOpen()){map();if(q.get('open')==='prep'&&locationId===q.get('at')&&fieldOrder.includes(locationId)&&!resume)act('prep')}else title();
-if(['log','camp','lookout','forge','members','route'].includes(q.get('open')))act(q.get('open'));
+if(q.get('stage')==='world'&&!campaignOpen())pop('첫 원정 준비',accessNote(0));
+else if(q.get('open')==='log'||campaignOpen()&&['camp','lookout','forge','members','route'].includes(q.get('open')))act(q.get('open'));

@@ -1,3 +1,4 @@
+import {relicAt} from '../game/route-gifts.js';
 import {defenseHint,defenseOpen} from '../game/interference.js';
 import {defenders} from './defenders.js';
 import {teaTable} from './window-table.js';
@@ -652,7 +653,7 @@ function titleDialog(ui) {
    <div class="invitation"><h1 id="game-title">연이의 아틀리에</h1>
     <p>${esc(VISITS[ui.expeditionVisit])}에 가려면 먼저 카페 문을 열어 주세요.</p>
     ${btn({action:'game.new',label:'나의 카페 열기',cls:'admit'})}
-    <a class="expedition-link" href="lab.html?dev=1&stage=world">원정 지도로</a>
+    <p>영업 4회와 연이 Lv.4를 달성하고 청토끼의 방해가 시작되면 첫 원정길이 열려요.</p>
     <a href="lab.html?dev=1&stage=title">타이틀로</a>
    </div></section>`;
  }
@@ -727,6 +728,7 @@ function stageClearDialog(state) {
   const story = h.hunterId === 'neo' && c.first && HANBI_STAGES.includes(c.stage) && !state.roster.seohanbi;
   return `<div class="dialog stage-clear night" role="dialog" aria-modal="true">${NIGHT_ORN}<h2>${c.stage}단계 클리어</h2>${c.steady?'<p class="trail-trial">달빛 발자국 ✓ 체력 70% 이상</p>':''}
     <p>${c.first ? `첫 클리어 보너스 · 월정석 +${c.bonus}개를 가방에 담았어요.` : '이미 클리어한 단계예요. 첫 클리어 보너스는 한 번만 받아요.'}</p>
+    ${h.hunterId==='neo'&&c.first&&relicAt(c.stage)?'<p class="ok">영냥이 전직 재료 · '+relicAt(c.stage).name+' 획득! 전투 Lv.'+relicAt(c.stage).level+'부터 다음 원정에 자동 적용돼요.</p>':''}
     ${story ? '<p class="ok">달그늘 깊은 곳에서 무언가가 지켜보고 있었어요. 귀환하면 이야기가 이어져요.</p>' : ''}
     <div class="kv"><span>가방 월정석</span><b>${h.bag.moonstone || 0}</b><span>처치</span><b>${h.kills}</b><span>남은 체력</span><b>${Math.ceil(h.hp)} / ${h.maxHp}</b><span>열린 단계</span><b>${state.hunter.maxStage}단계</b></div>
     <p class="small muted">이어 가면 체력과 이번 사냥의 기술이 그대로 이어져요. 쓰러져도 모은 월정석은 가져와요. 30단계 이후에는 무한 챌린지가 이어집니다.</p>

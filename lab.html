@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="src/rpg/porcelain.css">
 <link rel="stylesheet" href="src/rpg/cafe-first.css">
 <link rel="stylesheet" href="src/rpg/operations.css">
+<link rel="stylesheet" href="src/rpg/route-book.css">
 <title>연이의 아틀리에 · 토끼 자매의 카페</title>
 <main id="lab"></main>
 <div id="novel" class="novel" hidden></div>
@@ -17,7 +18,7 @@
  else {
   const {campaignIds:ids}=await import('./src/rpg/fields.js');
   const {campaignOpen}=await import('./src/rpg/save4.js');
-  if(ids.includes(q.get('stage'))&&!campaignOpen())location.replace('/lab.html?dev=1&stage=title');
+  if(ids.includes(q.get('stage'))&&!campaignOpen(q.get('stage')))location.replace('/lab.html?dev=1&stage=title');
   else await import(ids.includes(q.get('stage'))?'./src/rpg/screen.js':'./src/rpg/journey.js');
  }
 </script>

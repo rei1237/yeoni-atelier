@@ -23,6 +23,8 @@ test('새 카페의 의뢰 승리만 한 번 정산하고 금고와 원장을 �
  assert.equal(dispatch(s,{type:'defense.request',proof:early}).ok,false);
  assert.equal(s.gold,start);
  s.ledger.story['ev:obstruction']=true;
+ assert.ok(!eligible(s,'garden',{}));
+ s.stats.shiftsCompleted=4;s.yeoniGrowth.xp=144;
  assert.ok(eligible(s,'garden',{}));
  assert.ok(!eligible(s,'eclipse',{}));
  const proof=record(trial('garden',613,false,prep)),cmd={type:'defense.request',proof};

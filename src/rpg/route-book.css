@@ -1,0 +1,96 @@
+/* 지역 지도와 작전 수첩 */
+#lab.journey .island canvas{filter:none;image-rendering:auto}
+#lab.journey>nav button.pending{color:#736455;background:#f3ead7}
+#lab.journey>nav button small{color:#885128;font:700 .75em AtelierSans}
+#lab.journey #place.mission-card{background:linear-gradient(#fffdf4,#fff2da);scrollbar-width:thin}
+#lab.journey #place.mission-card article{padding:clamp(12px,1.4vw,24px);display:flex;flex-direction:column;gap:12px}
+#lab.journey #place.mission-card article:after{display:none}
+#lab.journey #place.mission-card h2{font-size:clamp(25px,2vw,37px);margin:0}
+#lab.journey #place.mission-card p{font-size:clamp(14px,1vw,17px);margin:0;line-height:1.55;word-break:keep-all}
+#lab.journey #place.mission-card footer{padding:10px 14px 14px;position:sticky;bottom:0;background:#fff3df;z-index:2}
+#lab.journey #place.mission-card footer button{font-size:16px;min-height:45px;padding:7px}
+#lab.journey #place .mini-plan{display:flex;flex-direction:column;gap:6px;padding:8px;background:#193842;color:#ffe7ab;border-radius:12px;box-shadow:0 4px 10px #50261026;font:700 15px AtelierSans}
+#lab .mini-plan canvas{display:block;width:auto;height:clamp(150px,34dvh,330px);max-width:100%;object-fit:contain;image-rendering:auto;border-radius:6px}
+#lab .mini-plan:hover{outline:3px solid #c08b3c}
+.task-stats{display:grid;grid-template-columns:repeat(3,1fr);color:#745344;background:#f6e8cf;border:1px solid #dbc096;padding:10px 0;border-radius:10px;font:650 13px/1.45 AtelierSans,sans-serif;text-align:center}
+.task-stats>div+div{border-left:1px solid #d5b88d}
+#lab #place .task-stats strong,.task-stats strong{display:block;color:#174f51;font:800 19px/1.5 AtelierSans,sans-serif}
+.task-stats>div:nth-child(2) strong,#lab #place .task-stats>div:nth-child(2) strong{color:#922e50}
+.mission-loot,.promotion,.journey-lock{padding:9px;border-left:3px solid #bc8030;background:#ffedc9;color:#603e26;line-height:1.5}
+.promotion{font-size:14px;margin:4px 0}
+.promotion b{color:#823450}
+dialog.scouting-book{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(910px,96vw);max-width:96vw;max-height:94dvh;background:#fff8e9;color:#362e36;border:2px solid #b98a49;border-radius:18px;padding:0;box-shadow:0 20px 80px #0c171d85;font:500 16px/1.5 AtelierSans,sans-serif;word-break:keep-all;overflow:auto}
+dialog.scouting-book::backdrop{background:#0a1924b8;backdrop-filter:blur(4px)}
+.scouting-book header{position:sticky;top:0;background:linear-gradient(110deg,#133e43,#172740);color:#fff6e1;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;z-index:2}
+.scouting-book small{color:#fbd790;font-weight:700}
+.scouting-book h2{font-size:24px;margin:0}
+.scouting-book section{display:grid;grid-template-columns:46% 1fr;gap:20px;padding:20px}
+.scouting-book figure{margin:0;align-self:center;text-align:center}
+.scouting-book canvas{display:block;width:auto;max-width:100%;margin:auto;max-height:62dvh;border-radius:9px;cursor:pointer;image-rendering:auto}
+.scouting-book figcaption{font-size:14px;color:#a12f46;padding:8px 0}
+.scouting-book figcaption strong{color:#096965}
+.scouting-book em{color:#94560a;font-style:normal}
+.scouting-book p,.scouting-book h3{margin:9px 0;line-height:1.55}
+.scouting-book button{cursor:pointer;color:#57392b;background:#fffdf6;border:1px solid #caa66e;border-radius:8px;padding:8px 12px;font:700 15px/1.4 AtelierSans,sans-serif;min-height:40px}
+.scouting-book .enemy-list,.scouting-book .answers{display:flex;gap:6px;flex-wrap:wrap}
+.scouting-book .enemy-list button{flex:auto;padding:7px;font-size:14px}
+.scouting-book .enemy-list b{color:#a9334a}
+.scouting-book .field-chat,.scouting-book .enemy-file{border-radius:12px;background:#f4e6cc;padding:9px 14px;margin:10px 0}
+.scouting-book .field-chat strong{color:#902949}
+.scouting-book .field-chat p+p strong{color:#145751}
+.scouting-book button:hover,.scouting-book button:focus-visible{outline:2px solid #ab7131}
+.scouting-book [aria-pressed=true],.scouting-book button.right,.scouting-book .lesson-switch{background:#145457;color:white}
+.scouting-book [aria-pressed=true] b{color:#ffdc8d}
+.scouting-book .wrong{background:#ffdddf}
+.scouting-book .gold{background:#ffdb8a}
+.scouting-book .lesson-switch,.scouting-book .gold{width:100%;margin-top:6px}
+.scouting-book .answers button{flex:1;font-size:19px}
+.scouting-book [role=status]{min-height:48px;color:#145555;font-weight:bold}
+@media(orientation:portrait),(max-width:700px){
+ #lab.journey>nav button{display:grid;gap:0;place-content:center;padding:3px;font-size:14px}
+ #lab.journey #place.mission-card{display:block;max-height:40dvh}
+ #lab.journey #place.mission-card article{display:grid;grid-template-columns:1fr 42%;gap:6px;padding:10px}
+ #lab.journey #place.mission-card article>*{grid-column:1}
+ #lab.journey #place.mission-card h2{font-size:20px}
+ #lab.journey #place.mission-card .mini-plan{grid-column:2;grid-row:1/5;padding:5px;font-size:13px}
+ #lab .mini-plan canvas{height:115px}
+ #lab.journey #place.mission-card article .mission-loot,#lab.journey #place.mission-card article .journey-lock{grid-column:1/-1;font-size:13px;padding:4px}
+ #lab.journey #place.mission-card footer{padding:4px 10px}
+ #lab #place .task-stats strong{font-size:15px}
+ .task-stats{padding:4px 0;font-size:12px}
+ .scouting-book section{display:block;padding:10px}
+ .scouting-book canvas{max-height:28dvh}
+ .scouting-book header{padding:8px 12px}
+ .scouting-book h2{font-size:19px}
+}
+@media(max-height:740px) and (orientation:landscape){
+ #lab.journey #place.mission-card article{gap:6px;padding:10px}
+ #lab .mini-plan canvas{height:24vh}
+}
+dialog.scouting-book header h2{color:#fff5dc}
+#lab #opts button.move-order{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;border-radius:12px;font-weight:800;border:1px solid #a87744;box-shadow:inset 0 1px #fffc,0 2px 3px #4c2e1d26;background:linear-gradient(#fffdfa,#f9ecd4);color:#493429;min-height:64px}
+#lab #opts button.move-order span{display:grid;gap:3px;text-align:left;line-height:1.25}
+#lab #opts button.move-order small{font:600 13px/1.3 AtelierSans,sans-serif;white-space:nowrap;color:inherit}
+#lab #opts .move-order .glyph{color:inherit;flex:none}
+#lab #opts button.move-order:hover{filter:brightness(1.11);transform:translateY(-2px)}
+#lab #hint button[data-op^="style:"]{display:inline-flex;min-height:35px;padding:4px 10px;background:#fffcf3;border:1px solid #ceb188;border-radius:7px;color:#633e31;font:700 15px AtelierSans}
+#lab #hint button.selected-style{color:white;background:#8d2e49;border-color:#692133}
+@media(max-width:1350px){
+ #lab #opts button.move-order{flex-direction:column;gap:3px;padding:6px;min-width:66px}
+ #lab #opts button.move-order span{text-align:center}
+ #lab #opts button.move-order small{font-size:12px}
+}
+@media(max-width:700px),(max-height:560px){
+ #lab #opts button.move-order{min-height:50px;flex:1;min-width:62px;font-size:14px}
+ #lab #opts .move-order :is(.glyph,.gem){display:none}
+ #lab #opts button.move-order small{white-space:normal}
+}
+
+#lab #opts .move-order.strike-order{--glaze:#92284c;--shine:#b44764;--shade:#6f1c37;--letter:#fff8ed;--relief:#341621}
+#lab #opts .move-order.skill-order{--glaze:#554276;--shine:#706292;--shade:#322843;--letter:#fff8ed;--relief:#241838}
+#lab #opts .move-order.guard-order{--glaze:#126363;--shine:#248480;--shade:#164646;--letter:#fff8ed;--relief:#132e36}
+#lab #opts button.move-order{border-image:none!important;border-radius:12px!important}
+#lab.journey #place.mission-card .mini-plan{flex:1}
+#lab.journey #place.mission-card .mini-plan canvas{height:min(39vh,380px)}
+@media(orientation:portrait),(max-width:700px){#lab.journey #place.mission-card .mini-plan canvas{height:112px}}
+@media(max-height:740px) and (orientation:landscape){#lab.journey #place.mission-card .mini-plan canvas{height:23vh}}

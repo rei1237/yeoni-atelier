@@ -67,7 +67,7 @@ body #lab.battle{
  }
  & #dispatch,& .lens,& #party button{background:#13383bee;color:#fff4ce;border:1px solid #ebc574;box-shadow:0 4px 12px #15161a35}
  & #party button.on{background:#1c625b;box-shadow:inset 0 0 0 2px #fff3cb}
- & .orders #opts button{
+ & .orders #opts button:not(.move-order){
   border-image:none!important;border-radius:11px!important;background:linear-gradient(#fffcf4,#f3e3c8)!important;
   border:1px solid #c69c68!important;color:#4d332c!important;box-shadow:inset 0 0 0 3px #fff9e450,0 2px 4px #38241011!important;
  }

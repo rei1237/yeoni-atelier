@@ -102,15 +102,25 @@ test('인연은 처치 뒤에도 한 번만, 해결 전 종료 금지와 건너�
  const b=act(t,'neo','D5','attack','bell');assert.equal(b.phase,'link');
  assert.ok(!b.intents.some(i=>i.id==='bell'));
 });
-test('빈칸 울림, 경로 차단, 묶기와 만료',()=>{
+test('빈칸 공격 생략, 경로 차단, 묶기와 만료',()=>{
  let s=start();put(s,'yeoni','B4');
  s=act(s,'yeoni','B4','bind','left');
  assert.deepEqual(s.intents[1].route,[]);
  const r=step(s,{type:'end',revision:1});
  assert.equal(pos(r.state.units.left),'C3');assert.equal(r.state.units.left.bound,0);
- assert.equal(r.events.filter(e=>e.kind==='miss').length,4);
+ assert.equal(r.events.filter(e=>e.kind==='miss').length,0);
  const t=start();put(t,'neo','C4');refresh(t);assert.deepEqual(t.intents[1].route,[]);
  assert.equal(t.intents[1].goal,'C8');
+});
+test('먼저 쓰러진 아군에게 후속 공격을 하지 않고 살아 있는 수풀 회피는 남긴다',()=>{
+ const s=start();
+ put(s,'neo','D3');s.units.neo.hp=1;
+ put(s,'luna','E5');s.board.E5='f';
+ s.intents=['bell','left','right'].map((id,i)=>({id,path:[],cells:[i===2?'E5':'D3']}));
+ const r=step(s,{type:'end',revision:0});
+ assert.equal(r.state.units.neo.hp,0);
+ assert.deepEqual(r.events.filter(e=>e.kind==='hit'||e.kind==='miss').map(e=>[e.id,e.kind,e.p,!!e.dodge]),
+  [['bell','hit','D3',false],['right','miss','E5',true]]);
 });
 test('이탈 시 바닥에 하나만 남고 다른 동료가 회수, 전멸 패배',()=>{
  const s=start();put(s,'neo','D3');s.units.neo.hp=1;

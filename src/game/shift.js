@@ -1,3 +1,4 @@
+import {openSupply} from './route-gifts.js';
 import {gainYeoni,yeoniProgress,YEONI_GROWTH} from './yeoni-growth.js';
 import {regularService,serviceCredit} from './cafe-growth.js';
 import {MENU_ORDER,menuUnlocked} from '../data/menus.js';
@@ -68,6 +69,7 @@ export function startShift(state) {
     spawnCount: 0, regularVisits: 0, nominationVisits: 0, hostings: [], autoAt: 0,
     stressStart: stressOf(state, 'neo'),
   };
+  openSupply(state);
   state.resting = { ...state.dayOff }; // 하루 휴무로 정한 직원은 이번 영업에 나오지 않는다
   setupWorld(state);
   emit('shiftStart', { day: state.day });

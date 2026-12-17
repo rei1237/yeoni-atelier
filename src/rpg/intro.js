@@ -29,7 +29,8 @@ export function encounterIntro(mode,onRead,career,battle){
  playNovel(beats,{duo:true,book:fieldBook(title),onEnd:done,onCancel:done});
  const bg=document.querySelector('#novel .nv-bg');
  if(scene){
-  bg.style.background='url("assets/illustrated/'+scene+'.webp") center/cover';
+  const src=number===1?'art/salon/avenue.png':scene==='guides/world-v2'?'art/routes/region0.webp':scene==='guides/tutorial-branches'?'art/routes/region3.webp':'assets/illustrated/'+scene+'.webp';
+  bg.style.background='url("'+src+'") center/cover';
   bg.querySelectorAll('.nv-bg-layer').forEach(el=>el.hidden=true);
  }
  if(mode==='eclipse'){

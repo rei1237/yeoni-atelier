@@ -1,3 +1,5 @@
+import {seals,supplies} from '../game/route-gifts.js';
+import {routeAccess} from '../rpg/access.js';
 import {outingBook} from './outing-book.js';
 import {defenseOpen,defenseHint} from '../game/interference.js';
 // 원정에서 찾아온 준비 시간에만 노출한다. 실제 이동과 대화 권한은 기존 명령이 판단한다.
@@ -14,17 +16,25 @@ export function requestCard(state){
  if(!defenseOpen(state))return '<p>'+(state.stats.shiftsCompleted?defenseHint:'오늘은 첫 손님을 맞아 보세요. 영업을 마치면 영냥이의 이야기가 이어져요.')+'</p>';
  const q=board?.cafeBoard(state,globalThis.localStorage);
  if(!q)return '<p>카페 입구에서 지난 의뢰와 전투 지도를 살펴볼 수 있어요.</p>';
+ if(q.lock)return '<p>다음 의뢰 · '+q.lock+'</p>';
  const url='lab.html?dev=1&amp;stage='+(q.resume?q.id:'world&amp;at='+q.id+'&amp;open=prep');
  const reward=q.paid?'수령 완료':q.attached?'첫 승리 +'+board.money(q.gold):'기존 전투 이어하기';
  return '<article class="commission"><header><b>턴제 의뢰　'+q.client+'</b><span>'+reward+'</span></header><h3>'+q.title+'</h3><p>'+q.reason+'</p><a href="'+url+'">'+(q.resume?'전투 이어하기':'의뢰 준비하기')+' 〉</a></article>';
 }
+function giftShelf(s){
+ const {stock,total,boxes}=supplies(s);
+ const names=stock.map((n,i)=>n?seals[i]+' × '+n:'').filter(Boolean).join(' · ');
+ return '<article class="commission"><header><b>상인회 보급품</b><span>상자 '+boxes+'개</span></header>'+
+ '<p>첫 승리마다 기념품과 보급 상자를 하나씩 받아요. 영업을 시작할 때 상자 하나를 열면 그날 메뉴 매출 보너스가 15%p, 손님이 기다리는 시간이 기본의 25%만큼 늘어요.</p>'+
+ (total?'<p>'+names+'</p>'+btn({action:'expedition.sell',label:'기념품 모두 팔기 · +'+board.money(total)}):'')+'</article>';
+}
 export function requestBook(state){
  if(!defenseOpen(state))return requestCard(state);
- return '<div class="request-book">'+requestCard(state)+'<p>영업만 해도 괜찮아요. 각 의뢰에서 처음 이기고 돌아오면 상인회가 모은 사례금을 카페 금고에 넣어 드려요.</p>'+
+ return '<div class="request-book">'+requestCard(state)+giftShelf(state)+'<p>영업만 해도 괜찮아요. 각 의뢰에서 처음 이기고 돌아오면 상인회가 모은 사례금을 카페 금고에 넣어 드려요.</p>'+
  '<p>날쌘 적은 조준, 방패병과 짐꾼은 강타에 약해요. 일반 공격에는 필살 기회가 있어요.</p>'+
  '<details class="bounty"><summary>상인회 특별 의뢰와 사례금</summary>'+
  board.specialRequests().map(q=>'<p><span>'+q.title+'</span><b>'+(state.ledger.rewards[board.receiptKey(q.id)]?'수령 완료':board.money(q.gold))+'</b></p>').join('')+'</details>'+
- expeditionLink()+btn({action:'activities.defense',label:'거점 방어전 · 실시간 배치'})+'</div>';
+ (routeAccess(state).open?expeditionLink():'')+btn({action:'activities.defense',label:'거점 방어전 · 실시간 배치'})+'</div>';
 }
 function pin(v,spot,action,args,label,door=false){
  const {x,y}=cellToPx(v,spot.x,spot.y);
@@ -66,18 +76,20 @@ export function doorstep(s,neo){
  const {trail,destination,memory}=story?.doorStory(s)||{};
  const hunt=walk(s,'hunt','영냥이와 사냥','실시간 사냥 · 하루 한 번, 행동력 1');
  const ready=defenseOpen(s);
+ const access=routeAccess(s),canGo=access.open||ready&&board?.cafeBoard(s,globalThis.localStorage)?.resume;
  const intro=!neo&&!ready?'오늘은 어디로 나갈까? 마을을 둘러보고 돌아와서 같이 문 열자.':neo?'사냥은 내게 맡겨라. 네가 자매들과 가게를 보는 동안 월정석을 모아 오겠다.':'상인들이 문틈에 의뢰를 두고 갔어. 오늘은 가게만 봐도 돼!';
  return `<div class="visit-book">
+  ${neo?'':'<div class="outing-view"><b>꽃등 평원</b><span>'+(canGo?'원정길이 열렸어요':access.hint)+'</span></div>'}
   ${neo?btn({action:'sheet.open',args:{sheet:'tea'},label:'인간 모습의 네오와 티타임'}):''}
   <p>${assetIcon('portraits/'+(neo?'neo_cat':'yeoni'))}<span><b>${neo?'영냥이':'연이'}</b>${intro}</span></p>
   ${neo?hunt:outingBook(s)}
   ${memory?'<p>'+memory+'</p>':''}
-  ${ready&&trail?'<a class="expedition-link" href="lab.html?dev=1&amp;stage=world&amp;at='+destination+'">'+trail+' 〉</a>':''}
+  ${canGo&&trail?'<a class="expedition-link" href="lab.html?dev=1&amp;stage=world&amp;at='+destination+'">'+trail+' 〉</a>':''}
   ${ready?btn({action:'sheet.open',args:{sheet:'requests'},label:'주민 방어 의뢰와 사례금'}):'<p>마을 의뢰 · '+defenseHint+'</p>'}
   ${ready?btn({action:"activities.defense",label:"거점 방어전"}):""}
   ${btn({action:"activities.performance",label:"달빛 공연"})}
-  ${ready?expeditionLink():""}
-  <nav aria-label="원정 수첩">
+  ${canGo?expeditionLink():""}
+  <nav aria-label="원정 수첩" ${canGo?'':'hidden'}>
    ${route('원정 일지','title','log')}${route('야영지 인연','world','camp')}
    ${route('원정 공방','world','forge')}${route('오늘의 축복','world','lookout')}
   </nav>

@@ -32,7 +32,13 @@ export function expedition(field,prep={},seed=613,profile=null,revision=0){
   recipes:Object.keys(meals).filter(id=>prep.recipes?.includes(id)),bonds:ranks(prep.bonds),packed:null,ate:false,
   boardChanges:{bridge:false,gate:false},round:1,phase:'player',revision,initialRevision:revision,commandLog:[],
   objective:{ground:data.key,holder:null,trail:[]},pendingLink:null,linkUsed:false,result:null,history:[]};
- initGrowth(s);train(s);if(prep.operation===1){
+ initGrowth(s);train(s);
+ // 전직은 출전 때 고정해 사냥 진도가 바뀌어도 이전 전투와 되감기를 보존한다.
+ if(s.units.neo&&[0,1,2].includes(prep.moonRank)){
+  s.units.neo.atk+=2;
+  s.units.neo.range=1+prep.moonRank;
+ }
+ if(prep.operation===1){
   prepareOperation(s);
   for(const u of Object.values(s.units))strengthen(s,u);
  }
@@ -56,9 +62,9 @@ function enemyPhase(s,events){
    events.push({kind:'move',id:u.id,path:i.route});u.facing=direction(i.route.at(-2)||pos(u),i.route.at(-1));Object.assign(u,xy(i.route.at(-1)));
   }
   for(const {p} of i.hits){
-   u.facing=direction(pos(u),p);
    const v=at(s,p);
-   if(!v||v.enemy){events.push({kind:'miss',id:u.id,p});continue}
+   if(!v||v.enemy)continue; // 예고 칸을 피했거나 앞선 공격으로 쓰러진 경우
+   u.facing=direction(pos(u),p);
    const raw=damage(s,u,v);
    if(!raw){events.push({kind:'miss',id:u.id,p,dodge:true});continue}
    const amount=Math.min(v.hp,Math.max(0,raw-v.shield));

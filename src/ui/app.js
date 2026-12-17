@@ -559,7 +559,7 @@ const ACTIONS = {
     ui.sheet = null; ui.selectedSlot = null;
     if (state.activity) activityScreen.show(); else openLocalRoom(false);
     const stored=save(); // 카페 금고와 의뢰 원장을 함께 저장한다.
-    if(award&&stored?.ok)toast('주민 방어 의뢰 완료 · 카페 금고 +'+award,'good',5500);
+    if(award&&stored?.ok)toast('원정 사례금 +'+award+' · 보급 상자 도착! 외출 › 주민 방어 의뢰에서 기념품을 팔 수 있어요.','good',5500);
     if (state.paused) toast('저장한 지점에서 일시정지 상태로 이어집니다', 'good');
   },
   'game.new': () => {
@@ -681,6 +681,7 @@ const ACTIONS = {
   'finance.borrow': d => {const amount=n(d.amount);ui.confirm={title:`${amount.toLocaleString('ko-KR')}G를 빌릴까요?`,text:`월 이자 ${GAME_TEMP.LOAN_RATE*100}% · 다음 월말 이자 ${Math.ceil(amount*GAME_TEMP.LOAN_RATE).toLocaleString('ko-KR')}G가 추가됩니다. 미납 이자는 대출 원금에 더해져요.`,yesLabel:'조건 확인하고 빌리기',onYes:()=>run({type:'finance.borrow',amount,requestId:`loan-${Date.now()}-${++repaySeq}`})};},
   'finance.repay': d => run({type:'finance.repay',target:d.target,amount:n(d.amount),currency:d.currency}),
   'debt.repay': d => run({ type: 'debt.repay', amount: n(d.amount), requestId: `repay-${Date.now()}-${++repaySeq}` }),
+  'expedition.sell':()=>{const r=run({type:'expedition.sell'});if(r.ok)toast('기념품 교환 · +'+r.gold.toLocaleString('ko-KR')+'G')},
   'quest.claim': d => run({ type: 'quest.claim', questId: d.id }),
   'recruit.complete': d => { if (run({ type: 'recruit.complete', id: d.id }).ok) ui.recruitEvent = null; },
   'outfit.equip': d => { if (run({ type: 'outfit.equip', who: d.who, slot: d.slot, itemId: d.item || null }).ok) { ui.dressPreview = d.item; ui.dressLine = outfitLine(d.who, d.item, stressStage(state)); } },

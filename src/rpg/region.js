@@ -1,9 +1,10 @@
 // 지역별로 높이와 해안을 바꾸는 양피지 지도. 그림의 좌표계는 1000 × 660이다.
 export function drawRegion(canvas,zone,points){
  const ctx=canvas.getContext('2d');
- const scale=innerWidth>=1200?3:2;
+ const scale=innerWidth>=1200?2.304:1.536;
  canvas.width=1000*scale;canvas.height=660*scale;
- ctx.scale(scale,scale);
+ ctx.scale(canvas.width/1000,canvas.height/660);
+ ctx.imageSmoothingQuality='high';
  const color=[
  ['#9cc077','#e8d890','#546e49','#649991','#ffd4c6'],
  ['#95b99a','#ead6a3','#385f59','#4a8898','#efd9e8'],
@@ -66,10 +67,9 @@ export function drawRegion(canvas,zone,points){
  paper.onload=()=>{
   if(!canvas.isConnected)return;
   ctx.drawImage(paper,0,0,1000,660);
-  if(zone>1){ctx.fillStyle=zone===2?'#203c5159':'#281230aa';ctx.fillRect(0,0,1000,660)}
   route(ctx,points);
  };
- paper.src='assets/illustrated/guides/'+(['world-v2','tutorial-branches','tutorial-branches','world-v2'][zone])+'.webp';
+ paper.src='art/routes/region'+zone+'.webp';
  route(ctx,points);
 }
 function route(ctx,points){

@@ -1,3 +1,4 @@
+import {zoneOf,fieldLock,trained} from './access.js';
 import {defenseOpen} from '../game/interference.js';
 import {episode,fieldOrder} from './episodes.js';
 import {canVisit,nextBattle} from './road.js';
@@ -97,11 +98,11 @@ export function cafeBoard(s,store){
  const id=data?.resume||nextBattle(wins)||fieldOrder.find(k=>!s.ledger.rewards[receiptKey(k)]);
  const q=request(id);if(!q)return;
  const paid=!!s.ledger.rewards[receiptKey(id)];
- return {...q,resume:!!data?.resume,paid,attached:!data?.resume||data.run.prep?.requestOwner===s.meta.createdAt};
+ return {...q,lock:data?.resume?'':fieldLock(s,wins,id),resume:!!data?.resume,paid,attached:!data?.resume||data.run.prep?.requestOwner===s.meta.createdAt};
 }
 export function eligible(s,id,wins){
  return defenseOpen(s)&&!!s?.meta?.devData&&s.meta.createdAt&&s.mode==='prep'&&!s.activity&&!s.paused&&
-  !s.interior?.draft&&episode(id)&&canVisit(id,wins)&&!s.ledger.rewards[receiptKey(id)];
+  !s.interior?.draft&&episode(id)&&trained(s,zoneOf(id))&&!fieldLock(s,wins,id)&&canVisit(id,wins)&&!s.ledger.rewards[receiptKey(id)];
 }
 export function verifiedReward(s,proof){
  // 기존 승리의 미정산 영수증은 유지하고 새 출전은 사건을 본 카페에서만 정산한다.
@@ -110,9 +111,9 @@ export function verifiedReward(s,proof){
    proof?.prep?.requestOwner!==s.meta.createdAt||proof?.prep?.raid!==1||proof?.rulesVersion!==4)return;
  try{
   const battle=replay(proof);
-  if(battle.result!=='win')return;
+  if(battle.result!=='win'||(proof.prep.moonRank!=null&&!trained(s,zoneOf(battle.field))))return;
   const q=request(battle.field);
-  return q&&{key:receiptKey(q.id),gold:q.gold};
+  return q&&{key:receiptKey(q.id),gold:q.gold,zone:zoneOf(q.id)};
  }catch{}
 }
 export function pendingRequests(s,store){

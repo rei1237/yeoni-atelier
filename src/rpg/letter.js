@@ -1,4 +1,4 @@
-import {defenseOpen} from '../game/interference.js';
+import {routeAccess} from './access.js';
 import {registerDefenseRequests} from '../game/engine.js';
 import {verifiedReward,pendingRequests,money} from './requests.js';
 registerDefenseRequests(verifiedReward);
@@ -193,7 +193,7 @@ export function interlude(state,refresh){
  if(won&&m.part==='cafe'){
   save({...m,part:'done',index:0,morning:true,direct:true});return false;
  }
- if(m.part==='cafe'&&!defenseOpen(state))return false;
+ if(m.part==='cafe'&&!routeAccess(state).open)return false;
  if(m.quick&&m.part==='cafe'&&state.mode==='prep'&&state.stats.shiftsCompleted){
   save({...m,part:'journey',index:0});
   windowNote('루나','언니, 창가에 앉고 싶다는 편지야. 상인회도 청토끼를 막아 달라고 부탁했어!');

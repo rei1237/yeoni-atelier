@@ -1,3 +1,4 @@
+import {sellSeals} from './route-gifts.js';
 import {choosePromise} from './promises.js';
 import {defenseOpen,defenseHint} from './interference.js';
 import {train} from './hunt-training.js';
@@ -160,13 +161,14 @@ function execute(state, cmd) {
     case 'farm.expand': return farm.expansion(state);
     case 'farm.greenhouse': return farm.expansion(state, true);
     case 'debt.repay': return eco.repay(state, cmd.amount, cmd.requestId);
+    case 'expedition.sell':return sellSeals(state);
     case 'defense.request':{
       if(!state.meta.devData||state.mode!=='prep'||!verifyRequest)return {ok:false,reason:'카페 영업 준비 중에 정산해 주세요.'};
       const reward=verifyRequest(state,cmd.proof);
       if(!reward)return {ok:false,reason:'의뢰 승리 기록을 확인해 주세요.'};
       const {key,gold}=reward;
       if(state.ledger.rewards[key])return {ok:true,duplicate:true};
-      state.ledger.rewards[key]={gold,day:state.day};
+      state.ledger.rewards[key]={gold,day:state.day,zone:reward.zone};
       state.gold+=gold;
       return {ok:true,gold};
     }

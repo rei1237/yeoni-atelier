@@ -980,3 +980,15 @@ src/render/hunt-classic.js는 기존 actors/neo_cat, neo_cat_attack, neo_cat_cas
 | actors/moka_service | 512×128 | 완료 | 쟁반 운반·전달 |
 | actors/cheongtokki_service | 512×128 | 완료 | 쟁반 운반·전달 |
 | actors/neo_cat_cafe_service | 512×128 | 완료 | 쟁반 운반·전달 |
+
+### 원정 지도와 입구 · 2026-12-18
+
+개발 원정 화면에서 직접 읽는 배경이다. 원본 PNG와 품질 91 WebP는 `art/routes/`에 있고 [생성 기록](art-prompts.json)은 `routes/`로 찾을 수 있다. 카페 기본 로딩 목록과 별개로 해당 장면에서 불러온다.
+
+| 배경 | 크기 | 표시 |
+| --- | --- | --- |
+| routes/entrance | 1679×937 | 완료 |
+| routes/region0 | 1536×1024 | 완료 |
+| routes/region1 | 1536×1024 | 완료 |
+| routes/region2 | 1536×1024 | 완료 |
+| routes/region3 | 1536×1024 | 완료 |
