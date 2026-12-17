@@ -32,7 +32,7 @@ export function botHunt(s, depth=1, idle=false,prepare,beforeFinish) {
  beforeFinish?.(s);
  dispatch(s,{type:'hunt.finish'});return s.lastHunt;
 }
-if(process.argv[1]?.endsWith('sim-hunt.mjs')){
+if(typeof process!=='undefined'&&process.argv?.[1]?.endsWith('sim-hunt.mjs')){
  const rows=[];
  for(const seed of [7,42,20261025]){
   const s=createGame({seed});s.stats.shiftsCompleted=1; // 시뮬 준비: 첫 영업을 마친 상태

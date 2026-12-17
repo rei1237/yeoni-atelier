@@ -102,3 +102,8 @@ img[src*="/illustrated/pantry/"]{image-rendering:auto!important;object-fit:conta
 .recipe-progress{scroll-margin-top:84px;margin:16px 0 8px;padding:12px 16px;color:#563323;background:linear-gradient(105deg,#f9ebd0,#fff8ea);border:1px solid #d1af80;border-radius:14px}
 .recipe-progress h3{margin:0 0 5px}.recipe-progress b{color:#20635a}.recipe-progress p{font-size:14px;line-height:1.5;margin:5px 0 0;word-break:keep-all}
 .recipe-list .recipe-level{display:grid;place-items:center;min-width:52px;height:36px;font-size:14px;font-weight:bold;color:#704327;border-radius:12px;background:#f5e6c7;border:1px solid #d7bb8d}
+
+#sheet .recipe-jump{width:100%;min-height:46px;margin-block:8px;border:1px solid #ad8554;background:#f8ebd3;color:#613b25;font-weight:700}
+#sheet .combo-clue{padding:9px 12px;line-height:1.45;border-radius:10px;background:#e2eee4;color:#204d45;word-break:keep-all}
+#sheet .recipe-list .awaiting:has(button){opacity:1}
+#sheet .recipe-list .awaiting button{margin-top:6px;min-height:44px}

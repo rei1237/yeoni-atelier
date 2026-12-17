@@ -23,7 +23,7 @@ import {uiIcon} from './moonlight-ui.js';
 import {trailSheet} from './trail-ui.js';
 import {kfpSheet} from './kfp-ui.js';
 import {hunterName} from '../game/hunt-cast.js';
-import {foodGiftSheet} from './food-gifts.js';
+import {foodGiftSheet,signatureAction} from './food-gifts.js';
 import {runningJobs,queuedJobs,stationJobs,stationItems,activeSlotNames,heldKey} from '../game/station-slots.js';
 import {staffingSheet,visitStaffing} from './staffing.js';
 import {cafeCapacity} from '../game/capacity.js';
@@ -33,7 +33,7 @@ import {areaAvailable,branchLock} from '../game/branches.js';
 import {maxActionPoints} from '../game/calendar.js';
 import {craftingSheet} from './crafting.js';
 import {creditView,exchangeRate} from '../game/finance.js';
-import {yeoniProgress} from '../data/yeoni-level.js';
+import {yeoniProgress,YEONI_GROWTH} from '../data/yeoni-level.js';
 import {menuPrice,cafeProgress} from '../game/cafe-growth.js';
 import {payrollView} from '../game/payroll.js';
 import { armorySheet, supplyShop, gearList } from './armory.js';
@@ -244,9 +244,12 @@ function comboBench(state, ui) {
       title: left <= 0 ? `${ing.name}이(가) 없어요` : pick.length >= COMBO_MAX ? `재료는 ${COMBO_MAX}개까지` : `${ing.name} 넣기`,
       label: `${assetIcon(`icons/${ing.id}`,`<i class="swatch" style="background:${ing.color}"></i>`)}<span class="cb-ing-name">${esc(ing.name)}</span><small>${Math.max(0, left)}</small>` });
   }).join('');
+  const secret=MENU_ORDER.find(id=>MENUS[id].combo&&!recipeKnown(state,id)&&menuLevel(id)<=yeoniProgress(state).level);
+  const hint=secret?Object.keys(MENUS[secret].ingredients).slice(0,2).map(id=>INGREDIENTS[id].name).join(' + '):'';
   const verb = state.mode === 'shift' ? '섞어서 만들기' : '섞어 보기';
   return `<div class="card combo" id="combo-bench"><b>🧪 조합대</b>
     <p class="small muted">재료를 골라 섞어 보세요. 맞는 조합이면 새 레시피를 배워요(시험으로 섞을 땐 재료가 줄지 않아요).${state.mode === 'shift' ? ' 아는 레시피면 바로 조리를 시작해요.' : ''}</p>
+    ${hint?'<p class="combo-clue">루나 언니　'+hint+'에 재료를 하나 더 넣어 볼까요?</p>':''}
     <div class="cb-slots">${slots}</div>
     <div class="cb-ings">${ings}</div>
     <div class="row">${btn({ action: 'combo.clear', label: '비우기', disabled: !pick.length })}${btn({ action: 'combo.mix', cls: 'primary grow', disabled: !pick.length, title: pick.length ? verb : '재료를 먼저 골라 주세요', label: `🥄 ${verb}` })}</div></div>`;
@@ -262,25 +265,26 @@ function kitchenSheet(state, ui) {
     const held = stationItems(st).map(it=>`<div class="small warn">완성 · ${esc(MENUS[it.menuId].name)} 보관 중</div>`).join('');
     return `<div class="card station-card">${assetIcon(`objects/${sid}`)}<b>${STATION_NAMES[sid]}</b><div>${cur}</div>${next}${held}</div>`;
   }).join('');
+  const progress=yeoniProgress(state);
   const sorted=[...MENU_ORDER].sort((a,b)=>Number(menuUnlocked(state,b))-Number(menuUnlocked(state,a))||menuLevel(a)-menuLevel(b));
   const menus = sorted.map(id => {
     const m = MENUS[id];
     const ings = Object.entries(m.ingredients).map(([i, n]) => `${INGREDIENTS[i].name} ${state.stock[i] || 0}/${n}`).join(' · ');
     if (!menuUnlocked(state,id)) {
       const how=menuRequirement(state,id,false)||'레벨 달성 시 판매 가능',secret=m.combo&&!recipeKnown(state,id);
-      return `<div class="item awaiting"><span class="recipe-level">Lv.${menuLevel(id)}</span><div class="meta grow"><b>${secret?'비밀 레시피':esc(m.name)}</b><span>${esc(how)}${m.nominationOnly?' · 지명 손님 전용':''}</span></div></div>`;
+      return `<div class="item awaiting"><span class="recipe-level">Lv.${menuLevel(id)}</span><div class="meta grow"><b>${secret?'비밀 레시피':esc(m.name)}</b><span>${esc(how)}${m.nominationOnly?' · 통큰 손님·대부호의 지명 주문':''}</span>${m.yeoniLevel&&progress.level>=m.yeoniLevel&&state.mode==='prep'?signatureAction(state,m):''}</div></div>`;
     }
     const sc = stockCheck(state, id);
     const w = waitingBy[id] ? ` · 대기 주문 ${waitingBy[id]}` : '';
-    return `<div class="item">${assetIcon(`icons/${m.id}`,`<i class="swatch" style="background:${m.color}"></i>`)}<div class="meta grow"><b>${esc(m.name)} · ${won(menuPrice(state,m))}</b><span>${m.nominationOnly?'지명 손님 전용 · ':''}${STATION_NAMES[m.station]} ${Math.round(m.cookMs / 1000)}초 · ${ings}${w}</span></div>
+    return `<div class="item">${assetIcon(`icons/${m.id}`,`<i class="swatch" style="background:${m.color}"></i>`)}<div class="meta grow"><b>${esc(m.name)} · ${won(menuPrice(state,m))}</b><span>${m.nominationOnly?'통큰 손님·대부호의 지명 주문 · ':''}${STATION_NAMES[m.station]} ${Math.round(m.cookMs / 1000)}초 · ${ings}${w}</span></div>
       ${state.mode !== 'shift' ? '' : btn({ action: 'cook', args: { menu: id }, cls: waitingBy[id] ? 'primary' : '', disabled: !sc.ok, title: sc.ok ? `${m.name} 만들기` : sc.reason, label: '만들기' })}</div>`;
   }).join('');
-  const progress=yeoniProgress(state);
   const found = MENU_ORDER.filter(id => menuUnlocked(state,id)).length;
-  const notebook=`<div class="recipe-progress"><h3>레시피 노트 · 판매 가능 ${found}/${MENU_ORDER.length}</h3><b>연이 Lv.${progress.level}${progress.next?" · 다음 레벨까지 "+(progress.next-progress.xp)+" EXP":""}</b><p>연이의 직접 요리와 농장 일, 동료와의 대화로 성장해요. 재료는 조리를 시작할 때 사용해요.</p></div>`;
+  const recipeJump=btn({action:'recipe.jump',cls:'recipe-jump',label:'레시피 노트　'+found+'/'+MENU_ORDER.length+'　·　연이 Lv.'+progress.level+'　›'});
+  const notebook=`<div class="recipe-progress"><h3>레시피 노트 · 판매 가능 ${found}/${MENU_ORDER.length}</h3><b>연이 Lv.${progress.level}${progress.next?" · 다음 레벨까지 "+(progress.next-progress.xp)+" EXP":""}</b><p>마감 전 전달 1건당 1 EXP · 영업마다 최대 ${YEONI_GROWTH.shiftCap} EXP<br>직접 요리와 농장 일, 동료와의 대화로도 성장해요.</p></div>`;
   const autoLine = automationRow(state, 'hall') + automationRow(state, 'hall_neo') + automationRow(state, 'kitchen') + automationRow(state, 'museong_kitchen');
-  if (state.mode !== 'shift') return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','재료를 고르면 제가 맛있게 준비할게요.')}${autoLine}${comboBench(state, ui)}${notebook}<div class="list recipe-list">${menus}</div>`;
-  return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','포장 주문은 더 빠르게 준비해요.')}${autoLine}${comboBench(state, ui)}${stations}${notebook}<div class="list recipe-list">${menus}</div>`;
+  if (state.mode !== 'shift') return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','재료를 고르면 제가 맛있게 준비할게요.')}${recipeJump}${autoLine}${comboBench(state, ui)}${notebook}<div class="list recipe-list">${menus}</div>`;
+  return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','포장 주문은 더 빠르게 준비해요.')}${recipeJump}${autoLine}${comboBench(state, ui)}${stations}${notebook}<div class="list recipe-list">${menus}</div>`;
 }
 
 // ── 재료: 모카 식재료점(마을) 또는 영업 중 모카 긴급 배달(배달비 포함). 값 계산은 economy.buy 와 같은 식.
@@ -523,6 +527,7 @@ function debtSheet(state) {
     ${interestCard(state)}${creditorCard(state)}
     <p class="small muted">💡 다음 영업 재료비로 ${won(TEMP.KEEP_FOR_INGREDIENTS_HINT)} 정도는 남겨 두는 것을 권장합니다.</p>
     ${can ? '' : '<p class="small warn">상환은 영업 전이나 마감 후에 할 수 있습니다.</p>'}
+    ${need&&can&&state.day%state.calendar.turnsPerMonth===0?'<p class="small warn">오늘 마감에는 이자를 먼저 차감해요. 분기 상환에 쓸 골드는 영업 전에 갚아 두세요.</p>':''}
     <div class="debt-actions">${need&&can?`<div class="quarter-payment"><small>${need>part?'재료비를 남기면 목표까지 '+won(need-part)+' 부족':'이번 분기 목표를 채울 수 있어요'}</small>${btn({action:'debt.repay',args:{amount:part},disabled:!part,cls:'primary installment',label:part?won(part)+' 갚기 · 잔액 '+won(state.gold-part):'재료비를 남길 골드가 부족해요'})}</div>`:''}
     <div class="btns">${amounts.map(([a, l], i) => btn({ action: 'debt.repay', args: { amount: a }, cls: i === 2 && !need ? 'primary' : '', disabled: !can || a <= 0 || state.gold < a || state.debt <= 0, label: l })).join('')}</div></div>`;
 }

@@ -68,3 +68,15 @@
 @media(prefers-reduced-motion:reduce){.dialog.settle-screen,.settle-stamp,.settle-ribbon,.settle-tile,.settle-bar span{animation:none}.settle-petals{display:none}}
 .settle-talk p.settle-note{grid-column:1/-1;padding:13px 14px;background:#fff7e4;border-left:3px solid #a56836;line-height:1.55;word-break:keep-all}
 .settle-talk p.settle-note b{font-size:14px;color:#14625b;margin-bottom:4px}
+
+.settle-screen .activity-board button img{flex:none;width:34px;height:34px;object-fit:contain}
+.settle-screen .activity-board button{min-width:0;min-height:46px;padding:3px 6px;gap:6px}
+.settle-screen .shift-growth{padding:10px 13px;background:linear-gradient(104deg,#133541,#1c514e);color:#fff8df;border-radius:12px;border:1px solid #b99659;line-height:1.4;word-break:keep-all}
+.shift-growth>div{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-size:15px}
+.shift-growth strong,.shift-growth p{color:#ffe29c}
+.shift-growth progress{display:block;width:100%;margin:6px 0;height:6px;accent-color:#f4cb7c}
+.shift-growth progress::-webkit-progress-bar{background:#081e29;border-radius:8px}
+.shift-growth progress::-webkit-progress-value{background:linear-gradient(90deg,#63d5b1,#ffdf99);border-radius:8px}
+.shift-growth span{font-size:12px;color:#dcefe8}
+.settle-screen .shift-growth p{margin:5px 0 0;font-weight:bold;color:#ffe2a6;font-size:14px}
+.shift-growth .pixel-icon{width:29px;height:29px;vertical-align:middle;margin-right:6px}

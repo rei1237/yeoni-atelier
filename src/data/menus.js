@@ -1,3 +1,4 @@
+import {CROPS,SEASONS} from './farm.js';
 import {yeoniProgress} from './yeoni-level.js';
 // 메뉴·재료 데이터. 메뉴 이름은 기획서 p.8의 "가칭 메뉴"를 그대로 쓴다(정식 명칭 아님).
 // 조리 시간과 가격·재료 원가는 게임 밸런스용 임시값이다.
@@ -37,12 +38,12 @@ export const MENUS = Object.freeze({
   yeoni_garden_quiche:{id:'yeoni_garden_quiche',name:'꽃정원 키슈',short:'꽃정원 키슈',station:'oven',group:'meal',cookMs:21000,price:1410,ingredients:{flour:2,egg:2,milk:1,pumpkin:1},color:'#a3b88a',learned:false,special:true,yeoniLevel:10,reputationBonus:.7},
 
   americano:{id:'americano',name:'새벽별 아메리카노',short:'아메리카노',station:'drink',group:'drink',cookMs:7000,price:200,ingredients:{bean:1},color:'#684732',learned:true}, // TEMP: 원가21G, 물은 재고가 아니다
-  lotus_moon:{id:'lotus_moon',name:'달빛 연꽃차',short:'달빛 연꽃차',station:'drink',group:'drink',cookMs:25000,price:5060,ingredients:{moon_lotus:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:20},
-  honey_peach:{id:'honey_peach',name:'꿀복숭아차',short:'꿀복숭아차',station:'drink',group:'drink',cookMs:27000,price:5780,ingredients:{dream_honey:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:30},
-  star_black_tea:{id:'star_black_tea',name:'별가루 홍차',short:'별가루 홍차',station:'drink',group:'drink',cookMs:28000,price:7580,ingredients:{star_leaf:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:45},
-  gold_cinnamon:{id:'gold_cinnamon',name:'황금 계피차',short:'황금 계피차',station:'drink',group:'drink',cookMs:29000,price:9380,ingredients:{gold_bark:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:60},
-  white_lotus_healing:{id:'white_lotus_healing',name:'백련 치유차',short:'백련 치유차',station:'drink',group:'drink',cookMs:31000,price:12260,ingredients:{white_lotus:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:75},
-  black_moon_brown_rice:{id:'black_moon_brown_rice',name:'흑월 현미차',short:'흑월 현미차',station:'drink',group:'drink',cookMs:31000,price:17300,ingredients:{heukwol_grain:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:85},
+  lotus_moon:{id:'lotus_moon',name:'달빛 연꽃차',short:'달빛 연꽃차',station:'drink',group:'drink',cookMs:25000,price:5060,ingredients:{moon_lotus:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:8,bulkStage:20},
+  honey_peach:{id:'honey_peach',name:'꿀복숭아차',short:'꿀복숭아차',station:'drink',group:'drink',cookMs:27000,price:5780,ingredients:{dream_honey:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:12,bulkStage:30},
+  star_black_tea:{id:'star_black_tea',name:'별가루 홍차',short:'별가루 홍차',station:'drink',group:'drink',cookMs:28000,price:7580,ingredients:{star_leaf:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:16,bulkStage:45},
+  gold_cinnamon:{id:'gold_cinnamon',name:'황금 계피차',short:'황금 계피차',station:'drink',group:'drink',cookMs:29000,price:9380,ingredients:{gold_bark:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:20,bulkStage:60},
+  white_lotus_healing:{id:'white_lotus_healing',name:'백련 치유차',short:'백련 치유차',station:'drink',group:'drink',cookMs:31000,price:12260,ingredients:{white_lotus:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:24,bulkStage:75},
+  black_moon_brown_rice:{id:'black_moon_brown_rice',name:'흑월 현미차',short:'흑월 현미차',station:'drink',group:'drink',cookMs:31000,price:17300,ingredients:{heukwol_grain:2,tea:1},color:'#b48bc6',learned:false,special:true,nominationOnly:true,huntStage:30,bulkStage:85},
 
   lotus_berry_tart: { id: 'lotus_berry_tart', name: '연꽃 딸기 타르트', short: '딸기타르트', station: 'oven', group: 'dessert', cookMs:13000,price:410, ingredients: { berry: 1, flour: 1, sugar: 1 }, color: '#da7495', learned: false, farm: true },
   moon_rice_bowl: { id: 'moon_rice_bowl', name: '초승달 달걀밥', short: '달걀밥', station: 'oven', group: 'meal', cookMs:17000,price:440, ingredients: { rice: 1, egg: 1 }, color: '#f5d36b', learned: false, farm: true },
@@ -97,10 +98,11 @@ export function menuRequirement(state,id,includeLevel=true){
  if(includeLevel&&yeoniProgress(state).level<menuLevel(id)&&!state.legacyMenus?.includes(id))requirements.push('연이 Lv.'+menuLevel(id));
  if(!recipeKnown(state,id)){
   const ingredient=Object.keys(m.ingredients)[0];
-  requirements.push(m.lunaRank?'루나 언니 인연 Rank '+m.lunaRank:
+  const crop=m.farm&&Object.values(CROPS).find(c=>c.recipe===id);
+  requirements.push(m.lunaRank?'루나 언니 인연 Rank '+m.lunaRank+' · 현재 '+(state.bondRank?.luna_sis||0):
    m.yeoniLevel?state.yeoniGrowth?.recipes?.[id]?'연이의 주방에서 등록':'연이가 직접 만든 뒤 등록':
-   m.farm?INGREDIENTS[ingredient].name+' 수확':
-   m.nominationOnly?'사냥 '+m.huntStage+'단계부터 '+INGREDIENTS[ingredient].name+' 획득':
+   crop?crop.name+' 수확 · 농장 Lv.'+crop.level+(state.farm?.greenhouse?'':' · '+crop.seasons.map(k=>SEASONS[k]).join('·')):
+   m.nominationOnly?'사냥 '+m.huntStage+'단계 이상 · 2분 생존 후 귀환해 '+INGREDIENTS[ingredient].name+' 획득':
    m.combo?'조합대에서 발견':'밤이슬 꽃 수확 또는 특별 재료 퀘스트');
  }
  return requirements.join(' · ');

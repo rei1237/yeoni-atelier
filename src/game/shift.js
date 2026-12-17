@@ -1,3 +1,5 @@
+import {gainYeoni,yeoniProgress,YEONI_GROWTH} from './yeoni-growth.js';
+import {MENU_ORDER,menuUnlocked} from '../data/menus.js';
 import {referrals} from './referrals.js';
 import {stepDefense} from './cafe-defense.js';
 import {runningJobs,queuedJobs,stationJobs,stationItems,activeSlotNames,heldKey} from './station-slots.js';
@@ -131,6 +133,8 @@ export function closeShift(state) {
   endStage(state); // 공연 중 마감이면 멤버를 돌려보내고 팬을 정산
   settleDue(state); // 30:00 에 끝나는 마지막 접대를 먼저 정산
   for (const v of hostingVisits(state)) settleHosting(state, v); // (규칙상 남을 수 없지만 안전장치: 300초 미달 → 팁 없음)
+  // 마감 보정으로 계산서에만 담기는 음식은 성장 실적에서 제외한다.
+  const delivered=sh.servedCount;
   const settled = settleClosingOrders(state); // 끝까지 남은 손님의 주문도 매출에 넣는다
   for (const c of Object.values(state.customers)) if (c.state !== 'leaving') customerLeave(state, c, '영업 종료');
   for(const visit of Object.values(state.visits))checkout(state,visit); // 마감 직전 계산대 대기도 같은 원장으로 정산
@@ -161,6 +165,12 @@ export function closeShift(state) {
     state.ledger.settlements[sh.id] = settlement;
     state.stats.shiftsCompleted += 1;
     workShift(state);
+    const before=yeoniProgress(state),locked=MENU_ORDER.filter(id=>!menuUnlocked(state,id));
+    const earn=Math.min(delivered,YEONI_GROWTH.shiftCap);
+    if(earn)gainYeoni(state,'shift',earn);
+    const after=yeoniProgress(state);
+    settlement.growth={delivered,earned:after.xp-before.xp,from:before.level,level:after.level,
+      unlocked:locked.filter(id=>menuUnlocked(state,id))};
   }
   state.lastSettlement = state.ledger.settlements[sh.id];
   state.mode = 'settlement';

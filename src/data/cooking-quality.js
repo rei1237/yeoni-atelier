@@ -3,7 +3,7 @@ import {MENUS} from './menus.js';
 export const COOK_QUALITY=Object.freeze({normal:{label:'보통',delta:-8},good:{label:'좋음',delta:0},perfect:{label:'완벽',delta:6}});
 export const qualityOf=id=>COOK_QUALITY[id]||COOK_QUALITY.good;
 export function cookingDifficulty(menuId){
- const m=MENUS[menuId]||{},tier=m.huntStage?Math.min(9,4+Math.floor((m.huntStage-20)/15)):m.special?3:m.combo?2:m.farm?1:0;
+ const m=MENUS[menuId]||{},tier=m.huntStage?Math.min(9,4+Math.floor((m.bulkStage-20)/15)):m.special?3:m.combo?2:m.farm?1:0;
  const width=[80,70,60,50,42,36,30,26,22,18][tier];
  return {tier,width,min:50-width/2,max:50+width/2,perfectMin:50-width/4,perfectMax:50+width/4,speedMs:800-tier*40};
 }

@@ -13,8 +13,8 @@ export const YEONI_TITLES = Object.freeze([
 // 연이는 영업 중 계산대만 맡으므로 카페 효과도 계산·기다림·후기로 낸다.
 export function yeoniEffects(s){const n=yeoniProgress(s).level-1,G=YEONI_GROWTH,f=(per,cap)=>Math.min(G[cap],Math.round(n*G[per]*100)/100);return {revenue:f('revenuePerLevel','revenueCap'),cookSpeed:f('cookPerLevel','cookCap'),checkout:f('checkoutPerLevel','checkoutCap'),patience:f('patiencePerLevel','patienceCap'),review:f('reviewPerLevel','reviewCap'),ap:n};}
 export function yeoniTitles(s){const p=yeoniProgress(s);return YEONI_TITLES.filter(t=>(t.kind==='level'?p.level:p.counts[t.kind]||0)>=t.need);}
-export function gainYeoni(s,kind){
- const amount=YEONI_GROWTH.xp[kind];if(!amount)return;
+export function gainYeoni(s,kind,units=1){
+ const amount=YEONI_GROWTH.xp[kind]*units;if(!amount)return;
  const before=yeoniProgress(s).level,apBefore=yeoniEffects(s).ap;const g=s.yeoniGrowth??={xp:0,counts:{},title:'beginner'};
  g.counts??={};g.xp=(Number(g.xp)||0)+amount;const key=['talk','gift'].includes(kind)?'bond':kind;g.counts[key]=(g.counts[key]||0)+1;const level=yeoniProgress(s).level;if(level>before){const apGain=yeoniEffects(s).ap-apBefore;if(s.ap)s.ap.left=(s.ap.left||0)+apGain;emit('yeoniLevelUp',{level,apGain});}
 }

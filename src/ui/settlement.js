@@ -1,3 +1,5 @@
+import {MENU_ORDER,MENUS,menuLevel,menuRequirement,menuUnlocked} from '../data/menus.js';
+import {YEONI_GROWTH,yeoniProgress} from '../data/yeoni-level.js';
 import {closingNotes} from './promise-book.js';
 import {referralNote} from '../game/referrals.js';
 import {activityBoard} from './cafe-activity-board.js';
@@ -45,6 +47,19 @@ const mateWork = c => `${c.field === 'kitchen' ? `주방 ${c.n}접시` : `홀 �
 const signed = n => `${n >= 0 ? '+' : '−'}${won(Math.abs(n))}`;
 const pct = (n, of) => of > 0 ? Math.max(0, Math.min(100, n / of * 100)).toFixed(1) : 0;
 
+function growthReceipt(state,s){
+  const g=s.growth;if(!g)return '';
+  const p=yeoniProgress(state);
+  const level=g.from===g.level?'Lv.'+g.level:'Lv.'+g.from+' → '+g.level;
+  const names=g.unlocked.map(id=>assetIcon('icons/'+id)+esc(MENUS[id].name)).join(' · ');
+  const next=MENU_ORDER.find(id=>menuLevel(id)===p.level+1&&!menuUnlocked(state,id)&&MENUS[id].learned);
+  const goal=g.level!==g.from&&MENU_ORDER.find(id=>menuLevel(id)===g.level&&!menuUnlocked(state,id)&&!MENUS[id].combo);
+  const hint=names?'판매 시작　'+names:goal?esc(MENUS[goal].name)+' · '+esc(menuRequirement(state,goal)):next?'다음 메뉴　'+esc(MENUS[next].name):'';
+  return `<section class="shift-growth"><div><b>연이 ${level}</b><strong>+${g.earned} EXP</strong></div>
+    ${p.next?`<progress aria-label="다음 레벨까지 경험치" value="${p.xp-p.floor}" max="${p.next-p.floor}"></progress>`:''}
+    <div><span>마감 전 전달 ${g.delivered}건 · 최대 ${YEONI_GROWTH.shiftCap} EXP</span><span>${p.next?'다음까지 '+(p.next-p.xp)+' EXP':'최고 레벨'}</span></div>
+    ${hint?'<p>'+hint+'</p>':''}</section>`;
+}
 export function settlementScreen(state,ui={}) {
   const s = state.lastSettlement, v = settlementView(state), host = state.hostbar.open;
   const last = s.day === totalTurns(state) && !isEnded(state);
@@ -83,6 +98,7 @@ export function settlementScreen(state,ui={}) {
       <div class="settle-stamp" aria-label="${v.label}"><span class="stars" aria-hidden="true">${'★'.repeat(v.stars)}${'☆'.repeat(3 - v.stars)}</span><b>${v.label}</b></div>
       ${v.best ? '<p class="settle-ribbon">최고 기록 달성!</p>' : v.first ? '<p class="settle-ribbon">첫 영업 완료!</p>' : ''}
     </section>
+    ${growthReceipt(state,s)}
     ${visit?`<dl class="closing-totals"><dt>판매</dt><dd>${won(s.sales)}</dd><dt>재료비</dt><dd>${s.ingredientCost?'−':''}${won(s.ingredientCost)}</dd>${host?`<dt>지명료</dt><dd>${won(s.hostFees||0)}</dd>`:''}<dt>보유 골드</dt><dd>${won(s.gold)}</dd></dl>`:`<div class="settle-talk">${assetIcon('portraits/yeoni')}<p><b>연이</b>${esc(line)}</p>${note}</div>`}
     ${visit?note:''}
     ${closingNotes(state,s.day)}

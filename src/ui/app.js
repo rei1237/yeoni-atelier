@@ -517,6 +517,7 @@ const ACTIONS = {
   },
   'recruit.close': () => { ui.recruitEvent = null; },
   // 조합대 선택은 화면 상태다. 섞기만 엔진 명령(recipe.try)으로 보낸다.
+  'recipe.jump': () => document.querySelector('#sheet .recipe-progress')?.scrollIntoView({block:'start'}),
   'combo.add': d => { if (ui.combo.length < 3) ui.combo.push(d.id); },
   'combo.remove': d => { ui.combo.splice(n(d.index), 1); },
   'combo.clear': () => { ui.combo = []; },

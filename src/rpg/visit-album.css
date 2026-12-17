@@ -138,7 +138,7 @@ body.expedition-visit #overlay .settle-screen:has(.closing-art){
 @media(min-width:700px){
  body.expedition-visit #overlay .settle-screen:has(.closing-art){
   grid-template-columns:minmax(0,1fr) clamp(338px,39vw,420px);
-  & .closing-art{background-color:#2d1c1b;background-size:cover,cover;position:sticky;top:0;height:min(40vw,475px);min-height:0;max-height:calc(100dvh - 110px)}
+  & .closing-art{background-color:#2d1c1b;background-size:cover,cover;position:sticky;top:0;height:auto;align-self:stretch;min-height:min(40vw,475px);max-height:calc(100dvh - 110px)}
   & .closing-slip{margin-top:5px;align-content:start}
  }
 }

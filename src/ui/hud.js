@@ -173,7 +173,7 @@ function creditorAlert(state){
  if(state.mode==='prep'&&state.calendar?.turnsPerMonth===4&&ms?.need){
   const left=(ms.monthIdx+1)*state.calendar.turnsPerMonth-state.day+1;
   if(left<=4)return btn({action:'sheet.open',args:{sheet:'debt'},cls:'creditor-alert',
-   label:(left===1?'이번 마감 전':'기한까지 '+left+'순')+' · '+won(ms.need)+' 더 갚기 ›'});
+   label:(left===1?'오늘 이자 차감 전':'기한까지 '+left+'순')+' · '+won(ms.need)+(state.gold>=ms.need+TEMP.KEEP_FOR_INGREDIENTS_HINT?' 상환 가능 ›':' 더 갚기 ›')});
  }
  return u?btn({action:'sheet.open',args:{sheet:'debt'},cls:'creditor-alert',label:`청토끼 통첩 · ${won(u.need)} 더 갚기 · ${u.turnsLeft}순 남음`}):'';}
 // 넓은 화면에서 수첩의 주요 항목을 바로 연다. 원래 수첩과 같은 조건을 쓴다.

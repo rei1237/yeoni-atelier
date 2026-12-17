@@ -1,3 +1,9 @@
+import {INGREDIENTS,MENUS} from '../data/menus.js';
+// TEMP · 첫 수확 구간에는 한 잔분, 기존 본 수확 구간에는 생존 시간에 따른 수량을 준다.
+const rare=Object.values(MENUS).filter(m=>m.nominationOnly).map(m=>{
+ const id=Object.keys(m.ingredients).find(k=>INGREDIENTS[k].huntOnly);
+ return {id,first:m.huntStage,bulk:m.bulkStage,portion:m.ingredients[id]};
+});
 // 무한 생존: 필드 수집과 생존 보너스를 따로 보여 주고 정산 원장으로 한 번만 지급한다.
 export function survivalReward(hunt) {
   const seconds = Math.max(0, Math.floor((hunt.elapsedMs || 0) / 1000));
@@ -10,7 +16,8 @@ export function survivalReward(hunt) {
     const n = Math.floor((harvests + ingredients.length - 1 - i) / ingredients.length) * 2;
     if(n) items[ingredients[i]] = n;
   }
-  const rare=[['moon_lotus',20],['dream_honey',30],['star_leaf',45],['gold_bark',60],['white_lotus',75],['heukwol_grain',85]];
-  for(const [id,stage]of rare)if(depth>=stage && seconds>=120)items[id]=Math.floor(seconds/120);
+  for(const {id,first,bulk,portion} of rare){
+    if(depth>=first&&seconds>=120)items[id]=depth>=bulk?Math.max(portion,Math.floor(seconds/120)):portion;
+  }
   return { moonstone, items };
 }
