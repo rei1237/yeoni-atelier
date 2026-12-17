@@ -18,7 +18,8 @@ import {access,lockFor} from './save4.js';
 import {meals} from '../data/field-meals.js';
 import {campaignOpen,data,make,save,key,sync,update,settings,pref,today} from './save4.js';
 import {district,canVisit,nextBattle,chapterOf,routeNo,groundHint} from './road.js';
-import {request,money,receiptKey} from './requests.js';
+import {request,money,receiptKey,portrait} from './requests.js';
+import {charmEffect} from '../game/fortune-charm.js';
 import {lastWin,homeNote,routeNote,recollection} from './homecoming.js';
 import {episode,fieldOrder} from './episodes.js';
 import {fields,ids,difficulties} from './fields.js';
@@ -80,7 +81,7 @@ const windowTrail=letter?.part==='journey'&&!data.career.wins.garden;
 function summary(id){
  const q=request(id);
  const note=id==='garden'&&windowTrail?'빵 그림 위에 붙은 휴업 딱지를 떼자. ':'';
- return q.client+'　'+note+q.reason;
+ return '<span class="resident-line">'+portrait(q.face)+'<span><b>'+q.client+'</b>'+note+q.reason+'</span></span>';
 }
 function payLine(s){
  const q=request(s.field);
@@ -278,7 +279,10 @@ function prep(){
  const links=Object.entries(s.bonds).filter(([pair])=>pair.split('.').includes(id)).map(([pair,level])=>actors[pair.split('.').find(k=>k!==id)][0]+' Lv.'+level);
  const enemies=units(s).filter(v=>v.enemy);
  const reserve=availableHeroes(p).filter(k=>!crew.team.includes(k));
- const tactic=['적이 노리는 칸을 피해 이동하세요.','이동하는 적이 목표 주변 한 칸까지 노려요.','이동하는 적이 목표 주변 두 칸까지 노려요.'][s.difficulty];
+ const charm=charmEffect(s.prep.charm);
+ const tactic=s.operation.n>=25?['수비대가 3턴부터 움직여요.','수비대가 2턴부터 길을 막아요.','첫 턴부터 수비대가 움직여요.'][s.difficulty]:
+  s.operation.n>=13?['돌격대가 옆길까지 노려요.','돌격대가 두 칸까지 길을 막아요.','돌격대가 세 칸까지 길을 막아요.'][s.difficulty]:
+  ['적이 노리는 칸을 피해 이동하세요.','목표 주변 한 칸까지 노려요.','목표 주변 두 칸까지 노려요.'][s.difficulty];
  page('preparation',head('map','지도','출전 준비',button('members',guestLabel())+button('support','부대')+button('forge','공방')+button('camp','인연'))+
  '<nav>'+[['lineup','편성'],['detail','능력과 장비'],['survey',p.wins.river?'청토끼 정찰':'전장과 적군']].map(([k,v])=>button('tab:'+k,v,k===tab?'on':'')).join('')+'</nav>'+
  '<div class="roster" data-tab="'+tab+'"><article class="detail">'+img('illustrated/portraits/'+badgeId(u.form),'leader')+'<div><small>Lv. '+u.level+'　 EXP '+u.xp+'/100</small><h2>'+u.name+'</h2><b>'+u.finisher+'　·　'+(['neo','yun'].includes(jobOf(id))?'전투 기술':'마법')+'</b><p>HP '+u.hp+'　공격 '+u.atk+'　방어 '+u.def+'　이동 '+u.move+'</p><p>기량 '+u.skill+'　행운 '+u.luck+'　속도 '+u.speed+'</p><hr>'+
@@ -302,11 +306,14 @@ function prep(){
  '<div class="start-map"><div><canvas aria-label="선택한 출발 칸과 아군 배치"></canvas><div><strong>'+u.name+' · '+(slot+1)+'번 선택'+'</strong><p>'+crew.team.map((k,i)=>'<span><i>'+(i+1)+'</i>'+memberName(k)+'　'+roleOf(k)+'</span>').join('')+'</p></div></div></div></div></div>'+
  '<div class="survey">'+button('quiz','영냥이의 작전 퀴즈')+'<canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>적군 '+enemies.length+'명 · 숫자는 아군 순서</p>'+(p.wins.river?button('scout',badge('cheongtokki')+'청토끼의 첫 턴 정찰','accent'):'')+'<div class="scouts">'+enemies.map(e=>'<span>'+e.name+' Lv.'+e.level+'　HP '+e.hp+'　공격 '+e.atk+'　방어 '+e.def+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');
  root.querySelector('.deploy-rules').insertAdjacentHTML('afterend','<div class="briefing">'+guideCard('prep')+'<div class="small-talk"></div></div>');
+ const client=request(locationId);
+ root.querySelector('.sortie-heading h2').innerHTML=button('mission',portrait(client.face)+field[1]+' 〉','read-request');
+ if(charm)root.querySelector('.tactic-note').insertAdjacentHTML('afterbegin','<span class="charm-line">부적 · '+charm.label+'</span>　');
  if(tab==='lineup')waiting=standby(root,s,crew.team,slot,memberName,button,pref.reduce);
  const roster=root.querySelector('.roster');
  roster.scrollTop=top;
  roster.querySelector('.deployment').scrollTop=panelTop;
- for(const b of root.querySelectorAll('.formation button,.positions button,.deploy-rules button:not(.mission),nav button'))b.setAttribute('aria-pressed',b.classList.contains('on'));
+ for(const b of root.querySelectorAll('.formation button,.positions button,.deploy-rules button:not([data-op="mission"]),nav button'))b.setAttribute('aria-pressed',b.classList.contains('on'));
  for(const [index,b] of root.querySelectorAll('.positions button').entries()){
   const p=b.dataset.op.split(':')[1],occupant=crew.team[crew.starts.indexOf(p)];
   b.setAttribute('aria-label','출발 자리 '+(index+1)+' · '+(occupant?memberName(occupant):'비어 있음'));
@@ -447,7 +454,7 @@ function act(op){
   crew.front=front;prep();break;
  }
  case 'diff':crew.difficulty=i;prep();break;
- case 'mission':pop(fields[locationId][1],'<p>'+root.querySelector('.mission-text small').textContent+'</p><p>'+root.querySelector('.tactic-note').textContent+'</p><p>'+root.querySelector('.request-pay').textContent+'</p>');break;
+ case 'mission':pop(fields[locationId][1],'<p>'+summary(locationId)+'</p><p>'+root.querySelector('.mission-text small').textContent+'</p><p>'+root.querySelector('.tactic-note').textContent+'</p><p>'+root.querySelector('.request-pay').textContent+'</p>');break;
  case 'contacts':recruitList();break;
  case 'pos':case 'swap':{
   if(k==='swap'&&!availableHeroes(data.career).includes(a))return;

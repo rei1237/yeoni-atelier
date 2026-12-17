@@ -18,7 +18,7 @@ export function assignment(id){
 const goods=['밀가루','복숭아','배달 지도','종추','수레','창가 의자','계약서','외상 장부','악보','광산 빵','악보집','가사 노트','푸른 찻잔','꽃씨','식탁 의자','간판 글자','시곗바늘','첫 찻잔','분실물','빵 바구니','예약표'];
 const guests=['배달부','구두 수선공','뒤처진 아이','막차 손님','배에서 내린 손님','합창단원','극장 관객','리본 주인','예약 손님','광부','우물지기','길 잃은 아이','안내인','막차 승객','검표원','여관 손님','파수꾼','공연 관객','연주자','야간 근무자'];
 const places=['가게 앞','오븐','방앗간','시식대','교대실','마지막 매듭','유리 온실','우물가'];
-function subject(n,kind){
+export function subject(n,kind){
  return kind==='cargo'?goods[cargo.indexOf(n)]:kind==='rescue'?guests[rescues.indexOf(n)]:places[[1,2,4,6,26,31,36,44].indexOf(n)];
 }
 export function missionText(s){

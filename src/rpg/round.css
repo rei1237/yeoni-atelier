@@ -1,0 +1,265 @@
+/* 원정 수첩. 판정 영역과 원화는 유지하고 조작부와 종이에만 적용한다. */
+#lab {
+  --body: var(--game-text, AtelierSans, sans-serif);
+  --display: var(--game-round, var(--body));
+  --cream: #fff8eb;
+  --berry: var(--game-jam);
+  --honey: #dba05a;
+  --leaf: var(--game-tea);
+  --cocoa: var(--game-ink);
+  --milk-paper: linear-gradient(160deg, #fffdf7, var(--cream) 68%, #ffefdf);
+  --tea-leaf: linear-gradient(145deg, #306e66, #184943);
+  --soft-edge: 0 3px 10px #4a24351c, inset 0 1px #ffffff91;
+  font-family: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+body #lab:is(.title,.journey,.preparation,.battle) {
+  --paper: var(--cream);
+  --ink: var(--cocoa);
+  --rose: var(--berry);
+  --plum: var(--berry);
+  --reef: var(--leaf);
+  --foil: var(--honey);
+  --parchment: var(--milk-paper);
+  --enamel: var(--tea-leaf);
+}
+
+/* 기존 porcelain의 강제 장식을 이 화면의 일반 조작부에 한해 교체.
+   지도 핀·유닛·이동 명령은 각각의 상태 그림과 색을 그대로 쓴다. */
+@layer expeditionControls {
+  #lab :is(button,a):not(.move-order):is(.primary,.accent,.serve-first,[data-op=confirm],[data-op=cancel],
+    [data-op=deploy],[data-op=prep],[data-op=route],[data-op=resume]),
+  #lab :is(.scale,#place footer,.route-tabs,dialog footer,.deploy-rules,
+    .party-title,.small-talk,.positions,.orders #opts,header) :is(button,a):not(.move-order),
+  #lab dialog button[data-op=close] {
+    background: linear-gradient(180deg,var(--top-icing,#fffefa),var(--icing,#ffeed8)) !important;
+    color: var(--icing-text,var(--cocoa)) !important;
+    border: 1px solid var(--icing-line,#e3ba9e) !important;
+    border-image: none !important;
+    border-radius: var(--icing-radius,16px) !important;
+    clip-path: none !important;
+    text-shadow: none !important;
+    box-shadow: inset 0 2px #ffffff52, inset 0 -3px var(--icing-base,#d39a663b),
+                0 2px 3px #45243b1a !important;
+    font-family: var(--display) !important;
+    letter-spacing: -.018em;
+    text-decoration: none;
+  }
+  #lab :is(button,a):is(.primary,[data-op=confirm],[data-op=end],[data-op=deploy],[data-op=prep]) {
+    --top-icing: #bf506c;
+    --icing: #a83859;
+    --icing-line: #972f50;
+    --icing-text: #fffdf8;
+    --icing-base: #7d1f405c;
+  }
+  #lab :is(button,a):is(.accent,.serve-first,.on,[aria-pressed=true],[data-op=route]) {
+    --top-icing: #2b796b;
+    --icing: var(--leaf);
+    --icing-line: #194e48;
+    --icing-text: #fffdf4;
+    --icing-base: #123e4269;
+  }
+  #lab :is(.deploy-rules,.positions,.route-tabs,#opts,dialog footer) button:disabled {
+    --top-icing: #f6ede4;
+    --icing: #efe1d8;
+    --icing-text: #765c5c;
+    --icing-line: #d5bdb0;
+    --icing-base: #b38d8038;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  #lab :is(button,a,summary):focus-visible {
+    outline: 3px solid #f9b441 !important;
+    outline-offset: -4px !important;
+  }
+  #lab .orders #opts button.move-order {
+    border-image: none !important;
+    border-radius: 16px !important;
+    border-color: var(--shade,#966b4a) !important;
+    box-shadow: inset 0 2px #ffffff36, inset 0 -3px #3d253747, 0 2px 4px #3d253721 !important;
+    font-family: var(--display) !important;
+  }
+  #lab :is(header,#opts,.deploy-rules) :is(button,a) :is(.glyph,svg) {
+    color: currentColor !important;
+  }
+  #lab :is(header,.scale,.deploy-rules,#place footer,.route-tabs,.orders #opts,dialog footer)
+    button:enabled:active {
+    box-shadow: inset 0 3px 5px #3d25372b !important;
+    translate: 0 1px !important;
+  }
+}
+
+/* 표지의 물방울 무늬와 꿀빛 바느질 */
+#lab.title .cafe-welcome {
+  background: radial-gradient(ellipse at center,#fffdf6 24%,#fff9efda 70%,transparent),
+              radial-gradient(#eab9955c 1.5px,transparent 1.7px) 0 0 / 18px 18px, #fff0dd;
+  box-shadow: -6px 0 25px #612b4024;
+}
+#lab.title .cafe-welcome::before {
+  border: 2px dashed #deab7996;
+  border-radius: 32px;
+  outline: 3px solid #fffdf3;
+  outline-offset: 1px;
+}
+#lab.title .cafe-welcome h1 { color: #963752; text-shadow: 0 3px #ffd7bb; }
+#lab.title .cafe-welcome p { color: #62444a; line-height: 1.72; }
+#lab.title .cafe-edition { color: var(--leaf); letter-spacing: .16em; }
+#lab.title .cafe-monogram img { filter: drop-shadow(0 4px 2px #82375121); }
+#lab.title .cafe-monogram::before,
+#lab.title .cafe-monogram::after {
+  height: 6px;
+  background: radial-gradient(circle,var(--honey) 2px,transparent 2.5px) 50% / 12px 100%;
+}
+#lab.title .serve-first { --icing-radius: 32px; }
+#lab.title .cafe-welcome .continue-raid { color: var(--berry); }
+#lab.title .cafe-books button { font-family: var(--display); border-radius: 14px; }
+#lab.title .cafe-books button:hover { background: #ffeadf; }
+
+/* 지도와 의뢰 수첩 */
+body #lab.journey > header,
+body #lab.journey > nav,
+body #lab.preparation > header,
+body #lab.preparation > footer,
+body #lab.preparation nav {
+  color: var(--cocoa);
+  background: var(--milk-paper);
+  border-color: #e8c6af;
+  box-shadow: var(--soft-edge);
+}
+body #lab:is(.journey,.preparation) nav button {
+  font-family: var(--display);
+  border-radius: 16px;
+  color: #6f4d50;
+  border-image: none;
+}
+body #lab:is(.journey,.preparation) nav button.on {
+  color: #922f51;
+  background: #ffe1db;
+  box-shadow: inset 0 -3px #dc7c8b;
+}
+body #lab.journey #place.mission-card {
+  background: var(--milk-paper);
+  border-color: #e2b69b;
+  box-shadow: -3px 0 18px #3a1e3821;
+}
+#lab.journey #place.mission-card article h2,
+#lab dialog .route-view h2 { color: #923951; font-family: var(--display); }
+#lab.journey #place .mission-loot,
+#lab.journey .journey-lock,
+#lab.preparation .promotion {
+  color: var(--leaf);
+  background: #e3f2e7;
+  border-color: #77b09b;
+  border-radius: 12px;
+}
+#lab.journey #place .task-stats {
+  background: #fff1e1;
+  border-color: #ebc8b1;
+  border-radius: 16px;
+  font-family: var(--body);
+}
+#lab.journey #place .task-stats strong,
+#lab.journey #place .mini-plan,
+#lab.journey > nav button small { font-family: var(--display); }
+#lab.journey > nav button small { font-size: max(12px,.78em); }
+#lab.journey #place .mini-plan { background: var(--tea-leaf); }
+#lab.journey .mini-plan canvas,
+#lab.journey .commission-vista { border-radius: 12px; }
+#lab.journey #place .mini-plan,
+#lab.journey .scale {
+  border-radius: 18px;
+  border-color: #f7dbb7;
+  box-shadow: var(--soft-edge);
+}
+#lab.journey .scale button { --icing-radius: 50%; }
+#lab dialog .route-entries li { border-color: #e8cbbf; }
+dialog.scouting-book { font-family: var(--game-text,AtelierSans,sans-serif); border-radius: 22px; }
+dialog.scouting-book header { background: linear-gradient(140deg,#28665d,#173f41); }
+dialog.scouting-book :is(button,h2,h3) { font-family: var(--game-round,AtelierSans,sans-serif); }
+dialog.scouting-book button { border-radius: 15px; }
+
+/* 출진 준비 */
+body #lab.preparation .roster .deploy-rules,
+body #lab.preparation .lineup .small-talk {
+  background: var(--tea-leaf);
+  border-color: #72a495;
+  box-shadow: 0 3px 12px #1a38302b;
+}
+#lab.preparation .lineup .small-talk { border-radius: 19px; }
+#lab.preparation .lineup .small-talk b { color: #ffe4ac; }
+#lab.preparation .deploy-rules button.on {
+  --top-icing: #ffe7ab;
+  --icing: #ffc977;
+  --icing-text: #593342;
+  --icing-line: #e9ab59;
+  --icing-base: #db7d433d;
+}
+body #lab.preparation .lineup .deployment {
+  background: var(--milk-paper);
+  border-color: #eabf9e;
+  color: var(--cocoa);
+}
+#lab.preparation .lineup .deployment .swaps button.bench,
+#lab.preparation .lineup .deployment .swaps .active-slot,
+#lab.preparation .lineup .briefing .field-note[open] {
+  border-radius: 16px;
+  border-image: none;
+}
+#lab.preparation .lineup .formation-tag {
+  border-radius: 14px;
+  border-color: #ffdfaf;
+}
+#lab.preparation .lineup :is(.formation-hp,.hp-rule,.hp-rule i),
+body #lab.battle .orders #party :is(.life,.life i),
+#lab #modal .growth .xp { border-radius: 12px; }
+
+/* 전투 명령과 결과. 전투의 좁은 가로 모드는 원래 폭과 행 높이 유지. */
+body #lab.battle .field-name,
+body #lab.battle .lens {
+  border-radius: 20px;
+  border-color: #22554f;
+  box-shadow: inset 0 1px #ffffff45, 0 2px 6px #2b182939;
+}
+body #lab.battle .lens #mini { border-radius: 12px; }
+body #lab.battle .lens button { border-radius: 14px; }
+body #lab.battle #dispatch { border-radius: 16px; }
+body #lab.battle #opts button.move-order small { font-family: var(--body); }
+body #lab.battle #hint button[data-op^="style:"] { border-radius: 14px; font-family: var(--display); }
+body #lab.battle .orders #party button {
+  border-radius: 16px;
+  border-image: none;
+}
+body #lab.battle .orders #party .face,
+body #lab.battle .orders .inspected img { border-radius: 50%; }
+body #lab.battle .orders #party .life i { background: linear-gradient(#67d7ae,#31a48a); }
+body #lab.battle .orders #coach:not([hidden]),
+body #lab.battle.dueling #wings article { border-radius: 18px; }
+body #lab dialog[open] {
+  background: var(--milk-paper);
+  color: var(--cocoa);
+  border: 2px solid #f6d4b8;
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 3px #fffdf4, 0 15px 60px #30142d52;
+}
+#lab dialog::backdrop { background: #251b3194; }
+#lab dialog :is(input,select) { accent-color: var(--leaf); }
+#lab dialog :is(h2,h3,button,summary) { font-family: var(--display); }
+#lab dialog button { border-radius: 14px; }
+body #lab #modal[open]:has(.victory) {
+  border-radius: 24px;
+  border-color: #ffdca8;
+  border-image: none;
+}
+#lab #modal .growth-list { border-radius: 16px; }
+#lab #modal .prize { border-radius: 16px; }
+@media (min-width:390px) and (min-height:650px) {
+  #lab.preparation .lineup .small-talk,
+  #lab.preparation .lineup .deploy-rules .tactic-note { font-size: clamp(14px,1.1vw,18px); }
+  #lab.preparation .lineup .deployment .swaps button.bench small { font-size: clamp(12px,.9vw,14px); }
+  #lab.preparation .lineup .deployment .positions button { font-size: 13px; }
+}
+@media (orientation:portrait), (max-width:680px) {
+  body #lab.journey #place.mission-card { border-radius: 22px 22px 0 0; }
+  body #lab dialog[open] { border-radius: 20px; }
+  body #lab.battle .orders #party button { border-radius: 13px; }
+}

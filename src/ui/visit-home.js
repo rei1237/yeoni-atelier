@@ -1,4 +1,6 @@
 import {seals,supplies} from '../game/route-gifts.js';
+import {charmDay,charmToday} from '../game/fortune-charm.js';
+import {residentPost} from './resident-post.js';
 import {routeAccess} from '../rpg/access.js';
 import {outingBook} from './outing-book.js';
 import {defenseOpen,defenseHint} from '../game/interference.js';
@@ -24,7 +26,17 @@ export function requestCard(state){
  if(q.lock)return '<p>다음 의뢰 · '+q.lock+'</p>';
  const url='lab.html?dev=1&amp;stage='+(q.resume?q.id:'world&amp;at='+q.id+'&amp;open=prep');
  const reward=q.paid?'수령 완료':q.attached?'첫 승리 +'+board.money(q.gold):'기존 전투 이어하기';
- return '<article class="commission"><header><b>턴제 의뢰　'+q.client+'</b><span>'+reward+'</span></header><h3>'+q.title+'</h3><p>'+q.reason+'</p><a href="'+url+'">'+(q.resume?'전투 이어하기':'의뢰 준비하기')+' 〉</a></article>';
+ return `<article class="commission resident-quest">
+   <div class="sender">${board.portrait(q.face)}<div><b>의뢰 ${String(q.number).padStart(2,'0')}　·　${q.client}</b><h3>${q.title}</h3></div></div>
+   <p class="request-speech">${q.reason}</p>
+   <div class="terms"><b>${q.goal}</b><span>${reward}</span></div>
+   <a href="${url}">${q.resume?'전투 이어하기':'의뢰 준비하기'} 〉</a></article>`;
+}
+function fortuneLink(state){
+ if(!state.ledger.story['ev:fortune'])return '';
+ const charm=charmToday(state,charmDay());
+ return btn({action:'sheet.open',args:{sheet:'fortune'},cls:'read-charm',
+  label:charm?'오늘 새 출전 · '+charm.label+' 〉':'운세 수첩에서 출전 부적 고르기 〉'});
 }
 function giftShelf(s){
  const {stock,total,boxes}=supplies(s);
@@ -35,7 +47,7 @@ function giftShelf(s){
 }
 export function requestBook(state){
  if(!defenseOpen(state))return requestCard(state);
- return '<div class="request-book">'+requestCard(state)+giftShelf(state)+'<p>영업만 해도 괜찮아요. 각 의뢰에서 처음 이기고 돌아오면 상인회가 모은 사례금을 카페 금고에 넣어 드려요.</p>'+
+ return '<div class="request-book">'+requestCard(state)+fortuneLink(state)+residentPost(state,board)+giftShelf(state)+'<p>첫 승리 후 카페로 돌아오면 금고에 사례금이 들어와요. 의뢰는 쉬어 가도 좋아요.</p>'+
  '<p>날쌘 적은 조준, 방패병과 짐꾼은 강타에 약해요. 일반 공격에는 필살 기회가 있어요.</p>'+
  '<details class="bounty"><summary>상인회 특별 의뢰와 사례금</summary>'+
  board.specialRequests().map(q=>'<p><span>'+q.title+'</span><b>'+(state.ledger.rewards[board.receiptKey(q.id)]?'수령 완료':board.money(q.gold))+'</b></p>').join('')+'</details>'+

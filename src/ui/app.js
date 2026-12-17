@@ -43,6 +43,8 @@ import { cafeSound,unlockAudio,setAudioScene,setStagePlayback,audioAction,sound,
 import {tableCookingOrders} from '../game/table-cooking.js';
 import { guidePage,guideForContext } from './tutorials.js';
 import { FORTUNE_BIRTH_KEY } from './fortune-sheet.js';
+import {dailyCard,parseDate} from '../game/fortune.js';
+import {charmDay} from '../game/fortune-charm.js';
 import { btn } from './dom.js';
 import { TEMP } from '../config/balance.temp.js';
 import { createGame, personName, personDef } from '../game/state.js';
@@ -128,6 +130,7 @@ if(ui.expeditionVisit){
  sheet.href='src/rpg/visit.css';document.head.append(sheet);
  const counter=sheet.cloneNode();counter.href='src/rpg/counter.css';document.head.append(counter);
  for(const file of ['letter','atelier','porcelain','daybook','tea']){const skin=sheet.cloneNode();skin.href='src/rpg/'+file+'.css';document.head.append(skin);}
+ for(const path of ['src/ui/fortune-play.css','src/ui/resident-book.css']){const skin=sheet.cloneNode();skin.href=path;document.head.append(skin);}
  document.body.classList.add('expedition-visit');
 }
 // 개발 방문만 편지와 원정 음향을 불러온다. 일반 카페는 전술 모듈을 요청하지 않는다.
@@ -453,6 +456,12 @@ const ACTIONS = {
   'guide.back':()=>{ui.guideStep=Math.max(0,(ui.guideStep||0)-1);},
   'guide.close':()=>finishGuide(),
   'fortune.flip':({slot})=>{ui.fortuneFlip=ui.expeditionVisit?(slot||'1'):true;},
+  'fortune.charm':()=>{
+    if(!ui.expeditionVisit||!ui.fortuneFlip||ui.sheet?.kind!=='fortune')return;
+    const day=charmDay(),birth=ui.fortuneBirth;
+    const card=dailyCard(day,parseDate(birth)&&birth<=day?birth:'');
+    run({type:'fortune.charm',day,index:card.index});
+  },
   'hunt.start': () => { ui.sheet = { kind: 'hunt' }; },
   // 10-29 사냥터 전체화면: 페이지 전체를 띄우고, 다시 누르면 창 모드로
   'hunt.fullscreen': () => { const on=!document.fullscreenElement;const p=on?document.documentElement.requestFullscreen({navigationUI:'hide'}):document.exitFullscreen();ui.huntFullscreen=on;p?.catch?.(()=>toast('이 브라우저에서는 전체화면을 열 수 없어요.','bad')); },
@@ -487,6 +496,7 @@ const ACTIONS = {
   'farm.greenhouse': () => run({ type: 'farm.greenhouse' }),
   // 화면 전용
   'sheet.open': d => {
+    if(ui.sheet?.kind!==d.sheet)el.sheet.scrollTop=0;
     if(ui.expeditionVisit&&d.sheet==='tutorial'){
       ui.reviewBack=ui.sheet;
       ui.guideStep=0;

@@ -4,16 +4,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {fieldOrder} from '../../src/rpg/episodes.js';
+import {roadTalk} from '../../src/rpg/road-talk.js';
+import {conversation} from '../../src/rpg/standby.js';
 import {expeditionKey} from '../../src/rpg/bookmark.js';
 import {request} from '../../src/rpg/requests.js';
 import {fight} from './campaign-board.mjs';
 import {SAVE_KEYS} from '../../src/core/save.js';
 import {replay} from '../../src/rpg/battle.js';
+import {dist,pos,reach} from '../../src/rpg/board.js';
 import {growthReceipt} from '../../src/rpg/growth.js';
 import {routeSeal,moonClass} from '../../src/game/route-gifts.js';
 import {trial} from '../expedition.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
-const dir=process.argv.includes('--before')?'tmp/run52':'tmp/run52-after',profile=path.resolve(dir,'chrome'),origin='http://127.0.0.1:5281';
+const quests=process.argv.includes('--quests');
+const full=quests&&process.argv.includes('--confirm');
+const dir=quests?(process.argv.includes('--confirm')?'tmp/resident-confirm':'tmp/resident-quests'):process.argv.includes('--before')?'tmp/run52':'tmp/run52-after',profile=path.resolve(dir,'chrome'),origin='http://127.0.0.1:5281';
 fs.mkdirSync(dir,{recursive:true});
 const marker=dir+'/url.txt',trace=dir+'/journey.jsonl';
 const ctx=await chromium.launchPersistentContext(profile,{executablePath:process.env.CHROME_PATH,
@@ -121,6 +126,7 @@ async function journey(){
  p.on('framenavigated',f=>{if(f===p.mainFrame()&&f.url().startsWith(origin+'/'))fs.writeFileSync(marker,f.url())});
  await p.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
  if(url.endsWith('stage=title')){
+  if(quests){await loc('[data-op=cafe]').waitFor({timeout:24000});await pair('title')}
   await loc('[data-op=cafe]').click({timeout:24000});await loc('.postcard .nv-box').waitFor();
   await shot('opening');await loc('[data-nv=end]').click();await loc('dialog[open] button:last-child').click();
   await p.waitForURL('**/*story=arrival');await p.waitForFunction(()=>window.__yeoni?.state?.ledger.story.prologue,null,{timeout:30000});
@@ -134,8 +140,41 @@ async function journey(){
   if(!stage){
    const h=await cafe();assert.equal(h.owner,owner);assert.equal(h.receipts,won.size);
    if(!h.next&&!h.sale)return;
+   if(quests&&won.size<2)await pair('home'+won.size);
    await loc('[data-sheet="visit-door"]:visible').click();
-   await loc('#sheet [data-sheet=requests]').click();
+   if(quests&&!won.size&&!process.argv.includes('--baseline')){
+    await loc('#sheet [data-sheet=fortune]').click();
+    await act('fortune.flip').click();
+    await loc('.fortune-charm').waitFor();
+    if(await act('fortune.charm').isVisible())await act('fortune.charm').click();
+    await loc('.fortune-charm.bound').waitFor();
+    await loc('.fortune-farewell summary').click();await loc('.fortune-charm').scrollIntoViewIfNeeded();
+    await pair('charm');
+    assert.ok(await p.evaluate(()=>window.__yeoni.state.fortuneCharm?.id));
+    await loc('.fortune-charm [data-sheet=requests]').click();
+   }else await loc('#sheet [data-sheet=requests]').click();
+   if(quests&&(!full||won.size<=1||won.size===52)){
+    await loc('.request-book').waitFor();await p.waitForTimeout(1000);
+    await pair(process.argv.includes('--baseline')?'before':'board'+won.size);
+    if(process.argv.includes('--baseline'))return;
+    if(won.size<52)assert.ok(await loc('.resident-quest img').evaluate(img=>img.naturalWidth));
+    if(won.size){
+     await loc('.resident-post summary').click();
+     if(won.size===52)await loc('.district-mail summary').click();
+     await pair('reply');
+     assert.ok((await loc('.resident-post').textContent()).includes(request(fieldOrder[0]).thanks));
+     assert.equal(await p.locator('.resident-post article').count(),won.size);
+     await loc('.afterword summary:visible').click();
+     await loc('.afterword[open]').scrollIntoViewIfNeeded();await pair('letter'+won.size);
+     assert.equal((await home()).gold,h.gold);
+     if(won.size===1){
+      await loc('.read-charm').click();await loc('.fortune-charm.bound').waitFor();
+      await loc('.fortune-charm [data-sheet=requests]').click();
+      await loc('.request-book').waitFor();assert.equal(await loc('#sheet').evaluate(el=>el.scrollTop),0);
+     }
+     if(!full)return;
+    }
+   }
    if(h.sale){
     const sell=act('expedition.sell');await sell.scrollIntoViewIfNeeded();await pair('supply'+won.size);await sell.click();
     const after=await home();assert.equal(after.gold,h.gold+h.sale);log({event:'sale',...after,amount:h.sale});
@@ -152,6 +191,12 @@ async function journey(){
    const params=new URL(p.url()).searchParams,id=params.get('at');
    if(params.get('open')==='route')await loc('.route-view [data-op="episode:'+id+'"]').click();
    await op('deploy').waitFor({timeout:18000});
+   if(quests&&!won.size){
+    assert.ok(await loc('.charm-line').count());
+    await op('mission').click();await op('close').waitFor();await pair('mission');
+    await op('close').click();
+    await op('chat').click();await op('answer:0').click();await pair('answer');await op('listen').click();
+   }
    if([0,12,24,38,51].includes(won.size))await pair('prep'+(won.size+1));
    await op('deploy').click();await p.waitForURL(u=>u.searchParams.get('stage')===id);continue;
   }
@@ -159,13 +204,14 @@ async function journey(){
   assert.ok(n>0);let s;
   for(let attempt=1;attempt<=2;attempt++){
    s=await fight(p,attempt===1);
+   if(quests){assert.ok(s.prep.charm);assert.equal(s.prep.pressure,1)}
    assert.equal(s.prep.requestOwner,owner);assert.equal(s.prep.front,1);
    if(!won.has(n)){
     const xp=u=>u?(u.level-1)*100+u.xp:0;
     const team=Object.values(s.units).filter(u=>!u.enemy).map(u=>({id:u.id,level:u.level,xp:u.xp,hp:u.hp,activity:u.activity,delta:xp(s.profile?.[u.id])-xp(s.initialProfile?.[u.id])}));
     assert.equal(n,won.size+1);
     const hits=s.history.flatMap(h=>h.events).filter(e=>e.kind==='hit'&&s.units[e.id]?.enemy);
-    log({event:'battle',n,id:s.field,result:s.result,attempt,round:s.round,commands:s.commandLog.length,rank:s.prep.moonRank,team,recruits:s.prep.recruits,gold:s.result==='win'?request(stage).gold:0,hits:hits.length,damage:hits.reduce((sum,e)=>sum+e.amount,0)});
+    log({event:'battle',n,id:s.field,result:s.result,attempt,round:s.round,commands:s.commandLog.length,rank:s.prep.moonRank,charm:s.prep.charm,pressure:s.prep.pressure,team,recruits:s.prep.recruits,gold:s.result==='win'?request(stage).gold:0,hits:hits.length,damage:hits.reduce((sum,e)=>sum+e.amount,0)});
     if(s.result==='win'){
     const amounts=await p.locator('#modal .growth b').allTextContents();
      assert.deepEqual(amounts,team.map(u=>u.delta?'EXP +'+u.delta:''));
@@ -176,7 +222,7 @@ async function journey(){
    if(attempt<2)await op('retry').click();
   }
   assert.equal(s.result,'win');
-  if([12,24,38,52].includes(n)){
+  if((quests&&(!full||n===1))||[12,24,38,52].includes(n)){
    await loc('#modal a.primary').click();await p.waitForURL('**/*visit=home*');
   }else{
    await loc('#modal a[href*="open=route"]').click();await p.waitForURL('**/*open=route');
@@ -197,7 +243,7 @@ async function audit(){
  assert.equal(cafe.gold,sales.at(-1).gold);
  assert.equal(Object.keys(data.career.wins).length,52);
  let profile=null,paid=0,sold=0,opened=0;
- const results=[],comparisons=[],regression=[];
+ const results=[],comparisons=[],regression=[],pressure=[];
  let carried=null;
  for(const [i,id] of fieldOrder.entries()){
   const proof=data.requests[id],receipt=cafe.ledger.rewards['defense-request:'+id];
@@ -205,6 +251,11 @@ async function audit(){
   assert.equal(proof.prep.requestOwner,cafe.meta.createdAt);
   assert.equal(proof.prep.front,1);assert.equal(proof.prep.difficulty,0);
   assert.equal(proof.prep.campaign??0,process.argv.includes('--before')?0:1);
+  if(full){
+   assert.ok(proof.prep.charm);
+   assert.equal(proof.prep.charm,win.charm);
+   assert.equal(proof.prep.pressure,1);
+  }
   assert.deepEqual(proof.profile,profile);
   const s=replay(proof);
   assert.equal(s.field,id);assert.equal(s.result,'win');assert.equal(win.result,s.result);
@@ -213,6 +264,17 @@ async function audit(){
   paid+=receipt.gold;sold+=routeSeal(receipt.zone).value;if(receipt.used)opened++;
   const events=s.history.flatMap(h=>h.events);
   const hits=events.filter(e=>e.kind==='hit'&&s.units[e.id]?.enemy);
+  // 동일한 출전 기록에서 길목 차단의 영향만 비교한다. 프로필과 저장은 읽기 전용이다.
+  if(process.argv.includes('--pressure')){
+   const sample=[13,18,25,32,39,47,52].includes(i+1);
+   for(const difficulty of sample?[0,1,2]:[0])for(const version of [0,1]){
+    const prep={...proof.prep,pincer:1,pressure:version,difficulty};
+    const battle=trial(id,proof.seed,false,prep,true,proof.profile);
+    const blows=battle.history.flatMap(h=>h.events).filter(e=>e.kind==='hit'&&battle.units[e.id]?.enemy);
+    const row={n:i+1,version,difficulty,round:battle.round,result:battle.result,hits:blows.length,damage:blows.reduce((v,e)=>v+e.amount,0)};
+    console.log(JSON.stringify(row));pressure.push(row);
+   }
+  }
   if(process.argv.includes('--regression')){
    // 두 사냥 재료 모두 첫 원정 전에 얻은 기록에서만 같은 조건으로 이어 본다.
    assert.ok(shifts.slice(0,8).some(r=>r.depth>10));
@@ -243,28 +305,44 @@ async function audit(){
  assert.equal(sold,sales.reduce((a,r)=>a+r.amount,0));
  for(const r of sales){
   const last=shifts[r.shifts-1];
-  const atHome=rows.find(x=>x.shifts===r.shifts&&x.sale&&x.event==='home');
-  const out=rows.filter(x=>x.event==='home'&&x.shifts===r.shifts&&x.receipts<r.receipts).at(-1);
-  assert.equal(atHome.gold-(out?.gold??last.gold),results.filter(x=>x.day===r.day).reduce((a,x)=>a+x.gold,0));
+  const prior=rows.slice(0,rows.indexOf(r));
+  const atHome=prior.findLast(x=>x.shifts===r.shifts&&x.receipts===r.receipts&&x.sale&&x.event==='home');
+  const out=prior.findLast(x=>['home','sale'].includes(x.event)&&x.shifts===r.shifts&&x.receipts<r.receipts);
+  const earnings=results.slice(out?.receipts??last.receipts,r.receipts);
+  assert.ok(earnings.every(x=>x.day===r.day));
+  assert.equal(atHome.gold-(out?.gold??last.gold),earnings.reduce((a,x)=>a+x.gold,0));
  }
  fs.writeFileSync(dir+'/audit.json',JSON.stringify({results,shifts,sales,paid,sold,opened},null,1));
  if(comparisons.length)fs.writeFileSync(dir+'/compare.json',JSON.stringify(comparisons,null,1));
  if(regression.length)fs.writeFileSync(dir+'/regression.json',JSON.stringify(regression,null,1));
+ if(pressure.length)fs.writeFileSync(dir+'/pressure.json',JSON.stringify(pressure,null,1));
  console.log('정산 및 재생 확인',results.length,paid,sold,opened,cafe.gold);
 }
 async function revisit(){
  await audit();
  const op=k=>loc('[data-op="'+k+'"]:visible');
- for(const id of ['road17','road47']){
-  await p.goto(origin+'/lab.html?dev=1&stage=world&at='+id+'&open=prep');
-  await op('slot:2').click();await op('chat').click();await op('answer:0').click();
-  await p.waitForSelector('.small-talk:has-text("팔랑팔랑")');
-  if(id==='road17')await pair('ribbon');
-  await op('deploy').click();await p.waitForSelector('#party [data-op]',{timeout:35000});
+ const run=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).run,expeditionKey);
+ const resume=run&&!replay(run).result?replay(run).field:null;
+ assert.ok(!resume||['road17','road47'].includes(resume));
+ for(const id of resume==='road47'?['road47']:['road17','road47']){
+  if(id===resume)await p.goto(origin+'/lab.html?dev=1&stage='+id);
+  else{
+   await p.goto(origin+'/lab.html?dev=1&stage=world&at='+id+'&open=prep');
+   await op('slot:2').click();await op('chat').click();await op('answer:0').click();
+   const answer=conversation('luna',fieldOrder.indexOf(id)+1)[1][1];
+   assert.ok((await loc('.small-talk').innerText()).includes(answer));
+   if(id==='road17')await pair('ribbon');
+   await op('deploy').click();
+  }
+  await p.waitForSelector('#party [data-op]',{timeout:35000});
   const proof=await p.evaluate(async()=>(await import('./src/rpg/save4.js')).data.run);
   assert.equal(proof.prep.pincer,1);
   const s=replay(proof);
-  assert.equal(s.intents.find(i=>i.id==='bat').hits.length,3);
+  const bat=s.intents.find(i=>i.id==='bat'),end=bat.route.at(-1)||pos(s.units.bat);
+  const cells=new Set(bat.hits.map(h=>h.p));
+  assert.equal(cells.size,id==='road47'&&proof.prep.pressure===1?4:3);
+  assert.ok(cells.has(bat.goal));
+  for(const cell of cells)assert.ok(dist(end,cell)<=reach(s,s.units.bat,end));
   if(id==='road47')await p.setViewportSize({width:390,height:844});
   await shot('flank-'+id);
   const result=await fight(p);
@@ -291,6 +369,40 @@ try{
   assert.match(await summary.innerText(),/52 \/ 52/);
   assert.match(await summary.innerText(),/51,575,000G/);
   await pair('complete');
+  if(full){
+   await loc('.resident-post summary').click();
+   assert.equal(await p.locator('.district-mail').count(),4);
+   assert.equal(await p.locator('.resident-post article').count(),52);
+   await loc('.district-mail summary').click();await loc('.afterword summary:visible').click();
+   await loc('.afterword[open]').scrollIntoViewIfNeeded();await pair('last-letter');
+   await loc('.read-charm').click();await act('fortune.flip').click();
+   await loc('.fortune-charm.bound').waitFor();await pair('notebook');
+   for(const width of [360,430]){
+    await p.setViewportSize({width,height:800});
+    for(const sel of ['.fortune-charm','.request-book']){
+     await loc(sel).waitFor();
+     assert.ok(await loc('#sheet').evaluate(el=>el.scrollWidth<=el.clientWidth+1),width+' '+sel);
+     if(sel==='.fortune-charm')await loc('.fortune-charm [data-sheet=requests]').click();
+     else await loc('.read-charm').click();
+    }
+   }
+   await p.setViewportSize({width:1366,height:768});
+   for(const n of [1,6,13,25,39,52]){
+    const id=fieldOrder[n-1];
+    await p.goto(origin+'/lab.html?dev=1&stage=world&at='+id+'&open=prep');
+    await loc('.small-talk').waitFor({timeout:25000});
+    const lines=roadTalk(n,['neo','luna','yeoni']);
+    assert.ok((await loc('.small-talk').innerText()).includes(lines[0][1]));
+    await loc('[data-op=nextLine]').click();
+    assert.ok((await loc('.small-talk').innerText()).includes(lines[1][1]));
+    assert.ok(await loc('.read-request img').evaluate(img=>img.naturalWidth));
+    if([6,39,52].includes(n))await pair('scene'+n);
+    await loc('[data-op="slot:2"]').click();await loc('[data-op=chat]').click();
+    await loc('[data-op="answer:1"]').click();
+    assert.ok((await loc('.small-talk').innerText()).includes(conversation('luna',n)[2][1]));
+    if(n===52)await pair('luna');
+   }
+  }
  }else if(process.argv.includes('--revisit'))await revisit();
  else if(process.argv.includes('--audit'))await audit();
  else await journey();

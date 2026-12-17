@@ -1,0 +1,41 @@
+/* 카페 편지와 의뢰판은 같은 의뢰인 도장을 쓴다. */
+#sheet .request-book{color:var(--game-ink);font-family:var(--game-text);word-break:keep-all}
+#sheet .request-book .commission,#panel .commission.resident-quest{
+ border:1px solid #e8c09c;border-radius:22px;background:#fff8e8;color:var(--game-ink);
+ box-shadow:0 3px #eed3b8;margin-top:14px
+}
+#sheet .request-book .resident-quest{
+ padding:clamp(14px,3vw,24px);background:radial-gradient(ellipse at 0 0,#ffe2d6,transparent 55%),#fff8e9;
+ border:2px solid #db9c77;outline:1px dashed #e1b18b;outline-offset:-7px
+}
+.resident-quest .sender,.resident-post article,.resident-quest .terms{display:flex;align-items:center;gap:12px}
+#sheet .resident-quest .resident-face{--size:clamp(64px,14vw,86px)}
+#sheet .resident-quest .sender b,#panel .resident-quest .sender b{color:#944159;font:780 14px/1.4 var(--game-round)}
+#sheet .request-book .resident-quest h3,#panel .resident-quest .sender h3{font:870 clamp(20px,4.8vw,26px)/1.2 var(--game-round);margin:5px 0;color:#533042}
+#sheet .resident-quest .request-speech{background:#fffefd;border-radius:6px 20px 20px 20px;padding:13px 16px;margin:14px 0;color:#523546;font:560 16px/1.6 var(--game-text);box-shadow:0 2px #f1dcc5}
+.resident-quest .terms{justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font:750 14px/1.45 var(--game-round);color:var(--game-tea)}
+.resident-quest .terms span{color:#8c4820}
+#sheet .resident-quest a,#panel .resident-quest a{
+ border-radius:22px;background:#ae405f;color:white;box-shadow:0 3px #832e4c,inset 0 2px #f797aa;
+ min-height:46px;font:820 17px/1.4 var(--game-round);margin-top:12px;text-decoration:none
+}
+#sheet .resident-quest a:hover,#panel .resident-quest a:hover{background:#96334f}
+#sheet .resident-post{margin:16px 0;border-radius:19px;background:#e2f3e9;padding-inline:16px;color:#1d5d55}
+#sheet .resident-post summary{font:780 16px/1.5 var(--game-round);padding:13px 0;cursor:pointer}
+#sheet .resident-post article{padding:12px 0;border-top:1px dashed #89b6a4;align-items:flex-start}
+#sheet .resident-post small{display:block;font-size:13px;color:#476258}
+#sheet .resident-post p{font:550 15px/1.55 var(--game-text);color:#473241;margin:6px 0 0}
+#panel .resident-quest .sender h3{font-size:18px}
+#panel .resident-quest .terms{font-size:13px}
+#panel .resident-quest .resident-face{--size:40px}
+#panel .resident-quest a{margin-top:6px;font-size:15px}
+#sheet .request-book .read-charm{width:100%;background:#fff1db;color:#83461d;font:740 15px/1.4 var(--game-round);min-height:44px;margin-top:12px;border-radius:20px}
+#sheet .resident-post .district-mail>summary{border-top:1px dashed #89b6a4;font-size:15px}
+#sheet .resident-post .afterword summary{font:700 14px/1.45 var(--game-round);color:#8d3653;padding:11px 0;min-height:44px}
+#sheet .resident-post .afterword p{background:#fffaf4;padding:10px 12px;border-radius:4px 16px 16px;margin:0 0 8px}
+#sheet .resident-post .afterword summary:hover{text-decoration:underline;text-underline-offset:4px}
+@layer cafe{
+ #sheet .request-book :is(.read-charm,button[data-action="activities.defense"],button[data-action="expedition.sell"]){
+  font-family:var(--game-round)!important;border-radius:20px!important;min-height:44px
+ }
+}

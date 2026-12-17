@@ -2,6 +2,16 @@
 name: "연이의 아틀리에"
 description: "버터 크림·꿀빛 목재·딸기 로즈·피스타치오 세이지의 카페와 남색 라이트노벨을 잇는 Code Destiny 모바일 일러스트 게임"
 colors:
+  game-ink: "#4a3040"
+  game-berry: "#ae4162"
+  game-leaf: "#21645b"
+  game-cream: "#fff8eb"
+  game-outline: "#e9cdbb"
+  game-honey: "#dba05a"
+  game-leaf-paper: "#e2f3e9"
+  game-icing: "#fffefa"
+  game-icing-bottom: "#ffeed8"
+  game-night: "#262644"
   accent: "#8c4e68"
   accent-hover: "#734158"
   selected: "#f5e7e9"
@@ -28,6 +38,23 @@ colors:
   nv-ink: "rgba(232, 228, 217, 0.92)"
   nv-glass: "rgba(6, 8, 22, 0.86)"
 typography:
+  game-action:
+    fontFamily: '"AtelierRound", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'
+    fontSize: "17px"
+    fontWeight: 800
+    lineHeight: 1.4
+  game-reading:
+    fontFamily: '"AtelierReading", "AtelierRound", "Malgun Gothic", sans-serif'
+    fontSize: "15px"
+    lineHeight: 1.55
+  game-detail:
+    fontFamily: '"AtelierRound", "Malgun Gothic", sans-serif'
+    fontSize: "13px"
+    lineHeight: 1.4
+  game-party:
+    fontFamily: '"AtelierRound", "Malgun Gothic", sans-serif'
+    fontSize: "18px"
+    lineHeight: 1.4
   salonBody:
     fontFamily: '"SalonText", "Malgun Gothic", sans-serif'
     fontSize: "14px"
@@ -64,6 +91,11 @@ typography:
     fontWeight: 500
     lineHeight: 1.7
 rounded:
+  game-button: "16px"
+  game-action: "20px"
+  game-letter: "22px"
+  game-dialog: "26px"
+  game-novel: "28px"
   button: "7px"
   item: "10px"
   card: "12px"
@@ -344,3 +376,9 @@ lab.html의 원정 화면은 src/rpg/type.css의 토큰을 따른다. 제목은 
 - 일반 영업의 상태줄은 짙은 청록 #153c3d, 정보 영역은 크림 #fff9ee, 주요 실행 버튼은 장미 #8a324c, 강조선은 금색 #f5d391을 쓴다. 같은 색 체계를 배달과 방어 의뢰에 이어 쓴다.
 - 영업 정보와 메뉴에 SalonText(AtelierSans.woff2), 장면 제목과 첫 동작에 SalonDisplay(AtelierMyeong.woff2)를 쓴다. 금액과 주문 수를 제목 그림과 겹치지 않게 왼쪽에 둔다.
 - 준비 중에는 영업 시작과 재료 부족을, 영업 중에는 진행 중인 주문을 먼저 보여 준다. 가로 휴대폰에서는 수첩 바로가기 대신 수첩을 열어 공간을 확보한다.
+
+## 2026-12-18 원정과 카페
+
+공통 서체와 초상 규격은 game-round.css에 둔다. 두 파일은 기존 YeoniUI-Subset과 AtelierSans를 읽는다. 제목과 조작에는 굵은 글자를, 편지와 긴 대사에는 여유 있는 줄 간격을 쓴다. 금액과 경험치는 숫자 너비를 일정하게 한다.
+
+딸기색은 출전·영업 시작 같은 실행에, 청록색은 선택 상태와 수첩 이동에 사용한다. 전장 이동·공격·위험 예고는 종전 색을 유지한다. 주민의 얼굴, 전장 제목, 부탁, 목표와 사례금을 한 흐름으로 배치한다. 같은 초상을 지도, 편성, 첫 승리와 답장에 쓴다. 동료가 직접 부탁하면 전용 초상을 쓴다.

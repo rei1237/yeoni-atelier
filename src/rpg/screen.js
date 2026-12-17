@@ -22,7 +22,7 @@ import {loadAssetImages} from '../render/assets.js';
 import {command,preview,project} from './battle.js';
 import {pos,xy,coord,at,reachable,allies,units,tile,cost,vacant,reach} from './board.js';
 import {fieldReply,replyAt,clearReply} from '../ui/reactions.js';
-import {request,money,receiptKey} from './requests.js';
+import {request,money,receiptKey,portrait} from './requests.js';
 import {SAVE_KEYS} from '../core/save.js';
 import {raider,weakness,attackStyle,tactics} from './raiders.js';
 import {names,ultimate} from './actions.js';
@@ -473,7 +473,9 @@ function result(){
  const dest=won&&nextBattle(data.career.wins),lock=dest&&lockFor(dest);
  let paid=false;
  try{paid=JSON.parse(localStorage.getItem(SAVE_KEYS.dev))?.ledger?.rewards?.[receiptKey(mode)]}catch{}
- const pay=won&&s.prep.requestOwner&&!paid?'<span class="request-pay">'+request(mode).client+' · 귀환 시 +'+money(request(mode).gold)+'<br>'+routeSeal(zoneOf(mode)).name+' 1개 · 보급 상자 1개</span>':'';
+ const client=request(mode);
+ const pay=won&&s.prep.requestOwner&&!paid?'<span class="resident-line">'+portrait(client.face)+'<span><b>'+client.client+' · 의뢰 성공</b>'+client.thanks+'</span></span>'+
+  '<span class="request-pay">귀환 시 +'+money(client.gold)+' · '+routeSeal(zoneOf(mode)).name+' 1개 · 보급 상자 1개</span>':'';
  const reward=lock?routeNo(dest)+'전 출전 조건 · '+lock:pay?'':group.some(id=>growthReceipt(s,id).fresh)?'동료의 성장을 저장했어요.':'첫 승리 보상 수령 완료';
  const next=canRewind(s)?'직전의 한 수를 되돌리거나 같은 배치로 다시 도전할 수 있어요.':'부대를 다시 꾸리려면 원정 지도로 돌아가세요.';
  pop('<div class="outcome '+(won?'victory':'retreat')+'">'+glyph(won?'flag':'moon')+'<h2>'+title+' · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2></div>'+

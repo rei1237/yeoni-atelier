@@ -1,0 +1,67 @@
+/* 펼친 카드 바로 아래에서 효과와 등록 여부를 같이 읽는다. */
+body.expedition-visit #sheet-wrap #sheet:has(.fortune-table){
+ background:var(--cafe-cream);color:var(--game-ink);
+ &>h2{border-radius:22px;font-family:var(--game-round);background:var(--game-tea);color:var(--cafe-cream)}
+ & .fortune-tarot{border-radius:22px;border-color:var(--cafe-line);background:#fffdf7}
+ & .fortune-tarot>h3{color:var(--game-jam);margin:12px auto;font-family:var(--game-round)}
+ & .fortune-tarot>h3:before{border-radius:50%}
+ & .fortune-table{
+  margin-bottom:0;border-radius:16px 16px 0 0;
+  & .fortune-card{border-radius:10px}
+  & .fortune-card img{border-radius:7px}
+  & .fortune-card b{border-radius:0 0 10px 10px}
+  & .fortune-say{border:0;border-radius:4px 16px 16px;padding:12px;background:var(--cafe-cream);font-family:var(--game-text);font-weight:600}
+  & .fortune-say b{border-radius:16px;background:var(--game-jam);color:white}
+ }
+ & .fortune-reading{padding:14px}
+ & .fortune-section:not(.fortune-tarot){border-radius:20px;background:#fffdf7;border-color:var(--cafe-line)}
+ & .fortune-birth input{border-radius:12px}
+}
+body.expedition-visit #sheet-wrap #sheet .fortune-tarot{
+ --charm-berry:var(--cafe-berry,#9c3553);
+ --charm-leaf:var(--cafe-leaf,#13645c);
+ & :is(.fortune-invite,.fortune-charm,.fortune-farewell,.visit-moon){
+  margin-inline:auto;max-width:38rem;padding:10px 14px;
+  color:var(--cafe-ink,#55333a);font:500 15px/1.55 var(--game-round,var(--body));
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;
+ }
+ & .fortune-invite{margin-block:0;color:var(--charm-leaf);text-align:center}
+ & .fortune-charm{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:#ffede8;border-block:1px solid #edc9bf;
+  & [role=status]{flex:1 1 16rem;min-width:0}
+  & strong,& span{display:block;font-weight:700}
+  & strong{font-size:14px;color:var(--charm-berry)}
+  & span{font-size:clamp(18px,4vw,22px);color:#442937;text-wrap:balance}
+  & p{margin:4px 0 0;font:inherit;font-size:14px}
+  & .fortune-lock{flex-basis:100%;margin:0;color:#713f36}
+  &.bound{background:#e4f4e9;border-color:#abcdb9}
+  &.bound :is(strong,span){color:var(--charm-leaf)}
+  & button{
+   flex:1 1 12rem;min-height:46px;height:auto;padding:10px;border-radius:20px;
+   font:700 16px/1.4 var(--game-round,var(--body));color:#fffaf3;
+   background:var(--charm-berry);border:0;box-shadow:0 3px 7px #6728402b;
+  }
+  &.bound button{background:var(--charm-leaf)}
+  & button:active{box-shadow:none}
+ }
+ & .fortune-farewell{
+  padding-block:4px;border-bottom:1px dashed #dcbaa9;
+  & summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none}
+  & summary::-webkit-details-marker{display:none}
+  & summary::after{content:"";margin-inline:auto 6px;border:solid var(--charm-leaf);border-width:0 2px 2px 0;rotate:45deg;width:8px;height:8px;flex:none}
+  &[open] summary::after{rotate:225deg}
+  & b{color:var(--charm-berry);margin-right:4px}
+  & img{flex:none;object-fit:contain;image-rendering:auto}
+  & p{margin:4px 0 12px;padding-left:clamp(4px,calc(100% - 300px),58px);font:inherit}
+ }
+ & .visit-moon a{display:inline-flex;color:var(--charm-leaf);text-decoration:underline;text-underline-offset:4px}
+ & :is(.fortune-charm button,.fortune-farewell summary,.visit-moon a):focus-visible{outline:3px solid #662344;outline-offset:2px}
+ & ::selection{background:#f4c3d3;color:#4b2236}
+}
+@media(hover:hover){
+ body.expedition-visit #sheet-wrap #sheet .fortune-tarot{
+  & .fortune-charm button:hover{filter:brightness(.9)}
+  & .fortune-farewell summary:hover{color:var(--charm-leaf)}
+ }
+}

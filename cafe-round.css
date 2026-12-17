@@ -1,0 +1,292 @@
+/* 입구와 카페. 원정 방문 때 뒤늦게 로드하는 금테 스킨보다 조작면의 색과 형태를 우선한다. */
+body {
+ --cafe-ink:var(--game-ink);
+ --cafe-berry:var(--game-jam);
+ --cafe-leaf:var(--game-tea);
+ --cafe-cream:#fff8eb;
+ --cafe-line:#e9cdbb;
+ --cafe-key:inset 0 2px #fff9, inset 0 -2px #7330290e,0 2px 0 #81422e22;
+ --cafe-lift:inset 0 2px 0 #ffffff4d,inset 0 -3px 0 #50052024,0 2px 0 #66133636,0 4px 8px #75283b1a;
+ --cafe-window:inset 0 2px #fffc,0 8px 0 #65302d24,0 16px 52px #3913254d;
+ --cafe-heading:var(--game-round,SalonText,sans-serif);
+}
+@layer cafe {
+ body {
+  --salon-body:var(--game-text,sans-serif);
+  --salon-serif:var(--cafe-heading);
+  --body:var(--game-text,sans-serif);
+  --display:var(--cafe-heading);
+  --dp-font:var(--game-text,sans-serif);
+ }
+ :is(.boot-content,.salon-index,.threshold,.cafe-clock,.day-book,.cafe-drawer,.settle-screen,#sheet,#activity-screen) :is(h1,h2,h3),
+ :is(.salon-index,.invitation,.cafe-status-main,.day-book,.cafe-commandbar,.cafe-drawer,.decor-screen,.cook-sheet,.settle-screen,.island-actions) button,
+ :is(.cafe-clock b,.cafe-gold,.cafe-drawer>header,.settle-amount,.closing-totals,.visit-pin,.order-tally b) {
+  font-family:var(--cafe-heading)!important;
+  letter-spacing:0!important;
+ }
+ /* 버튼의 위쪽은 살짝 밝게, 아래쪽은 눌리는 면으로 남긴다. */
+ :is(.cafe-status-main,.cafe-drawer>header,.host-prep,.ledger-tools,.decor-head,.decor-tools,.decor-chips,.decor-seg,.decor-tabs,.decor-footer,.confirm-actions,.island-actions) button,
+ :is(#sheet,#overlay) button:is(.close,.ghost),
+ .day-book :is(.cafe-balance,.day-crew),
+ .cafe-refill,.activity-board button {
+  color:var(--cafe-ink)!important;
+  background:linear-gradient(#fffefa,#ffefd8)!important;
+  border:1px solid var(--cafe-line)!important;
+  border-radius:16px!important;
+  box-shadow:var(--cafe-key)!important;
+  text-shadow:none!important;
+ }
+ :is(.salon-index .px-main,.threshold .admit,.cafe-opening .cafe-open,.visit-order button,.cafe-drawer button.primary,
+ #sheet button.primary,#overlay button.primary,.decor-screen [data-action="decor.apply"],.island-actions button.primary),
+ :is(.cafe-status-main [data-action="decor.open"],.first-day-guide button,.day-book button.promise-line,
+ .decor-screen button.on,.decor-screen [aria-pressed=true],.decor-screen [data-action="decor.place"],#sheet a.expedition-link) {
+  border:1px solid var(--key-edge,#972f53)!important;
+  border-radius:20px!important;
+  background:linear-gradient(var(--key-top,#ce5778),var(--key-base,#ab385e))!important;
+  color:#fffdf5!important;
+  text-shadow:0 1px 1px #4e182b70!important;
+  box-shadow:var(--cafe-lift)!important;
+  font-family:var(--cafe-heading)!important;
+ }
+ :is(.cafe-status-main [data-action="decor.open"],.first-day-guide button,.day-book button.promise-line,
+ .decor-screen button.on,.decor-screen [aria-pressed=true],.decor-screen [data-action="decor.place"],#sheet a.expedition-link) {
+  --key-top:#308275;--key-base:#21645b;--key-edge:#236455;
+ }
+ :is(.cafe-commandbar,.cafe-status-main,.cafe-drawer,.day-book,.cook-sheet,.settle-screen,.decor-screen,.salon-index,.invitation) button:enabled:active {
+  box-shadow:inset 0 3px 7px #4a11202e!important;
+ }
+ :is(.cafe-status-main,.host-prep) button {border-radius:15px!important}
+ #sheet button.close,.cafe-status-main button.ledger-menu {border-radius:50%!important}
+ .cafe-actions button svg,.cafe-status-main button svg,.salon-title .px-main svg {color:inherit!important}
+
+ /* 입구의 원화는 유지하고 로고 아래의 첫 행동을 강조한다. */
+ .salon-title .salon-logo h1,.threshold .invitation h1 {
+  color:#fff9ea!important;letter-spacing:-.035em!important;
+  text-shadow:0 3px #854054,0 6px 12px #47182970!important;
+ }
+ .salon-title .px-menu :is(button,summary,a):not(.px-main),
+ .threshold .invitation :is(a,button):not(.admit) {
+  background:#38213380!important;border:1px solid #ffe6cd61!important;
+  border-radius:18px!important;color:#fff9ed!important;
+ }
+ .threshold .invitation :is(a,button) {width:90%;max-width:420px}
+ .threshold .invitation p {color:#ffe6c6!important}
+ .salon-title .px-menu .px-main,.threshold .admit {
+  border-radius:32px!important;border:2px solid #ffd7ba!important;
+ }
+ .boot-progress-row,.boot-content progress {accent-color:var(--cafe-berry)}
+
+ /* 얼굴·시계·골드를 한 줄로 두고 모바일에서는 다음 줄에 다섯 수치를 둔다. */
+ #topbar:has(.cafe-clock) {
+  background:linear-gradient(#fffdf7,#fff4e2)!important;
+  border-bottom:1px solid #e7bd9d!important;
+  box-shadow:0 2px 8px #632c2526!important;
+ }
+ .cafe-status-main .cafe-seal,.potter {
+  background:#ffe9de!important;border:2px solid white!important;
+  box-shadow:0 0 0 1px #e9c2b4,0 2px 4px #85433526!important;
+ }
+ .cafe-clock b,.cafe-status-details button b {color:var(--cafe-ink)!important}
+ .cafe-clock small,.cafe-status-details .status-label {color:#765264!important}
+ .cafe-status-main .cafe-gold {color:#914824!important;font-variant-numeric:tabular-nums}
+ .cafe-status-details {
+  border:0!important;background:transparent!important;
+ }
+ .cafe-status-details button {border:0!important;border-radius:16px!important;box-shadow:none!important}
+ .cafe-status-details button+button::after {border-color:#dec5b7!important}
+ .cafe-status-details button:hover {background:#ffeadf!important}
+ .cafe-status-details .status-symbol svg {color:var(--cafe-berry)!important;stroke-width:2}
+ .cafe-status-details .status-atmosphere svg {color:var(--cafe-leaf)!important}
+ .cafe-status-details .status-energy svg {color:#98500d!important}
+ #hits .visit-pin span {
+  border-radius:12px!important;background:#fff9eb!important;
+  color:var(--cafe-berry)!important;border:1px solid #e4b398!important;
+ }
+ #hits .visit-entrance span,#hits .visit-pin:is(:hover,:focus-visible) span {
+  background:#20665e!important;border-color:#ffe2b7!important;color:white!important;
+  box-shadow:inset 0 2px #ffffff38,0 2px 3px #461a1c42!important;
+ }
+ #toasts .toast {border-radius:18px!important;font-size:14px!important}
+ #toasts .toast.gag {color:var(--cafe-ink)!important;background:#fffaf2!important;box-shadow:inset 0 0 0 2px #f5b7be,0 4px 9px #48202c26!important}
+ @media (orientation:portrait),(max-width:699px) {
+  body[data-cafe-focus=true]:has(.keeper):not(:has(#sheet-wrap:not([hidden]))) #toasts {
+   top:calc(105px + env(safe-area-inset-top))!important;
+   width:min(355px,94vw)!important;padding-inline:0!important;
+  }
+  #toasts .toast.gag .toast-badge {width:32px!important;height:32px!important}
+ }
+
+ /* 오른쪽 영업 일지. 준비·영업 중 공통으로 쓰는 시선 순서. */
+ #panel:has(.house-desk),.house-letter,.house-desk,.decor-screen {
+  background:var(--cafe-cream)!important;color:var(--cafe-ink)!important;
+  border-color:#ebbfaa!important;box-shadow:none!important;
+ }
+ .house-letter .day-book {
+  background:linear-gradient(#ffebdc,transparent 115px)!important;
+  color:var(--cafe-ink)!important;font-family:var(--game-text,sans-serif)!important;
+ }
+ .day-book>header h2 {color:#943958!important}
+ .day-book>header small {color:#765063!important}
+ .day-book>header h2::before {
+  content:"";display:inline-block;width:1.15em;height:1.15em;vertical-align:-.17em;
+  margin-right:.24em;background:url("assets/illustrated/pantry/teatime.webp") center/contain no-repeat;
+ }
+ .day-book>.cafe-balance {background:linear-gradient(#fff7df,#ffedc4)!important;color:#733d22!important}
+ .day-book>.day-crew {background:#e2f3e8!important;color:#18574d!important;border-color:#abd3bf!important}
+ .day-book .day-faces img {border:2px solid white!important;box-shadow:0 1px 4px #25615230}
+ .day-book .order-tally {
+  background:#fff3db;border-radius:18px;border:1px solid #ecd5bd;padding-block:10px;
+ }
+ .day-book .order-tally b {color:var(--cafe-leaf)!important}
+ .house-desk .first-day-guide,.cafe-commandbar .visit-order {
+  background:#fff0e3!important;border:1px dashed #deaa92!important;border-radius:18px!important;
+ }
+ .house-desk .first-day-guide {padding:4px 6px!important}
+ .house-desk .first-day-guide :is(small,b) {color:#79374c!important}
+ .house-desk .host-prep {border:0!important;background:transparent!important}
+ .host-prep b {color:#744758!important}
+ .host-prep button {flex-grow:1;white-space:nowrap}
+ .cafe-refill {
+  background:#ffead0!important;color:#823716!important;border-color:#ebbd85!important;
+  font-size:14px!important;
+ }
+ #panel .cafe-commandbar .cafe-opening .cafe-open {
+  background:radial-gradient(ellipse at 50% -15%,#ffb59e59,transparent 63%),
+             linear-gradient(#cc4d70,#ae365a)!important;
+  border-radius:27px!important;
+ }
+ .cafe-opening .cafe-open span {font-family:var(--cafe-heading)!important}
+ .cafe-commandbar .activity-board {
+  gap:8px!important;background:none!important;border:none!important;
+  box-shadow:none!important;padding:3px 0 4px!important;
+ }
+ .activity-board button {
+  background:linear-gradient(#ffefe4,#ffdccc)!important;
+  border-color:#edb6a2!important;color:#7f3542!important;border-radius:19px!important;
+ }
+ .activity-board button:nth-child(2) {
+  background:linear-gradient(#eefff4,#c5ecdf)!important;
+  color:#14574e!important;border-color:#9fcfbd!important;
+ }
+ .activity-board button:nth-child(3) {
+  background:linear-gradient(#faf3ff,#e6d7f2)!important;
+  color:#563967!important;border-color:#cebadf!important;
+ }
+ .activity-board button img {filter:drop-shadow(0 2px 2px #78442735)!important}
+ .house-desk .visit-stops button {gap:1px!important;font-size:clamp(14px,1.1vw,17px)!important}
+ .house-desk .visit-stops button img {width:clamp(29px,2.55vw,40px)!important}
+ .house-desk .cafe-actions {background:transparent!important;border-top:0!important;gap:2px!important}
+ .house-desk .cafe-nav-item {
+  background:none!important;border-radius:16px!important;color:#654354!important;
+  border:none!important;box-shadow:none!important;
+ }
+ .house-desk .cafe-nav-item svg {color:#a44561!important;stroke-width:1.9}
+ .house-desk .cafe-nav-item:is(:hover,.selected,[aria-pressed=true]) {
+  color:#8f3253!important;background:#ffe2e2!important;box-shadow:inset 0 0 0 1px #e9aeb4!important;
+ }
+ @media(max-width:365px) {
+  .host-prep button {padding-inline:5px!important;font-size:13px!important}
+  .cafe-status-main .cafe-seal {flex-basis:34px!important;width:34px!important;height:34px!important}
+  .cafe-status-main .cafe-clock b {font-size:14px!important}
+  .house-desk .cafe-nav-item {font-size:12px!important}
+ }
+
+ /* 보조 서랍, 수첩과 생활 활동. 배경 원화와 선택 상태가 있는 칸은 바꾸지 않는다. */
+ .cafe-drawer,#sheet,.island-postcard,.game-room-dialog,#overlay .settle-screen {
+  border:1px solid var(--cafe-line)!important;
+  border-radius:clamp(19px,3.8vw,30px)!important;
+  box-shadow:var(--cafe-window)!important;
+  scrollbar-color:#d7a493 transparent;
+ }
+ .cafe-drawer,.island-postcard,.game-room-dialog {
+  color:var(--cafe-ink)!important;background:var(--cafe-cream)!important;
+ }
+ .cafe-drawer>header {
+  color:#8b3758!important;background:#ffebdf!important;
+  border-bottom:1px solid #ebc9be!important;
+ }
+ .cafe-drawer>header b {font-size:18px!important}
+ .cafe-drawer-body :is(.row,.item,.card,details,.list),.decor-card,.decor-picked,
+ .host-visits button,.game-room-links :is(img,a),.game-room-art,.island-picture,
+ #sheet :is(.tea-scene,.guide-picture,.rota-core,.staffing-list,.farm-header,.farm-tools,.farm-playfield) {
+  border-radius:16px!important;
+ }
+ .cafe-drawer button:not(.primary),#sheet :is(.visit-sheet,.visit-book,.visit-guide,.tea-scene,.tea-pages,.farm-tools,.farm-action-dock,.notebook-menu) button:not(.close,.primary),
+ #activity-screen :is(.tc-tools,.tc-panel,.rh-head,.rh-settings,.rh-program) button,
+ #sheet :is(.nb-icon,.farm-weather,.plot-sign,.crop-card,.rota-core b) {
+  border-radius:14px!important;border-image:none!important;
+ }
+ .cafe-drawer :is(button,small),#sheet :is(.notebook-link small,.nb-text small) {font-size:13px!important}
+ .cafe-drawer button:not(.compact) {font-size:15px!important}
+ #sheet :is(.nb-icon,.nb-text),#sheet .ledger .notebook-link b {font-family:var(--cafe-heading)!important}
+ #sheet .ledger nav {background:#e5b69a!important;box-shadow:0 3px #ba856c!important;border-radius:18px!important}
+ #sheet .ledger .book-leaf {border-radius:17px!important;box-shadow:none!important}
+ #sheet .ledger .notebook-link {border-radius:10px!important}
+ #sheet .farm-tools {box-shadow:inset 0 0 0 1px var(--cafe-line)!important}
+ #sheet .farm-tools .crop-card.selected {outline-color:var(--cafe-berry)!important}
+ #sheet .farm-action-dock button:not(.primary),.decor-card:not(.selected) {border-color:#e1c1a0!important}
+ #activity-screen :is(.tc-room,.rh-cover,.rh-settings,.tc-pay) {border-radius:18px!important}
+ #activity-screen :is(.tc-primary,.rh-primary) {
+  font-family:var(--cafe-heading)!important;border-image:none!important;border-radius:18px!important;
+  color:white!important;background:var(--cafe-berry)!important;box-shadow:var(--cafe-lift)!important;
+ }
+
+ /* 조리 판정선과 도구의 좌표를 유지한다. */
+ #sheet:has(.cook-sheet,.ledger,.rota) {
+  --ink-night:#1d564e!important;
+  --gold:#ffe3b1!important;
+  --milk:#fff9eb!important;
+  background:linear-gradient(145deg,#26655d,#184944)!important;
+  border:2px solid #ffdfb4!important;
+  box-shadow:inset 0 3px #ffffff33,0 16px 58px #38142a61!important;
+ }
+ #sheet :is(.cook-sheet,.ledger,.rota)>h2 {
+  background:var(--ink-night)!important;
+  border-radius:16px 16px 0 0!important;border-bottom:1px dashed #ffdfbd8a!important;
+  padding-inline:8px!important;
+ }
+ #sheet .cook-sheet .cook-method {
+  background:var(--cafe-cream)!important;color:var(--cafe-ink)!important;
+  border-radius:22px!important;box-shadow:inset 0 2px white,0 4px #142d284d!important;
+ }
+ .cook-sheet :is(.cook-stage,.hand-bench) {border-radius:20px!important;border-color:#edc69e!important}
+ .cook-sheet .cook-stage .cook-caption,.cook-sheet :is(.craft-quality,.batch-progress,.ing) {border-radius:13px!important}
+ .cook-sheet .craft-quality {background:#e2f2df!important;color:#22594b!important}
+ .cook-sheet .craft-steps li {color:#ecf0e5!important}
+ .cook-sheet .craft-steps li.current {color:#ffdfa8!important}
+ .cook-sheet .craft-steps li.current i {background:#ad345a!important;box-shadow:0 0 0 2px #ffebc8!important}
+ .cook-sheet .craft-steps li.done i {background:#c5f1d5!important;color:#0c5448!important}
+ .cook-sheet .craft-production {accent-color:var(--cafe-berry)!important}
+ @media (min-width:600px) {
+  .cook-sheet .craft-steps li {font-size:15px!important}
+  .cook-sheet .cook-method h3 {font-size:19px!important}
+ }
+
+ /* 마감 영수증과 손님을 맞이하는 그림 사이의 경계를 부드럽게 만든다. */
+ #overlay .settle-screen {background:#fff2de!important;color:var(--cafe-ink)!important}
+ .settle-screen .settle-head {background:#ffebde!important;border-bottom:1px solid #edc6b3!important}
+ .settle-screen .settle-head h2 {color:#943554!important}
+ .settle-screen .settle-head small {color:#694351!important;font-size:13px!important}
+ .settle-screen .closing-art {border-radius:0 0 20px 20px!important;overflow:hidden}
+ .settle-screen .closing-art p {background:#53293ce6!important}
+ .settle-screen .closing-slip {
+  background:#fffcf4!important;border-radius:22px!important;
+  box-shadow:inset 0 0 0 1px #ecd0b9,0 2px 5px #68363012!important;
+ }
+ .closing-slip .settle-amount:not(.neg) {color:#a43457!important}
+ .closing-slip .settle-stamp {color:#a43254!important;border-color:#e6afaa!important;background:#ffece1!important}
+ .closing-slip :is(.settle-ribbon,.settle-stamp,.settle-wallet) {border-radius:16px!important}
+ .closing-slip .settle-ribbon {background:#ffdfa7!important;color:#754218!important}
+ .closing-slip .shift-growth {border-radius:18px!important;background:linear-gradient(130deg,#205851,#246d5d)!important}
+ .closing-slip .closing-totals {font-variant-numeric:tabular-nums}
+ .closing-slip .settle-tiles {border-block:1px dashed #dcad95!important}
+ .closing-slip .settle-tile b {font-size:16px!important}
+ .closing-slip .settle-wallet {background:#f9ebdf!important;color:#694451!important}
+ .closing-slip .settle-ledger summary {color:#88324e!important;font-size:15px!important}
+ .closing-slip .settle-actions {background:#fffcf4!important}
+ @media (hover:hover) {
+  :is(.house-desk,.day-book,.cafe-status-main,.salon-index,.threshold,.closing-slip) button:enabled:hover {
+   filter:brightness(1.035) saturate(1.13)!important;
+  }
+ }
+}

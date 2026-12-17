@@ -16,6 +16,9 @@ function distances(s,goal,u){
 }
 export function plan(s){
  s.intents=[];
+ // TEMP · 첫 지역과 옛 원정은 그대로 둔다. 수계부터 돌격대가 길목을 막고 산맥부터 수비대도 합류한다.
+ const n=s.prep?.pressure===1?s.operation?.n:0;
+ const sortie=n>=13?4-s.difficulty-Number(n>=25):4;
  for(const id of Object.keys(s.units).filter(id=>s.units[id].enemy)){
   const u=s.units[id];
   if(!u.hp)continue;
@@ -51,7 +54,7 @@ export function plan(s){
    const score=v=>dist(pos(v),pos(u))+(u.role==='flank'?v.hp/v.maxHp*7:0);
    const target=party.sort((a,b)=>score(a)-score(b)||a.id.localeCompare(b.id))[0];
    const goal=pos(target);
-   if(u.role==='guard'&&s.round<4&&dist(goal,pos(u))>6){
+   if(u.role==='guard'&&s.round<sortie&&dist(goal,pos(u))>6){
     s.intents.push({id,path:[],cells:[],reason:'거점 경계'});continue;
    }
    const reserved=new Set(s.intents.map(i=>i.path.at(-1)).filter(Boolean));
@@ -62,10 +65,11 @@ export function plan(s){
    const d=strike?{}:distances(s,goal,u);
    const best=strike||options.sort((a,b)=>d[a.p]-d[b.p]||order(a,b))[0];
    // 난이도별로 넓히는 칸도 아군 차례 전에 고정한다. 이동이 막히면 refresh에서 다시 사거리를 거른다.
-   const spread=s.prep.pace===1&&s.difficulty>0;
+   const cover=n>=25?2:n>=13&&u.role==='rush'?1:0;
+   const spread=(s.prep.pace===1?s.difficulty:0)+cover;
    const end=best?.p||pos(u);
    const cells=spread?Object.keys(s.board).filter(p=>p!==end&&Number.isFinite(cost(s,p))&&
-    dist(p,end)<=reach(s,u,end)&&dist(p,goal)<=s.difficulty&&!(tile(s,p)==='f'&&dist(p,end)>=2)):strike?[goal]:[];
+    dist(p,end)<=reach(s,u,end)&&dist(p,goal)<=spread&&!(tile(s,p)==='f'&&dist(p,end)>=2)):strike?[goal]:[];
    // 인접 공격의 양옆은 목표에서 두 걸음이다. 정면과 수직인 두 칸만 더한다.
    if(s.prep.pincer===1&&s.operation.n>=13&&u.role==='flank'&&strike&&dist(end,goal)===1){
     for(const p of neighbors(end)){

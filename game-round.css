@@ -1,0 +1,55 @@
+/* 공통 글꼴은 로컬 한글 가변 서체를 사용하고 숫자 폭은 고정한다. */
+@font-face{font-family:AtelierRound;src:url("assets/fonts/YeoniUI-Subset.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:AtelierReading;src:url("assets/fonts/AtelierSans.woff2") format("woff2");font-weight:400 800;font-display:swap}
+:root{
+ --game-round:AtelierRound,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ --game-text:AtelierReading,AtelierRound,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ --game-ink:#4a3040;--game-jam:#ae4162;--game-tea:#21645b;
+}
+body{font-family:var(--game-text);font-variant-numeric:tabular-nums}
+body :is(button,a,input,select,summary){-webkit-tap-highlight-color:#ecafba45}
+body :is(button,a,input,summary,select):focus-visible{outline:3px solid #158677;outline-offset:2px}
+body :is(p,h1,h2,h3,h4,button,summary){word-break:keep-all;overflow-wrap:anywhere}
+body :is(h1,h2,h3,h4){text-wrap:balance}
+::selection{background:#ffd8df;color:#482636}
+body #novel .nv-box{border-radius:28px;background:linear-gradient(125deg,#262644fa,#32263df7);box-shadow:0 8px 26px #22122145,inset 0 1px #fff6df50;border:2px solid #f2c995}
+body #novel .nv-box:before{border-radius:21px;inset:6px}
+body #novel .nv-name{font:800 clamp(15px,1.3vw,19px)/1.45 var(--game-round);border-radius:20px;padding-inline:20px;letter-spacing:0}
+body #novel .nv-text{font-family:var(--game-text);font-weight:550;line-height:1.58;letter-spacing:-.012em;color:#fffaf0}
+body #novel .sp-impact .nv-text{font-family:var(--game-round);font-weight:850}
+body #novel :is(button,.nv-choice),body dialog.skip-letter button{font-family:var(--game-round);border-radius:20px;font-weight:750}
+body dialog.skip-letter{font-family:var(--game-text);border-radius:26px}
+body :is(#lab,#sheet,#panel,#novel) :is(button,a,summary):active:not(:disabled){transition-duration:60ms}
+body :is(#lab,#sheet,#panel,#novel) :is(button,a,summary):focus-visible{outline:3px solid #b24a65;outline-offset:2px;box-shadow:0 0 0 2px #fff6e7}
+body :is(#lab,#sheet,#panel,dialog){scrollbar-width:thin;scrollbar-color:#be856b #ffeede}
+/* 첫 프레임에서 상반신만 보이는 동네 손님과 동료 초상 */
+body :is(#sheet,#lab,#panel) .resident-face{
+ --size:48px;position:relative;display:inline-block;box-sizing:border-box;overflow:hidden;flex:0 0 var(--size);
+ width:var(--size);height:var(--size);border:2px solid #fffdf2;outline:1px solid #dca473;border-radius:50%;
+ box-shadow:0 4px 8px #6c433927;background:radial-gradient(circle at 42% 24%,#fff6da,#ffcb9e 65%,#ec9486);
+ vertical-align:middle
+}
+body :is(#sheet,#lab,#panel) .resident-face img{
+ position:absolute;display:block;max-width:none;max-height:none;margin:0;box-shadow:none;border:0;border-radius:0;
+ width:700%;height:700%;inset:-14% auto auto -37.5%;object-fit:fill;background:none;pointer-events:none
+}
+body :is(#sheet,#lab,#panel) .resident-face.companion img{width:132%;height:auto;inset:-27% auto auto -16%}
+#lab .resident-line{display:flex;align-items:center;gap:12px;text-align:left;word-break:keep-all;line-height:1.42}
+#lab .resident-line .resident-face{--size:48px}
+#lab .resident-line b{display:block;font-family:var(--game-round);font-weight:820}
+#lab #modal .prize .resident-line{display:flex;gap:10px;margin-bottom:6px;color:var(--game-ink);font-size:14px}
+#lab #modal .prize .resident-face{--size:40px}
+#lab #modal .prize .resident-line b{color:#905034}
+#lab .mission-text .resident-face{--size:36px;margin-right:9px}
+#lab .mission-text .sortie-heading h2{display:flex;align-items:center}
+#lab .mission-text .sortie-heading h2 .glyph{display:none}
+#lab.preparation .lineup .deploy-rules h2 .read-request{display:flex;align-items:center;gap:0;background:transparent;border:0;box-shadow:none;color:inherit;font:inherit;margin:0;padding:0;min-height:40px}
+#lab.preparation .lineup .deploy-rules h2 .read-request:hover{color:#fff0ae}
+#lab .charm-line{color:#fff3bd;font-weight:800}
+@media(max-width:700px){
+ #lab #place .resident-line{display:block}
+ #lab #place .resident-line .resident-face{--size:34px;float:left;margin:3px 8px 3px 0}
+ #lab .mission-text .resident-face{--size:29px;margin-right:5px}
+ #lab #modal .prize .resident-line{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){body :is(#lab,#app,#sheet,#novel) :is(button,a,summary){transition:none}}

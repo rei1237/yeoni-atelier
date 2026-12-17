@@ -1,4 +1,5 @@
 import {STAFF_CREW} from '../data/companions.js';
+import {charmEffect} from '../game/fortune-charm.js';
 import {heroes} from './fields.js';
 import {invitations,extraHeroes,canDeploy} from './crew.js';
 import {pairs,ranks} from './bonds.js';
@@ -79,12 +80,18 @@ export function loadout(p,day){
 }
 export function train(s){
  const {boost=[0,0,0,0,0],gear={},blessing}=s.prep;
+ const fortune=charmEffect(s.prep.charm);
  s.foodBonus=boost[1];
  for(const u of Object.values(s.units).filter(x=>!x.enemy)){
   const equip=equipment(gear[u.id]||[0,0,0]);
   u.hp=u.maxHp+=boost[0]+equip.hp+(blessing===0?2:0);
   u.atk+=boost[2]+equip.atk;u.def+=boost[3]+equip.def;
   u.skill+=equip.skill;u.luck+=equip.luck;u.crit=boost[4]+equip.crit+(blessing===1?3:0);
-  if(blessing===2){u.extraMove=1;u.move++}
+  if(fortune){
+   u.hp=u.maxHp+=fortune.hp||0;
+   u.atk+=fortune.atk||0;u.crit+=fortune.crit||0;
+  }
+  const opening=(blessing===2?1:0)+(fortune?.move||0);
+  if(opening){u.extraMove=opening;u.move+=opening}
  }
 }

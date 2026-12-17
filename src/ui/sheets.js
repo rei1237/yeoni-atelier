@@ -101,7 +101,7 @@ export function sheetHtml(state, ui) {
     case 'defense': return defenseSheet(state);
     case 'terrace': return terraceSheet(state,ui);
     case 'gameroom':return gameRoomSheet();
-    case 'fortune':return state.ledger.story['ev:fortune']?fortuneSheet(ui):`${head('달빛 운세 수첩')}${lockedRoom('두 번째 영업을 마치면 연이가 수첩을 꺼내요')}`;
+    case 'fortune':return state.ledger.story['ev:fortune']?fortuneSheet(ui,new Date(),state):`${head('달빛 운세 수첩')}${lockedRoom('두 번째 영업을 마치면 연이가 수첩을 꺼내요')}`;
     case 'worldcast':return worldCastSheet(state);
     case 'trail': return trailSheet(state);
     case 'kfp':return kfpSheet(state);

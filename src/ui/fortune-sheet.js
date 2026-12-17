@@ -4,6 +4,7 @@ import {TAROT_NOTES,FORTUNE_GUIDES,RELATION_NOTES} from '../data/fortune-guide.j
 import {readFortune,parseDate} from '../game/fortune.js';
 import {responsiveAssetPath} from '../render/assets.js';
 import {expeditionVisit} from './expedition-link.js';
+import {fortunePlay,visitMoon} from './fortune-play.js';
 
 export const FORTUNE_SITE='https://code-destiny.com/';
 export const FORTUNE_BIRTH_KEY=expeditionVisit(globalThis.location?.search)?'yeoni-atelier.dev-expedition.fortune.birth':'yeoni.fortune.birth';
@@ -11,11 +12,11 @@ export const todayParts=(now=new Date())=>({y:now.getFullYear(),m:now.getMonth()
 
 const row=(label,value,line,basis='')=>`<div class="fortune-row"><small>${esc(label)}</small><b>${esc(value)}</b><p>${esc(line)}</p>${basis?`<p class="fortune-basis">네오: ${esc(basis)}</p>`:''}</div>`;
 
-export function fortuneSheet(ui,now=new Date()){
+export function fortuneSheet(ui,now=new Date(),state){
  const today=todayParts(now),todayKey=`${today.y}-${String(today.m).padStart(2,'0')}-${String(today.d).padStart(2,'0')}`;
  const parsed=parseDate(ui.fortuneBirth),invalid=!!ui.fortuneBirth&&(!parsed||ui.fortuneBirth>todayKey);
  const birth=invalid?null:parsed,f=readFortune(today,birth),c=f.card,b=f.birth, note=TAROT_NOTES[c.index];
- const card=ui.expeditionVisit?visitReading(c,note,ui.fortuneFlip):ui.fortuneFlip
+ const card=ui.expeditionVisit?visitReading(f,note,ui.fortuneFlip,state,invalid):ui.fortuneFlip
   ?`<div class="fortune-card is-open" aria-live="polite"><img src="assets/illustrated/tarot/${String(c.index).padStart(2,'0')}.webp" alt="${esc(c.name)} 타로 카드" width="120" height="200"><b>${esc(c.name)}</b><small>${esc(c.en)}</small></div><div class="fortune-reading"><p class="fortune-say">연이: ${esc(c.line)}</p><h4>${esc(note[0])}</h4><p>${esc(note[1])}</p><p><b>오늘의 작은 실천</b> · ${esc(note[2])}</p></div>`
   :`${btn({action:'fortune.flip',cls:'fortune-card',label:'<img src="assets/ui/island-card-back.webp" alt="" width="120" height="200"><span>눌러서 뒤집기</span>',title:'오늘의 카드 뒤집기'})}<p class="fortune-say">연이: 마음속으로 오늘 궁금한 걸 하나 떠올려 봐. 준비됐으면 카드를 눌러!</p>`;
  const mine=b?`<section class="fortune-section fortune-step"><h3>나의 오늘</h3>
@@ -27,7 +28,7 @@ export function fortuneSheet(ui,now=new Date()){
  return `<h2>달빛 운세 수첩${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2>
  ${ui.expeditionVisit?'<p>연이　창가에 앉으면 무슨 생각이 나? 오늘 가장 마음에 걸리는 일부터 떠올려 봐.</p>':`<img class="fortune-cover" src="${responsiveAssetPath('assets/illustrated/guides/fortune-yeoni-v2.webp')}" alt="연이와 함께 펼치는 달빛 운세 수첩" width="1000" height="563">`}
  <p class="fortune-date">${esc(f.dateKey)} · 오늘 일진 ${esc(f.day.hanja)}(${esc(f.day.hangul)})일 · ${esc(f.day.elementName)} 기운 · 오행의 상징색 ${esc(f.day.color)}</p>
- <section class="fortune-section fortune-tarot fortune-step"><h3>오늘의 타로 한 장</h3>${card}${ui.expeditionVisit?'<aside class="visit-moon"><b>영냥이</b> 같은 날, 같은 생일이면 다시 펼쳐도 같은 카드다. 원정 축복은 별도로 골라라.<a href="lab.html?dev=1&amp;stage=world&amp;open=lookout">바람 전망대에서 축복 고르기 〉</a></aside>':'<p class="fortune-basis">네오: 같은 날, 같은 생일이면 몇 번을 열어도 같은 카드야. 다시 뽑기는 없어.</p>'}</section>
+ <section class="fortune-section fortune-tarot fortune-step"><h3>오늘의 타로 한 장</h3>${card}${ui.expeditionVisit?visitMoon(state):'<p class="fortune-basis">네오: 같은 날, 같은 생일이면 몇 번을 열어도 같은 카드야. 다시 뽑기는 없어.</p>'}</section>
  <section class="fortune-section fortune-step"><h3>나의 생일</h3><label class="fortune-birth">생년월일(양력, 선택)<input type="date" id="fortune-birth" min="1900-01-01" max="${todayKey}" aria-describedby="fortune-birth-help" aria-invalid="${invalid}" value="${esc(parsed?ui.fortuneBirth:'')}"></label>
  <p id="fortune-birth-help" class="fortune-hint" role="status">${invalid?'1900년 이후부터 오늘까지의 생년월일을 확인해 주세요.':'생일 없이도 오늘의 카드와 일진을 볼 수 있어요.'}</p>
  <label class="fortune-remember"><input type="checkbox" id="fortune-remember" ${ui.fortuneRemember?'checked':''}> 이 기기에 기억하기</label>
@@ -39,7 +40,8 @@ export function fortuneSheet(ui,now=new Date()){
 }
 
 // 날짜와 생일에서 정해진 한 장을 선택한 자리에서만 펼친다.
-function visitReading(card,note,slot){
+function visitReading(reading,note,slot,state,invalid){
+ const {card}=reading;
  const open=slot==='0'||slot==='1'||slot==='2'||slot===true;
  const pos=slot===true?1:Number(slot);
  const cards=['왼쪽','가운데','오른쪽'].map((where,i)=>{
@@ -53,5 +55,6 @@ function visitReading(card,note,slot){
   <div class="fortune-fan">${cards}</div>
   <p class="fortune-say"><b>연이</b>${open?esc(card.line):'오늘 궁금한 걸 하나 떠올려 봐. 마음이 가는 카드를 눌러 줘!'}</p>
  </div>
+ ${fortunePlay(state,reading,open,invalid)}
  ${open?`<div class="fortune-reading"><h4>${esc(card.name)} · ${esc(note[0])}</h4><p>${esc(note[1])}</p><p><b>오늘의 작은 실천</b> · ${esc(note[2])}</p></div>`:''}`;
 }
