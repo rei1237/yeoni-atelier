@@ -11,12 +11,12 @@ const story=(opening,action,win,lost)=>({opening,action,win,lost});
 const pages=[
  // 꽃등 평원
  story([
-  luna('언니, 나 벌써 다섯 장째야. 저 파란 귀가 내가 뗀 자리에 또 붙여!','surprised'),
+  luna('언니, 벌써 다섯 장이나 뗐어. 근데 청토끼가 또 붙여!','surprised'),
   yeoni('방금 빚 갚고 왔는데 휴업이라니? 청토끼, 이거 네 짓이지?','surprised'),
   rabbit('어머, 손님이 못 오면 다음 달엔 어쩌시려고요? 돈이 급해지면 또 들르세요.'),
   cat('루나, 이제 그만 떼라. 저 녀석이 풀 바르는 속도가 더 빠르다.','serious'),
   yeoni('풀통은 내가 맡을게. 루나, 창가 손님이 오실 수 있게 골목 좀 부탁해!','letter')
- ],[luna('이번엔 내가 먼저 섰지?'),yeoni('응, 근데 귀 좀 접어 줘. 앞이 하나도 안 보여!')],
+ ],[luna('언니, 내 리본 보여? 나 여기야!'),yeoni('응! 분홍 리본 따라가면 되겠다.')],
  yeoni('휴업 딱지를 다 뗐어! 이번엔 옆집 오븐도 봐 달래.'),
  cat('불이 남은 곳부터 다시 살펴라. 사선 밖에 길이 있다.')),
  story([
@@ -436,7 +436,7 @@ export function openingLines(mode,career,letter=null,cafe=null,battle=null){
     if(present('moka'))add(moka('저기 내 배달부가 매달려 있잖아! 뛰어내려!'),yeoni('잠깐, 내가 먼저 밑에 가서 설게!'));
     else add(luna('지도 끝에 매달린 분, 배달부 아저씨잖아!'),cat('루나, 내 허리띠를 잡아라. 셋이 같이 날아가긴 싫다.'));
     break;
-   case 8:add(moka('왼쪽 귀 좀 빌려 줘. 지도가 또 날아가.'),luna('양쪽 다 써! 난 앞만 보고 걸을게.'));break;
+   case 8:add(moka('지도가 또 날아가! 루나야, 저 끝 좀 잡아 줘.'),luna('잡았어! 여기 빵 부스러기 묻은 데가 우리 가게지?'));break;
    case 9:add(cat('구두 고치는 양반이 줄을 잘못 잡았군.'),yeoni('내가 끈을 풀게. 넌 저분 발 좀 녹여 줘.'));break;
    case 10:add(solv('루나, 돌아갈 땐 네가 맨 뒤에서 박자를 세 줄래?'),luna('응. 저 아이 발이 닿을 때마다 한 번씩!'));break;
    case 15:add(bambi('루나야, 내 목소리 작아지면 어떻게 하기로 했지?'),luna('네 옆에 딱 붙어서 같이 부르기. 나 안 잊었어.'));break;
