@@ -23,11 +23,15 @@ export function menuWeight(state,visit,m,level){
 }
 
 export const priceScale=state=>Math.pow(state.calendar?.turnsPerMonth===4?TEMP.WEEKLY_MENU.growth:TEMP.CAFE_PRICE_GROWTH,Math.min(25,cafeProgress(state).level)-1);
-// 단골 실적은 마감 보정 전 실제 전달분만, 연이의 영업 성장과 같은 한도로 누적한다.
+// 60초를 채워 지명료를 받은 접대도 단골 실적에 포함한다. 연이 경험치는 음식 전달만 센다.
+export function serviceCredit(delivered,hostings=[]){
+ const completed=hostings.filter(h=>h.hostFee>0).length;
+ return Math.min(YEONI_GROWTH.shiftCap,delivered+completed*TEMP.WEEKLY_MENU.hostService);
+}
 // 이전 주간 저장은 남아 있는 결산 기록을 이용한다. 마감 원장은 다시 쓰지 않는다.
 export function regularService(state){
  return state.stats.regularService??Object.values(state.ledger.settlements||{}).reduce(
-  (sum,s)=>sum+Math.min(YEONI_GROWTH.shiftCap,s.growth?.delivered??s.servedCount??0),0);
+  (sum,s)=>sum+serviceCredit(s.growth?.delivered??s.servedCount??0,s.hostings),0);
 }
 export function menuScale(state){
  if(state.calendar?.turnsPerMonth!==4)return priceScale(state);

@@ -4,7 +4,7 @@ import {createGame} from '../src/game/state.js';
 import {chargeInterest} from '../src/game/calendar.js';
 import {dispatch} from '../src/game/engine.js';
 import {checkCreditor,interestDue,interestPrincipal,creditorView} from '../src/game/creditor.js';
-import {menuPrice,regularService} from '../src/game/cafe-growth.js';
+import {menuPrice,regularService,serviceCredit} from '../src/game/cafe-growth.js';
 import {MENUS} from '../src/data/menus.js';
 import {serialize,deserialize} from '../src/core/save.js';
 import {sheetHtml} from '../src/ui/sheets.js';
@@ -76,4 +76,10 @@ test('고가 차의 가격은 상위 메뉴보다 높고 성장에 따른 차액
  const basic=menuPrice(s,MENUS.fortune_latte),rare=menuPrice(s,MENUS.black_moon_brown_rice);
  assert.ok(rare>menuPrice(s,MENUS.white_lotus_healing));
  assert.ok(rare/basic<MENUS.black_moon_brown_rice.price/MENUS.fortune_latte.price);
+});
+
+test('완료한 접대만 단골 실적에 보태며 영업 한도를 넘기지 않는다',()=>{
+ assert.equal(serviceCredit(19,[{hostFee:0},{}]),19);
+ assert.equal(serviceCredit(19,[{hostFee:7000}]),23);
+ assert.equal(serviceCredit(23,[{hostFee:10},{hostFee:999999}]),24);
 });

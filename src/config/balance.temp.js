@@ -9,7 +9,7 @@ export const TEMP = Object.freeze({
   HOST_FEE_WEALTH: Object.freeze({frugal:1,ordinary:1.5,generous:2,tycoon:2.5}),
   HOST_FEE_CAP: 7500, // 카페 판매가 배율 적용 전 한 건 상한
   HOST_FAN_STEP: .12, HOST_FAN_MAX: 1.6,
-  WEEKLY_MENU: Object.freeze({growth:1.47,softLevel:11,lateStep:.04,loyaltyScale:235,loyaltyPower:1.7,basePrice:500}),
+  WEEKLY_MENU: Object.freeze({growth:1.47,softLevel:11,lateStep:.04,hostService:4,loyaltyScale:235,loyaltyPower:1.7,basePrice:500}),
   INITIAL_DEBT: 100_000_000, // 사용자 결정 2026-10-26: 1억 골드, 외전 속 현실 약 10억 원 규모
   CAFE_PRICE_GROWTH: 1.45, // 레벨별 메뉴 가격 배율(임시). 옛 달력 기준
   LOAN_RATE: .08, // 청토끼 신규 운영 대출: 월 8%, 미납 이자는 원금에 가산
