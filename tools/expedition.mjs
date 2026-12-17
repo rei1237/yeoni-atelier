@@ -9,8 +9,13 @@ export function trial(id,seed=613,normal=false,prep={},avoidRisk=true,profile=nu
  let s=expedition(id,prep,seed,profile);
  const roll=normal?()=>9999:undefined;
  const send=c=>{const r=step(s,c,roll);assert.ok(r.ok);s=r.state};
- while(!s.result&&s.round<=40){
-  if(s.pendingLink){send({type:'link',revision:s.revision,to:null});continue}
+ while(!s.result&&s.round<=40)send(choose(s,avoidRisk));
+ assert.deepEqual(replay(record(s),roll),s);return s;
+}
+// 연속 플레이에서도 실제 저장을 읽어 한 수만 결정한다.
+export function choose(s,avoidRisk=true){
+  const id=s.field;
+  if(s.pendingLink)return {type:'link',revision:s.revision,to:null};
   const foes=units(s).filter(w=>w.enemy),d={},queue=foes.map(pos);
   const op=s.operation;
   const goal=!op?null:op.kind==='boss'?id==='river'&&!s.boardChanges.gate?s.key:id==='eclipse'&&!op.unsealed?op.site:null:op.kind==='defend'?op.site:op.carrier?op.exit:op.site;
@@ -36,9 +41,7 @@ export function trial(id,seed=613,normal=false,prep={},avoidRisk=true,profile=nu
     }
    }
   }
-  send(best?.cmd||{type:'end',revision:s.revision});
- }
- assert.deepEqual(replay(record(s),roll),s);return s;
+  return best?.cmd||{type:'end',revision:s.revision};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  for(const id of ids)for(const normal of [false,true]){

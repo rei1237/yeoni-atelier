@@ -66,7 +66,13 @@ export function plan(s){
    const end=best?.p||pos(u);
    const cells=spread?Object.keys(s.board).filter(p=>p!==end&&Number.isFinite(cost(s,p))&&
     dist(p,end)<=reach(s,u,end)&&dist(p,goal)<=s.difficulty&&!(tile(s,p)==='f'&&dist(p,end)>=2)):strike?[goal]:[];
-   s.intents.push({id,path:best?.path||[],cells,goal,reason:(u.role==='flank'?'측면 · ':u.role==='guard'?'수비 · ':'')+target.name+(spread&&cells.length?' 길목 차단':strike?' 조준':' 추적')});
+   // 인접 공격의 양옆은 목표에서 두 걸음이다. 정면과 수직인 두 칸만 더한다.
+   if(s.prep.pincer===1&&s.operation.n>=13&&u.role==='flank'&&strike&&dist(end,goal)===1){
+    for(const p of neighbors(end)){
+     if((p[0]===end[0])!==(goal[0]===end[0])&&Number.isFinite(cost(s,p))&&!cells.includes(p))cells.push(p);
+    }
+   }
+   s.intents.push({id,path:best?.path||[],cells,goal,reason:(u.role==='flank'?'측면 · ':u.role==='guard'?'수비 · ':'')+target.name+((spread&&cells.length||cells.length>1)?' 길목 차단':strike?' 조준':' 추적')});
    continue;
   }
   const carrier=s.objective.holder;

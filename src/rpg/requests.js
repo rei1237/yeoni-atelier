@@ -73,6 +73,11 @@ const cases={
 const bosses={river:2000000,hunt:4000000,eclipse:10000000};
 export const specialRequests=()=>Object.keys(bosses).map(request);
 export const receiptKey=id=>'defense-request:'+id;
+export function requestProgress(s){
+ const receipts=fieldOrder.map(id=>s.ledger.rewards[receiptKey(id)]).filter(Boolean);
+ return {paid:receipts.length,total:fieldOrder.length,
+  gold:receipts.reduce((sum,r)=>sum+(Number.isSafeInteger(r.gold)?r.gold:0),0)};
+}
 export function request(id){
  const e=episode(id);if(!e)return;
  const boss=Object.hasOwn(bosses,id);

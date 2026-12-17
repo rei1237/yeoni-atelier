@@ -110,7 +110,9 @@
 #lab #modal .victory~:is(.epilogue,.growth-list,.prize,footer){grid-column:2;margin:0;padding:12px 18px;align-self:center}
 #lab #modal .victory~.epilogue{color:#372a2c;background:#fff0db;border-bottom:2px solid #d6a364}
 #lab #modal .victory~.epilogue b{color:#882946}
-#lab #modal .victory~.prize{color:#89354d;font-size:15px}
+#lab #modal .victory~.prize{color:#89354d;font-size:15px;word-break:keep-all;text-align:center}
+#lab #modal .prize span{display:block}
+#lab #modal .growth .xp+small{display:block;margin-top:3px}
 #lab #modal .victory~.growth-list{scrollbar-width:thin;scrollbar-color:#bc8c4d #fff6da;overflow:auto;min-height:0;max-height:100%;padding-block:0}
 #lab #modal .victory~.growth-list .growth b,#lab #modal .victory~.growth-list summary.growth:after{color:#125d5a}
 #lab #modal .victory~.growth-list summary.growth:focus-visible{outline:1px solid #efc572;outline-offset:-1px;background:#fff6e510}

@@ -56,7 +56,8 @@ export function activity(s,u,base,kill,events){
  }
  const prev=u.roundXP[s.round]||0;
  const cap=paced(s,u)?32:75;
- const xp=Math.min(30-prev,Math.max(0,cap-u.activity),Math.floor((base+(kill?10:0))*(u.level+2<= (s.recommended||1)?1.5:1)));
+ const target=s.prep?.campaign===1?fieldLevel(s.operation.n):s.recommended||1;
+ const xp=Math.min(30-prev,Math.max(0,cap-u.activity),Math.floor((base+(kill?10:0))*(u.level+2<=target?1.5:1)));
  u.activity+=xp;u.roundXP[s.round]=prev+xp;gain(s,u,xp,events);
 }
 export function settle(s,events){
@@ -68,10 +69,22 @@ export function settle(s,events){
   u.rewardIds.push(key);
   const gap=s.prep?.pace===1?fieldLevel(s.operation.n)-u.level:0;
   const training=Math.min(200,Math.max(0,gap-2)*20);
-  gain(s,u,paced(s,u)?27:65+training,events);
+  // TEMP · 선두가 마지막 지역을 앞두고 성장 상한에 닿지 않도록 격차에 따라 조절한다.
+  const bonus=s.prep?.campaign===1&&gap<=-2?18:27;
+  gain(s,u,paced(s,u)?bonus:65+training,events);
   const fields=['actorId','form','growthSeed','growthIndex','level','xp','statGains','growthCounters','learnedPassives','rewardIds'];
   s.profile[u.id]=Object.fromEntries(fields.map(k=>[k,structuredClone(u[k])]));
  }
+}
+
+// 승리창에서는 레벨을 넘긴 분량까지 포함해 저장된 경험치만 센다.
+export function growthReceipt(s,id){
+ const before=s.initialProfile?.[id],after=s.profile?.[id];
+ const key=[s.profileId,s.mapId,'first',id].join('/');
+ const fresh=s.result==='win'&&!!after?.rewardIds.includes(key)&&!before?.rewardIds.includes(key);
+ const total=fresh?(after.level-(before?.level??1))*100+after.xp-(before?.xp??0):0;
+ const active=Math.min(total,s.units[id].activity);
+ return {fresh,total,active,bonus:total-active};
 }
 
 // TEMP · 장 번호를 저장된 전장 ID에서 재구성한다. 증원도 같은 표를 쓴다.
@@ -88,6 +101,8 @@ export function strengthen(s,u){
   const stage=level-1,extra=Math.floor(stage*d/10);
   u.level=level;
   u.hp=u.maxHp+=Math.floor(stage*(u.role==='boss'?1.5:.76))+extra;
+  // 수문을 연 직후 한 번의 집중 공격으로 끝나던 나루 전투에 두 번째 공방을 남긴다.
+  if(s.prep.campaign===1&&u.raid==='cheongtokki')u.hp=u.maxHp+=28;
   u.atk+=Math.floor(stage*.42)+extra;
   u.def+=Math.floor(stage*.19)+Math.floor(extra/2);
   return;

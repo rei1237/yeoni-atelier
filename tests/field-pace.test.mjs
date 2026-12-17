@@ -1,12 +1,64 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {expedition,step,record,replay} from '../src/rpg/battle.js';
-import {fieldLevel,settle} from '../src/rpg/growth.js';
+import {fieldLevel,settle,activity,growthReceipt} from '../src/rpg/growth.js';
 import {dist,pos,reach} from '../src/rpg/board.js';
 import {fieldOrder} from '../src/rpg/episodes.js';
 import {nextWaves} from '../src/rpg/operation.js';
 const old={front:1,operation:1,raid:1,growth:1,traits:1,storyCrew:true};
 const current={...old,pace:1};
+const campaign={...current,campaign:1,pincer:1,moonRank:2};
+
+test('활동과 첫 승리의 실제 저장량을 구분하고 재도전·패배·최고 레벨은 부풀리지 않는다',()=>{
+ const s=expedition('road05',campaign);
+ const neo=s.units.neo;
+ neo.level=6;neo.xp=90;
+ s.initialProfile={neo:{level:6,xp:90,rewardIds:[]}};
+ activity(s,neo,25,false,[]);
+ s.result='timeout';
+ assert.equal(growthReceipt(s,'neo').total,0);
+ s.result='win';settle(s,[]);
+ assert.deepEqual(growthReceipt(s,'neo'),{fresh:true,total:43,active:25,bonus:18});
+ const repeat=expedition('road05',campaign,613,s.profile);
+ activity(repeat,repeat.units.neo,12,false,[]);
+ repeat.result='win';settle(repeat,[]);
+ assert.deepEqual(growthReceipt(repeat,'neo'),{fresh:false,total:0,active:0,bonus:0});
+ const last=expedition('eclipse',campaign,613,{neo:{...s.profile.neo,level:29,xp:98}});
+ activity(last,last.units.neo,25,false,[]);
+ last.result='win';settle(last,[]);
+ assert.deepEqual(growthReceipt(last,'neo'),{fresh:true,total:2,active:2,bonus:0});
+});
+
+test('늦게 합류한 동료와 나루 수문장 보정은 신규 출전에만 적용한다',()=>{
+ for(const prep of [current,campaign]){
+  const s=expedition('river',prep);
+  assert.equal(s.units.bell.hp,16+Math.floor((fieldLevel(18)-1)*1.5)+(prep.campaign?28:0));
+  const r=step(s,{type:'end',revision:s.revision});
+  assert.ok(r.ok);assert.deepEqual(replay(record(r.state)),r.state);
+  activity(s,s.units.neo,12,false,[]);
+  assert.equal(s.units.neo.activity,prep.campaign?18:12);
+  activity(s,s.units.neo,25,false,[]);
+  assert.equal(s.units.neo.activity,30);
+ }
+});
+
+test('일반 난이도의 측면 차단은 두 번째 지역부터 인접한 양옆까지 예고한다',()=>{
+ let spread=0;
+ for(const [index,id] of fieldOrder.entries()){
+  const s=expedition(id,campaign);
+  for(const i of s.intents){
+   if(!i.goal||i.hits.length<=1)continue;
+   const u=s.units[i.id],p=i.route.at(-1)||pos(u);
+   assert.ok(index>=12);assert.equal(u.role,'flank');
+   for(const hit of i.hits){
+    assert.equal(dist(p,hit.p),1);
+    if(hit.p!==i.goal)assert.notEqual(hit.p[0]===p[0],i.goal[0]===p[0]);
+   }
+   spread++;
+  }
+ }
+ assert.ok(spread>0);
+});
 
 test('원정에 출전한 시점의 성장표로 다시 재생하고 첫 승리 훈련은 한 번만 받는다',()=>{
  for(const prep of [old,current]){

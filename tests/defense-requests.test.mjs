@@ -6,9 +6,18 @@ import {serialize,deserialize} from '../src/core/save.js';
 import {trial} from '../tools/expedition.mjs';
 import {record,expedition,step} from '../src/rpg/battle.js';
 import {fieldOrder} from '../src/rpg/episodes.js';
-import {eligible,verifiedReward,request,receiptKey,pendingRequests} from '../src/rpg/requests.js';
+import {eligible,verifiedReward,request,receiptKey,pendingRequests,requestProgress} from '../src/rpg/requests.js';
 
 registerDefenseRequests(verifiedReward);
+test('주민 의뢰 누계는 이 카페에 실제 지급된 사례금만 세고 판매와 보급 소비는 분리한다',()=>{
+ const s=createGame({dev:true});
+ const rewards=s.ledger.rewards;
+ rewards['defense-request:unknown']={gold:5};
+ rewards[receiptKey('garden')]={gold:250,used:1,sold:1};
+ assert.deepEqual(requestProgress(s),{paid:1,total:52,gold:250});
+ for(const id of fieldOrder.slice(1))rewards[receiptKey(id)]={gold:100};
+ assert.deepEqual(requestProgress(s),{paid:52,total:52,gold:5350});
+});
 test('방어 의뢰 52건 · 의뢰별 사연과 특별 사례금',()=>{
  const all=fieldOrder.map(request);
  assert.equal(new Set(all.map(q=>q.reason)).size,52);

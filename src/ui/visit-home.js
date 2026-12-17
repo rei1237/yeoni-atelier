@@ -15,6 +15,11 @@ const board=story?await import('../rpg/requests.js'):null;
 export function requestCard(state){
  if(!defenseOpen(state))return '<p>'+(state.stats.shiftsCompleted?defenseHint:'오늘은 첫 손님을 맞아 보세요. 영업을 마치면 영냥이의 이야기가 이어져요.')+'</p>';
  const q=board?.cafeBoard(state,globalThis.localStorage);
+ if(board&&!q){
+  const {paid,total,gold}=board.requestProgress(state);
+  if(paid===total)return '<article class="commission"><header><b>주민 의뢰 모두 완료</b><span>'+paid+' / '+total+'</span></header>'+
+   '<p>누적 사례금 '+board.money(gold)+'</p><p><b>루나</b>　연이 언니, 우리 다 해냈어! 오늘은 창가에 나란히 앉아서 빵 나눠 먹자.</p></article>';
+ }
  if(!q)return '<p>카페 입구에서 지난 의뢰와 전투 지도를 살펴볼 수 있어요.</p>';
  if(q.lock)return '<p>다음 의뢰 · '+q.lock+'</p>';
  const url='lab.html?dev=1&amp;stage='+(q.resume?q.id:'world&amp;at='+q.id+'&amp;open=prep');
@@ -26,7 +31,7 @@ function giftShelf(s){
  const names=stock.map((n,i)=>n?seals[i]+' × '+n:'').filter(Boolean).join(' · ');
  return '<article class="commission"><header><b>상인회 보급품</b><span>상자 '+boxes+'개</span></header>'+
  '<p>첫 승리마다 기념품과 보급 상자를 하나씩 받아요. 영업을 시작할 때 상자 하나를 열면 그날 메뉴 매출 보너스가 15%p, 손님이 기다리는 시간이 기본의 25%만큼 늘어요.</p>'+
- (total?'<p>'+names+'</p>'+btn({action:'expedition.sell',label:'기념품 모두 팔기 · +'+board.money(total)}):'')+'</article>';
+ (total?'<p>'+names+'</p><p>기념품을 팔아도 보급 상자는 그대로 남아요.</p>'+btn({action:'expedition.sell',label:'기념품 모두 팔기 · +'+board.money(total)}):'')+'</article>';
 }
 export function requestBook(state){
  if(!defenseOpen(state))return requestCard(state);
