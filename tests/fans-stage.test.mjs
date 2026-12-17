@@ -47,7 +47,7 @@ test('멤버 인기: 팬 수로 단계가 오르고, 단계만큼 팁·지명료
   assert.equal(fanTier(s, 'neo'), 0);
   addFans(s, 'neo', TEMP.FANS.TIERS[1]);
   assert.equal(fanTier(s, 'neo'), 2);
-  assert.equal(fanMultiplier(s, 'neo'), (1 + TEMP.FANS.TIP_PER_TIER) ** 2);
+  assert.equal(fanMultiplier(s, 'neo'), 1 + TEMP.HOST_FAN_STEP * 2);
   const visit = { wealthId: 'ordinary', nominee: 'neo' };
   const base = hostFeeQuote({ ...s, fans: {} }, visit);
   assert.ok(Math.abs(hostFeeQuote(s, visit) - base * fanMultiplier(s, 'neo')) <= 1, '인기 단계가 지명료를 올린다');

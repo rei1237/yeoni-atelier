@@ -76,7 +76,7 @@ import { townCheck, nextExpansion, areaPrice, decorPrice } from '../game/town.js
 import { placeLock, PLACE_NAMES, bondOpen, bondMasked, bondName } from '../game/unlocks.js';
 import { COMBO_MAX } from '../game/recipe.js';
 import { dateLabel, isEnded, calendarOf, monthName } from '../game/calendar.js';
-import { interestRate, nextHike, interestDue, monthOfDay, creditorView } from '../game/creditor.js';
+import { interestRate, nextHike, interestPrincipal, interestDue, monthOfDay, creditorView } from '../game/creditor.js';
 import { ENDINGS } from '../story/months.js';
 import { btn, esc } from './dom.js';
 import { won } from './hud.js';
@@ -199,7 +199,7 @@ function nominationCard(state, visit, c, now, foodText, ui) {
  if(visit.settled)return out.join('')+`<p>접대 완료 · 지명료 ${won(visit.hostFee||0)} + 팁 ${won(visit.tip?.total||0)}</p></section>`;
  if(visit.acceptAt==null){
   const chk=acceptCheck(state,visit.tableNo);
-  out.push(`<div class="host-fee-quote"><span>완료 시 지명료</span><strong>${won(fee)}</strong><small>카페 레벨·인기도·분위기 반영 · 음식값·팁 별도<br>60초 동안 일반 업무를 쉬어요</small></div><p class="host-preview">예상 만족도 <b>${pv.H.toFixed(0)} · ${esc(pv.grade.label)}</b></p><p class="small">요청 대기 ${fmtTime(TEMP.NOMINATION_PATIENCE_MS-(now-visit.requestAt))}</p>`);
+  out.push(`<div class="host-fee-quote"><span>완료 시 지명료</span><strong>${won(fee)}</strong><small>카페 성장·손님 등급·팬 인기 반영 · 음식값과 팁 별도<br>60초 동안 일반 업무를 쉬어요</small></div><p class="host-preview">예상 만족도 <b>${pv.H.toFixed(0)} · ${esc(pv.grade.label)}</b></p><p class="small">요청 대기 ${fmtTime(TEMP.NOMINATION_PATIENCE_MS-(now-visit.requestAt))}</p>`);
   if(!chk.ok)out.push(`<ul class="reasons">${chk.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
   out.push(`<div class="host-accept-actions">${btn({action:'nomination.accept',args:{no:visit.tableNo},cls:'primary',disabled:!chk.ok,label:`${won(fee)} 지명 수락`})}${btn({action:'nomination.decline',args:{no:visit.tableNo},label:'일반 식사로 안내'})}</div>`);
   const others=usableHosts(state).filter(id=>id!==pid&&state.staff[id]&&!(id==='museong'&&museongKitchenActive(state)));
@@ -281,9 +281,9 @@ function kitchenSheet(state, ui) {
   }).join('');
   const found = MENU_ORDER.filter(id => menuUnlocked(state,id)).length;
   const recipeJump=btn({action:'recipe.jump',cls:'recipe-jump',label:'레시피 노트　'+found+'/'+MENU_ORDER.length+'　·　연이 Lv.'+progress.level+'　›'});
-  const notebook=`<div class="recipe-progress"><h3>레시피 노트 · 판매 가능 ${found}/${MENU_ORDER.length}</h3><b>연이 Lv.${progress.level}${progress.next?" · 다음 레벨까지 "+(progress.next-progress.xp)+" EXP":""}</b><p>마감 전 전달 1건당 1 EXP · 영업마다 최대 ${YEONI_GROWTH.shiftCap} EXP<br>직접 요리와 농장 일, 동료와의 대화로도 성장해요.</p></div>`;
+  const notebook=`<div class="recipe-progress"><h3>레시피 노트 · 판매 가능 ${found}/${MENU_ORDER.length}</h3><b>연이 Lv.${progress.level}${progress.next?" · 다음 레벨까지 "+(progress.next-progress.xp)+" EXP":""}</b><p>마감 전 전달 1건당 1 EXP · 영업마다 최대 ${YEONI_GROWTH.shiftCap} EXP<br>${state.calendar?.turnsPerMonth===4?"매일 첫 "+YEONI_GROWTH.shiftCap+"건은 단골 실적으로 쌓여 판매가가 올라요.<br>":""}직접 요리와 농장 일, 동료와의 대화로도 성장해요.</p></div>`;
   const autoLine = automationRow(state, 'hall') + automationRow(state, 'hall_neo') + automationRow(state, 'kitchen') + automationRow(state, 'museong_kitchen');
-  if (state.mode !== 'shift') return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','재료를 고르면 제가 맛있게 준비할게요.')}${recipeJump}${autoLine}${comboBench(state, ui)}${notebook}<div class="list recipe-list">${menus}</div>`;
+  if (state.mode !== 'shift') return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · ${state.calendar?.turnsPerMonth===4?'카페 레벨과 단골 실적에 따라 판매가가 올라요.':'레벨에 맞춰 메뉴 판매가가 올라가요.'}</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','재료를 고르면 제가 맛있게 준비할게요.')}${recipeJump}${autoLine}${comboBench(state, ui)}${notebook}<div class="list recipe-list">${menus}</div>`;
   return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','포장 주문은 더 빠르게 준비해요.')}${recipeJump}${autoLine}${comboBench(state, ui)}${stations}${notebook}<div class="list recipe-list">${menus}</div>`;
 }
 
@@ -413,7 +413,9 @@ function interestCard(state) {
   const m = monthOfDay(state.day, state.calendar?.turnsPerMonth || 3), next = isEnded(state) ? null : nextHike(state, m);
   const pct = r => `${Math.round(r * 100)}%`;
   const when = next ? `${1 + Math.floor(next.monthIdx / 12)}년차 ${monthName(next.monthIdx)} → ${pct(next.rate)}` : '더 오르지 않아요';
-  return `<section class="card kv interest-card" aria-label="인수 빚 이자율"><span>인수 빚 월 이자</span><b>${pct(interestRate(state, m))}</b><span>이번 달 말 예상</span><b>${won(interestDue(state, m))}</b><span>다음 인상</span><b>${esc(when)}</b></section>`;
+  const basis=state.calendar?.turnsPerMonth===4&&!isEnded(state)
+    ? '<span>이자 계산 기준</span><b>이번 분기 남은 상환액 '+won(interestPrincipal(state,m))+'</b>' : '';
+  return `<section class="card kv interest-card" aria-label="인수 빚 이자율">${basis}<span>인수 빚 월 이자</span><b>${pct(interestRate(state, m))}</b><span>이번 달 말 예상</span><b>${won(isEnded(state)?0:interestDue(state, m))}</b><span>다음 인상</span><b>${esc(when)}</b></section>`;
 }
 
 // 청토끼 약속·경고·통첩(6-1). 옛 180순 저장·결말 뒤에는 없다
@@ -425,7 +427,7 @@ function creditorCard(state) {
   const head = v.ultimatum
     ? `<span>청토끼 통첩</span><b class="bad">${won(v.ultimatum.need)} 더 갚기 · ${v.ultimatum.turnsLeft}순 남음</b>`
     : weekly ? '<span>분기 상환</span><b>기한에 부족하면 가게를 내줘요</b>' : `<span>청토끼 경고</span><b${v.warnings ? ' class="warn"' : ''}>${v.warnings ? `${v.warnings}회 · 다음 하순엔 붙은 이자보다 더 갚아 주세요` : '없음'}</b>`;
-  const ms = v.milestone ? `<span>다음 약속</span><b>${esc(when(v.milestone.monthIdx))}까지 누적 상환 ${Number((v.milestone.share * 100).toFixed(2))}% · ${v.milestone.need ? `${won(v.milestone.need)} 남음` : '달성'}</b>${weekly?'<span>기한 상환</span><b>월말 이자를 먼저 내고 남은 골드로 부족분을 자동 상환해요.</b>':''}` : '';
+  const ms = v.milestone ? `<span>다음 약속</span><b>${esc(when(v.milestone.monthIdx))}까지 누적 상환 ${Number((v.milestone.share * 100).toFixed(2))}% · ${v.milestone.need ? `${won(v.milestone.need)} 남음` : '달성'}</b>${weekly?'<span>기한 상환</span><b>분기 말 이자를 낸 뒤 남은 목표액을 자동 상환해요. 미리 갚으면 그만큼 이자가 줄어요.</b>':''}` : '';
   return `<section class="card kv creditor-card" aria-label="청토끼 약속과 통첩">${head}${ms}</section>`;
 }
 
@@ -516,19 +518,27 @@ export function installment(state){
  return Math.max(0,Math.min(need||0,state.debt,state.gold-TEMP.KEEP_FOR_INGREDIENTS_HINT));
 }
 function debtSheet(state) {
-  const part=installment(state),need=state.calendar?.turnsPerMonth===4?creditorView(state)?.milestone?.need:0;
-  const ds = debtStage(state);
+  const weekly=state.calendar?.turnsPerMonth===4;
+  const ms=weekly?creditorView(state)?.milestone:null;
+  const part=installment(state),need=ms?.need||0;
+  const ds=weekly?null:debtStage(state);
+  const savedInterest=part?interestDue(state)-interestDue({...state,debt:state.debt-part,repaidTotal:state.repaidTotal+part}):0;
+  const progress=ms?Math.min(100,state.repaidTotal/ms.target*100):ds?.need?ds.paid/ds.need*100:0;
+  const schedule=ms
+    ? '<span>'+esc(monthName(ms.monthIdx))+' 말까지 누적 목표</span><b>'+won(ms.target)+(need?'':' · 달성')+'</b>'
+    : ds?'<span>상환 단계</span><b>'+esc(ds.label)+(ds.need?' '+won(ds.paid)+' / '+won(ds.need):'')+'</b>':'';
+  const terms=weekly?ms?'<p class="small">분기 말에 이자를 낸 뒤 목표까지 남은 금액을 자동 상환해요. 잔액이 부족하면 가게를 내줘야 해요.</p>':'':creditorCard(state);
   const can = state.mode !== 'shift';
   const amounts = [[1000, '1,000G'], [5000, '5,000G'], [Math.min(state.gold, state.debt), '가진 만큼 전액']];
   return `${head('💳 빚 상환')}<div class="debt-ledger-art" aria-hidden="true"></div>
     <div class="card kv"><span>남은 빚</span><b>${won(state.debt)}</b><span>갚은 총액</span><b>${won(state.repaidTotal)}</b><span>보유 골드</span><b>${won(state.gold)}</b>
-      <span>상환 단계</span><b>${esc(ds.label)}${ds.need ? ` ${won(ds.paid)} / ${won(ds.need)}` : ''}</b></div>
-    ${ds.need ? bar(ds.paid / ds.need * 100) : ''}
-    ${interestCard(state)}${creditorCard(state)}
+      ${schedule}</div>
+    ${ms||ds?.need ? bar(progress) : ''}
+    ${interestCard(state)}${terms}
     <p class="small muted">💡 다음 영업 재료비로 ${won(TEMP.KEEP_FOR_INGREDIENTS_HINT)} 정도는 남겨 두는 것을 권장합니다.</p>
     ${can ? '' : '<p class="small warn">상환은 영업 전이나 마감 후에 할 수 있습니다.</p>'}
-    ${need&&can&&state.day%state.calendar.turnsPerMonth===0?'<p class="small warn">오늘 마감에는 이자를 먼저 차감해요. 분기 상환에 쓸 골드는 영업 전에 갚아 두세요.</p>':''}
-    <div class="debt-actions">${need&&can?`<div class="quarter-payment"><small>${need>part?'재료비를 남기면 목표까지 '+won(need-part)+' 부족':'이번 분기 목표를 채울 수 있어요'}</small>${btn({action:'debt.repay',args:{amount:part},disabled:!part,cls:'primary installment',label:part?won(part)+' 갚기 · 잔액 '+won(state.gold-part):'재료비를 남길 골드가 부족해요'})}</div>`:''}
+    ${need&&can&&state.day%state.calendar.turnsPerMonth===0?'<p class="small warn">영업 전에 갚은 금액에는 오늘 이자가 붙지 않아요.</p>':''}
+    <div class="debt-actions">${need&&can?`<div class="quarter-payment"><small>${need>part?'재료비를 남기면 목표까지 '+won(need-part)+' 부족':'이번 분기 목표 달성 가능'}${savedInterest?' · 이달 이자 '+won(savedInterest)+' 절약':''}</small>${btn({action:'debt.repay',args:{amount:part},disabled:!part,cls:'primary installment',label:part?won(part)+' 갚기 · 잔액 '+won(state.gold-part):'재료비를 남길 골드가 부족해요'})}</div>`:''}
     <div class="btns">${amounts.map(([a, l], i) => btn({ action: 'debt.repay', args: { amount: a }, cls: i === 2 && !need ? 'primary' : '', disabled: !can || a <= 0 || state.gold < a || state.debt <= 0, label: l })).join('')}</div></div>`;
 }
 

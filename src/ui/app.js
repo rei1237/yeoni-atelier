@@ -996,7 +996,7 @@ function handleEvents(events) {
       case 'farmDelegateSkipped': toast(`농장 맡기기는 이번엔 쉬어요 · ${ev.reason}`, '', 3000); break;
       case 'bondReady': if (!novelActive()) toast(`✦ ${withWa(bondName(state,ev.id))}의 인연이 깊어질 것 같다 · ${ev.wait ? '다음 달 ' : ''}대화하면 Rank ${ev.rank}`, 'good', 4000); break;
       case 'gameEnded': toast(ev.endingId === 'bad' ? '📜 청토끼 통첩 기한이 지났어요 · 결말이 열립니다' : '📜 마지막 결산 완료 · 결말이 열립니다', ev.endingId === 'bad' ? 'bad' : 'good', 3200); break;
-      case 'milestoneMet': toast(`🤝 청토끼와의 약속 달성 · 원금의 ${Math.round(ev.share * 100)}% 상환 · 다음 달 이자 ${Math.round(ev.cut * 100)}% 감면`, 'good', 3600); break;
+      case 'milestoneMet': toast(`🤝 청토끼와의 약속 달성 · 원금의 ${Number((ev.share * 100).toFixed(2))}% 상환${ev.cut?' · 다음 달 이자 '+Math.round(ev.cut * 100)+'% 감면':''}`, 'good', 3600); break;
       case 'creditorWarning': toast(ev.milestone ? '✉️ 청토끼 경고 · 약속한 상환에 못 미쳤어요' : '✉️ 청토끼 경고 · 이번 달 상환이 이자보다 적었어요', 'bad', 3600); break;
       case 'creditorNotice': toast(ev.need ? '✉️ 청토끼 · 다음 달 분기 상환을 확인해 주세요' : '✉️ 청토끼 · 이번 분기 상환 목표를 채웠어요', ev.need ? 'bad' : 'good', 3600); break;
       case 'creditorUltimatum': toast(`🟥 청토끼 통첩 · ${ev.need.toLocaleString('ko-KR')}G 더 갚기 · ${ev.turns}순 안에`, 'bad', 4200); break;

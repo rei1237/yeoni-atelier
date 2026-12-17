@@ -1,5 +1,6 @@
 import { MONTH_STORIES } from './months.js';
 import { BONDS } from '../data/bonds.js';
+import { creditorView,interestDue } from '../game/creditor.js';
 import { totalMonths } from '../game/calendar.js';
 const SEASONS = [
   ['다시 피는 간판','새 꽃을 심기 전에 지난봄의 뿌리가 살아 있는지 살폈다.','올해는 손님 이름을 더 많이 기억하고 싶어.'],
@@ -20,6 +21,17 @@ const YEARS = ['처음 연 문','두 해의 약속','함께 만든 무대','머�
 const SPAN = {2:'두 해',5:'다섯 해'};
 const FOCUS = ['yun','yun','neo','moka','seohanbi','solv','museong','bambi','lune','raven','luna','luna_sis'];
 export function careerMonthStory(index, state) {
+  if(index===0 && state.calendar?.turnsPerMonth===4){
+    const amount=creditorView(state)?.milestone?.need||0;
+    const gold=n=>n.toLocaleString('ko-KR')+'골드';
+    const lines=MONTH_STORIES[0].slice();
+    lines.splice(2,0,
+      {s:'yeoni',t:'잠깐, 이 도장 여덟 개가 전부 상환일이야?'},
+      {s:'rab',t:'석 달마다 하나씩이요. 이번에 갚으실 '+gold(amount)+' 중에 남은 만큼만 매달 이자를 받죠.'},
+      {s:'luna',t:'언니, 그럼 이번 달에 하나도 못 갚으면?'},
+      {s:'yeoni',t:gold(interestDue(state))+'야. 오늘 재료값부터 빼고, 남는 건 마감할 때마다 조금씩 갚자.'});
+    return lines;
+  }
   if(index < 12) return MONTH_STORIES[index];
   const months = totalMonths(state);
   if(index < 0 || index >= months) return null;

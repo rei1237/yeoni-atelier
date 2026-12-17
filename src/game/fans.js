@@ -24,7 +24,7 @@ export const fanTier = (state, id) => {
   return fans>=last?base+Math.floor(Math.log(fans/last)/Math.log(F.TIER_GROWTH)):base;
 };
 export const fanTierName = (state, id) => F.NAMES[fanTier(state,id)] || `달빛 스타 ${fanTier(state,id)-3}단계`;
-export const fanMultiplier = (state, id) => Math.min(1e9,Math.pow(1+F.TIP_PER_TIER,fanTier(state,id)));
+export const fanMultiplier = (state,id) => Math.min(TEMP.HOST_FAN_MAX,1+TEMP.HOST_FAN_STEP*fanTier(state,id));
 export const totalFans = state => Object.values(state.fans || {}).reduce((a, b) => a + b, 0);
 // 다음 단계까지 남은 팬 수(최고 단계면 null)
 export const nextTierAt = (state, id) => {

@@ -19,9 +19,20 @@ export function interestRate(state, monthIdx = monthOfDay(state.day, state.calen
 
 export const nextHike = (state, monthIdx = monthOfDay(state.day, state.calendar?.turnsPerMonth || 3)) => rateHikes(state).find(h => h.monthIdx > monthIdx) || null;
 
+// 4주 달력은 이번 분기까지 갚기로 한 금액 중 미상환분에만 이자를 매긴다.
+// 마지막 분기에는 과거에 원금에 붙은 미납 이자도 함께 정리한다.
+function quarterBalance(state,ms){
+  return Math.min(state.debt,Math.max(0,milestoneTarget(state,ms)-state.repaidTotal));
+}
+export function interestPrincipal(state,monthIdx=monthOfDay(state.day,state.calendar?.turnsPerMonth||3)){
+  if(state.calendar?.turnsPerMonth!==4)return state.debt;
+  const ms=quarterMilestones.find(x=>x.monthIdx>=monthIdx);
+  return ms?quarterBalance(state,ms):0;
+}
+
 // 이번 달 하순 이자(루나의 검산 등 인연 감면 포함, 올림)
 export function interestDue(state, monthIdx = monthOfDay(state.day, state.calendar?.turnsPerMonth || 3)) {
-  return state.debt > 0 ? Math.ceil(state.debt * interestRate(state, monthIdx) * (1 - bondFx(state).interestCut) * (1 - milestoneCut(state, monthIdx))) : 0;
+  return state.debt > 0 ? Math.ceil(interestPrincipal(state, monthIdx) * interestRate(state, monthIdx) * (1 - bondFx(state).interestCut) * (1 - milestoneCut(state, monthIdx))) : 0;
 }
 
 // 이미 지난(또는 이번) 인상 중 아직 안 본 장면. 달 이야기 다음에 하나씩 튼다.
@@ -62,8 +73,10 @@ const quarterMilestones = QUARTER_SHARES.map((share,i)=>({monthIdx:i*3+2,share})
 const milestonesFor = state => state.calendar?.turnsPerMonth === 4 ? quarterMilestones : C.MILESTONES;
 const lastMonth = state => Math.ceil((state.calendar?.totalTurns || C.TOTAL_TURNS) / (state.calendar?.turnsPerMonth || 3)) - 1;
 export const milestoneAt = monthIdx => C.MILESTONES.find(x => x.monthIdx === monthIdx) || null;
-export const milestoneTarget = (state, ms) => Math.ceil(principal(state) * ms.share);
-const milestoneMet = (state, ms) => state.debt <= 0 || state.repaidTotal >= milestoneTarget(state, ms);
+export const milestoneTarget = (state, ms) => state.calendar?.turnsPerMonth===4 && ms.share===1
+  ? state.repaidTotal+state.debt
+  : Math.ceil(principal(state)*ms.share);
+const milestoneMet = (state, ms) => quarterBalance(state,ms)===0;
 const ultimatumMet = (state, u) => state.debt <= 0 || state.repaidTotal >= u.target;
 // 약속을 지킨 다음 달 이자는 한 번 깎아 준다
 export const milestoneCut = (state, monthIdx) => state.ledger?.rewards?.[`milestone:${monthIdx - 1}`] ? C.MILESTONE_INTEREST_CUT : 0;
@@ -78,7 +91,7 @@ export function checkCreditor(state, monthIdx, rec) {
     if (monthIdx % 3 === 1) {
       const ms=milestonesFor(state).find(x=>x.monthIdx===monthIdx+1);
       if(ms && state.debt>0){
-        const out={month:monthIdx,milestone:milestoneMet(state,ms),quarter:true,need:Math.max(0,milestoneTarget(state,ms)-state.repaidTotal),dueMonth:ms.monthIdx,scene:`warn:${monthIdx}`};
+        const out={month:monthIdx,milestone:milestoneMet(state,ms),quarter:true,need:quarterBalance(state,ms),dueMonth:ms.monthIdx,scene:`warn:${monthIdx}`};
         book[key]=out;emit('creditorNotice',{monthIdx,need:out.need});return out;
       }
     }
@@ -87,8 +100,7 @@ export function checkCreditor(state, monthIdx, rec) {
     if(!ms)return null;
     const target=milestoneTarget(state,ms);
     // 결산에서 확보한 골드도 기한에 사용할 수 있도록 부족분만 자동 상환한다.
-    const need=Math.max(0,target-state.repaidTotal);
-    const paid=Math.min(need,Math.max(0,state.gold),Math.max(0,state.debt));
+    const paid=Math.min(quarterBalance(state,ms),Math.max(0,state.gold));
     if(paid){state.gold-=paid;state.debt-=paid;state.repaidTotal+=paid;state.stats.repayCount++;(state.ledger.repay||={})[`quarter:${monthIdx}`]=paid;emit('repaid',{amount:paid,debt:state.debt});}
     const met=milestoneMet(state,ms);
     const out={month:monthIdx,milestone:met,target,paid,shortfall:Math.max(0,target-state.repaidTotal),scene:null};
@@ -164,6 +176,6 @@ export function creditorView(state) {
   return {
     warnings: cr.warnings || 0,
     ultimatum: u ? { need: state.debt <= 0 ? 0 : Math.max(0, u.target - state.repaidTotal), dueMonth: u.dueMonth, turnsLeft: Math.max(1, (u.dueMonth + 1) * (state.calendar?.turnsPerMonth || 3) - state.day + 1) } : null,
-    milestone: ms ? { monthIdx: ms.monthIdx, share: ms.share, target: msTarget, need: state.debt <= 0 ? 0 : Math.max(0, msTarget - state.repaidTotal) } : null,
+    milestone: ms ? { monthIdx: ms.monthIdx, share: ms.share, target: msTarget, need: quarterBalance(state,ms) } : null,
   };
 }

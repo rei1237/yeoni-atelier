@@ -5,10 +5,13 @@ import { DECOR_CATALOG,LARGE_CATALOG } from '../data/decor-catalog.js';
 export const TEMP = Object.freeze({
   // 외부 공연장 공사 임시값. 같은 차수의 실내 구역(6천/1.8만/4만/8.5만/16만)보다 비싸다.
   TERRACE: Object.freeze({COSTS:Object.freeze([12000,36000,80000,180000,340000]),SEATS_PER_LEVEL:12}),
-  HOST_FEE_BASE: 1500, // 최종 접대료는 사냥 환산액·부유도·인기도를 함께 반영한다.
-  HOST_FEE_WEALTH: Object.freeze({frugal:1,ordinary:1.5,generous:3,tycoon:6}),
+  HOST_FEE_BASE: 1800,
+  HOST_FEE_WEALTH: Object.freeze({frugal:1,ordinary:1.5,generous:2,tycoon:2.5}),
+  HOST_FEE_CAP: 7500, // 카페 판매가 배율 적용 전 한 건 상한
+  HOST_FAN_STEP: .12, HOST_FAN_MAX: 1.6,
+  WEEKLY_MENU: Object.freeze({growth:1.47,softLevel:11,lateStep:.04,loyaltyScale:235,loyaltyPower:1.7,basePrice:500}),
   INITIAL_DEBT: 100_000_000, // 사용자 결정 2026-10-26: 1억 골드, 외전 속 현실 약 10억 원 규모
-  CAFE_PRICE_GROWTH: 1.45, // 레벨별 메뉴 가격 배율(임시). 2년 운영에서도 올리지 않는다(빚은 공연·피버·인기로 갚는다)
+  CAFE_PRICE_GROWTH: 1.45, // 레벨별 메뉴 가격 배율(임시). 옛 달력 기준
   LOAN_RATE: .08, // 청토끼 신규 운영 대출: 월 8%, 미납 이자는 원금에 가산
   PAYROLL_BASE: 1000, // 월 정액, 근무 순 비례
   PAYROLL_SHARE: .015, // 새 동료 1인 월 매출의 1.5%
@@ -191,7 +194,7 @@ export const TEMP = Object.freeze({
     TIERS: Object.freeze([40, 140, 360, 800]),  // 고정 구간 뒤에는 팬 수가 두 배가 될 때마다 새 단계
     NAMES: Object.freeze(['새내기', '동네 화제', '단골 지명', '카페 스타', '달빛 아이돌']),
     HOST_GREAT: 6, HOST_GOOD: 3,                 // 접대 정산 만족도 80+ / 60+ 팬
-    TIP_PER_TIER: 0.65,                          // 단계마다 팁·지명료 ×1.65, 다음 단계 문턱도 기하급수
+    TIP_PER_TIER: 0.65,                          // 공연 수익에만 사용하는 단계 배율(지명과 분리)
     TIER_GROWTH: 2,
     NOMINATE_WEIGHT_PER_TIER: 0.5,               // 지명 대상 가중치(단계당)
     NOMINATE_CHANCE_PER_TIER: 0.025, NOMINATE_CHANCE_MAX: 0.72, // 지명 확률(접대 동료 단계 합당)

@@ -1,3 +1,4 @@
+import {YEONI_GROWTH} from '../data/yeoni-level.js';
 import {TEMP} from '../config/balance.temp.js';
 import {popularity} from './reputation.js';
 import {FURNITURE} from '../data/layout.js';
@@ -21,8 +22,27 @@ export function menuWeight(state,visit,m,level){
  return simple?Math.max(1,10-grade*3):Math.max(1,grade*(m.price/80));
 }
 
-export const priceScale=state=>Math.pow(state.calendar?.turnsPerMonth===4?1.47:TEMP.CAFE_PRICE_GROWTH,Math.min(25,cafeProgress(state).level)-1);
-export const menuPrice=(state,menu)=>Math.min(Number.MAX_SAFE_INTEGER,Math.round(menu.price*priceScale(state)));
+export const priceScale=state=>Math.pow(state.calendar?.turnsPerMonth===4?TEMP.WEEKLY_MENU.growth:TEMP.CAFE_PRICE_GROWTH,Math.min(25,cafeProgress(state).level)-1);
+// 단골 실적은 마감 보정 전 실제 전달분만, 연이의 영업 성장과 같은 한도로 누적한다.
+// 이전 주간 저장은 남아 있는 결산 기록을 이용한다. 마감 원장은 다시 쓰지 않는다.
+export function regularService(state){
+ return state.stats.regularService??Object.values(state.ledger.settlements||{}).reduce(
+  (sum,s)=>sum+Math.min(YEONI_GROWTH.shiftCap,s.growth?.delivered??s.servedCount??0),0);
+}
+export function menuScale(state){
+ if(state.calendar?.turnsPerMonth!==4)return priceScale(state);
+ const level=Math.min(25,cafeProgress(state).level);
+ const {growth,softLevel,lateStep,loyaltyScale,loyaltyPower}=TEMP.WEEKLY_MENU;
+ const tier=growth**(Math.min(level,softLevel)-1)*(1+Math.max(0,level-softLevel)*lateStep);
+ const progress=Math.min(1,regularService(state)/(TEMP.CALENDAR.TOTAL_TURNS*YEONI_GROWTH.shiftCap));
+ return tier+loyaltyScale*progress**loyaltyPower;
+}
+export function menuPrice(state,menu){
+ const scale=menuScale(state);
+ // 고가 메뉴의 기본가를 넘는 차액은 완만하게 키워 희귀 차 한 잔에 매출·팁이 쏠리지 않게 한다.
+ const premium=state.calendar?.turnsPerMonth===4?Math.max(0,menu.price-TEMP.WEEKLY_MENU.basePrice):0;
+ return Math.min(Number.MAX_SAFE_INTEGER,Math.round((menu.price-premium)*scale+premium*Math.sqrt(scale)));
+}
 
 // 단계명은 표시용 파생값이며 기존 평판·분위기 효과를 바꾸지 않는다.
 const SCORE_STAGES={reputation:{cuts:[0,40,70],names:['새로 문 연 카페','동네 단골집','소문난 카페'],cap:999},atmosphere:{cuts:[0,20,60],names:['소박한 공간','아늑한 쉼터','감성 명소'],cap:100}};

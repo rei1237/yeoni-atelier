@@ -1,4 +1,5 @@
 import {gainYeoni,yeoniProgress,YEONI_GROWTH} from './yeoni-growth.js';
+import {regularService} from './cafe-growth.js';
 import {MENU_ORDER,menuUnlocked} from '../data/menus.js';
 import {referrals} from './referrals.js';
 import {stepDefense} from './cafe-defense.js';
@@ -162,11 +163,12 @@ export function closeShift(state) {
     settlement.interest = chargeInterest(state, sh);
     settlement.creditor = checkCreditor(state, calendarOf(sh.day, state.calendar?.turnsPerMonth || 3).monthIdx, settlement.interest);
     settlement.gold = state.gold; settlement.debt = state.debt;
+    const earn=Math.min(delivered,YEONI_GROWTH.shiftCap);
+    if(state.calendar?.turnsPerMonth===4)state.stats.regularService=regularService(state)+earn;
     state.ledger.settlements[sh.id] = settlement;
     state.stats.shiftsCompleted += 1;
     workShift(state);
     const before=yeoniProgress(state),locked=MENU_ORDER.filter(id=>!menuUnlocked(state,id));
-    const earn=Math.min(delivered,YEONI_GROWTH.shiftCap);
     if(earn)gainYeoni(state,'shift',earn);
     const after=yeoniProgress(state);
     settlement.growth={delivered,earned:after.xp-before.xp,from:before.level,level:after.level,

@@ -67,6 +67,8 @@ export function settlementScreen(state,ui={}) {
   const firstLine=s.lostOrders?'첫 영업, 고생했어! 다음엔 오래 기다린 손님부터 같이 챙기자.':'첫 영업이 끝났어! 오늘은 우리도 나란히 앉아 차 한 잔 하자.';
   const line=visit&&v.first?firstLine:v.line;
   const petals = Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join('');
+  const paid=s.creditor?.paid||0;
+  const charges=v.monthEnd-paid;
   const parts = [['sales', '판매', s.sales], ...(host ? [['host', '지명료', s.hostFees || 0]] : []), ['tips', '팁', v.tips]].filter(p => p[2] > 0);
   const flow = v.income > 0
     ? `<div class="settle-flow" aria-label="들어온 돈과 재료비">
@@ -104,7 +106,7 @@ export function settlementScreen(state,ui={}) {
     ${closingNotes(state,s.day)}
     <div class="settle-tiles">${tiles}</div>
     ${visit?'':flow+crew}
-    <div class="settle-wallet"><span>보유 골드 <b>${won(s.gold)}</b></span><span>남은 빚 <b>${won(s.debt)}</b></span>${v.monthEnd ? `<span class="month">월말 정산 <b>−${won(v.monthEnd)}</b></span>` : ''}${s.interest?.added?`<span class="month">미납 이자 <b>+${won(s.interest.added)}</b>가 빚에 붙었어요.</span>`:''}</div>
+    <div class="settle-wallet"><span>보유 골드 <b>${won(s.gold)}</b></span><span>남은 빚 <b>${won(s.debt)}</b></span>${paid ? `<span class="month">분기 자동 상환 <b>−${won(paid)}</b>${s.debt===0?" · 인수 빚 완납":""}</span>` : ""}${charges ? `<span class="month">${charges===s.interest?.paid?"인수 빚 이자":"월말 정산"} <b>−${won(charges)}</b></span>` : ""}${s.interest?.added?`<span class="month">미납 이자 <b>+${won(s.interest.added)}</b>가 빚에 붙었어요.</span>`:''}</div>
     <details class="settle-ledger"><summary>자세한 장부 보기</summary>${visit?flow+crew:''}
       <div class="kv"><span>판매 금액(서빙 완료분)</span><b>${won(s.sales)}</b><span>재료비</span><b>−${won(s.ingredientCost)}</b>
       ${host ? `<span>지명료</span><b>${won(s.hostFees || 0)}</b>` : ''}<span>기본 팁</span><b>${won(s.baseTips)}</b>${host ? `<span>피버 추가 팁</span><b>${won(s.feverTips)}</b>` : ''}${s.stages ? `<span>무대 ${s.stages}회 · 공연 팁</span><b>${won(s.stageTips || 0)}</b>${s.stageFans ? `<span>출연진이 얻은 팬 합계</span><b>+${s.stageFans}명</b>` : ''}` : ''}
