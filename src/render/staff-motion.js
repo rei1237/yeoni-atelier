@@ -4,8 +4,8 @@ export function staffMotion(key,o){
  const kind=o.cleaning?'wipe':o.servicePose?.kind==='serve'?'place_plate':o.carry?'tray_walk':null;
  if(!kind)return null;
  const frame=o.reducedMotion?0:kind==='tray_walk'?(o.state==='walk'?Math.floor(Number.isFinite(o.walkDistance)?o.walkDistance*4:(o.t||0)/160)%4:0):Math.min(3,Math.floor(Math.max(0,o.servicePose?.progress||0)*4));
- // 루나의 홀 작업 시트는 같은 128px 셀 안의 인물이 기본 시트보다 작게 그려져 있어 렌더 크기를 보정한다.
- return {key:key+'_'+kind,frame,scale:key==='luna'?1.36:1};
+ // 루나와 네오의 홀 작업 시트는 같은 128px 셀 안의 인물이 기본 시트보다 작게 그려져 있어 렌더 크기를 보정한다.
+ return {key:key+'_'+kind,frame,scale:key==='luna'?1.36:1.06};
 }
 // 마감 30초: 손이 빈 직원은 설거지·청소 시트로 하루를 정리한다(앞 절반 설거지·비질, 뒤 절반 정리, 마지막 6초 마무리).
 export const CLOSE_SHEETS={luna_sis:'luna_sis_close',luna:'luna_close',neo:'neo_close'};

@@ -964,3 +964,19 @@ src/render/hunt-classic.js는 기존 actors/neo_cat, neo_cat_attack, neo_cat_cas
 방향 순서는 앞·왼쪽·오른쪽·뒤다. 이동·공격·피격·대기·쓰러짐과 영냥이 시전을 src/render/moon-layout.js에서 찾는다. 쓰러짐은 피격 2컷에 이어 전용 3컷을 재생한다. 영냥이는 이동·공격·대기·시전 각 6컷, 적은 종별 이동 3~6컷과 공격 2~6컷을 사용한다. 짧은 이동과 공격은 대기 자세도 함께 사용한다. 두 규격의 art/moon-motion 시트는 기존 키로 지연 로드한다. 실패하면 hunt-classic.js가 기본 일러스트를 읽는다.
 
 제작 환경에서 sharp를 NODE_PATH로 연결하고 node tools/pack-moon.mjs [키 ...]로 패킹한다. 실루엣 연결 성분과 주변 장식을 분리해 발 기준점 50%·83%에 맞춘다. 왼쪽 원화는 left_0~7, 추가 연속 동작은 extra_*, 보스 손 뒷모습은 hand_reverse다. 도형 생성 진입점은 이 패커로 교체했다. node tools/moon-art/check.mjs로 크기·경계·공백·동작 내 중복을 확인한다. [최종 표본](rpg/illustration16/poses.png)
+
+## 홀 두 손 서빙
+
+정면·옆면 정지와 보행. 오른쪽은 좌우 반전, 뒷모습은 기본 시트. `tools/hall-service.cjs`로 HD와 기본 크기를 함께 내보낸다.
+
+| 키 | 크기 | 상태 | 용도 |
+|---|---|---|---|
+| actors/solv_service | 512×128 | 완료 | 쟁반 운반·전달 |
+| actors/lune_service | 512×128 | 완료 | 쟁반 운반·전달 |
+| actors/raven_service | 512×128 | 완료 | 쟁반 운반·전달 |
+| actors/yun_service | 512×128 | 완료 | 쟁반 운반·전달 |
+| actors/museong_service | 512×128 | 완료 | 쟁반 운반·전달 |
+| actors/seohanbi_service | 512×128 | 완료 | 쟁반 운반·전달 |
+| actors/moka_service | 512×128 | 완료 | 쟁반 운반·전달 |
+| actors/cheongtokki_service | 512×128 | 완료 | 쟁반 운반·전달 |
+| actors/neo_cat_cafe_service | 512×128 | 완료 | 쟁반 운반·전달 |

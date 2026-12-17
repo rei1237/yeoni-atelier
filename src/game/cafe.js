@@ -125,13 +125,28 @@ function occupiedSeatAisle(state, walker, reserved){
   }
   return avoid;
 }
+// 대기 중인 동료가 선 칸을 경유지로 잡으면, 도착할 수 없는 칸을 향해 좌우로 떨게 된다.
+// 다른 길이 없을 때만 기존 통행 양보 규칙으로 돌아간다. 공동 목표(픽업대 등)는 경유지와 구분한다.
+function staffRoute(state,grid,e,from,to,avoid,opts){
+  const occupied=new Set(avoid);
+  for(const a of Object.values(state.staff)){
+    if(a===e||a.path?.length)continue;
+    occupied.add(Math.floor(a.y)*GRID.cols+Math.floor(a.x));
+  }
+  return findPath(grid,from,to,{...opts,avoid:occupied});
+}
+
 function setPath(state, e, to, opts) {
   const grid=getGrid(state),from={x:Math.floor(e.x),y:Math.floor(e.y)};
   const staff=state.staff?.[e.id]===e;
   const avoid=staff?grid.seatAisle:null;
   // 접대 왕복은 손님이 앉은 의자의 옆도 비워 둔다. 좁은 배치에서는 기존 통로로 간다.
   let p;
-  if(!staff||e.job?.kind==='host'||e.job?.kind==='home'){
+  if(staff){
+    const reserved=e.job?.kind==='host'||e.job?.kind==='home'?occupiedSeatAisle(state,e,avoid):avoid;
+    p=staffRoute(state,grid,e,from,to,reserved,opts);
+    if(!p&&reserved!==avoid)p=staffRoute(state,grid,e,from,to,avoid,opts)||findPath(grid,from,to,{...opts,avoid:reserved});
+  }else{
     const occupied=occupiedSeatAisle(state,e,avoid);
     if(occupied.size)p=findPath(grid,from,to,{...opts,avoid:occupied});
   }
@@ -173,11 +188,19 @@ const remainOf=e=>e.path.length?Math.hypot(e.path[0][0]+.5-e.x,e.path[0][1]+.5-e
 function moveAlong(state,e,dt,tilesPerS,frame=null) {
  if(!e.path.length){const arrived=!!e.moving;e.moving=false;e.trafficGhost=0;return arrived;}
  const staff=state.staff?.[e.id]===e,grid=frame?.grid||getGrid(state),visible=frame?.actors||cafeActors(state);
+ if(staff&&e.path.length>1&&(e.trafficWait||0)>=180&&state.shift.elapsedMs>=(e.nextDetourAt||0)){
+  e.nextDetourAt=state.shift.elapsedMs+500;
+  const [x,y]=e.path.at(-1);
+  const path=staffRoute(state,grid,e,{x:Math.floor(e.x),y:Math.floor(e.y)},{x,y},occupiedSeatAisle(state,e,grid.seatAisle));
+  if(path?.length&&(path[0][0]!==e.path[0][0]||path[0][1]!==e.path[0][1])){
+    e.path=path;e.trafficBest=Infinity;e.trafficWait=0;
+  }
+ }
  detourAtCrossing(state,e,grid,visible);
  if(e.trafficGhost&&e.path.length<e.trafficGhost)e.trafficGhost=0;
  if(!e.trafficGhost&&e.path.length&&(e.trafficWait||0)>=TEMP.TRAFFIC_YIELD_MS)e.trafficGhost=e.path.length;
  // 좁은 통로의 양쪽 보행자는 서로 비켜도, 예약된 의자에 앉은 손님은 자리를 양보할 수 없다.
- const hostWalk=e.job?.kind==='host'||e.job?.kind==='home';
+ const startX=e.x,startY=e.y;
  const actors=e.trafficGhost?visible.filter(c=>guestOnChair(tableByNo(state,c.tableNo),c)):visible;
  let dist=tilesPerS*dt/1000;
  while(dist>1e-6&&e.path.length){
@@ -190,8 +213,14 @@ function moveAlong(state,e,dt,tilesPerS,frame=null) {
   const next=trafficStep(e,target,Math.min(dist,.08),actors,(x,y)=>{const gx=Math.floor(x),gy=Math.floor(y);return grid.walkable(gx,gy)||(gx===here.x&&gy===here.y)||(last&&gx===tx&&gy===ty);},clearSight);
   if(!next)break;
   const dx=next.x-e.x,dy=next.y-e.y,moved=Math.hypot(dx,dy);
-  e.facing=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+  if(!staff)e.facing=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
   e.x=next.x;e.y=next.y;e.walkDistance=((e.walkDistance||0)+moved)%1024;dist-=moved;
+ }
+ // 미세 회피 단계마다 방향을 뒤집지 않고 한 틱의 실제 변위를 따른다.
+ if(staff){
+  const dx=e.x-startX,dy=e.y-startY,ax=Math.abs(dx),ay=Math.abs(dy);
+  if(ax>ay*1.15)e.facing=dx>0?'right':'left';
+  else if(ay>ax*1.15)e.facing=dy>0?'down':'up';
  }
  const remain=remainOf(e);
  if(!e.path.length||remain<(e.trafficBest??Infinity)-.05){e.trafficBest=remain;e.trafficWait=0;}else e.trafficWait=(e.trafficWait||0)+dt;

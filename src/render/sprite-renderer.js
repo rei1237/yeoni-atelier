@@ -1,4 +1,4 @@
-import {shirtWalk} from './neo-shirt.js';
+import {serviceSheet,serviceFrame} from './service-sheets.js';
 import {staffMotion} from './staff-motion.js';
 import {cookingSockets,yeoniCookSheet} from './cooking-pose.js';
 // 캐릭터 그리기: 스프라이트 시트가 있으면 프레임을, 없으면 도형 대체를 그린다.
@@ -30,6 +30,11 @@ export function cafeIdlePose(key, o) {
   return {scaleX:1-breath*.006,scaleY:1+breath*.022,angle:Math.sin(phase*.85+seed*.7)*.014};
 }
 
+const trayShift={
+  neo_tray_walk:{left:[9,-1,-7,0],right:[7,0,-10,-1]},
+  luna_tray_walk:{down:[-3,-3,-3,4],left:[7,0,4,0],right:[-6,5,-6,0]},
+};
+
 export function drawActor(ctx, key, o) {
   // 이동 중 다음 자세를 미리 읽어 착석 순간 도형 대체를 피한다.
   if(key.startsWith('customer@look')){const look=key.split('@')[1];imageFor('customer_transition@'+look);imageFor('customer_seated@'+look);}
@@ -38,12 +43,24 @@ export function drawActor(ctx, key, o) {
   if(bambiTray&&(o.carry||o.servicePose?.kind==='serve')&&!o.cleaning){key=bambiWork;o={...o,outfitId:null,idleMotion:false,...(!o.carry?{animationFrame:1,state:'serve'}:{})};}
   // 발 교대는 벽시계가 아니라 실제 이동량을 따른다. 멈추거나 배속해도 미끄러지지 않는다.
   if(o.state==='walk'&&Number.isFinite(o.walkDistance))o={...o,animationFrame:o.reducedMotion?0:Math.floor(o.walkDistance*4)%4};
-  if(key==='neo'&&shirtWalk(ctx,o))return;
+  const service=serviceSheet(key,o.outfitId);
+  if(service&&imageFor(service)&&!o.cleaning&&(o.carry||o.servicePose?.kind==='serve')){
+    if(o.facing!=='up'){
+      key=service;
+      o={...o,...serviceFrame(o),outfitId:null,idleMotion:false};
+    }else o={...o,backTray:true,idleMotion:false};
+  }
   if(key==='yeoni'&&o.cooking){const sheet=yeoniCookSheet(o.cooking.stationId);if(imageFor('actors/'+sheet))key=sheet;else if(imageFor('actors/yeoni_cook'))key='yeoni_cook';}
   if(key.startsWith('yeoni_cook')){o={...o,state:o.cooking.phase,animationFrame:o.cooking.frame,facing:'left',idleMotion:false,outfitId:null};}
   if(o.closing&&!o.cooking&&imageFor(o.closing.key)){key=o.closing.key;o={...o,state:o.closing.state,animationFrame:o.closing.frame,facing:'left',idleMotion:false,outfitId:null};}
   const work=staffMotion(key,o);
-  if(work&&imageFor(work.key)){key=work.key;o={...o,size:o.size*(work.scale||1),animationFrame:work.frame,idleMotion:false,outfitId:null};}
+  if(work&&imageFor(work.key)){
+    key=work.key;
+    const scale=work.scale;
+    // 기존 원화에서 캔버스 안의 중심이 좌우로 움직이는 양만 상쇄한다. 음식도 같은 기준점으로 이동한다.
+    const offset=trayShift[key]?.[o.facing]?.[work.frame]||0;
+    o={...o,x:o.x+offset*o.size*scale/128,size:o.size*scale,animationFrame:work.frame,idleMotion:false,outfitId:null};
+  }
   if(key==='yeoni'&&o.facing==='left'&&(o.state||'idle')!=='walk'&&imageFor('yeoni_idle_left')){key='yeoni_idle_left';o={...o,state:o.gesture?.kind||'idle',animationFrame:o.reducedMotion?0:o.gesture?Math.min(3,Math.floor(o.gesture.age/260)):0,idleMotion:false,outfitId:null};}
   if(key==='luna_sis'&&o.cooking&&o.facing==='up'&&imageFor('actors/luna_sis_cook')){key='luna_sis_cook';const frame=o.cooking.frame;o={...o,cooking:{...o.cooking,frame},state:o.cooking.phase,animationFrame:frame,idleMotion:false,outfitId:null};}
   if(key==='yeoni'&&o.facing==='right'&&!o.carry&&!o.cleaning&&(['idle','react'].includes(o.state||'idle')||o.gesture)&&imageFor('actors/yeoni_idle_right')){key='yeoni_idle_right';o={...o,state:o.gesture?.kind||'idle',animationFrame:o.reducedMotion?0:o.gesture?Math.min(3,Math.floor(o.gesture.age/260)):undefined,idleMotion:false,outfitId:null};}
@@ -63,7 +80,7 @@ export function drawActor(ctx, key, o) {
   const source = hd || full || base;
   const img = customerTint(source, def), k = source ? source.width / def.dimensions[0] : 1;
   o={...o,actorKey:key};
-  const pose=cafeIdlePose(key,o);
+  const pose=o.servicePose?.kind==='serve'?null:cafeIdlePose(key,o);
   if (pose) {
     ctx.save();ctx.translate(o.x,o.y);ctx.rotate(pose.angle);ctx.scale(pose.scaleX,pose.scaleY);
     const body={...o,x:0,y:0,name:null};
@@ -82,14 +99,15 @@ function drawFromSheet(ctx, def, img, st, o, k = 1) {
   const frame = (s.frameOffset || 0) + (o.animationFrame==null?Math.floor((o.t / 1000) * s.fps) % s.frames:Math.max(0,Math.min(s.frames-1,o.animationFrame)));
   // 고해상도 원본을 실제 화면 크기에 맞춰 축소한다.
   const scale = o.size / def.frame.h;
-  const sock = !def.embeddedWorkProp && (o.carry || o.cleaning || o.servicePose?.kind==='serve') ? actorSocket(o.actorKey || '', o.facing || 'down') : null;
+  const sock = !o.backTray && !def.embeddedWorkProp && (o.carry || o.cleaning || o.servicePose?.kind==='serve') ? actorSocket(o.actorKey || '', o.facing || 'down') : null;
   if (sock?.layer === 'back' && !o.cleaning) drawWorkProps(ctx, o, sock, scale, frame);
   drawCookingProps(ctx,def,o,scale,'back');
   const prev = ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   if(o.flipX){ctx.save();ctx.translate(o.x,0);ctx.scale(-1,1);ctx.translate(-o.x,0);}
   if (o.flash) ctx.filter = 'brightness(3)';
-  const place=o.actorKey?.startsWith('bambi_carry_')?bambiPlacePose(o):null;
+  const bow=o.actorKey?.startsWith('bambi_carry_')||o.actorKey?.endsWith('_service')||sock;
+  const place=bow?bambiPlacePose(o):null;
   if(place){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(place.angle);ctx.scale(1,place.scaleY);ctx.translate(-o.x,-o.y);}
   ctx.drawImage(img, frame * def.frame.w * k, row * def.frame.h * k, def.frame.w * k, def.frame.h * k,
     Math.round(o.x - def.anchor.x * scale), Math.round(o.y - def.anchor.y * scale), def.frame.w * scale, def.frame.h * scale);
@@ -99,13 +117,30 @@ function drawFromSheet(ctx, def, img, st, o, k = 1) {
   ctx.imageSmoothingEnabled = prev;
   drawCookingProps(ctx,def,o,scale,'front');
   // 쟁반은 걸음마다, 접시는 내려놓는 동작마다 움직인다. 내려놓는 동안에는 막 전한 메뉴를 접시 위에 둔다
-  const frames=def.traySockets&&def.trayFrames?.[o.facing],tray=frames?frames[frame]:def.traySockets?.[o.facing];
+  const frames=def.traySockets&&def.trayFrames?.[o.facing];
+  let tray=frames?frames[frame]:def.traySockets?.[o.facing];
   const placing=o.servicePose?.kind==='serve'&&!o.carry&&(o.servicePose.progress||0)<.75?o.servicePose.menuId:null;
-  if(tray&&(o.carry?.menuId||placing)&&!o.cleaning){
+  // 별도 의상에서는 기존 쟁반 소품의 손 위치를 사용해 전달 도중에도 메뉴가 사라지지 않게 한다.
+  if(placing&&sock&&sock.layer!=='back')tray=[sock.x,sock.y-3];
+  const target=o.servicePose?.target;
+  if((tray||placing&&target)&&(o.carry?.menuId||placing)&&!o.cleaning){
+    if(!tray){
+      if(o.servicePose.progress>=.5)o.placeFood?.(placing,target.x,target.y,target.size);
+      return;
+    }
     if(o.carry)(o.carryMore||[]).slice(0,2).forEach((m,i)=>drawFood(ctx,m,o.x+(tray[0]-def.anchor.x+(i?-9:9))*scale,o.y+(tray[1]-def.anchor.y-3)*scale,15*scale));
     let dx=(tray[0]-def.anchor.x)*scale,dy=(tray[1]-def.anchor.y)*scale,x=o.x+dx,y=o.y+dy,size=(placing?16:18)*scale;
-    if(place){dy*=place.scaleY;x=o.x+dx*Math.cos(place.angle)-dy*Math.sin(place.angle);y=o.y+dx*Math.sin(place.angle)+dy*Math.cos(place.angle);const target=o.servicePose.target;if(target){const u=place.transfer*place.transfer*(3-2*place.transfer);x+=(target.x-x)*u;y+=(target.y-y)*u;size+=(target.size-size)*u;}}
-    if(place&&placing&&o.placeFood)o.placeFood(placing,x,y,size);
+    if(place){
+      dy*=place.scaleY;
+      x=o.x+dx*Math.cos(place.angle)-dy*Math.sin(place.angle);
+      y=o.y+dx*Math.sin(place.angle)+dy*Math.cos(place.angle);
+    }
+    if(placing&&target&&!o.reducedMotion){
+      const t=place?place.transfer:Math.max(0,Math.min(1,(o.servicePose.progress-.35)/.4));
+      const u=t*t*(3-2*t);
+      x+=(target.x-x)*u;y+=(target.y-y)*u;size+=(target.size-size)*u;
+    }
+    if(placing&&o.placeFood)o.placeFood(placing,x,y,size);
     else drawFood(ctx,o.carry?.menuId||placing,x,y,size);
   } // 같은 테이블 접시는 한 쟁반에 함께
   if (sock && (sock.layer !== 'back' || o.cleaning)) drawWorkProps(ctx, o, sock, scale, frame);

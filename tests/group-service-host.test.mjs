@@ -44,6 +44,8 @@ test('일반 영업의 동시 입장 손님은 다른 의자에 앉고, 네오�
   for(const id of simultaneous)assert.ok(seats.get(id));
   assert.equal(new Set([...simultaneous].map(id=>seats.get(id))).size,simultaneous.size);
   assert.equal(hostVisit.endAt-hostVisit.acceptAt,60000);
+  // 직원 복귀와 손님의 계산대 도착은 독립적이다. 같은 영업 100초 안에 둘 다 끝나야 한다.
+  for(let t=s.shift.elapsedMs;t<100000&&!hostVisit.paid;t+=50)tick(s,50);
   assert.ok(hostVisit.paid);
   assert.equal(s.ledger.checkouts[hostVisit.id],hostVisit.bill);
   assert.deepEqual(s.interior.furniture,furniture);

@@ -5,6 +5,7 @@
 // 시트 규격: 한 방향 블록 안에서 행 = idle/walk/action, 열 = 프레임. 방향 블록은 DIRECTIONS 순서로 세로로 잇는다.
 // 자세한 규격과 생성 프롬프트는 docs/ASSETS.md, AGENTS.md.
 
+import { serviceSheets } from './service-sheets.js';
 import { ASSET_UPDATES } from './asset-updates.js';
 import { MOBILE_PATHS } from './mobile-paths.js';
 import { OUTFITS } from '../data/outfits.js';
@@ -49,6 +50,7 @@ const portrait = (key, label, expressions) => ({ kind: 'portrait', label, path: 
 const LEGACY_ASSETS = {
   expedition:{...Object.fromEntries(['window','duel','victory','campfire','salon'].map(k=>[k,{kind:'background',path:'assets/illustrated/expedition/'+k+'.webp',dimensions:k==='salon'?[1248,702]:[828,462]}])),yeoni_letter:{kind:'sequence',path:'assets/illustrated/expedition/yeoni_letter.webp',dimensions:[1920,576]},...Object.fromEntries(['yeoni','neo','luna','yun'].map(k=>[k,{kind:'sequence',path:'assets/illustrated/expedition/'+k+'.webp',dimensions:[640,800]}]))},
   actors: {
+    ...serviceSheets,
     ...Object.fromEntries(RECRUITABLE.filter(c => c.id !== 'moka').map(c => [c.id, actor(c.id, c.name, { shape: 'person', body: c.color, hair: '#342b40', skin: '#ffe6da' })])),
     ...Object.fromEntries(Object.values(OUTFITS).filter(o => o.slot === 'outfit').map(o => [`${o.who}@${o.id}`, actor(`${o.who}@${o.id}`, o.name, { shape: 'person', body: o.color, hair: o.who === 'neo' ? '#e8ebf5' : '#d98ea6', skin: '#ffe6da' })])),
     // 색은 code-destiny 원작 디자인 문서의 외형 기준(분홍 머리·연꽃·라벤더 리본 / 은발·남색 옷 / 흰 고양이·남색 마법모자)

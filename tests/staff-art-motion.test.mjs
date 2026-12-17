@@ -5,7 +5,7 @@ import {ASSETS} from '../src/render/assets.js';
 import {cookingSockets} from '../src/render/cooking-pose.js';
 test('홀 모션은 실제 작업에만 연결되고 정면 대기와 의상을 보존한다',()=>{
  for(const id of ['luna','neo']){
-  const scale=id==='luna'?1.36:1;
+  const scale=id==='luna'?1.36:1.06;
   assert.equal(staffMotion(id,{state:'idle',facing:'down'}),null);
   assert.equal(staffMotion(id,{carry:{menuId:'americano'},outfitId:'custom'}),null);
   const o={state:'walk',carry:{menuId:'americano'},t:320};const before=JSON.stringify(o);
@@ -46,7 +46,7 @@ test('접시를 내려놓는 동안 막 전한 메뉴가 그 프레임의 접시
   await loadAssetImages('assets/manifest.json',{keys:['actors/neo','actors/neo_place_plate','icons/americano']});
   const food=progress=>{const calls=[];drawActor({drawImage(img,...a){if(img.src?.includes('americano'))calls.push(a);},getTransform:()=>({a:1})},'neo',{x:200,y:300,size:128,facing:'left',state:'serve',t:0,servicePose:{kind:'serve',menuId:'americano',progress}});return calls;};
   const [x,y]=ASSETS.actors.neo_place_plate.trayFrames.left[1];
-  assert.deepEqual(food(.3)[0].slice(0,3),[200+x-64-8,300+y-122-16*.88,16]);
+  assert.deepEqual(food(.3)[0].slice(0,3),[200+(x-64)*1.06-8*1.06,300+(y-122)*1.06-16*1.06*.88,16*1.06]);
   assert.equal(food(.8).length,0);
  }finally{globalThis.fetch=originalFetch;globalThis.Image=originalImage;}
 });

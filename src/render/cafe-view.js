@@ -103,7 +103,11 @@ function outfitLook(state, who) {
   const eq = state.outfits?.equipped?.[who];
   const core=['neo','solv','bambi','lune','raven'].includes(who),autoOutfit=who==='neo'?'host_first':`${who}_formal`;
   const manual=state.outfits?.manual?.[who]||!!(eq?.outfit&&eq.outfit!==autoOutfit);
-  if(core&&!manual){const outfit=who==='neo'?'summer_linen':`${who}_garden`;return {shirt:who==='neo',outfitId:outfit,body:OUTFITS[outfit]?.color};}
+  if(core&&!manual){
+    if(who==='neo')return {}; // 같은 흰 셔츠 원화로 대기·운반·전달·귀환을 잇는다.
+    const outfit=who+'_garden';
+    return {outfitId:outfit,body:OUTFITS[outfit]?.color};
+  }
   if (!eq) return {};
   return {
     outfitId: eq.outfit,
@@ -230,7 +234,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
       const map = { walk: 'walk', serve: 'serve', clean: 'clean', host: 'host', react: 'react' };
       let st = map[s.action] || 'idle';
       if (s.action === 'cook') st = 'cook'; // 루나 언니가 굽는 중
-      actors.push({ worker:s.id,key: s.id==='neo'&&catCafeActive(state)?'neo_cat_cafe':ASSETS.actors[s.id] ? s.id : 'customer', x: s.x, y: s.y, o: { state: st, walkDistance:s.walkDistance, servicePose:s.id==='neo'&&catCafeActive(state)?null:s.servicePose?{...s.servicePose,progress:Math.max(0,Math.min(1,(state.shift.elapsedMs-s.servicePose.at)/(s.servicePose.until-s.servicePose.at)))}:null, cooking:staffCookingPose(state,s,opts.reducedMotion), closing:s.id==='neo'&&catCafeActive(state)?null:closingChore(s.id,s,state.shift.elapsedMs,shiftDuration(state),TEMP.CLOSING_MS,opts.reducedMotion), gesture:s.id==='yeoni'&&state.cafeGesture&&state.shift.elapsedMs-state.cafeGesture.at<1040?{...state.cafeGesture,age:state.shift.elapsedMs-state.cafeGesture.at}:null, cleaning:s.action==='clean', facing: yeoniIdleFacing(state,s,layout), name: staffName(state, s.id), carry: s.carry ? { color: MENUS[s.carry.menuId].color,menuId:s.carry.menuId } : null, carryMore: (s.carryMore||[]).map(it=>it.menuId), ...outfitLook(state, s.id) } });
+      actors.push({ worker:s.id,key: s.id==='neo'&&catCafeActive(state)?'neo_cat_cafe':ASSETS.actors[s.id] ? s.id : 'customer', x: s.x, y: s.y, o: { state: st, walkDistance:s.walkDistance, servicePose:s.servicePose?{...s.servicePose,progress:Math.max(0,Math.min(1,(state.shift.elapsedMs-s.servicePose.at)/(s.servicePose.until-s.servicePose.at)))}:null, cooking:staffCookingPose(state,s,opts.reducedMotion), closing:s.id==='neo'&&catCafeActive(state)?null:closingChore(s.id,s,state.shift.elapsedMs,shiftDuration(state),TEMP.CLOSING_MS,opts.reducedMotion), gesture:s.id==='yeoni'&&state.cafeGesture&&state.shift.elapsedMs-state.cafeGesture.at<1040?{...state.cafeGesture,age:state.shift.elapsedMs-state.cafeGesture.at}:null, cleaning:s.action==='clean', facing: yeoniIdleFacing(state,s,layout), name: staffName(state, s.id), carry: s.carry ? { color: MENUS[s.carry.menuId].color,menuId:s.carry.menuId } : null, carryMore: (s.carryMore||[]).map(it=>it.menuId), ...outfitLook(state, s.id) } });
     }
     // 공연자는 외부 테라스 전용 화면에만 그린다. 카페 가구 뒤에 다시 배치하지 않는다.
   } else if (state.mode === 'prep' || state.mode === 'settlement') {
@@ -250,7 +254,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
     const p=P(a.x,a.y),blend=a.seatBlend,seatSize=a.narrowSeat?1.55:2.2;
     const actorSize=Math.min(1.58,Math.sqrt(X/T))*(blend==null?(a.seated?seatSize:1.8):1.8+(seatSize-1.8)*blend)*ACTOR_SCALE;
     const foot=p.y+T*(blend==null?(a.seated?-.10:.32):.32+(-.10+17/128*seatSize*ACTOR_SCALE-.32)*blend);
-    if(a.key==='bambi'&&a.o.servicePose?.kind==='serve'){
+    if(a.o.servicePose?.kind==='serve'){
       a.o.placeFood=(...dish)=>serviceDishes.push(dish);
       const table=state.tables.find(tb=>tb.no===a.o.servicePose.tableNo),visit=table?.customerId?state.visits[state.customers[table.customerId]?.visitId]:null;
       const surface=tableSurfaces.get(table?.uid);
@@ -360,7 +364,7 @@ function drawTable(ctx, state, p, T, f, tb, t, luxurious, stageRain, view) {
   // 서빙된 음식 접시
   if (visit) {
     // 직원이 접시를 내려놓는 중이면 그 메뉴는 손에 있다. 동작 끝(¾)부터 테이블에 놓는다
-    const pose = Object.values(state.staff || {}).filter(s => !(s.id === 'neo' && catCafeActive(state))).map(s => s.servicePose).find(sp => sp?.kind === 'serve' && sp.tableNo === f.tableNo && state.shift.elapsedMs < sp.at + (sp.until - sp.at) * .75);
+    const pose = Object.values(state.staff || {}).map(s => s.servicePose).find(sp => sp?.kind === 'serve' && sp.tableNo === f.tableNo && state.shift.elapsedMs < sp.at + (sp.until - sp.at) * .75);
     let served = visit.orderIds.map(id => state.orders[id]).filter(o => o && o.status === 'served');
     const held = pose ? served.map(o => o.menuId).lastIndexOf(pose.menuId) : -1;
     if (held >= 0) served = served.filter((_, i) => i !== held);
