@@ -469,7 +469,7 @@
 | farm/bed_seeded | assets/illustrated/farm/bed_seeded.webp | 256×256 | 완료 |
 | farm/bed_watered | assets/illustrated/farm/bed_watered.webp | 256×256 | 완료 |
 | farm/bed_tended | assets/illustrated/farm/bed_tended.webp | 256×256 | 완료 |
-| ui/new_game | assets/illustrated/ui/new_game.webp | 720×480 | 완료 |
+| ui/new_game | assets/illustrated/ui/new_game.webp | 1080×720 | 완료 |
 | talking/yeoni | assets/illustrated/talking/yeoni.webp | 1280×384 | 완료 |
 | talking/neo | assets/illustrated/talking/neo.webp | 1280×384 | 완료 |
 | talking/neo_cat | assets/illustrated/talking/neo_cat.webp | 1280×384 | 완료 |

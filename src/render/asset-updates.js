@@ -8742,8 +8742,8 @@ export const ASSET_UPDATES = {
       "opaque": true,
       "path": "assets/illustrated/ui/new_game.webp",
       "dimensions": [
-        720,
-        480
+        1080,
+        720
       ]
     }
   },
