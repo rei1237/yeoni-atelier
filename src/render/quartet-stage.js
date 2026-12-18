@@ -1,151 +1,198 @@
 import {DEST1NOVA_MEMBERS} from '../data/dest1nova-profiles.js';
-import {QUARTET_TRACK,EIGHTH} from '../data/quartet.js';
+import {QUARTET_TRACK} from '../data/quartet.js';
+import {colors,tau,box,star,line,glow,beatAt,geometry,roadBackdrop,drawNotes,responses} from './quartet-road.js';
 
-const colors=['#74e4ff','#ffbc72','#ff93c3','#bc9cff'];
 export const members=Object.fromEntries(QUARTET_TRACK.members.map((id,i)=>[id,{
  name:DEST1NOVA_MEMBERS.find(member=>member.id===id).name,color:colors[i],
  // 검은 모피를 입은 레이븐과 구별되도록 솔브는 흰색 정장 원화의 상반신을 사용한다.
  art:id==='solv'?'assets/illustrated/portraits/solv@solv_garden.webp':'assets/illustrated/talking/'+(id==='bambi'?'bambi_v2':id)+'.webp',
  crop:id==='solv'?[96,2,160,192]:null
 }]));
-const beat=2*EIGHTH;
-const tau=Math.PI*2;
-function box(c,x,y,w,h,r,color){
- c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill();
-}
-function star(c,x,y,r){
- c.beginPath();
- for(let j=0;j<8;j++){
-  const a=j*tau/8,d=j%2?r*.32:r;
-  c.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d);
- }
- c.closePath();c.fill();
-}
-function band(c,w,h,images,ms,section,reduce){
- const t=reduce?0:ms/beat,lead=QUARTET_TRACK.members.indexOf(section?.member);
- const glow=(1+Math.cos(t*tau))*.5;
- const light=c.createRadialGradient(w*.5,h*.72,0,w*.5,h*.72,w*.6);
- light.addColorStop(0,'#965486');light.addColorStop(.55,'#4b376a');light.addColorStop(1,'#1a1533');
- c.fillStyle=light;c.fillRect(0,0,w,h);
- c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
- // 후렴은 네 조명을 함께 켜고 각 솔로 파트에서는 보컬 쪽으로 비춘다.
- for(let j=0;j<4;j++){
-  const focus=lead<0||lead===j,color=colors[j],x=w*(j+.5)/4;
-  const pivot=x+Math.sin(t*.7+j)*w*.085;
-  c.globalAlpha=focus?.76+glow*.18:.32;
-  const beam=c.createLinearGradient(0,0,0,h);
-  beam.addColorStop(0,'#fff7e4');beam.addColorStop(.14,color+'bd');beam.addColorStop(1,color+'24');
-  c.fillStyle=beam;c.beginPath();c.moveTo(pivot-5,0);c.lineTo(pivot+5,0);
-  c.lineTo(x+w*.21,h);c.lineTo(x-w*.21,h);c.fill();
-  c.fillStyle='#fffbe9';c.beginPath();c.ellipse(pivot,2,9,4,0,0,tau);c.fill();
-  for(let k=0;k<6;k++){
-   c.fillStyle=k%2?color:'#fff9d1';
-   star(c,x+w*Math.sin(k*24+j)*.116,h*(.07+(k*.157+j*.237)%.68),2.8+1.8*Math.sin(t*.8+k));
-  }
- }
- c.globalAlpha=1;
- const width=Math.min(w*.25,h*.86);
+
+function concertHall(c,g){
+ const {w,top:h}=g;
+ const night=c.createLinearGradient(0,0,0,h);
+ night.addColorStop(0,'#161332');night.addColorStop(.58,'#473267');night.addColorStop(1,'#913f77');
+ c.fillStyle=night;c.fillRect(0,0,w,h);
+ glow(c,w/2,h*.65,w*.38,'#ff7d9c77');
  for(let i=0;i<4;i++){
-  const img=images[i],x=w*(i+.5)/4,active=lead<0||lead===i;
-  const size=width*(active?1:.89);
-  const y=h*.96-size*1.2+(active?0:h*.02);
-  const top=Math.max(2,y);
-  const color=colors[i];
-  const halo=c.createRadialGradient(x,top+size*.58,0,x,top+size*.58,size*.7);
-  halo.addColorStop(0,color);halo.addColorStop(1,color+'00');
-  c.fillStyle=halo;c.fillRect(x-size*.7,top-size*.12,size*1.4,size*1.4);
-  if(img.naturalWidth){
-   const frame=reduce?0:active&&t%1<.38?2:(t+i*1.5)%6<.16?1:0;
-   const fw=img.naturalWidth/4;
-   const crop=members[QUARTET_TRACK.members[i]].crop||[fw*frame,0,fw,img.naturalHeight];
-   c.drawImage(img,...crop,x-size/2,top,size,size*crop[3]/crop[2]);
+  const x=w*(i+.5)/4,color=colors[i];
+  glow(c,x,h*.56,Math.min(w*.2,h*.8),color+'a8');
+  // 조명대 안쪽 반원과 두 줄의 미등
+  for(let n=0;n<2;n++){
+   const r=Math.min(w*.115,h*.53)-n*4;
+   if(r<0)continue;
+   c.beginPath();c.arc(x,h*.63,r,Math.PI,tau);
+   c.strokeStyle=n?'#ffe8b9a1':color;c.lineWidth=n?1:2;c.stroke();
+   if(n)continue;
+   c.fillStyle='#fff5c9';
+   for(let k=0;k<=12;k++)star(c,x+r*Math.cos(k*Math.PI/12),h*.63-r*Math.sin(k*Math.PI/12),2.8);
   }
-  if(!active){c.fillStyle='#16113244';c.fillRect(w*i/4,0,w/4,h)}
  }
- // 두 줄의 객석은 건반 위쪽에만 그려서 응원봉이 음표를 가리지 않게 한다.
- const heads=Math.floor(w/19),radius=Math.min(9,h*.07);
- for(let j=0;j<2;j++){
+ c.fillStyle='#eee3ff9e';
+ for(let n=0;n<60;n++)star(c,w*((n*31)%61)/61,h*((n*7)%53)/64,n%5===0?2.4:1.1);
+ for(let i=0;i<36;i++){
+  const x=w*(i+.5)/36;
+  box(c,x-2,1.5,4,2,1,i%3?'#ffddae':'#d4bcff');
+ }
+}
+
+function lightShow(c,w,h,t,lead,reduce){
+ const pulse=reduce?.4:Math.pow((1+Math.cos(t*tau))*.5,3);
+ c.save();c.lineCap='round';
+ // 4박마다 좌우로 교차하는 레이저. 맨 앞 객석이나 판정선을 지나지 않는다.
+ for(let side=0;side<2;side++){
+  const x=w*side,direction=side?-1:1;
+  const sweep=reduce?0:Math.sin(t*Math.PI/4)*.09;
+  for(let k=0;k<5;k++){
+   const tx=x+w*direction*(.21+.117*k+sweep),color=colors[side?3:0];
+   line(c,x,h*.84,tx,0,color+'28',5);
+   line(c,x,h*.84,tx,0,color+'a2',1);
+  }
+ }
+ for(let i=0;i<4;i++){
+  const active=lead<0||lead===i,x=w*(i+.5)/4,color=colors[i];
+  const start=x+Math.sin((t+i*2)*Math.PI/4)*w*.07;
+  const spread=w*(active?.18:.095);
+  const beam=c.createLinearGradient(0,0,0,h);
+  beam.addColorStop(0,'#fff7e7');beam.addColorStop(.15,color+'ca');beam.addColorStop(1,color+'08');
+  c.globalAlpha=active?.76+pulse*.18:.4;
+  c.fillStyle=beam;c.beginPath();c.moveTo(start-5,4);c.lineTo(start+5,4);
+  c.lineTo(x+spread,h);c.lineTo(x-spread,h);c.fill();
+  c.globalAlpha=1;
+  glow(c,start,6,active?24:15,color);
+  box(c,start-7,2,14,4,2,'#fffbe7');
+  // 무대 양끝의 조명은 일정한 음량을 추측하지 않고 박자 신호로 작동한다.
+  for(let k=0;k<6;k++){
+   const level=.14+Math.sin(i*3+k*13+t*Math.PI*.5)*.09+pulse*.12;
+   const px=w*(i+(k+.5)/6)/4;
+   c.fillStyle=color+'75';c.fillRect(px-w/72,h*(.88-level),w/36,h*level);
+  }
+ }
+ c.restore();
+}
+
+function singers(c,w,h,t,images,lead,reduce){
+ const width=Math.min(w*.25,h*.84);
+ for(let i=0;i<4;i++){
+  const image=images[i],x=w*(i+.5)/4,active=lead<0||lead===i;
+  if(!image.naturalWidth)continue;
+  const size=width*(active?1:.91);
+  const y=Math.max(1,h*.975-size*1.2+(active?0:h*.025));
+  const phase=t-Math.floor(t);
+  const frame=reduce?0:active&&phase<.38?2:Math.abs((t+i*1.5)%6)<.16?1:0;
+  const fw=image.naturalWidth/4;
+  const crop=members[QUARTET_TRACK.members[i]].crop||[fw*frame,0,fw,image.naturalHeight];
+  if(active)glow(c,x,y+size*.51,size*.64,'#fff2cda3');
+  c.globalAlpha=active?1:.85;
+  c.drawImage(image,...crop,x-size/2,y,size,size*crop[3]/crop[2]);
+  c.globalAlpha=1;
+  if(active){
+   const d=size*.41;
+   c.fillStyle='#ffefbc';
+   star(c,x-d,y+size*.37,4+Math.cos(t*Math.PI)*1.6);
+   star(c,x+d,y+size*.65,5-Math.cos(t*Math.PI)*1.6);
+  }
+ }
+}
+
+function audience(c,w,h,t,chorus){
+ const heads=Math.max(12,Math.floor(w/18)),r=Math.min(9,h*.064);
+ c.save();c.lineCap='round';
+ for(let row=0;row<2;row++){
   for(let i=0;i<heads;i++){
-   const x=w*(i+.25+j*.5)/heads,y=h-(1.6-j)*radius+Math.sin(i*4+t*Math.PI)*radius*.22;
-   c.fillStyle=j?'#151128':'#2d2249';
-   c.beginPath();c.ellipse(x,y,radius,radius*1.12,0,0,tau);c.fill();
-   c.fillRect(x-radius*1.3,y+radius*.5,radius*2.6,h-y);
-   if((i+j)%3!==1){
-    c.save();c.translate(x+radius,y);c.rotate(Math.sin(t*Math.PI+i*.45)*.56);
-    box(c,-2,-radius*2.1,4,radius*1.6,2,colors[(i+j*2)%4]);
-    box(c,-.7,-radius*2,1.4,radius*1.3,1,'#fffbe8');c.restore();
+   const x=w*(i+.28+row*.5)/heads;
+   const swing=Math.sin(i*.36+t*Math.PI);
+   const y=h-(1.85-row)*r+Math.sin(i*4+t*Math.PI)*r*.22;
+   c.fillStyle=row?'#151128':'#382952';
+   c.beginPath();c.ellipse(x,y,r,r*1.15,0,0,tau);c.fill();
+   c.fillRect(x-r*1.25,y+r*.5,r*2.5,h-y);
+   if((i+row)%3===1)continue;
+   const hand=x+r*(1+swing*.45),tip=hand+r*swing;
+   const high=y-r*(chorus?2.56:1.8);
+   line(c,x,y+r,hand,y-r*.35,'#1c132e',4);
+   line(c,hand,y-r*.35,tip,high,colors[(i+row*2)%4],4);
+   line(c,hand,y-r*.35,tip,high,'#fffdeb',1.5);
+  }
+ }
+ c.restore();
+}
+
+function judgement(c,g,play,reduce){
+ const hit=play.last,age=play.time-hit?.at;
+ if(!hit||age<0||age>460)return;
+ const {w,top}=g;
+ const miss=hit.judge==='Miss';
+ const paint=({Perfect:'#ffecb4',Great:'#99ffde',Good:'#c3dcff',Miss:'#ff9aa7'})[hit.judge]||'#ffffff';
+ const font=Math.min(22,Math.max(13,top*.14),w*.053);
+ const jump=reduce?0:Math.max(0,1-age/130);
+ const label=hit.judge.toUpperCase();
+ const value=miss?'DFJK'[hit.lane]:'×'+play.combo;
+ c.save();c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+ c.font='900 '+font+'px AtelierRound,sans-serif';
+ const labelW=c.measureText(label).width+font,valueW=Math.max(2.2*font,c.measureText(value).width+font);
+ const left=-(labelW+valueW)/2;
+ c.translate(w/2,top-font*.88);c.scale(1+jump*.06,1+jump*.06);
+ c.globalAlpha=reduce?1:Math.min(1,(460-age)/90);
+ box(c,left,-font*.76,-2*left,font*1.52,font*.76,'#20112ff5');
+ c.strokeStyle=paint;c.lineWidth=1.5;c.stroke();
+ box(c,left+labelW,-font*.7,valueW,font*1.4,font*.7,paint);
+ c.fillStyle=paint;c.fillText(label,left+labelW/2,1);
+ c.fillStyle='#311e40';c.fillText(value,left+labelW+valueW/2,1);
+ for(const d of [-1,1]){
+  c.fillStyle=paint;star(c,d*(font*.63-left),0,font*.43);
+  line(c,d*(font*1.2-left),0,d*(font*1.9-left),0,paint,2);
+  if(!reduce&&play.combo>0&&play.combo%10===0){
+   for(let n=0;n<5;n++){
+    const t=age/460;
+    c.fillStyle=colors[n%4];
+    star(c,d*(font*(.8+n*.28)+t*(w*.23)-left),-top*t*(1.6-.28*n-t*.8),4*(1-t));
    }
   }
  }
  c.restore();
 }
 
-// 건반과 레인의 가운데를 같은 좌표에 고정한다. 표시 보정은 음표에만 적용한다.
 export function quartetStage(canvas){
- const c=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const c=canvas.getContext('2d');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const images=QUARTET_TRACK.members.map(id=>{const image=new Image();image.src=members[id].art;return image});
- let w,h;
+ const still=document.createElement('canvas');
+ let g,ratio,first=0,current;
  function resize(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
   const d=Math.min(2,devicePixelRatio||1);
-  if(w===canvas.clientWidth&&h===canvas.clientHeight&&canvas.width===Math.round(w*d))return;
-  w=canvas.clientWidth;h=canvas.clientHeight;
-  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
-  c.setTransform(d,0,0,d,0,0);
+  if(g?.w===w&&g.h===h&&ratio===d)return;
+  g=geometry(w,h);ratio=d;
+  still.width=canvas.width=Math.round(w*d);still.height=canvas.height=Math.round(h*d);
+  if(!w||!h)return;
+  const backdrop=still.getContext('2d');backdrop.setTransform(d,0,0,d,0,0);
+  concertHall(backdrop,g);roadBackdrop(backdrop,g);
  }
  const observer=new ResizeObserver(resize);
  observer.observe(canvas);resize();
  function draw(play,ms,travel,pressed,display=0){
-  if(!w||!h)return;
-  const top=Math.min(h*.34,w*.42),judge=h-Math.min(24,h*.08),lane=w/4;
-  const section=play.chart.sections.findLast(s=>s.at<=ms);
-  band(c,w,top,images,ms,section,reduce);
-  const yFor=at=>judge-(at-ms-display)*(judge-top)/travel;
-  for(let i=0;i<4;i++){
-   const color=colors[i],left=i*lane;
-   c.fillStyle=i%2?'#211a36':'#17172f';c.fillRect(left,top,lane,h-top);
-   const beam=c.createLinearGradient(0,top,0,judge);
-   beam.addColorStop(0,color+'21');beam.addColorStop(.42,color+'04');beam.addColorStop(1,color+(pressed.has(i)?'aa':'39'));
-   c.fillStyle=beam;c.fillRect(left+1,top,lane-2,h-top);
-   c.fillStyle=color+'72';c.fillRect(left,top,1,h-top);
-   box(c,left+4,judge-2,lane-8,4,2,color);
-   c.fillStyle='#fffbd9';star(c,left+lane*.5,judge,pressed.has(i)?12:7);
-  }
-  c.save();c.beginPath();c.rect(0,top,w,h-top);c.clip();
-  for(let t=Math.ceil((ms+display)/beat)*beat;t<=ms+display+travel;t+=beat){
-   c.fillStyle=t%(beat*4)?'#ffffff17':'#ffffff32';c.fillRect(0,yFor(t),w,1);
-  }
-  for(const note of play.chart.notes){
-   const {phase}=play.states[note.id];
-   if(phase==='ended'||phase==='failed')continue;
-   const y=phase==='pending'?yFor(note.at):judge;
-   const tail=note.end===null?y:Math.max(top-10,yFor(note.end));
-   if(y<top-13||tail>h+14)continue;
-   const x=lane*(note.lane+.5),color=colors[note.lane];
-   if(tail<y){
-    box(c,x-lane*.2,tail,lane*.4,y-tail,7,color+'9c');
-    box(c,x-2,tail,4,y-tail,2,'#fff9cf');
-    box(c,x-lane*.2,tail-3,lane*.4,6,3,color);
-   }
-   box(c,x-lane*.42,y-8,lane*.84,16,8,'#0f1029');
-   box(c,x-lane*.41,y-7,lane*.82,13,7,color);
-   box(c,x-lane*.34,y-5,lane*.68,3,2,'#fffde3');
-   c.fillStyle='#fffde3';star(c,x,y,9);
-  }
+  if(!g.w||!g.h)return;
+  const {w,top}=g,reduce=motion.matches;
+  const section=play.chart.sections.findLast(part=>part.at<=ms);
+  const lead=QUARTET_TRACK.members.indexOf(section?.member);
+  const t=reduce?0:beatAt(play.chart.beats,ms);
+  c.resetTransform();c.drawImage(still,0,0);c.setTransform(ratio,0,0,ratio,0,0);
+  c.save();c.beginPath();c.rect(0,0,w,top);c.clip();
+  lightShow(c,w,top,t,lead,reduce);
+  singers(c,w,top,t,images,lead,reduce);
+  audience(c,w,top,t,lead<0);
   c.restore();
-  const hit=play.last,age=play.time-hit?.at;
-  if(!hit||age<0||age>=400)return;
-  const x=(hit.lane+.5)*lane;
-  c.save();c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-  if(!reduce&&hit.judge!=='Miss'){
-   c.fillStyle=colors[hit.lane];c.globalAlpha=1-age/400;
-   for(let j=-2;j<=2;j++)star(c,x+lane*j*.0007*age,judge-age*(.17-.021*j*j),6);
-   c.globalAlpha=1;
+  if(current!==play){first=0;current=play}
+  const {notes}=play.chart;
+  while(first<notes.length){
+   const phase=play.states[notes[first].id].phase;
+   if(phase!=='ended'&&phase!=='failed')break;
+   first++;
   }
-  const y=top-Math.min(18,top*.24);
-  c.font='900 '+Math.min(25,top*.29)+'px AtelierRound,sans-serif';
-  c.strokeStyle='#15102e';c.lineWidth=6;c.fillStyle=hit.judge==='Miss'?'#ff9aab':'#fff2b6';
-  const text=hit.judge.toUpperCase()+(play.combo?'  × '+play.combo:'  '+('DFJK'[hit.lane]));
-  c.strokeText(text,w*.5,y);c.fillText(text,w*.5,y);c.restore();
+  drawNotes(c,g,play,ms+display,travel,pressed,first,reduce);
+  responses(c,g,play,reduce);
+  judgement(c,g,play,reduce);
  }
- return {draw,dispose:()=>observer.disconnect()};
+ return {draw,dispose(){observer.disconnect();still.width=still.height=0;current=null}};
 }

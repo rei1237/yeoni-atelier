@@ -12,10 +12,15 @@ import {quartetURL} from '../audio/quartet.js';
 import {quartetStage,members} from '../render/quartet-stage.js';
 import {stageModes,quartetSelector,groupPoster,quartetResult} from './rhythm-quartet.js';
 import {startCalibration} from './rhythm-calibration.js';
+import {original,bandSong,recording,albums} from '../data/album.js';
+import {openAlbum} from './album-picker.js';
+import {loadAlbum} from '../audio/album-source.js';
+import {stageHits} from '../audio/stage-hits.js';
+import {esc} from './dom.js';
 
 const keys=['KeyD','KeyF','KeyJ','KeyK'];
 const timeLabel=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
-const config={speed:[650,2600,1450],volume:[0,100,65],input:[-240,240,0],display:[-240,240,0]};
+const config={speed:[650,2600,1450],volume:[0,100,65],hits:[0,100,60],input:[-240,240,0],display:[-240,240,0]};
 function readSettings(settingsKey){
   let data={};
   try{data=JSON.parse(localStorage.getItem(settingsKey))||{};}catch{}
@@ -25,16 +30,17 @@ function button(action,label,cls=''){
   return '<button type="button" class="'+cls+'" data-rhythm="'+action+'">'+label+'</button>';
 }
 function settingsHtml(options){
-  const labels={volume:'공연 음량',input:'입력 보정',display:'표시 보정',speed:'노트 이동 시간'};
+  const labels={volume:'공연 음량',hits:'타격음',input:'입력 보정',display:'표시 보정',speed:'노트 이동 시간'};
   return '<details class="rh-settings"><summary>속도·음량·보정</summary>'+
-    Object.entries(labels).map(([k,label])=>'<label>'+label+' <output data-for="'+k+'">'+options[k]+(k==='volume'?'%':' ms')+'</output><input aria-label="'+label+'" type="range" data-option="'+k+'" min="'+config[k][0]+'" max="'+config[k][1]+'" step="'+(k==='speed'?50:k==='volume'?1:5)+'" value="'+options[k]+'"></label>').join('')+
+    Object.entries(labels).map(([k,label])=>'<label>'+label+' <output data-for="'+k+'">'+options[k]+((k==='volume'||k==='hits')?'%':' ms')+'</output><input aria-label="'+label+'" type="range" data-option="'+k+'" min="'+config[k][0]+'" max="'+config[k][1]+'" step="'+(k==='speed'?50:k==='volume'?1:5)+'" value="'+options[k]+'"></label>').join('')+
     '<p>늦게 누르면 입력 보정을 높이세요. 표시 보정을 높이면 노트만 먼저 내려와요. 무대는 음악에 맞춰 움직여요.</p>'+button('calibrate','터치 박자 측정')+'</details>';
 }
 export function mountPerformance(root,{state,send,exit,monthly=false,expedition=false}){
   const abort=new AbortController(),signal=abort.signal;
   const settingsKey=expedition?'yeoni-atelier.dev-expedition.performance-settings.v1':'yeoni-atelier.performance-settings.v1';
   const options=readSettings(settingsKey);
-  const media=new Audio();
+  const localMedia=new Audio(),streamMedia=new Audio(),hits=stageHits();
+  let media=streamMedia,albumURL,preparing;
   media.preload='auto';media.volume=activityVolume('music',options.volume/100);media.playsInline=true;
   const host=document.createElement('section');host.className='rh-stage';root.append(host);
   let track=PERFORMANCE_TRACKS[0],difficulty='normal',phase='select',run=null,play=null,log=[],raf=0,timer=0,loadTimer=0,generation=0,field=null,context=null,node=null,closed=false;
@@ -42,10 +48,38 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   let lastPaint=-1,playedUntil=0,info='',receipt=state.activity?.receipt||null,stopCalibration=null;
   const keyOwners=new Map(),pressed=new Map();
   const $=q=>host.querySelector(q);
-  const quartet=()=>track===QUARTET_TRACK;
-  const songById=id=>id===QUARTET_TRACK.id&&!monthly?QUARTET_TRACK:PERFORMANCE_TRACKS.find(t=>t.id===id);
+  const quartet=()=>bandSong(track.id);
+  const songById=id=>!monthly&&bandSong(id)?original(id)||QUARTET_TRACK:PERFORMANCE_TRACKS.find(t=>t.id===id);
   let localSong;
-  const source=()=>quartet()?(localSong??=quartetURL()):track.url;
+  const source=()=>track===QUARTET_TRACK?(localSong??=quartetURL()):albumURL||track.url;
+  const bpm=()=>recording(track.id)?.bpm||track.bpm;
+  const duration=()=>recording(track.id)?.duration||track.duration;
+  function releaseAlbum(){
+    preparing?.abort();preparing=null;
+    if(albumURL?.startsWith('blob:'))URL.revokeObjectURL(albumURL);
+    albumURL=null;
+  }
+  async function prepare(){
+    if(preparing){preparing.abort();preparing=null;select();return;}
+    if(phase!=='select'||!original(track.id))return;
+    stopPreview();stopCalibration?.();stopCalibration=null;
+    const controller=preparing=new AbortController();
+    const button=$('[data-rhythm=prepare]');
+    button.textContent='준비 취소';
+    const lock=host.querySelectorAll('[data-level], [data-rhythm=preview], [data-rhythm=calibrate]');
+    lock.forEach(key=>key.disabled=true);
+    const limit=setTimeout(()=>controller.abort(),90000);
+    try{
+      const url=await loadAlbum(track.id,controller.signal,message);
+      if(preparing!==controller){URL.revokeObjectURL(url);return;}
+      preparing=null;albumURL=url;select();
+      $('[data-rhythm=start]').focus({preventScroll:true});
+    }catch{
+      if(preparing!==controller)return;
+      preparing=null;button.textContent='다시 준비';
+      message('원곡을 분석하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.');
+    }finally{clearTimeout(limit);lock.forEach(key=>key.disabled=false)}
+  }
   // 선곡 미리 듣기는 공연 세션을 열지 않는다. 동일 미디어를 비운 뒤에만 판정을 시작한다.
   let audition=0,previewing=false;
   function stopPreview(){
@@ -56,7 +90,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     if(key){key.setAttribute('aria-pressed','false');key.textContent='미리 듣기';}
   }
   async function preview(){
-    if(phase!=='select')return;
+    if(phase!=='select'||preparing)return;
     if(previewing){stopPreview();return;}
     if($('.rh-calibration')){message('박자 측정을 끝낸 뒤 들어 주세요.');return;}
     if(!activityVolume('music',options.volume)){message('음소거와 공연 음량을 확인해 주세요.');return;}
@@ -78,19 +112,19 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   function selectionTools(){
     const cover=$('.rh-cover');
     cover.removeAttribute('role');cover.removeAttribute('aria-label');
-    cover.innerHTML='<b>'+track.bpm+' BPM</b><div>'+button('preview','미리 듣기')+button('guide','연주 방법')+'</div>';
+    cover.innerHTML='<b>'+(bpm()?bpm()+' BPM':albums[track.album])+'</b><div>'+button('preview','미리 듣기')+button('guide','연주 방법')+'</div>';
     $('[data-rhythm="preview"]').setAttribute('aria-pressed','false');
     $('[data-rhythm="guide"]').setAttribute('aria-expanded','false');
     $('.rh-head').insertAdjacentHTML('afterend','<section class="visit-lesson" hidden><h3>첫 박자를 맞춰 봐</h3>'+
       '<p>연이　짧은 음은 아래 판정선에 닿을 때 한 번, 꼬리가 있는 음은 끝까지 눌러 줘!</p>'+
       '<p>왼쪽부터 D · F · J · K 또는 네 칸을 눌러요. 오차가 '+WINDOWS.Perfect+'ms 안이면 Perfect, '+WINDOWS.Great+'ms 안이면 Great, '+WINDOWS.Good+'ms 안이면 Good이에요.</p>'+
-      '<p>'+(quartet()?'네오가 네 박자를 짚어 주면 첫 음이 도착해요. 네 사람의 솔로가 끝나면 합창이 시작돼요.':rhythmSteps[2])+'</p>'+button('guide','선곡으로')+'</section>');
+      '<p>'+(original(track.id)?'원곡의 박자와 강약에 맞춰 음표가 내려와요. 두 줄이 함께 빛나면 두 손으로 눌러요.':quartet()?'네오가 네 박자를 짚어 주면 첫 음이 도착해요. 네 사람의 솔로가 끝나면 합주가 시작돼요.':rhythmSteps[2])+'</p>'+button('guide','선곡으로')+'</section>');
   }
   function heading(){
     host.classList.toggle('rh-quartet',quartet());
     const title=quartet()?'데스티노바':monthly?'월간 콘서트':'달빛 무대';
     const modes=phase==='select'&&!monthly?stageModes(quartet()):'';
-    return '<header class="rh-head"><div><span>'+title+'</span><h2>'+(phase==='select'?'공연 선곡':track.name)+'</h2></div>'+button('exit','카페로')+'</header>'+modes;
+    return '<header class="rh-head"><div><span>'+title+'</span><h2>'+(phase==='select'?'공연 선곡':esc(track.name))+'</h2></div>'+button('exit','카페로')+'</header>'+modes;
   }
   function message(text){
     info=text;const target=$('.rh-message');if(target)target.textContent=text;
@@ -105,15 +139,20 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     field?.dispose();field=null;keyOwners.clear();pressed.clear();
   }
   function select(){
+    preparing?.abort();preparing=null;
     clearSources();run=null;play=null;log=[];phase='select';info='';
+    media=albumURL?.startsWith('blob:')||track===QUARTET_TRACK?localMedia:streamMedia;
+    media.volume=activityVolume('music',options.volume/100);media.playsInline=true;
     const chart=chartFor(track.id,difficulty);
-    const last=state.performanceRecords?.[chart.key+'@'+chart.version];
+    const ready=!!chart&&(!original(track.id)||!!albumURL);
+    const last=ready&&state.performanceRecords?.[chart.key+'@'+chart.version];
     const practice=quartet()&&!quartetReady(state);
-    if(quartet())host.innerHTML=heading()+quartetSelector({chart,practice,difficulty,duration:timeLabel(track.duration),last,settings:settingsHtml(options),button});
+    if(quartet())host.innerHTML=heading()+quartetSelector({track,chart,ready,practice,difficulty,duration:ready?timeLabel(duration()):'',last,settings:settingsHtml(options),button});
     else host.innerHTML=heading()+'<div class="rh-selector"><div class="rh-cover" role="img" aria-label="달빛 음악실 일러스트"></div><div class="rh-program">'+(expedition?expeditionLink():'')+'<h3>'+(expedition?'맨 뒷줄까지 들려줄 곡':'오늘의 곡')+'</h3><div class="rh-tracklist">'+PERFORMANCE_TRACKS.map((s,i)=>'<button type="button" data-song="'+s.id+'" aria-pressed="'+(s===track)+'"><small>0'+(i+1)+'</small><span><b>'+s.name+'</b><em>'+s.artistName+'</em></span></button>').join('')+'</div><h3>난이도</h3><div class="rh-difficulties">'+Object.entries(DIFFICULTIES).map(([id,name])=>'<button type="button" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'">'+name+'</button>').join('')+'</div><p class="rh-meta">'+timeLabel(chart.end)+' 무대 편곡 · '+chart.notes.length+'노트 · '+(last?'최고 '+last.score.toLocaleString():'첫 도전')+'</p>'+settingsHtml(options)+button('start','연주 준비하기','rh-primary')+'<p class="rh-message" role="status"></p></div></div>';
     selectionTools();
     if(quartet())$('.rh-cover').insertAdjacentHTML('afterbegin','<strong class="qt-title">DEST1NOVA</strong>'+groupPoster()+
-      '<p class="qt-story">마감 종이 울리면, 장부 속 빚을 한 줄씩 지워 가는 우리 카페의 노래.</p>');
+      '<p class="qt-story">'+(original(track.id)?'원곡의 박자에 맞춰 네 사람의 조명이 바뀌어요.':'마감 종이 울리면, 장부 속 빚을 한 줄씩 지워 가는 우리 카페의 노래.')+'</p>');
+    if(!ready)return;
     const record=state.encores?.[chart.key+'@'+chart.version];
     $('.rh-cover>div').insertAdjacentHTML('beforeend',button('echo','합주 연습'));
     if(practice)return;
@@ -145,10 +184,19 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   function record(kind,lane,t){
     if(!run||!play)return;
     const time=Math.round(Math.max(0,Math.min(play.chart.end+499,Math.max(log.at(-1)?.t||0,t))));
-    const event={kind,lane,t:time},previous=play.last;log.push(event);applyInput(play,event);
+    const event={kind,lane,t:time},previous=play.last,count=play.count;
+    log.push(event);applyInput(play,event);
+    playHits(count,kind==='down'?lane:-1);
     if(kind==='down'&&play.last!==previous&&play.last?.lane===lane&&Number.isFinite(play.last.offset)){
       offsets.push(play.last.offset);
-      if(expedition)cafeSound({type:'rhythmHit'});
+      if(!quartet()&&expedition)cafeSound({type:'rhythmHit'});
+    }
+  }
+  function playHits(previous,pressedLane=-1){
+    if(!quartet()||previous===play.count)return;
+    for(const hit of play.recent.slice(previous-play.count)){
+      const release=hit.lane!==pressedLane||!Number.isFinite(hit.offset);
+      hits.play(hit,activityVolume('sfx',options.hits/100),play.combo,release);
     }
   }
   function redraw(ms){
@@ -165,7 +213,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     if(Math.abs(bar.value-ms)>100){
       bar.value=ms;
       const part=play.chart.sections.filter(x=>x.at<=ms).at(-1);
-      const label=(part?.name||'첫 음 준비')+'　'+timeLabel(ms)+' / '+timeLabel(quartet()?track.duration:play.chart.end);
+      const label=(part?.name||'첫 음 준비')+'　'+timeLabel(ms)+' / '+timeLabel(quartet()?duration():play.chart.end);
       const clock=$('[data-stage-time]');
       if(clock.textContent!==label)clock.textContent=label;
     }
@@ -178,11 +226,13 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   }
   function frame(now){
     if(closed||phase!=='playing')return;
-    const ms=audibleTime(media,performance.now(),context);
+    const ms=audibleTime(media,performance.now(),media===localMedia?context:null);
     playedUntil=Math.max(playedUntil,ms);
     if(ms>=play.chart.end){complete();return;}
     // 입력 이벤트 전달 순서가 한 프레임 뒤로 밀려도 판정 창을 먼저 닫지 않는다.
+    const count=play.count;
     advancePlay(play,Math.max(0,ms-options.input-32));
+    playHits(count);
     if(now-lastPaint>=15){redraw(ms);lastPaint=now;}
     raf=requestAnimationFrame(frame);
   }
@@ -190,7 +240,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     stopPreview();
     if(!['playing','countdown','starting','loading'].includes(phase))return;
     const wasPlaying=phase==='playing';
-    if(wasPlaying)record('break',-1,Math.max(0,audibleTime(media,performance.now(),context)-options.input));
+    if(wasPlaying)record('break',-1,Math.max(0,audibleTime(media,performance.now(),media===localMedia?context:null)-options.input));
     generation++;phase='paused';cleanupTime();media.pause();pressed.clear();keyOwners.clear();
     host.querySelectorAll('[data-lane]').forEach(el=>el.classList.remove('pressed'));
     cover(why,'resume','카운트다운 후 계속');
@@ -207,11 +257,12 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     clearTimeout(loadTimer);
     if(document.hidden){interrupted('화면이 전환되어 잠시 멈췄어요.');return;}
     phase='countdown';const token=++generation;
-    const deadline=performance.now()+1800;
+    const countBeat=Math.max(330,Math.min(760,60000/bpm()));
+    const deadline=performance.now()+countBeat*4;
     function count(){
       if(token!==generation||closed)return;
       const left=deadline-performance.now();
-      if(left>0){cover(String(Math.ceil(left/600)));timer=setTimeout(count,Math.min(left,140));return;}
+      if(left>0){cover(String(Math.ceil(left/countBeat)));timer=setTimeout(count,Math.min(left,110));return;}
       phase='starting';cover('음악을 시작하고 있어요.');timeoutLoad();
       media.play().then(()=>{
         if(closed||token!==generation)return;
@@ -222,6 +273,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   }
   async function prime(reload=false){
     if(!run||closed)return;
+    if(quartet())hits.unlock();
     const token=++generation;
     phase='loading';cover('음원을 준비하고 있어요.');timeoutLoad();
     const position=reload?Math.max(0,playedUntil/1000):media.currentTime;
@@ -230,18 +282,18 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
         media.src=source();media.load();
       }
       // 같은 출처 스트림은 실제 출력 시각을 읽을 수 있는 Web Audio 경로를 쓴다.
-      if(!context&&new URL(media.src,location.href).origin===location.origin&&window.AudioContext){
+      if(!context&&media===localMedia&&window.AudioContext){
         context=new AudioContext();node=context.createMediaElementSource(media);node.connect(context.destination);
         context.addEventListener('statechange',()=>{
-          if(context.state!=='running'&&phase==='playing')interrupted('오디오 출력이 중단되었어요.');
+          if(media===localMedia&&context.state!=='running'&&phase==='playing')interrupted('오디오 출력이 중단되었어요.');
         },{signal});
       }
-      if(context?.state==='suspended')await context.resume();
+      if(media===localMedia&&context?.state==='suspended')await context.resume();
       // 최초 터치 안에서 출력 허가를 받는다. 이후 카운트다운 동안 미디어는 정지한다.
       await media.play();
       if(token!==generation||closed)return;
       media.pause();
-      if(!Number.isFinite(media.duration)||Math.abs(media.duration*1000-track.duration)>1800)throw Error('등록한 음원 버전과 재생 길이가 달라요.');
+      if(!Number.isFinite(media.duration)||Math.abs(media.duration*1000-duration())>1800)throw Error('등록한 음원 버전과 재생 길이가 달라요.');
       if(Math.abs(media.currentTime-position)>.001)media.currentTime=position;
       if(media.seeking)await new Promise((resolve,reject)=>{
         const done=()=>{media.removeEventListener('seeked',done);media.removeEventListener('error',bad);resolve();};
@@ -277,17 +329,18 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
       const note=document.createElement('p');note.className='rh-timing';note.textContent=timing;
       $('.rh-result dl').after(note);
     }
-    mountReview($('.rh-result'),chartFor(track.id,difficulty),receipt,play);
+    const chart=chartFor(track.id,difficulty);
+    if(chart&&chart.version===receipt.version)mountReview($('.rh-result'),chart,receipt,play);
   }
   function down(owner,lane,event){
     if(phase!=='playing'||keyOwners.has(owner)||pressed.has(lane))return;
-    keyOwners.set(owner,lane);pressed.set(lane,owner);record('down',lane,inputTime(media,event,options.input,context));
+    keyOwners.set(owner,lane);pressed.set(lane,owner);record('down',lane,inputTime(media,event,options.input,media===localMedia?context:null));
     host.querySelector('[data-lane="'+lane+'"]').classList.add('pressed');
   }
   function up(owner,event,kind='up'){
     if(!keyOwners.has(owner))return;
     const lane=keyOwners.get(owner);keyOwners.delete(owner);pressed.delete(lane);
-    if(phase==='playing')record(kind,lane,inputTime(media,event,options.input,context));
+    if(phase==='playing')record(kind,lane,inputTime(media,event,options.input,media===localMedia?context:null));
     host.querySelector('[data-lane="'+lane+'"]')?.classList.remove('pressed');
   }
   host.addEventListener('click',e=>{
@@ -295,14 +348,22 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     const action=el.dataset.rhythm;
     if(phase==='select'&&!monthly&&(action==='classic'||action==='quartet')){
       if(quartet()===(action==='quartet'))return;
-      track=quartet()?PERFORMANCE_TRACKS[0]:QUARTET_TRACK;
+      releaseAlbum();track=quartet()?PERFORMANCE_TRACKS[0]:QUARTET_TRACK;
       select();$('.rh-modes [aria-pressed=true]').focus({preventScroll:true});
     }
-    else if(el.dataset.song){track=songById(el.dataset.song);select();if(expedition)$('[data-song][aria-pressed=true]').focus({preventScroll:true});}
+    else if(action==='album'){stopPreview();if(preparing)select();openAlbum(host,track.id);}
+    else if(action==='prepare')void prepare();
+    else if(el.dataset.song){
+      const next=songById(el.dataset.song);
+      if(!next)return;
+      if(track!==next)releaseAlbum();
+      track=next;select();
+      $(quartet()?'[data-rhythm=album]':'[data-song][aria-pressed=true]').focus({preventScroll:true});
+    }
     else if(el.dataset.level){difficulty=el.dataset.level;select();if(expedition)$('[data-level][aria-pressed=true]').focus({preventScroll:true});}
     else if(action==='echo'){
       stopPreview();
-      closeEcho=rehearsal(host,chartFor(track.id,difficulty),Math.max(420,60000/track.bpm),activityVolume('music',options.volume/100));
+      closeEcho=rehearsal(host,chartFor(track.id,difficulty),Math.max(420,60000/bpm()),activityVolume('music',options.volume/100));
     }
     else if(action==='preview')void preview();
     else if(action==='guide'){
@@ -331,14 +392,14 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     else if(action==='settle')complete();
     else if(action==='abandon')abandon();
     else if(action==='select')select();
-    else if(action==='again'){select();begin();}
+    else if(action==='again'){select();if(original(track.id)&&!albumURL)void prepare();else begin();}
     else if(action==='exit'){if(run&&phase==='playing'){interrupted('카페로 돌아가면 이번 연주가 종료돼요.');return;}exit();}
   },{signal});
   host.addEventListener('input',e=>{
     const k=e.target.dataset.option;if(!Object.hasOwn(config,k))return;
     options[k]=Math.max(config[k][0],Math.min(config[k][1],Number(e.target.value)));
     media.volume=activityVolume('music',options.volume/100);
-    host.querySelector('[data-for="'+k+'"]').textContent=options[k]+(k==='volume'?'%':' ms');
+    host.querySelector('[data-for="'+k+'"]').textContent=options[k]+((k==='volume'||k==='hits')?'%':' ms');
     try{localStorage.setItem(settingsKey,JSON.stringify(options));}catch{}
   },{signal});
   host.addEventListener('pointerdown',e=>{
@@ -350,7 +411,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   host.addEventListener('pointercancel',e=>up('p'+e.pointerId,e,'cancel'),{signal});
   host.addEventListener('lostpointercapture',e=>up('p'+e.pointerId,e,'cancel'),{signal});
   document.addEventListener('keydown',e=>{
-    if($('.rh-echo[open]'))return;
+    if($('.rh-echo[open],.album-list[open]'))return;
     if(e.key==='Escape'&&phase==='select'&&!$('.visit-lesson').hidden){
       e.preventDefault();e.stopImmediatePropagation();$('.rh-cover [data-rhythm=guide]').click();return;
     }
@@ -365,10 +426,13 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupted('화면이 전환되어 잠시 멈췄어요.');},{signal});
   window.addEventListener('blur',()=>interrupted('다른 화면으로 이동해 잠시 멈췄어요.'),{signal});
   window.addEventListener('pagehide',()=>interrupted('연주를 멈췄어요.'),{signal});
-  for(const type of ['waiting','pause','stalled'])media.addEventListener(type,()=>{
+  for(const player of [localMedia,streamMedia]){
+  for(const type of ['waiting','pause','stalled'])player.addEventListener(type,()=>{
+    if(player!==media)return;
     if(phase==='playing'&&(type!=='stalled'||media.readyState<3)&&(type!=='pause'||media.paused))interrupted('음악이 중단되었어요.');
   },{signal});
-  media.addEventListener('error',()=>failed('음원 연결을 확인하고 다시 시도해 주세요.'),{signal});
+  player.addEventListener('error',()=>{if(player===media)failed('음원 연결을 확인하고 다시 시도해 주세요.')},{signal});
+  }
   if(receipt)result();else select();
-  return ()=>{closed=true;abort.abort();clearSources();node?.disconnect();if(context&&context.state!=='closed')void context.close().catch(()=>{});host.remove();};
+  return ()=>{closed=true;abort.abort();clearSources();releaseAlbum();hits.close();node?.disconnect();if(context&&context.state!=='closed')void context.close().catch(()=>{});host.remove();};
 }

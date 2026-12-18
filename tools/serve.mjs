@@ -1,6 +1,7 @@
 // 로컬 확인용 정적 서버(빌드 없음). node tools/serve.mjs → http://127.0.0.1:5280
 // 5173 은 Vite 기본 포트라 다른 개발 서버와 겹치기 쉬워서 쓰지 않는다
 import { createServer } from 'node:http';
+import {albumStream} from './album-stream.mjs';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,7 @@ const MIME = {
 createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if(path.startsWith('/__atelier-music/'))return await albumStream(req,res,path.slice('/__atelier-music/'.length),fetch,process.env.ATELIER_ALBUM_DIR);
     if (path === '/') path = '/index.html';
     const file = normalize(join(ROOT, path));
     if (file !== ROOT && !file.startsWith(ROOT + sep)) { res.writeHead(403).end('forbidden'); return; }

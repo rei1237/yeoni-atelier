@@ -1,6 +1,7 @@
 import {MUSIC_CATALOG} from './music-catalog.js';
 import {RHYTHM_GRID} from './rhythm-grid.js';
 import {QUARTET_TRACK,quartetChart} from './quartet.js';
+import {original,albumChart} from './album.js';
 
 export const DIFFICULTIES = Object.freeze({easy:'쉬움',normal:'보통',hard:'어려움'});
 export const CHART_VERSION = 2;
@@ -24,6 +25,7 @@ export const PERFORMANCE_TRACKS = Object.keys(TRACKS).map(id=>{
 });
 const cache = new Map();
 export function chartFor(songId,difficulty){
+  if(original(songId))return albumChart(songId,difficulty);
   if(songId===QUARTET_TRACK.id)return quartetChart(difficulty);
   const track=PERFORMANCE_TRACKS.find(item=>item.id===songId);
   if(!track||!Object.hasOwn(DIFFICULTIES,difficulty))return null;

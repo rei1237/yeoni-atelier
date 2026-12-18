@@ -66,6 +66,55 @@
 #activity-screen .qt-selector .rh-cover>div {justify-content:center;gap:6px}
 #activity-screen .qt-selector .rh-cover button {padding:5px 9px;font-size:14px}
 #activity-screen .qt-program {display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+#activity-screen .qt-program .album-open {
+ display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 14px;
+ color:#f7ecff;background:linear-gradient(115deg,#493161,#2b315b);border:1px solid #a283be;
+ min-height:46px;font-size:15px
+}
+#activity-screen .album-open b {color:#ffe0a0;white-space:nowrap}
+#activity-screen .album-list {
+ box-sizing:border-box;width:min(630px,96vw);max-width:96vw;padding:16px;
+ color:#fff4f2;background:linear-gradient(155deg,#3c2853,#191733 65%,#1e2949);
+ border:1px solid #c998bf;border-radius:24px;box-shadow:0 18px 65px #100b24c9;
+ max-height:90dvh;overflow:auto
+}
+#activity-screen .album-list[open]{display:flex;flex-direction:column;gap:10px}
+#activity-screen .album-list::backdrop{background:#06061ac9}
+#activity-screen .album-list header{display:flex;justify-content:space-between;align-items:center}
+#activity-screen .album-list h3{color:#ffdea9;margin:0;font-size:23px}
+#activity-screen .album-list input {
+ background:#16132c;color:white;border:1px solid #9784ae;border-radius:14px;
+ padding:10px 14px;font:inherit;min-height:44px;box-sizing:border-box
+}
+#activity-screen .album-list input::placeholder{color:#ccbcd6}
+#activity-screen .album-list nav{display:grid;grid-template-columns:1fr 1fr 1fr 1.9fr;gap:4px}
+#activity-screen .album-list button{min-height:44px;padding:6px 10px;font-size:15px;line-height:1.25}
+#activity-screen .album-list nav button{font-size:14px;padding:4px}
+#activity-screen .album-list nav button[aria-pressed=true]{background:#ffe0b5;color:#361934;border-color:#ffeeca}
+#activity-screen .album-songs{
+ display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px;
+ padding:3px;min-height:90px;overscroll-behavior:contain;overflow:auto
+}
+#activity-screen .album-songs button{
+ display:grid;grid-template-columns:42px 1fr 15px;align-items:center;gap:10px;
+ background:#ffffff09;border-color:#ffffff26;text-align:left;min-height:62px
+}
+#activity-screen .album-songs b{overflow-wrap:anywhere;word-break:keep-all}
+#activity-screen .album-songs button[aria-pressed=true]{background:#594068;border-color:var(--disk)}
+#activity-screen .album-songs .disc{
+ display:grid;place-items:center;aspect-ratio:1;border-radius:50%;color:#291637;font-size:13px;
+ border:1px solid var(--disk);background:radial-gradient(circle,var(--disk) 42%,#17142d 44%,transparent 70%),
+ conic-gradient(#443d75,#f7ecff,#211a33,var(--disk),#2d2449)
+}
+#activity-screen .album-songs small{display:block;color:var(--disk);font-size:13px;margin-top:4px}
+#activity-screen .rh-quartet:has(.rh-session) h2{font-size:clamp(18px,4vw,28px);overflow-wrap:anywhere}
+#activity-screen .qt-song b{overflow-wrap:anywhere}
+#activity-screen .qt-song span{flex:none}
+@media(max-width:575px){
+ #activity-screen .album-songs{grid-template-columns:1fr}
+ #activity-screen .album-list{padding:11px}
+ #activity-screen .album-list nav button{font-size:13px}
+}
 #activity-screen .qt-program .qt-song {
  display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;
  border:none;box-shadow:none;background:none;padding:0;min-height:32px
@@ -135,7 +184,7 @@
 #activity-screen .qt-result dl dd {font-size:20px;margin:0}
 @media(max-width:720px){
  #activity-screen .qt-selector {grid-template-columns:1fr;gap:12px}
- #activity-screen .qt-selector .rh-cover {padding:10px 6px;gap:8px}
+ #activity-screen .qt-selector .rh-cover {padding:8px 6px;gap:6px}
  #activity-screen .qt-selector .rh-cover>b {position:absolute;right:10px;top:12px;font-size:12px}
  #activity-screen .qt-title {font-size:21px}
  #activity-screen .qt-story {font-size:13px;max-width:100%}

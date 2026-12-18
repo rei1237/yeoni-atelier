@@ -1,7 +1,8 @@
 import {encoreRecord} from './encore.js';
 import {recommend} from './referrals.js';
 import {chartFor} from '../data/rhythm-charts.js';
-import {QUARTET_TRACK,quartetReady} from '../data/quartet.js';
+import {quartetReady} from '../data/quartet.js';
+import {bandSong} from '../data/album.js';
 import {concertCheck,holdConcert} from './fans.js';
 import {nextId} from './state.js';
 
@@ -13,7 +14,7 @@ export const gradeHit = delta => {
   return Object.keys(WINDOWS).find(key=>ms<=WINDOWS[key])||'Miss';
 };
 export function createPlay(chart){
-  return {chart,states:chart.notes.map(()=>({phase:'pending'})),counts:{Perfect:0,Great:0,Good:0,Miss:0},badBars:{},lanes:new Map(),combo:0,maxCombo:0,earned:0,count:0,time:0,last:null};
+  return {chart,states:chart.notes.map(()=>({phase:'pending'})),counts:{Perfect:0,Great:0,Good:0,Miss:0},badBars:{},lanes:new Map(),combo:0,maxCombo:0,earned:0,count:0,time:0,last:null,recent:[]};
 }
 function score(play,judge,note,offset=null){
   play.counts[judge]++;
@@ -23,6 +24,8 @@ function score(play,judge,note,offset=null){
   play.maxCombo=Math.max(play.maxCombo,play.combo);
   if(judge==='Miss')play.badBars[note.bar]=(play.badBars[note.bar]||0)+1;
   play.last={judge,at:play.time,lane:note.lane,offset};
+  play.recent.push(play.last);
+  if(play.recent.length>12)play.recent.shift();
 }
 function tail(play,note,judge,offset=null){
   const st=play.states[note.id];
@@ -104,7 +107,7 @@ export function rhythmCommand(state,cmd){
     if(act.run)return deny('연주 중인 곡이 있어요.');
     const chart=chartFor(cmd.songId,cmd.difficulty);
     if(!chart)return deny('곡과 난이도를 다시 선택해 주세요.');
-    const quartet=chart.songId===QUARTET_TRACK.id;
+    const quartet=bandSong(chart.songId);
     if(quartet&&act.monthly)return deny('합동 무대는 달빛 무대에서 선택해 주세요.');
     if(act.monthly){const check=concertCheck(state);if(!check.ok)return check;}
     const id=nextId(state,'performance');
@@ -122,7 +125,7 @@ export function rhythmCommand(state,cmd){
   const result=replayPerformance(chart,cmd.events);
   if(!result)return deny('입력 기록을 읽을 수 없어요.');
   // 초대 연습은 이번 화면에서만 결과를 본다. 정식 공연 원장·추천·도장에는 남기지 않는다.
-  if(run.songId===QUARTET_TRACK.id&&(run.practice||!quartetReady(state))){
+  if(bandSong(run.songId)&&(run.practice||!quartetReady(state))){
     act.receipt={...result,practice:true,gold:0,record:false,bestScore:result.score,encore:null,
       sessionId:act.id,performanceSessionId:run.id,songId:run.songId,difficulty:run.difficulty,version:run.version,monthly:false};
     delete act.run;return {ok:true,receipt:act.receipt};

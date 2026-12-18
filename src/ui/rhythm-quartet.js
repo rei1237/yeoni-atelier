@@ -1,6 +1,8 @@
 import {QUARTET_TRACK as song} from '../data/quartet.js';
 import {DIFFICULTIES} from '../data/rhythm-charts.js';
 import {members} from '../render/quartet-stage.js';
+import {albumTracks} from '../data/album.js';
+import {esc} from './dom.js';
 
 export function stageModes(quartet){
  return '<nav class="rh-modes" aria-label="공연 선택">'+
@@ -16,15 +18,17 @@ export function groupPoster(){
  }).join('')+'</figure>';
 }
 
-export function quartetSelector({chart,practice,difficulty,duration,last,settings,button}){
+export function quartetSelector({track=song,chart,practice,difficulty,duration,last,settings,button,ready=true}){
  const notice=practice?'네 멤버가 모두 합류하기 전에는 연습 무대예요. 수입과 도장, 최고 기록은 정식 공연에서만 남아요.':'네 멤버가 모두 모였어요. 완주하면 공연 수입과 기록이 남아요.';
  return '<section class="qt-selector"><div class="rh-cover"></div><div class="qt-program">'+
-  '<button type="button" class="qt-song" data-song="'+song.id+'" aria-pressed="true"><b>'+song.name+'</b><span>'+duration+' · '+chart.notes.length+'노트</span></button>'+
+  '<button type="button" class="album-open" data-rhythm="album"><span>원곡 '+albumTracks.length+'곡 · 카페 합주 1곡</span><b>곡 고르기　›</b></button>'+
+  '<div class="qt-song"><b>'+esc(track.name)+'</b><span>'+(ready?duration+' · '+chart.notes.length+'노트':'원곡 전체')+'</span></div>'+
   '<p class="qt-notice">'+notice+'</p><div class="rh-difficulties" role="group" aria-label="난이도">'+
   Object.entries(DIFFICULTIES).map(([id,label])=>'<button type="button" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'">'+label+'</button>').join('')+
-  '</div><p class="rh-meta">'+(practice?'':last?'최고 '+last.score.toLocaleString()+'점':'첫 도전')+'</p>'+
+  '</div><p class="rh-meta">'+(practice||!ready?'':last?'최고 '+last.score.toLocaleString()+'점':'첫 도전')+'</p>'+
   '<p class="qt-keys">음표가 빛나는 선에 닿으면 아래 건반을 터치하거나 D · F · J · K를 눌러요.</p>'+
-  button('start',practice?'연습 시작':'공연 시작','rh-primary')+settings+'<p class="rh-message" role="status"></p></div></section>';
+  (ready?button('start',practice?'연습 시작':'공연 시작','rh-primary'):button('prepare','원곡 채보 준비','rh-primary'))+
+  '<p class="rh-message" role="status"></p>'+settings+'</div></section>';
 }
 
 export function quartetResult(r,button){
