@@ -1,0 +1,155 @@
+/* 달빛 무대와 데스티노바가 함께 쓰는 공연 선택 */
+#activity-screen .rh-modes {
+ display:flex;gap:6px;max-width:860px;margin:0 auto 14px;
+ font-family:var(--game-round,"Yeoni UI",sans-serif)
+}
+#activity-screen .rh-modes button {
+ flex:1;min-height:44px;border-radius:16px;border:1px solid #9a8baa;
+ background:#29233e;color:#f6eaff;font-size:clamp(14px,2vw,17px);padding:5px 3px;line-height:1.25
+}
+#activity-screen .rh-modes button:last-child {flex:1.5;background:linear-gradient(105deg,#583662,#3f3364)}
+#activity-screen .rh-modes button[aria-pressed=true] {
+ color:#38223e;background:linear-gradient(#ffedce,#ffcbbf);border-color:#fff2ce;
+ box-shadow:inset 0 -3px #b5707a42
+}
+#activity-screen .rh-quartet {
+ --qt-gold:#ffe4a4;--qt-pink:#ffafc8;
+ background:radial-gradient(ellipse at top left,#472957,transparent 65%),
+  radial-gradient(ellipse at bottom right,#183950,transparent 62%),#14152f;
+ color:#fff4ee;font:500 16px/1.48 var(--game-text,"Yeoni UI",sans-serif);
+ padding:clamp(12px,2dvh,24px) clamp(10px,2vw,24px);
+ font-variant-numeric:tabular-nums
+}
+#activity-screen .rh-quartet :is(button,summary,h2,h3,.qt-title,.rh-line,.qt-cast){
+ font-family:var(--game-round,"Yeoni UI",sans-serif)
+}
+#activity-screen .rh-quartet :is(.rh-head,.rh-modes,.qt-selector) {max-width:1000px}
+#activity-screen .rh-quartet .rh-head {border:none;padding:0}
+#activity-screen .rh-quartet .rh-head span {color:var(--qt-pink);font-weight:700}
+#activity-screen .rh-quartet button {
+ background:#262240;border:1px solid #73658f;color:#fff2ef;border-radius:15px;
+ box-shadow:inset 0 2px #ffffff16
+}
+#activity-screen .rh-quartet button:enabled:hover {border-color:var(--qt-gold)}
+#activity-screen .rh-quartet button:focus-visible {outline:3px solid var(--qt-gold);outline-offset:1px}
+#activity-screen .rh-quartet button.rh-primary {background:#ae4162;color:#fff7f4;border:1px solid #ffafc8}
+#activity-screen .qt-selector {
+ display:grid;grid-template-columns:1.16fr 1fr;gap:clamp(14px,3vw,40px);margin:auto;align-items:stretch
+}
+#activity-screen .qt-selector .rh-cover {
+ position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;gap:18px;
+ align-items:center;overflow:hidden;grid-area:auto;min-height:0;height:auto;padding:20px 8px;
+ background:radial-gradient(ellipse at center,#724076,#272143 68%,#141d39);border:1px solid #b793b7
+}
+#activity-screen .qt-selector .rh-cover::before {
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:radial-gradient(circle,#ffefcb8a 1px,transparent 2px) 0 0/42px 38px,
+  radial-gradient(circle,#edd2ff6b 1.5px,transparent 2px) 23px 8px/67px 62px;
+ mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)
+}
+#activity-screen .qt-title {
+ font-size:clamp(27px,4vw,46px);font-weight:900;letter-spacing:.07em;line-height:1.2;
+ color:#fff4cf;text-shadow:0 2px #ac4688,0 0 18px #fc84cc80
+}
+#activity-screen .qt-cast {
+ width:100%;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;align-items:end
+}
+#activity-screen .qt-cast>div {min-width:0;text-align:center}
+#activity-screen .qt-cast span {
+ display:block;position:relative;overflow:hidden;aspect-ratio:5/6;border-radius:45% 45% 14px 14px;
+ background:linear-gradient(180deg,var(--beam),#513152 85%);border-bottom:3px solid var(--beam)
+}
+#activity-screen .qt-cast img {display:block;width:400%;max-width:none;height:auto}
+#activity-screen .qt-cast figcaption {color:var(--beam);margin-top:5px;font-weight:750;font-size:clamp(13px,1.5vw,16px)}
+#activity-screen .qt-selector .rh-cover>b {font-size:14px;background:transparent;padding:0;color:var(--qt-gold)}
+#activity-screen .qt-story {font-size:15px;margin:0 auto;max-width:27ch;text-align:center;color:#fff0d7;word-break:keep-all;line-height:1.5}
+#activity-screen .qt-selector .rh-cover>div {justify-content:center;gap:6px}
+#activity-screen .qt-selector .rh-cover button {padding:5px 9px;font-size:14px}
+#activity-screen .qt-program {display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+#activity-screen .qt-program .qt-song {
+ display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;
+ border:none;box-shadow:none;background:none;padding:0;min-height:32px
+}
+#activity-screen .qt-song b {font-size:clamp(22px,2.6vw,29px);color:var(--qt-gold)}
+#activity-screen .qt-song span {font-size:14px;color:#ffe4ef}
+#activity-screen .qt-program p {margin:0;font-size:15px;line-height:1.58;color:#fce8eb;word-break:keep-all}
+#activity-screen .qt-program :is(.rh-meta,.rh-message):empty {display:none}
+#activity-screen .qt-program .rh-difficulties button[aria-pressed=true] {
+ background:#e7d8ff;color:#332548;border-color:white;box-shadow:inset 0 -3px #c6abe8
+}
+#activity-screen .qt-program .rh-settings {margin:0;background:#ffffff0d;border:1px solid #b8adcf55}
+#activity-screen .qt-program .rh-settings summary {font-size:15px}
+#activity-screen .qt-program .rh-primary {width:100%;font-size:19px;min-height:52px}
+#activity-screen .rh-quartet .visit-lesson {max-width:1000px;margin:0 auto 12px}
+#activity-screen .rh-quartet:has(.rh-session) {
+ display:flex;flex-direction:column;height:100dvh;padding-bottom:max(8px,env(safe-area-inset-bottom));
+ padding-top:max(8px,env(safe-area-inset-top))
+}
+#activity-screen .rh-quartet:has(.rh-session) :is(.rh-head,.rh-session) {width:100%;max-width:740px}
+#activity-screen .rh-quartet .rh-session {display:flex;flex-direction:column;flex:1;min-height:0}
+#activity-screen .rh-quartet .rh-board {
+ flex:1;min-height:120px;height:auto;border-radius:20px 20px 0 0;border-color:#9682bf;background:#15142c
+}
+#activity-screen .rh-quartet .rh-progress {accent-color:var(--qt-pink)}
+#activity-screen .rh-quartet .rh-line {font-size:clamp(13px,2.1vw,17px)}
+#activity-screen .rh-quartet .rh-line strong {color:#ffdc9f}
+@layer concertControls {
+ #activity-screen .rh-quartet .rh-line button[data-rhythm=pause] {
+  display:inline-flex!important;align-items:center;justify-content:center;gap:7px;
+  border:1px solid #bc9cff!important;border-image:none!important;border-radius:16px!important;
+  background:linear-gradient(#463660,#30294a)!important;box-shadow:inset 0 2px #ffffff1f!important;
+  color:#fff4ee!important;font:750 14px var(--game-round,"Yeoni UI",sans-serif)!important;text-shadow:none!important;
+  line-height:1.2;white-space:nowrap;padding:6px 12px!important;min-height:44px
+ }
+ #activity-screen .rh-quartet [data-rhythm=pause]::before {
+  content:"";width:4px;height:14px;border-inline:4px solid #ffd6b5;border-radius:2px;box-sizing:content-box
+ }
+}
+#activity-screen .rh-quartet .rh-pads {
+ padding:4px 1px 2px;border:0;background:none;gap:4px
+}
+#activity-screen .rh-quartet .rh-pads button {
+ display:flex;align-items:center;flex-direction:column;justify-content:center;
+ background:linear-gradient(180deg,#494063,#211d3e);color:var(--beam);
+ font-size:clamp(19px,3.5vh,28px);line-height:1.12;border:1px solid var(--beam);
+ border-bottom:4px solid var(--beam);border-radius:7px 7px 19px 19px;
+ min-height:clamp(58px,9dvh,86px);padding:4px 2px
+}
+#activity-screen .rh-quartet .rh-pads button span {font-size:13px;margin-top:3px}
+#activity-screen .rh-quartet .rh-pads button.pressed {
+ color:#221d35;background:var(--beam);transform:translateY(2px);box-shadow:0 0 18px var(--beam)
+}
+#activity-screen .rh-quartet .rh-curtain {background:#16102dbd}
+#activity-screen .rh-quartet .rh-curtain b {font-size:clamp(17px,3vw,24px)}
+#activity-screen .rh-quartet .qt-result {
+ max-width:620px;border-radius:26px;background:linear-gradient(#412d56,#1b1932);border-color:#b994ae;
+ padding:clamp(13px,2vw,26px)
+}
+#activity-screen .qt-result .qt-cast {max-width:330px;margin:auto}
+#activity-screen .qt-score {display:flex;align-items:center;justify-content:center;gap:12px}
+#activity-screen .qt-score .rh-rank {font-size:42px;font-weight:800}
+#activity-screen .qt-result p {font-size:15px;margin:8px 0}
+#activity-screen .qt-result .qt-quote {color:#ffdca4}
+#activity-screen .qt-result dl {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}
+#activity-screen .qt-result dl div {background:#19162ca6;padding:7px 0;border-radius:14px}
+#activity-screen .qt-result dl dd {font-size:20px;margin:0}
+@media(max-width:720px){
+ #activity-screen .qt-selector {grid-template-columns:1fr;gap:12px}
+ #activity-screen .qt-selector .rh-cover {padding:10px 6px;gap:8px}
+ #activity-screen .qt-selector .rh-cover>b {position:absolute;right:10px;top:12px;font-size:12px}
+ #activity-screen .qt-title {font-size:21px}
+ #activity-screen .qt-story {font-size:13px;max-width:100%}
+ #activity-screen .qt-cast {max-width:360px}
+ #activity-screen .qt-program {gap:9px}
+ #activity-screen .qt-program p {font-size:14px}
+ #activity-screen .qt-selector .rh-cover button {padding:3px 6px;font-size:13px}
+ #activity-screen .rh-quartet .rh-head {margin-bottom:6px}
+ #activity-screen .rh-quartet .rh-line output {position:absolute;clip-path:inset(50%)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #activity-screen .rh-quartet:has(.rh-session) {padding:4px 12px}
+ #activity-screen .rh-quartet:has(.rh-session) .rh-head {display:none}
+ #activity-screen .rh-quartet .rh-pads button {min-height:40px;flex-direction:row;gap:8px}
+ #activity-screen .rh-quartet .rh-time {display:none}
+ #activity-screen .rh-modes {margin-bottom:8px}
+}

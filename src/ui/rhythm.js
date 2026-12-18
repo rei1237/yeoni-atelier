@@ -7,6 +7,10 @@ import {mountReview} from './recital-review.js';
 import {createPlay,advancePlay,applyInput,WINDOWS,summarizePlay} from '../game/rhythm.js';
 import {audibleTime,inputTime,timingReport} from './rhythm-clock.js';
 import {stageField} from './rhythm-field.js';
+import {QUARTET_TRACK,quartetReady} from '../data/quartet.js';
+import {quartetURL} from '../audio/quartet.js';
+import {quartetStage,members} from '../render/quartet-stage.js';
+import {stageModes,quartetSelector,groupPoster,quartetResult} from './rhythm-quartet.js';
 import {startCalibration} from './rhythm-calibration.js';
 
 const keys=['KeyD','KeyF','KeyJ','KeyK'];
@@ -38,6 +42,10 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   let lastPaint=-1,playedUntil=0,info='',receipt=state.activity?.receipt||null,stopCalibration=null;
   const keyOwners=new Map(),pressed=new Map();
   const $=q=>host.querySelector(q);
+  const quartet=()=>track===QUARTET_TRACK;
+  const songById=id=>id===QUARTET_TRACK.id&&!monthly?QUARTET_TRACK:PERFORMANCE_TRACKS.find(t=>t.id===id);
+  let localSong;
+  const source=()=>quartet()?(localSong??=quartetURL()):track.url;
   // 선곡 미리 듣기는 공연 세션을 열지 않는다. 동일 미디어를 비운 뒤에만 판정을 시작한다.
   let audition=0,previewing=false;
   function stopPreview(){
@@ -60,7 +68,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     };
     loadTimer=setTimeout(error,12000);
     try{
-      media.src=track.url;
+      media.src=source();
       await media.play();
       if(token!==audition)return;
       clearTimeout(loadTimer);key.textContent='듣기 멈춤';
@@ -76,9 +84,14 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     $('.rh-head').insertAdjacentHTML('afterend','<section class="visit-lesson" hidden><h3>첫 박자를 맞춰 봐</h3>'+
       '<p>연이　짧은 음은 아래 판정선에 닿을 때 한 번, 꼬리가 있는 음은 끝까지 눌러 줘!</p>'+
       '<p>왼쪽부터 D · F · J · K 또는 네 칸을 눌러요. 오차가 '+WINDOWS.Perfect+'ms 안이면 Perfect, '+WINDOWS.Great+'ms 안이면 Great, '+WINDOWS.Good+'ms 안이면 Good이에요.</p>'+
-      '<p>'+rhythmSteps[2]+'</p>'+button('guide','선곡으로')+'</section>');
+      '<p>'+(quartet()?'네오가 네 박자를 짚어 주면 첫 음이 도착해요. 네 사람의 솔로가 끝나면 합창이 시작돼요.':rhythmSteps[2])+'</p>'+button('guide','선곡으로')+'</section>');
   }
-  const heading=()=>'<header class="rh-head"><div><span>'+ (monthly?'월간 콘서트':'달빛 무대')+'</span><h2>'+(phase==='select'?'공연 선곡':track.name)+'</h2></div>'+button('exit','카페로')+'</header>';
+  function heading(){
+    host.classList.toggle('rh-quartet',quartet());
+    const title=quartet()?'데스티노바':monthly?'월간 콘서트':'달빛 무대';
+    const modes=phase==='select'&&!monthly?stageModes(quartet()):'';
+    return '<header class="rh-head"><div><span>'+title+'</span><h2>'+(phase==='select'?'공연 선곡':track.name)+'</h2></div>'+button('exit','카페로')+'</header>'+modes;
+  }
   function message(text){
     info=text;const target=$('.rh-message');if(target)target.textContent=text;
   }
@@ -88,23 +101,38 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     if($('.rh-echo'))closeEcho?.();
     stopCalibration?.();stopCalibration=null;
     cleanupTime();generation++;phase='idle';media.pause();media.removeAttribute('src');media.load();
+    if(localSong){URL.revokeObjectURL(localSong);localSong=null;}
     field?.dispose();field=null;keyOwners.clear();pressed.clear();
   }
   function select(){
     clearSources();run=null;play=null;log=[];phase='select';info='';
     const chart=chartFor(track.id,difficulty);
     const last=state.performanceRecords?.[chart.key+'@'+chart.version];
-    host.innerHTML=heading()+'<div class="rh-selector"><div class="rh-cover" role="img" aria-label="달빛 음악실 일러스트"></div><div class="rh-program">'+(expedition?expeditionLink():'')+'<h3>'+(expedition?'맨 뒷줄까지 들려줄 곡':'오늘의 곡')+'</h3><div class="rh-tracklist">'+PERFORMANCE_TRACKS.map((s,i)=>'<button type="button" data-song="'+s.id+'" aria-pressed="'+(s===track)+'"><small>0'+(i+1)+'</small><span><b>'+s.name+'</b><em>'+s.artistName+'</em></span></button>').join('')+'</div><h3>난이도</h3><div class="rh-difficulties">'+Object.entries(DIFFICULTIES).map(([id,name])=>'<button type="button" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'">'+name+'</button>').join('')+'</div><p class="rh-meta">'+timeLabel(chart.end)+' 무대 편곡 · '+chart.notes.length+'노트 · '+(last?'최고 '+last.score.toLocaleString():'첫 도전')+'</p>'+settingsHtml(options)+button('start','연주 준비하기','rh-primary')+'<p class="rh-message" role="status"></p></div></div>';
+    const practice=quartet()&&!quartetReady(state);
+    if(quartet())host.innerHTML=heading()+quartetSelector({chart,practice,difficulty,duration:timeLabel(track.duration),last,settings:settingsHtml(options),button});
+    else host.innerHTML=heading()+'<div class="rh-selector"><div class="rh-cover" role="img" aria-label="달빛 음악실 일러스트"></div><div class="rh-program">'+(expedition?expeditionLink():'')+'<h3>'+(expedition?'맨 뒷줄까지 들려줄 곡':'오늘의 곡')+'</h3><div class="rh-tracklist">'+PERFORMANCE_TRACKS.map((s,i)=>'<button type="button" data-song="'+s.id+'" aria-pressed="'+(s===track)+'"><small>0'+(i+1)+'</small><span><b>'+s.name+'</b><em>'+s.artistName+'</em></span></button>').join('')+'</div><h3>난이도</h3><div class="rh-difficulties">'+Object.entries(DIFFICULTIES).map(([id,name])=>'<button type="button" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'">'+name+'</button>').join('')+'</div><p class="rh-meta">'+timeLabel(chart.end)+' 무대 편곡 · '+chart.notes.length+'노트 · '+(last?'최고 '+last.score.toLocaleString():'첫 도전')+'</p>'+settingsHtml(options)+button('start','연주 준비하기','rh-primary')+'<p class="rh-message" role="status"></p></div></div>';
     selectionTools();
+    if(quartet())$('.rh-cover').insertAdjacentHTML('afterbegin','<strong class="qt-title">DEST1NOVA</strong>'+groupPoster()+
+      '<p class="qt-story">마감 종이 울리면, 장부 속 빚을 한 줄씩 지워 가는 우리 카페의 노래.</p>');
     const record=state.encores?.[chart.key+'@'+chart.version];
     $('.rh-cover>div').insertAdjacentHTML('beforeend',button('echo','합주 연습'));
+    if(practice)return;
     $('.rh-meta').insertAdjacentHTML('beforeend',ribbons(record?.marks));
     if(record) $('.rh-meta').insertAdjacentText('beforeend',' 최고 '+record.combo+' 콤보');
   }
   function showField(){
     phase='loading';
     host.innerHTML=heading()+'<div class="rh-session"><div class="rh-line"><span>'+DIFFICULTIES[difficulty]+'</span><b data-score aria-label="점수">0</b><strong data-combo>0 COMBO</strong><output data-judge aria-label="판정"></output>'+button('pause','잠시 멈춤')+'</div><progress class="rh-progress" aria-label="연주 진행" max="'+play.chart.end+'" value="0"></progress><div class="rh-board"><canvas aria-label="네 레인과 판정선"></canvas><div class="rh-curtain" role="status"></div></div><div class="rh-pads" aria-label="리듬 레인">'+['D','F','J','K'].map((k,i)=>'<button type="button" data-lane="'+i+'" aria-label="'+(i+1)+'번 레인 '+k+'">'+k+'</button>').join('')+'</div><p class="rh-message rh-time"><span data-stage-time>첫 음 준비</span><span>터치 또는 D · F · J · K</span></p></div>';
-    field=stageField($('canvas'),expedition);
+    if(quartet()){
+      host.querySelectorAll('[data-lane]').forEach((key,i)=>{
+        const member=members[track.members[i]];
+        key.style.setProperty('--beam',member.color);
+        key.insertAdjacentHTML('beforeend','<span>'+member.name+'</span>');
+        key.setAttribute('aria-label',member.name+' · '+keys[i].slice(-1));
+      });
+      $('canvas').setAttribute('aria-label','데스티노바 네 멤버의 공연과 내려오는 네 줄의 음표');
+    }
+    field=quartet()?quartetStage($('canvas')):stageField($('canvas'),expedition);
     redraw(0);cover('음원을 준비하고 있어요.');
   }
   function cover(text,action,label){
@@ -137,7 +165,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     if(Math.abs(bar.value-ms)>100){
       bar.value=ms;
       const part=play.chart.sections.filter(x=>x.at<=ms).at(-1);
-      const label=(part?.name||'첫 음 준비')+'　'+timeLabel(ms)+' / '+timeLabel(play.chart.end);
+      const label=(part?.name||'첫 음 준비')+'　'+timeLabel(ms)+' / '+timeLabel(quartet()?track.duration:play.chart.end);
       const clock=$('[data-stage-time]');
       if(clock.textContent!==label)clock.textContent=label;
     }
@@ -199,7 +227,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     const position=reload?Math.max(0,playedUntil/1000):media.currentTime;
     try{
       if(!media.getAttribute('src')||reload){
-        media.src=track.url;media.load();
+        media.src=source();media.load();
       }
       // 같은 출처 스트림은 실제 출력 시각을 읽을 수 있는 Web Audio 경로를 쓴다.
       if(!context&&new URL(media.src,location.href).origin===location.origin&&window.AudioContext){
@@ -237,8 +265,9 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   }
   function result(){
     clearSources();phase='result';run=null;
-    track=PERFORMANCE_TRACKS.find(it=>it.id===receipt.songId)||track;difficulty=receipt.difficulty;
-    host.innerHTML=heading()+'<div class="rh-result"><div class="rh-rank">'+receipt.rank+'</div><h3>'+(receipt.record?'개인 최고 기록':'연주 완료')+'</h3><strong>'+receipt.score.toLocaleString()+'점</strong><p>'+DIFFICULTIES[difficulty]+' · 정확도 '+receipt.accuracy.toFixed(2)+'% · 최대 '+receipt.maxCombo+' 콤보</p><dl>'+Object.entries(receipt.counts).map(([j,n])=>'<div><dt>'+j+'</dt><dd>'+n+'</dd></div>').join('')+'</dl><p>공연 수입 +'+receipt.gold.toLocaleString()+'G · 최고 '+receipt.bestScore.toLocaleString()+'점</p>'+(receipt.score>0?'<p>“여기서 차도 팔아요?” 관객들이 다음 영업에 두 팀을 소개해 줬어요.</p>':'')+'<p>'+(receipt.missedBars.length?'다시 연습할 마디 · '+receipt.missedBars.join(' · '):'모든 노트를 연주했어요.')+'</p><div>'+(monthly?'':button('again','다시 연주','rh-primary')+button('select','다른 곡 선택'))+button('exit','카페로 돌아가기')+'</div></div>';
+    track=songById(receipt.songId)||track;difficulty=receipt.difficulty;
+    if(quartet())host.innerHTML=heading()+quartetResult(receipt,button);
+    else host.innerHTML=heading()+'<div class="rh-result"><div class="rh-rank">'+receipt.rank+'</div><h3>'+(receipt.record?'개인 최고 기록':'연주 완료')+'</h3><strong>'+receipt.score.toLocaleString()+'점</strong><p>'+DIFFICULTIES[difficulty]+' · 정확도 '+receipt.accuracy.toFixed(2)+'% · 최대 '+receipt.maxCombo+' 콤보</p><dl>'+Object.entries(receipt.counts).map(([j,n])=>'<div><dt>'+j+'</dt><dd>'+n+'</dd></div>').join('')+'</dl><p>공연 수입 +'+receipt.gold.toLocaleString()+'G · 최고 '+receipt.bestScore.toLocaleString()+'점</p>'+(receipt.score>0?'<p>“여기서 차도 팔아요?” 관객들이 다음 영업에 두 팀을 소개해 줬어요.</p>':'')+'<p>'+(receipt.missedBars.length?'다시 연습할 마디 · '+receipt.missedBars.join(' · '):'모든 노트를 연주했어요.')+'</p><div>'+(monthly?'':button('again','다시 연주','rh-primary')+button('select','다른 곡 선택'))+button('exit','카페로 돌아가기')+'</div></div>';
     if(receipt.encore){
       const {marks,newMarks,bestCombo}=receipt.encore;
       $('.rh-result>strong').insertAdjacentHTML('afterend',ribbons(marks)+'<p>최고 '+bestCombo+' 콤보 · 새 도장 '+newMarks.filter(Boolean).length+'개</p>');
@@ -264,7 +293,12 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   host.addEventListener('click',e=>{
     const el=e.target.closest('button');if(!el)return;
     const action=el.dataset.rhythm;
-    if(el.dataset.song){track=PERFORMANCE_TRACKS.find(t=>t.id===el.dataset.song);select();if(expedition)$('[data-song][aria-pressed=true]').focus({preventScroll:true});}
+    if(phase==='select'&&!monthly&&(action==='classic'||action==='quartet')){
+      if(quartet()===(action==='quartet'))return;
+      track=quartet()?PERFORMANCE_TRACKS[0]:QUARTET_TRACK;
+      select();$('.rh-modes [aria-pressed=true]').focus({preventScroll:true});
+    }
+    else if(el.dataset.song){track=songById(el.dataset.song);select();if(expedition)$('[data-song][aria-pressed=true]').focus({preventScroll:true});}
     else if(el.dataset.level){difficulty=el.dataset.level;select();if(expedition)$('[data-level][aria-pressed=true]').focus({preventScroll:true});}
     else if(action==='echo'){
       stopPreview();

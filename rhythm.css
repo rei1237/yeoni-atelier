@@ -1,3 +1,4 @@
+@import url('src/ui/rhythm-quartet.css');
 /* 달빛 무대. 입력 영역은 무대 조명 아래의 고정된 네 레인에 둔다. */
 .rh-stage{--rh-cream:#fff3da;--rh-ink:#f8f2e9;--rh-panel:#202336;--rh-brass:#eacb8e;box-sizing:border-box;color:var(--rh-ink);background:#151827;max-width:100vw;min-height:100%;padding:clamp(12px,3vw,30px);font-family:"Yeoni UI","Malgun Gothic",sans-serif;overflow-x:hidden}
 .rh-stage *{box-sizing:border-box}
