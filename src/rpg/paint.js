@@ -16,7 +16,7 @@ export function cell(canvas,x,y){
  return coord(Math.floor((x-r.left-cam.left)/cam.size),Math.floor((y-r.top-cam.top)/cam.size));
 }
 const center=p=>[(xy(p).x+.5)*100,(xy(p).y+.5)*100];
-import {boundary,stepTile,threatTile,brackets,rangeTile} from './tactical-tiles.js';
+import {boundary,stepTile,threatTile,brackets,rangeTile,threatZones,fallbackTile,attackStopTile} from './tactical-tiles.js';
 import {landscape as terrain,meadow,gardenEdges} from './landscape.js';
 export function draw(canvas,s,ui,fx={}){
  const origin=ui.preview&&pos(s.units[ui.id]);
@@ -46,16 +46,17 @@ export function draw(canvas,s,ui,fx={}){
  c.drawImage(terrain(s,size*dpr,illustrated,!!(ui.id||ui.inspect)),0,0,s.width*100,s.height*100);
  c.lineWidth=3;c.strokeStyle='#f7da9b';c.strokeRect(0,0,s.width*100,s.height*100);
  if(!fx.flow)mini(s,r,fx);
- function label(text,x,y,color='#fff3d1',size=23,bg='#14223bf2'){
-  c.font='700 '+size+'px AtelierSans,sans-serif';c.textAlign='center';c.textBaseline='middle';
+ function label(text,x,y,color='#fff3d1',font=23,bg='#14223bf2',keepVisible=false){
+  c.font='700 '+font+'px AtelierSans,sans-serif';c.textAlign='center';c.textBaseline='middle';
   const width=c.measureText(text).width+14;
   x=Math.max(width/2,Math.min(s.width*100-width/2,x));
-  if(bg){c.fillStyle=bg;c.beginPath();c.roundRect(x-width/2,y-size*.63,width,size*1.26,7);c.fill()}
+  if(keepVisible)x=Math.max(width/2-left*100/size,Math.min((r.width-left)*100/size-width/2,x));
+  if(bg){c.fillStyle=bg;c.beginPath();c.roundRect(x-width/2,y-font*.63,width,font*1.26,7);c.fill()}
   c.fillStyle=color;c.fillText(text,x,y);
  }
  const board=ui.projection||ui.preview?.state||s;
  const actors=units(s),occupied=new Set(actors.map(pos));
- const danger=new Set(board.intents.filter(i=>!ui.inspect||ui.inspect===i.id).flatMap(i=>i.hits.map(h=>h.p)));
+ const {danger,fallback}=threatZones(board,ui.inspect);
  for(const p of Object.keys(s.board)){
   const [x,y]=center(p);
   if(x*size/100+left < -size||y*size/100+top < -size||x*size/100+left>r.width+size||y*size/100+top>r.height+size)continue;
@@ -64,7 +65,8 @@ export function draw(canvas,s,ui,fx={}){
   if(ui.zones?.later[p])rangeTile(c,x,y,boundary(ui.zones.later,p),'#6134b792','#edcaff');
   if(ui.extra?.[p])rangeTile(c,x,y,boundary(ui.extra,p));
   else if(!ui.extra&&ui.range?.[p])rangeTile(c,x,y,boundary(ui.range,p));
-  if(!ui.inspect&&ui.stops?.[p]&&!occupied.has(p))stepTile(c,x,y,boundary(ui.stops,p),size<35);
+  if(!ui.inspect&&ui.stops?.[p]&&!occupied.has(p)&&!ui.attackStops?.has(p))stepTile(c,x,y,boundary(ui.stops,p),size<35);
+  if(fallback.has(p))fallbackTile(c,x,y);
   if(danger.has(p)){
    threatTile(c,x,y,occupied.has(p),fx.flow||0);
   }
@@ -132,6 +134,8 @@ export function draw(canvas,s,ui,fx={}){
   c.lineWidth=5;c.strokeStyle=color;c.beginPath();c.roundRect(x-46,y-46,92,92,12);c.stroke();
  }
  if(ui.inspect&&!ui.recon)brackets(c,...center(pos(s.units[ui.inspect])),true);
+ if(ui.attackTarget&&s.units[ui.attackTarget]?.hp)brackets(c,...center(pos(s.units[ui.attackTarget])),true);
+ if(!ui.inspect)for(const p of ui.attackStops||[])if(!occupied.has(p))attackStopTile(c,...center(p),false);
  for(const p of ui.effect||[])ring(p,'#98faff','#25c9ff59');
  for(const p of ui.targets||[]){
   const enemy=actors.some(u=>u.enemy&&pos(u)===p);
@@ -176,7 +180,7 @@ export function draw(canvas,s,ui,fx={}){
    c.shadowColor='#bd6aff';c.shadowBlur=22;c.strokeStyle='#f1c0ff';c.lineWidth=2;
    c.beginPath();c.arc(0,-8,51,0,7);c.stroke();c.scale(1.19,1.19);
   }
-  if(ui.id===u.id||ui.targets?.includes(pos(u))){c.shadowColor=u.enemy?'#ef647d':'#b5fff1';c.shadowBlur=8}
+  if(ui.id===u.id||ui.attackTarget===u.id||ui.targets?.includes(pos(u))){c.shadowColor=u.enemy?'#ef647d':'#b5fff1';c.shadowBlur=8}
   if(u.acted&&!moving)c.globalAlpha*=.68;
 
   const sequence=!u.enemy&&imageFor('expedition/'+u.id);
@@ -236,17 +240,32 @@ export function draw(canvas,s,ui,fx={}){
   c.fillStyle='#0d1931';c.fillRect(x-38,y+33,76,12);
   c.fillStyle=u.enemy?'#ff8f89':'#85efc7';c.fillRect(x-35,y+36,70*u.hp/u.maxHp,6);
   if(s.objective.holder===u.id)label('열쇠',x-23,y-28,'#ffd785',20);
-  if(u.role==='boss'||u.id==='eclipse'||u.enemy&&ui.targets?.includes(pos(u)))label(u.hp,x+25,y+20,'#ffebe5',22,'#892941');
+  if(u.role==='boss'||u.id==='eclipse'||u.id===ui.attackTarget||u.enemy&&ui.targets?.includes(pos(u)))label(u.hp,x+25,y+20,'#ffebe5',22,'#892941');
   if(u.acted)label('✓',x+31,y+18,'#bcfbea');
   if(u.bound||u.shield||u.guard||u.aura)label(u.bound?'묶임':u.shield?'막 '+u.shield:u.guard?'방어':'가호',x,y-35,'#fff',19);
   c.restore();
  }
  // 얼굴 중앙과 오른쪽 위험 표식을 비우고, 세로 대열에서는 초상을 안쪽으로 줄인다.
+ if(!ui.inspect)for(const p of ui.attackStops||[])if(occupied.has(p))attackStopTile(c,...center(p),true);
+ if(!fx.move&&!fx.cast&&!fx.text&&board.prep?.retarget===1){
+  for(const i of board.intents){
+   if(!i.retargeted||ui.inspect&&ui.inspect!==i.id)continue;
+   for(const hit of i.hits){
+    const [x,y]=center(hit.p);
+    c.save();c.translate(x+36,y-14);
+    c.beginPath();c.arc(0,0,16,0,Math.PI*2);c.fillStyle='#b62043';c.fill();
+    c.strokeStyle='#fff6d7';c.lineWidth=3;c.stroke();
+    c.beginPath();c.arc(0,0,6,0,Math.PI*2);c.stroke();
+    c.fillStyle='#fff6d7';c.fillRect(-2,-2,4,4);c.restore();
+   }
+  }
+ }
  if(ui.inspect&&!ui.recon){
   for(const hit of board.intents.find(i=>i.id===ui.inspect)?.hits||[]){
    if(hit.amount===null)continue;
    const [x,y]=center(hit.p);
-   label(hit.amount?'−'+hit.amount:'회피',x,y-42,'#fff8e4',24,'#962440');
+   const loss=hit.loss??hit.amount;
+   label(loss?'−'+loss:hit.absorbed?'막음':'회피',x,y-42,'#fff8e4',24,'#962440');
   }
  }
  if(!ui.recon&&identified&&!fx.hurt&&!fx.cast&&!fx.victory){
@@ -278,7 +297,17 @@ export function draw(canvas,s,ui,fx={}){
   brackets(c,x,y,ui.targets?.includes(ui.beacon));
   if(!occupied.has(ui.beacon)&&ui.preview?.p!==ui.beacon)label('◆',x,y,'#422939',24,'#fff0b0');
  }
- if(fx.cast){
+ if(fx.enemyStrike&&fx.cast){
+  const {a,b}=fx,t=fx.castT??fx.t;
+  const k=Math.min(1,t/.6),x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k;
+  c.save();c.globalAlpha=Math.min(1,t*7,(1-t)*3);c.lineCap='round';c.lineJoin='round';
+  c.beginPath();c.moveTo(...a);c.lineTo(x,y);
+  c.translate(x,y);c.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
+  c.moveTo(-20,-13);c.lineTo(0,0);c.lineTo(-20,13);
+  c.strokeStyle='#872341';c.lineWidth=14;c.stroke();
+  c.strokeStyle='#ff9a82';c.lineWidth=8;c.stroke();
+  c.strokeStyle='#fff3be';c.lineWidth=3;c.stroke();c.restore();
+ }else if(fx.cast){
   const {a,b,skill}=fx,t=fx.castT??fx.t,amount=Math.min(1,t*1.6);
   const x=a[0]+(b[0]-a[0])*amount,y=a[1]+(b[1]-a[1])*amount;
   c.save();c.globalAlpha=Math.sin(Math.PI*t);
@@ -365,7 +394,14 @@ export function draw(canvas,s,ui,fx={}){
    c.beginPath();c.moveTo(-16,-16);c.lineTo(16,16);c.stroke();c.restore();
   }
  }
- if(fx.text){
+ if(fx.enemyStrike&&fx.text){
+  const [x,y]=center(fx.p),font=Math.max(26,Math.min(48,1550/size));
+  const line=font*1.45;
+  const base=y-25*Math.sin(fx.t*2.1);
+  const safeY=Math.max(-top*100/size+line*(fx.blocked?1.6:.6),base);
+  label(fx.text,x,safeY,'#fff9ef',font,fx.hurt?'#922743':'#175654',true);
+  if(fx.blocked)label(fx.blocked,x,safeY-line,'#cefff2',font*.9,'#143f48',true);
+ }else if(fx.text){
   const [x,y]=center(fx.p);
   label(fx.text,x,y-28*Math.sin((fx.t||0)*2.1),fx.guard?'#bbffff':fx.hurt?'#fff6dd':'#ffdfa8',fx.special?39:31,fx.hurt?'#8a263b':'#14223bf2');
  }

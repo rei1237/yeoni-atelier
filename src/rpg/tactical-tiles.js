@@ -1,4 +1,4 @@
-import {coord,xy,dist,reach} from './board.js';
+import {coord,xy,dist,reach,pos} from './board.js';
 
 // 사방 이웃을 기준으로 범위 테두리를 연결한다. 실제 비용과 통과 판정은 reachable 결과 그대로다.
 export function boundary(stops,p){
@@ -44,6 +44,49 @@ export function stepTile(c,x,y,edges,small){
   c.moveTo(u+3,v+10);c.arc(u,v+10,3.1,0,7);
  }
  c.fill();c.restore();
+}
+
+// 사거리 안의 예고 칸은 비어 있어도 유지한다. 추가 탐색보다 실제 조준이 우선한다.
+export function threatZones(s,inspect){
+ const danger=new Set(),fallback=new Set();
+ for(const i of s.intents){
+  if(inspect&&i.id!==inspect)continue;
+  for(const hit of i.hits)danger.add(hit.p);
+  if(s.prep?.retarget!==1)continue;
+  const u=s.units[i.id],end=i.route.at(-1)||pos(u);
+  const range=reach(s,u,end);
+  for(const p of i.cells)if(dist(end,p)<=range)danger.add(p);
+  if(i.id==='bell'||i.id==='eclipse')continue;
+  for(const p of i.fallbackCells||[])fallback.add(p);
+ }
+ for(const p of danger)fallback.delete(p);
+ return {danger,fallback};
+}
+
+export function fallbackTile(c,x,y){
+ c.save();c.beginPath();c.roundRect(x-46,y-46,92,92,12);
+ c.fillStyle='#ff9f312c';c.fill();
+ c.setLineDash([13,9]);c.lineCap='round';
+ c.strokeStyle='#813014';c.lineWidth=8;c.stroke();
+ c.strokeStyle='#ffae47';c.lineWidth=4.5;c.stroke();
+ c.restore();
+}
+
+// 이동 발자국과 구별되는 두 자루의 검. 위험 표식과 겹쳐도 바깥 테두리는 남긴다.
+export function attackStopTile(c,x,y,occupied){
+ c.save();c.translate(x,y);
+ c.beginPath();c.roundRect(-37,-37,74,74,16);
+ c.fillStyle='#31c6a24a';c.fill();c.lineWidth=8;c.strokeStyle='#085c54';c.stroke();
+ c.lineWidth=4;c.strokeStyle='#97ffe1';c.stroke();
+ if(occupied){c.translate(30,21);c.scale(.72,.72)}
+ c.beginPath();c.arc(0,0,25,0,Math.PI*2);c.fillStyle='#075150';c.fill();
+ c.strokeStyle='#b5ffe7';c.lineWidth=2;c.stroke();
+ c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#fff4ce';
+ for(const sign of [-1,1]){
+  c.beginPath();c.moveTo(-14*sign,14);c.lineTo(13*sign,-13);
+  c.moveTo(-14*sign,4);c.lineTo(-4*sign,14);c.stroke();
+ }
+ c.restore();
 }
 
 // 이번 턴의 공격 예고. 인물이 선 칸은 조준점을 비워 둔다.

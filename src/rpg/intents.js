@@ -1,4 +1,5 @@
-import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy,cost,tile,travelCost} from './board.js';
+import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy,coord,cost,tile,travelCost} from './board.js';
+import {canCollect,collectionTarget,strikeOrder} from './collection.js';
 
 // 4방향 가중 거리. 강을 건너는 우회 경로도 추적하고 같은 칸은 먼저 온 적에게 양보한다.
 function distances(s,goal,u){
@@ -40,28 +41,34 @@ export function plan(s){
    continue;
   }
   if(s.field){
+   const collect=s.prep.collection===1;
    const goalSite=s.operation?.kind==='defend'&&u.role==='rush'?s.operation.site:null;
    if(goalSite&&(!at(s,goalSite)?.enemy||goalSite===pos(u))){
     const reserved=new Set(s.intents.map(i=>i.path.at(-1)));
     const options=Object.values(reachable(s,u).stops).filter(a=>!reserved.has(a.p));
     const d=distances(s,goalSite,u);
-    const best=options.sort((a,b)=>d[a.p]-d[b.p]||a.cost-b.cost||a.p.localeCompare(b.p))[0];
-    const target=allies(s).sort((a,b)=>dist(pos(a),best?.p||pos(u))-dist(pos(b),best?.p||pos(u)))[0];
+    const party=allies(s);
+    options.sort((a,b)=>d[a.p]-d[b.p]||a.cost-b.cost||a.p.localeCompare(b.p));
+    const best=(collect&&options.find(({p})=>party.some(v=>canCollect(s,u,p,v))))||options[0];
+    const end=best?.p||pos(u);
+    party.sort((a,b)=>dist(pos(a),end)-dist(pos(b),end));
+    const target=(collect&&party.find(v=>canCollect(s,u,end,v)))||party[0];
     s.intents.push({id,path:best?.path||[],cells:target?[pos(target)]:[],reason:'가게 점령 · '+goalSite});
     continue;
    }
    const party=allies(s);
    const score=v=>dist(pos(v),pos(u))+(u.role==='flank'?v.hp/v.maxHp*7:0);
-   const target=party.sort((a,b)=>score(a)-score(b)||a.id.localeCompare(b.id))[0];
-   const goal=pos(target);
-   if(u.role==='guard'&&s.round<sortie&&dist(goal,pos(u))>6){
-    s.intents.push({id,path:[],cells:[],reason:'거점 경계'});continue;
-   }
+   party.sort((a,b)=>score(a)-score(b)||a.id.localeCompare(b.id));
    const reserved=new Set(s.intents.map(i=>i.path.at(-1)).filter(Boolean));
    const options=Object.values(reachable(s,u).stops).filter(a=>!reserved.has(a.p));
+   const target=collect?collectionTarget(s,u,party,options):party[0];
+   const goal=pos(target);
    const range=({p})=>dist(p,goal)<=reach(s,u,p)&&damage(s,u,target,p,goal)>0;
    const order=(a,b)=>a.cost-b.cost||a.p.localeCompare(b.p);
-   const strike=options.filter(range).sort(order)[0];
+   const strike=options.filter(range).sort((a,b)=>(collect&&strikeOrder(u,goal,a,b))||order(a,b))[0];
+   if(u.role==='guard'&&s.round<sortie&&dist(goal,pos(u))>6&&(!collect||!strike)){
+    s.intents.push({id,path:[],cells:[],reason:'거점 경계'});continue;
+   }
    const d=strike?{}:distances(s,goal,u);
    const best=strike||options.sort((a,b)=>d[a.p]-d[b.p]||order(a,b))[0];
    // 난이도별로 넓히는 칸도 아군 차례 전에 고정한다. 이동이 막히면 refresh에서 다시 사거리를 거른다.
@@ -91,11 +98,51 @@ export function plan(s){
  }
  refresh(s);
 }
-// 예고한 칸과 경로는 고정하고 장애물과 방어 효과만 다시 계산한다.
+// 특수 공격은 고정이다. 기본 공격은 이동을 마친 곳에서 원래 예고 밖의 후보를 찾는다.
+function fallbackCells(s,u,i,occupied){
+ if(u.id==='bell'||u.id==='eclipse')return [];
+ const radius=reach(s,u),cells=[];
+ for(let dx=-radius;dx<=radius;dx++){
+  const dy=radius-Math.abs(dx);
+  for(let y=-dy;y<=dy;y++){
+   const p=coord(u.x+dx,u.y+y);
+   if(!p||i.cells.includes(p)||!Number.isFinite(cost(s,p))||occupied.has(p))continue;
+   if(tile(s,p)==='f'&&Math.abs(dx)+Math.abs(y)>=2)continue;
+   cells.push(p);
+  }
+ }
+ return cells;
+}
+
+// 예고 범위에 한 명이라도 맞으면 그대로 공격한다. 전원이 피했을 때만 한 명을 다시 고른다.
+export function targets(s,u,i){
+ const from=pos(u),radius=reach(s,u);
+ const aimed=i.cells.filter(p=>dist(from,p)<=radius).map(p=>at(s,p)).filter(v=>v&&!v.enemy);
+ i.retargeted=false;
+ if(aimed.some(v=>damage(s,u,v)))return aimed;
+ const other=allies(s).filter(v=>i.fallbackCells.includes(pos(v))).sort((a,b)=>
+  (u.role==='flank'?a.hp/a.maxHp-b.hp/b.maxHp:0)||dist(from,pos(a))-dist(from,pos(b))||a.id.localeCompare(b.id));
+ if(!other.length)return aimed; // 원래 칸에 숨은 동료만 회피 연출을 받는다.
+ i.retargeted=true;
+ return [other[0]];
+}
+
+// 미리보기에서는 복제한 동료만, 실제 적 차례에서는 현재 동료만 갱신한다.
+export function strike(s,u,v){
+ const amount=damage(s,u,v);
+ const guarded=v.guard?damage(s,u,{...v,guard:false})-amount:0;
+ const absorbed=Math.min(v.shield,amount);
+ const loss=Math.min(v.hp,amount-absorbed);
+ v.hp-=loss;v.shield-=absorbed;
+ return {target:v.id,p:pos(v),attack:u.atk,amount,guarded,absorbed,loss};
+}
+
+// 앞선 타격으로 쓰러진 동료와 소진한 보호막은 다음 적의 경로와 조준에도 반영한다.
 export function refresh(s){
  if(s.round===s.limit){s.intents=[];return}
  s.intents=s.intents.filter(i=>s.units[i.id].hp>0);
  const shadow={...s,units:structuredClone(s.units)};
+ const occupied=s.prep?.retarget===1?new Set(Object.values(shadow.units).filter(u=>u.enemy&&u.hp).map(pos)):null;
  for(const intent of s.intents){
   const u=shadow.units[intent.id];
   let n=0;
@@ -105,7 +152,16 @@ export function refresh(s){
    if(!occupant)n=j+1;
   }
   intent.route=intent.path.slice(0,n);
-  if(n)Object.assign(u,xy(intent.route.at(-1)));
+  if(n){
+   occupied?.delete(pos(u));
+   Object.assign(u,xy(intent.route.at(-1)));
+   occupied?.add(pos(u));
+  }
+  if(occupied){
+   intent.fallbackCells=fallbackCells(shadow,u,intent,occupied);
+   intent.hits=targets(shadow,u,intent).map(v=>strike(shadow,u,v)).filter(h=>h.amount>0);
+   continue;
+  }
   intent.hits=intent.cells.filter(p=>dist(pos(u),p)<=reach(shadow,u)).map(p=>{
    const v=at(shadow,p);
    const amount=v&&!v.enemy?damage(shadow,u,v):null;

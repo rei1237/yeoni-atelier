@@ -5,10 +5,10 @@ export function exposure(state,p,ally){
  for(const i of state.intents){
   const hit=i.hits.find(h=>h.p===p);
   if(!hit||hit.amount==null)continue;
-  total+=hit.amount;
+  total+=hit.loss??hit.amount;
   threats.push(i.id);
  }
- const loss=Math.max(0,total-(ally.shield||0));
+ const loss=state.prep?.retarget===1?total:Math.max(0,total-(ally.shield||0));
  return {threats,loss,remaining:Math.max(0,ally.hp-loss),lethal:loss>=ally.hp&&ally.hp>0};
 }
 export function compareArrival(state,p,ally){

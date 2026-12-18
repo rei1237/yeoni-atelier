@@ -21,7 +21,7 @@ export function probe(s,ui,p){
  const blocked=reason=>({title,blocked:true,body:'이동 불가 · '+reason});
  if(ui.targets?.includes(p))return {title,body:s.pendingLink?'추가 이동':w?.enemy?weakness(w)||'공격 가능':'대상 선택'};
  if(!isFinite(price))return blocked(({'#':'길이 막혀 있어요.','~':'다리를 이용하세요.',x:'덩굴길이 필요해요.',g:'열쇠로 수문을 여세요.'})[kind]);
- if(w?.enemy)return {title,body:[weakness(w),u?'적이 있는 칸에는 멈출 수 없어요.':'선택하면 공격 범위가 보여요.'].filter(Boolean).join(' · ')};
+ if(w?.enemy)return {title,body:[weakness(w),ui.reachableEnemies?.includes(p)?'눌러서 공격 위치와 피해 확인':'선택하면 공격 범위가 보여요.'].filter(Boolean).join(' · ')};
  if(w&&u&&w.id!==u.id)return blocked('동료가 서 있어요. 지나갈 수는 있어요.');
  if(u?.acted)return blocked('이번 턴 행동을 마쳤어요.');
  if(ui.stops&&!step)return blocked('이동력 '+u.move+' 안에 닿는 길이 없어요.');

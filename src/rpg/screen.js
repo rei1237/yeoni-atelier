@@ -10,6 +10,10 @@ import {onArtLoaded,animated} from './reels.js';
 import {missionText,objectiveTip} from './operation.js';
 import {guide as operationGuide,briefing} from './field-guide.js';
 import {exposure,compareArrival} from './exposure.js';
+import {attackable,attackPlan} from './attack-plan.js';
+import {fieldOrders,positionOrders} from './field-orders.js';
+import {enemyReport} from './enemy-report.js';
+import {claim,lastClaim} from './claim-seal.js';
 import {skillsFor,skillLevel,describeSkill,skillRange,effectCells,threatZones,radius,techniqueNames,splash} from './techniques.js';
 import {rememberWin,recollection,lastWin} from './homecoming.js';
 import {currentLetter} from './bookmark.js';
@@ -41,15 +45,21 @@ import {cue,battleCue,scoreScene,scoreControls} from '../audio/score.js';
 const battleStyle=document.createElement('link');
 battleStyle.rel='stylesheet';battleStyle.href=new URL('./field-day.css',import.meta.url);
 document.head.append(battleStyle);
+const commandStyle=battleStyle.cloneNode();
+commandStyle.href=new URL('./field-orders.css',import.meta.url);
+document.head.append(commandStyle);
 const mode=new URLSearchParams(location.search).get('stage'),title=fields[mode][1];
 const $=id=>document.getElementById(id),lab=$('lab'),world='lab.html?dev=1&stage=world&at='+mode;
 lab.className='battle';lab.dataset.field=mode;document.title=title+' · 연이의 아틀리에';
 lab.innerHTML=`<header><div class="field-name"><a href="${world}" aria-label="원정 지도">${glyph('map')}</a><h1>${title}</h1></div><div class="mission"><strong id="turn"></strong><div id="clock"></div></div><div id="ground" hidden></div><div id="time"></div><button data-op="menu" aria-label="전장 메뉴">${glyph('menu')}</button></header>
-<figure><aside id="cellInfo" aria-live="polite" hidden style="position:absolute;z-index:12;pointer-events:none;max-width:min(235px,70%);font:600 13px/1.55 sans-serif;color:white;padding:9px 13px;border:1px solid #efc988;border-radius:10px;box-shadow:0 4px 14px #00152245;word-break:keep-all"></aside><canvas id="board" tabindex="0" aria-label="전장"></canvas>
+<figure><aside id="cellInfo" aria-live="polite" hidden style="position:absolute;z-index:10;pointer-events:none;max-width:min(235px,70%);font:600 13px/1.55 sans-serif;color:white;padding:9px 13px;border:1px solid #efc988;border-radius:10px;box-shadow:0 4px 14px #00152245;word-break:keep-all"></aside><canvas id="board" tabindex="0" aria-label="전장"></canvas>
 <div class="lens folded"><button id="lensToggle" data-op="lens" aria-label="축소도와 확대 도구" aria-expanded="false">${glyph('map')}</button><canvas id="mini" aria-label="전장 축소도"></canvas><div><button data-op="out" aria-label="축소">${glyph('out')}</button><button data-op="center" aria-label="아군 중심">${glyph('center')}</button><button data-op="in" aria-label="확대">${glyph('in')}</button></div></div>
-<button id="dispatch" data-op="briefing" hidden></button><div id="notice" role="status"></div><div id="flash"></div></figure>
+<button id="dispatch" data-op="briefing" hidden></button><div id="fieldOrders" role="group" aria-label="전장 행동"></div><div id="notice" role="status"></div><div id="flash"></div></figure>
 <section class="orders"><div id="wings"></div><div id="coach" hidden><img alt="" src="assets/illustrated/portraits/neo_cat.webp"><span aria-live="polite"></span><button data-op="dismiss" aria-label="첫 전투 안내 건너뛰기">안내 끄기</button></div><div id="party"></div><div id="hint" aria-live="polite"></div><div id="opts"></div></section><dialog id="modal"></dialog>`;
 const canvas=$('board'),modal=$('modal');
+const floating=$('fieldOrders');
+let lastOrders='';
+const positionMenu=()=>positionOrders(floating,canvas,cam,s,ui);
 $('hint').textContent=fields[mode][0]+'의 지형과 동료를 불러오고 있어요.';
 try{sync()}catch(e){$('notice').textContent=e.message}
 let s=current(mode),view=s,busy=false,skip=false,ui={};
@@ -175,12 +185,11 @@ function duel(a,pv,after){
  const actor=pv.state.units[ui.id],target=pv.state.units[a.target],left=after.units[actor.id],right=after.units[target.id];
  const intent=after.intents.find(i=>i.id===target.id);
  const threat=intent?.hits.find(h=>h.p===pv.p);
- const incoming=after.intents.flatMap(i=>i.hits).filter(h=>h.p===pv.p).reduce((n,h)=>n+(h.amount||0),0);
- const loss=Math.max(0,incoming-left.shield);
+ const {loss}=exposure(after,pv.p,left);
  const bonus=support(pv.state,actor);
  const status=u=>[u.bound?'속박':'',u.guard?'방어':'',u.shield?'보호막 '+u.shield:'',u.aura?'가호':''].filter(Boolean).join(' ');
  const ground=u=>tileName[tile(pv.state,pos(u))];
- const planned=threat?'명중 '+(threat.amount?'100%':'0%')+' · 피해 '+threat.amount:!right.hp?'행동 불가':intent?.hits.length?'다른 칸 조준':intent?.route.length?'이동 '+intent.route.length+'칸':'대기';
+ const planned=threat?(intent.retargeted?'재조준':'명중 '+(threat.amount?'100%':'0%'))+' · 피해 '+(threat.loss??threat.amount):!right.hp?'행동 불가':intent?.hits.length?'다른 칸 조준':intent?.route.length?'이동 '+intent.route.length+'칸':'대기';
  $('wings').innerHTML=wing(actor,Math.max(0,left.hp-loss),'선공　'+names[a.action],'명중 100%　필살 '+a.chance.F+'%')+
   wing(target,right.hp,'적 차례　'+(!right.hp?'격파':threat?'공격':intent?.route.length?'이동 후 대기':'제자리'),planned);
  const adjacent=splash(pv.state,a.action,target);
@@ -251,20 +260,22 @@ function render(){
   ui.zones=threatZones(st,w);
   const ready=pv?.actions.filter(a=>a.target===w.id)||[];
   const hits=i?.hits.filter(h=>h.amount!==null)||[];
-  const impact=hits.map(h=>h.amount?'피해 '+h.amount:'회피').join(' / ');
+  const impact=hits.map(h=>h.amount?'피해 '+(h.loss??h.amount):'회피').join(' / ');
   const wave=st.operation?.waves.find(v=>v.source===w.id&&v.status==='waiting');
   const trait=weakness(w)||(w.move?'이동 '+w.move+'칸':'고정형');
   const rule=st.prep.traits===1?traitText(st,w):wave?wave.round+'턴 증원 신호':'';
-  const next=i?narrative(st,i.reason)+' · '+(i.route.length?i.route.length+'칸 이동':'제자리')+' · '+(hits.length?'조준 '+hits.length+'칸 · '+impact:i.hits.length?'조준 칸이 비어 있어 공격하지 않음':'공격 없음'):'이번 턴 공격 없음';
+  const next=i?(i.retargeted?'재조준 · '+at(st,hits[0].p).name:narrative(st,i.reason))+' · '+(i.route.length?i.route.length+'칸 이동':'제자리')+' · '+(hits.length?impact:i.fallbackCells?.length?'사거리 안으로 들어오면 공격':'공격 없음'):'이번 턴 공격 없음';
   hint='<div class="enemy-brief"><span class="inspected">'+face(w)+'</span><div><b>'+w.name+(w.level?' Lv.'+w.level:'')+'</b>　HP '+w.hp+'/'+w.maxHp+
    '　공격 '+w.atk+' · 방어 '+w.def+' · 사거리 '+reach(st,w)+
    '<div class="enemy-life"><i style="width:'+w.hp*100/w.maxHp+'%"></i></div><b>'+trait+'</b>'+(rule?'　'+rule:'')+'<br>'+next+
-   '<div class="enemy-legend"><span>제자리</span><span>이동 후 추가</span><span>이번 공격</span></div></div></div>';
+   '<div class="enemy-legend"><span>제자리</span><span>이동 후 추가</span><span>이번 공격</span></div></div></div>'+claim(st,w);
   opts=(ready.length?btn('target',w.name+' 상대하기','accent'):'')+(ready.some(a=>a.action==='attack')&&raider(w)?btn('compare','피해 비교'):'')+cancel+(!ready.length&&s.prep.traits===1?btn('tale','대처법'):'')+btn('forecast','전체 예고');
  }else if(!u){
   const last=s.history.at(-1)?.events.at(-1);
   const effect=terrainEffects(s,s.history.at(-1)?.events||[]).map(row=>row[1]).join(' · ');
-  hint=ui.note||effect||(last?.kind==='talk'||last?.kind==='rewind'?report(last):'<b>동료를 선택하세요</b><br>붉은 표식은 이번 턴에 공격받는 칸이에요.');
+  const summary=enemyReport(s);
+  const comment=summary&&!effect&&lastClaim(s);
+  hint=ui.note||(last?.kind==='rewind'?report(last):summary?'<b>'+summary+'</b>'+(comment||'<br>'+(effect||'동료를 누르고 행동을 정하세요.')):effect||'<b>동료를 선택하세요</b><br>'+(s.prep.retarget?'빨강은 공격 예고, 주황 점선은 재조준 범위예요.':'붉은 표식은 이번 턴에 공격받는 칸이에요.'));
   opts=(s.operation&&sightings(s).length?btn('recon','적군 연습','plain'):btn('guide','안내','plain'))+(!s.commandLog.length||s.packed?btn('meal',s.ate?'사용함':s.packed?'먹기':'도시락',s.packed?'accent':'',s.ate):'')+btn('forecast','위험 보기')+btn('end','턴 종료','primary');
  }else if(u.acted){
   hint=u.name+' · 행동 완료 · Lv.'+u.level+' · EXP '+u.xp+'<br>'+u.finisher+' · '+forecast(s,pos(u),u);
@@ -272,6 +283,11 @@ function render(){
  }else if(!pv){
   hint='<b>'+u.name+'</b> Lv.'+u.level+' · EXP '+u.xp+' · 이동 '+u.move+' · '+u.finisher+'<br>'+(ui.note||'발자국을 누르거나 현재 칸에서 행동하세요.');
   opts=btn('stay','제자리 행동','accent')+btn('stats','능력치')+cancel;
+  if(ui.aiming){
+   ui.targets=ui.reachableEnemies;
+   hint='<b>공격할 적을 선택하세요</b><br>이동할 위치와 예상 피해를 먼저 보여 드려요.';
+   opts=cancel;
+  }else if(!ui.moving)opts=btn('aimEnemy','공격','accent',!ui.reachableEnemies.length)+opts;
  }else{
   const v=pv.state.units[u.id],choices=pv.actions,selected=ui.choice;
   const danger=forecast(pv.state,pv.p,v);
@@ -289,7 +305,7 @@ function render(){
    hint=detail(selected,u)+'<br><small>'+change+' · 남은 행동 '+allies(s).filter(w=>!w.acted&&w.id!==u.id).length+'</small>';
    if(selected.chance?.amount&&s.units[selected.target]?.enemy)hint=duel(selected,pv,after);
    ui.targets=[targetCell(selected)].filter(Boolean);
-   opts=cancel+btn('confirm',selected.action==='attack'?'일반 공격':names[selected.action]+'하기','primary');
+   opts=cancel+btn('confirm',names[selected.action]+' 확정','primary');
   }else if(ui.aim){
    const list=choices.filter(a=>targetCell(a)===ui.aim);
    ui.targets=[ui.aim];
@@ -303,7 +319,7 @@ function render(){
    const styles=k==='attack'&&list.some(a=>raider(s.units[a.target]));
    if(styles){
     hint='<b>공격 방식</b>　'+['attack','aim','smash'].map(id=>btn('style:'+id,id==='attack'?'일반':tactics[id],(ui.style||'attack')===id?'selected-style':'')).join('')+
-     '<br><small>적을 누르면 즉시 공격 · '+(ui.style&&ui.style!=='attack'?'약점 +2, 그 외 −1':'필살 가능')+'</small>';
+     '<br><small>적을 눌러 피해 확인 · '+(ui.style&&ui.style!=='attack'?'약점 +2, 그 외 −1':'필살 가능')+'</small>';
    }
    opts=list.map(a=>{
     const target=s.units[a.target],hit=styled(a);
@@ -318,8 +334,8 @@ function render(){
    const actionButton=k=>{
     const resting=techniqueNames[k]&&v.skillRest>=s.round;
     const r=radius(pv.state,v,k);
-    const note=resting?'재사용 대기':k==='wait'?'방어 +2':r?r+'칸'+(can(k)?'':' · 범위 보기'):'즉시 사용';
-    return btn('act:'+k,'<span>'+names[k]+'<small>'+note+'</small></span>','move-order '+(k==='wait'?'guard-order':can(k)?'strike-order':''),resting||!can(k)&&!r);
+    const note=resting?'재사용 대기':!can(k)?'대상 없음':k==='wait'?'방어 +2':r?r+'칸':'즉시 사용';
+    return btn('act:'+k,'<span>'+names[k]+'<small>'+note+'</small></span>','move-order '+(k==='wait'?'guard-order':can(k)?'strike-order':''),resting||!can(k));
 
    };
    if(pv.win){hint='귀환 지점에 도착했어요.';opts=cancel+btn('act:return','귀환','primary')}
@@ -330,6 +346,11 @@ function render(){
   }
  }
  $('hint').innerHTML=hint;$('opts').innerHTML=opts;uniforms();
+ const current=u&&!u.acted&&!s.result&&!s.pendingLink&&!ui.inspect?(pv||ui.here):null;
+ const menu=current?fieldOrders(s,ui,current,skillList(u),pv?pv.actions.filter(a=>a.action==='attack'):ui.reachableEnemies):'';
+ if(lastOrders!==menu){
+  floating.innerHTML=menu;lastOrders=menu;
+ }
  coach();
  lab.classList.toggle('dueling',!!$('wings').innerHTML);
  const looking=ui.inspect||ui.id;
@@ -338,9 +359,13 @@ function render(){
  canvas.setAttribute('aria-label',cursor?(at(s,cursor)?.name||tileName[tile(s,cursor)]):'전장');
  readGround(pv?.p||ui.hover||ui.cursor||ui.ground||ui.beacon||(looking&&pos(s.units[looking])));
  draw(canvas,s,ui);
+ positionMenu();
  if(ui.reply){
   const w=s.units[ui.reply],[x,y]=center(pos(w));
-  replyAt(canvas,cam.left+x*cam.size/100,cam.top+(y-91)*cam.size/100,fieldReply(w),pref.reduce);
+  const reply=fieldReply(w,s);
+  if(floating.childElementCount&&floating.style.visibility==='visible')floating.querySelector('strong').textContent=reply;
+  else replyAt(canvas,cam.left+x*cam.size/100,cam.top+(y-91)*cam.size/100,reply,pref.reduce);
+  positionMenu();
   if(!pref.reduce)document.querySelector('#party .on :is(.face,.badge)')?.animate([{translate:'0 0'},{translate:'0 -4px'},{translate:'0 0'}],{duration:280});
   ui.reply=null;
  }
@@ -349,7 +374,12 @@ function render(){
 function select(id){
  resetUI();ui.id=id;focus(pos(s.units[id]));
  if(ui.cursor)ui.cursor=pos(s.units[id]);
- const w=s.units[id];if(!w.acted)ui.stops=reachable(s,w).stops;
+ const w=s.units[id];
+ if(!w.acted){
+  ui.stops=reachable(s,w).stops;
+  ui.here=preview(s,id,pos(w));
+  ui.reachableEnemies=attackable(s,id,ui.stops);
+ }
  cue('ally');
  if(coaching&&!w.acted){
   const p=lesson(s,ui).p;
@@ -361,6 +391,8 @@ async function destination(p){
  const pv=preview(s,ui.id,p);
  if(!pv||busy)return;
  cue('move');
+ ui.moving=ui.aiming=false;
+ floating.replaceChildren();lastOrders='';
  ui.note=null;ui.hover=null;ui.skills=false;ui.choice=ui.action=ui.aim=null;
  if(pv.path.length&&!pref.reduce){
   busy=walking=true;skip=false;
@@ -378,7 +410,7 @@ async function destination(p){
   if(!walking){select(ui.id);render();return}
   walking=false;
  }
- ui.preview=pv;ui.stops=null;if(ui.cursor)ui.cursor=p;
+ ui.preview=pv;ui.stops=null;ui.chosenCell=p;if(ui.cursor)ui.cursor=p;
  render();
 }
 function styled(a){
@@ -390,6 +422,20 @@ function execute(a){
  const move=styled(a);
  return send(command(s,ui.id,ui.preview.p,move.action,move.target,move.to));
 }
+function selectAttack(target,p,style=ui.style){
+ const plan=attackPlan(s,ui.id,target,p,style);
+ if(!plan){ui.note='이번 이동으로는 닿지 않아요. 적을 길게 눌러 상태를 확인하세요.';cue('bad');return false}
+ Object.assign(ui,plan,{hover:null,inspect:null,stops:null,action:'attack',aim:null,aiming:false,skills:false,moving:false,style:plan.choice.action,framed:null,note:null});
+ if(ui.cursor)ui.cursor=pos(s.units[target]);
+ cue('target');return true;
+}
+function chooseAction(a){
+ if(!a)return;
+ if(a.action==='attack')selectAttack(a.target,ui.preview.p);
+ else if(a.target){ui.action=a.action;ui.choice=a;ui.aim=null;ui.hover=null}
+ else return execute(a);
+ render();
+}
 function choose(k){
  ui.style='attack';
  const list=ui.preview.actions.filter(a=>a.action===k);
@@ -400,6 +446,13 @@ function back(){
  ui.framed=null;
  ui.hover=null;ui.note=null;
  if(ui.inspect){ui.inspect=null}
+ else if(ui.attackTarget){
+  const {id,chosenCell}=ui;select(id);
+  if(chosenCell){
+   ui.preview=preview(s,id,chosenCell);ui.chosenCell=chosenCell;ui.stops=null;ui.action='attack';
+  }
+ }
+ else if(ui.moving||ui.aiming){ui.moving=ui.aiming=false;ui.note=null}
  else if(ui.choice){ui.choice=null;if(['wait','scout','return'].includes(ui.action))ui.action=null}
  else if(ui.action||ui.aim)ui.action=ui.aim=null;
  else if(ui.skills)ui.skills=false;
@@ -414,12 +467,18 @@ function tap(p){
  const w=at(ui.preview?.state||s,p);
  if(ui.inspect){const same=ui.inspect===w?.id;ui.inspect=null;render();if(same||!w?.enemy&&!ui.stops?.[p])return}
  if(s.pendingLink){if(s.pendingLink.cells.includes(p))send({type:'link',to:p});else cue('bad');return}
+ if(ui.choice&&targetCell(ui.choice)===p)return execute(ui.choice);
+ if(ui.attackStops?.has(p)){selectAttack(ui.attackTarget,p);return render()}
+ if(w?.enemy&&ui.id&&!s.units[ui.id].acted&&(!ui.action||ui.action==='attack')&&!ui.skills){
+  if(!selectAttack(w.id,ui.preview?.p))ui.inspect=w.id;
+  return render();
+ }
  if(w?.enemy&&(!ui.action||!ui.targets.includes(p)||ui.choice)){
   ui.inspect=w.id;ui.reply=null;cue('target');
  }else if(ui.preview&&ui.targets.includes(p)){
   cue('target');
   const list=ui.preview.actions.filter(a=>targetCell(a)===p&&(!ui.action||ui.action===a.action));
-  if(list.length===1)return execute(list[0]);
+  if(list.length===1)return chooseAction(list[0]);
   else if(list.length){ui.action=null;ui.aim=p}
  }else if(ui.preview&&p===ui.preview.p)back();
  else if(ui.preview){cue('bad');ui.note='우클릭이나 취소로 이동할 칸을 다시 고르세요.'}
@@ -447,7 +506,8 @@ function report(e){
   case 'action':return w.name+' · '+names[e.action]+' '+target+' '+(e.to?side(s,e.to):'')+(e.chance?' · 필살 '+e.chance.F+'% '+(e.rank?ultimate(w,e.action)+' “'+e.line+'”':'일반'):'');
   case 'xp':return w.name+' +'+e.amount+' EXP';
   case 'level':return w.name+' Lv.'+e.level+'<br>'+statNames.map((k,i)=>e.after[i]>e.before[i]?'<em>'+k+' '+e.before[i]+' → '+e.after[i]+'</em>':'').filter(Boolean).join(' · ')+'<br>'+(e.learned?'기술 습득 · '+names[e.learned]:e.level===3?'특성 습득 · '+passive[w.id]:'');
-  case 'hit':case 'heal':case 'shield':return w.name+' → '+target+' '+(e.kind==='hit'?'−':e.kind==='shield'?'보호막 ':'+')+e.amount;
+  case 'hit':return w.name+(e.retargeted?' 재조준':'')+' → '+target+' · 피해 '+e.amount+(e.guarded?' · 방어 '+e.guarded:'')+(e.absorbed?' · 보호막 '+e.absorbed:'');
+  case 'heal':case 'shield':return w.name+' → '+target+' '+(e.kind==='shield'?'보호막 ':'+')+e.amount;
   case 'miss':return w.name+(e.dodge?' · 수풀 회피':' 빗나감');
   case 'gate':return w.name+' · 수문 개방';
   case 'take':case 'drop':return w.name+' · 열쇠 '+(e.kind==='drop'?'낙하':'획득');
@@ -501,9 +561,15 @@ function panel(op){
    close+btn('terrainOn','지형 안내 다시 보기','accent')+btn('terrainOff','건너뛰기'));
  }
  if(op==='guide')pop('<h2>전술 안내</h2><p>'+objectiveTip(s)+' 이동하기 전에 칸을 가리키면 조준한 적과 도착 후의 예상 체력을 볼 수 있어요. 연화 나루의 열쇠는 수문을 여는 데 써요. 돌다리와 덩굴길도 이용할 수 있어요.</p><p>발자국을 눌러 먼저 이동하세요. 금빛 점선은 사거리, 밝은 테두리는 대상, 하늘색은 효과가 닿는 칸이에요. 적을 누르면 이동 경로와 붉게 표시한 공격 칸이 보여요. 공격 전 HP는 필살이 터지지 않았을 때의 예상치예요. 달빛 되감기는 전투마다 5회 쓸 수 있어요.</p><p>드래그로 이동하고 휠이나 두 손가락으로 확대하세요. 축소도를 누르면 해당 위치로 이동해요.</p>'+
- '<p>칸을 길게 누르면 상세 정보를 볼 수 있어요. 방향키나 WASD로 이동해 Enter나 Space로 선택하세요. Tab은 행동 선택, 공격과 기술은 대상을 누르는 즉시 실행해요. 대기는 방어하며 행동을 마쳐요. 그전에는 우클릭이나 Esc로 취소할 수 있어요.</p>',close+btn('terrain','지형 수첩')+(s.result?'':btn('teach','영냥이와 연습하기','accent')));
- if(op==='forecast')pop('<h2>이번 적 차례</h2><p>조준한 칸은 바뀌지 않아요. 빈칸의 숫자는 방어 적용 전 공격력이에요.</p>'+
- (ui.preview?.state||s).intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+narrative(s,i.reason)+'</b><br>'+i.route.length+'칸 이동'+' · '+(i.hits.map(h=>(at(ui.preview?.state||s,h.p)?.name||side(s,h.p))+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''),close);
+ '<p>동료를 고르고 적을 누르면 공격할 자리가 표시돼요. 검 표식으로 위치를 바꾸고, 적을 다시 누르거나 확정 버튼으로 공격하세요. 대기는 그 자리에서 방어하며 행동을 마쳐요.</p><p>길게 누르면 상세 정보를 볼 수 있어요. 방향키나 WASD로 이동하고 Enter나 Space로 선택하세요. Tab으로 행동을 고르고 우클릭이나 Esc로 취소할 수 있어요.</p>',close+btn('terrain','지형 수첩')+(s.result?'':btn('teach','영냥이와 연습하기','accent')));
+ if(op==='forecast'){
+  const board=ui.preview?.state||s;
+  const legend=s.prep.retarget?'빨간 칸에 맞힐 동료가 없으면 주황 점선 안에서 한 명을 다시 노려요. 보스의 특수기는 예고한 칸에만 닿아요.':'조준한 칸은 바뀌지 않아요. 빈칸의 숫자는 방어 적용 전 공격력이에요.';
+  pop('<h2>이번 적 차례</h2><p>'+legend+'</p>'+board.intents.map(i=>{
+   const targets=i.hits.map(h=>(at(board,h.p)?.name||side(s,h.p))+' '+(h.amount===null?'공격 '+h.attack:'피해 '+(h.loss??h.amount))).join(' / ');
+   return '<article><b>'+s.units[i.id].name+' · '+(i.retargeted?'재조준':narrative(s,i.reason))+'</b><br>'+i.route.length+'칸 이동 · '+(targets||(i.fallbackCells?.length?'사거리 안으로 들어오면 공격':'공격 없음'))+'</article>';
+  }).join(''),close);
+ }
  if(op==='stats')openCompanions(modal,{state:s,ids:group,selected:ui.id||group[0],battle:true,reduce:pref.reduce});
  if(op==='menu')pop('<h2>전장 메뉴</h2>'+btn('intro','대화 다시 보기')+(sightings(s).length?btn('recon','영냥이의 작전 퀴즈'):'')+btn('stats','동료 상세')+
  Object.entries({fast:'빠르게 보기',reduce:'연출 생략',stillCamera:'화면 흔들림 줄이기'}).map(([k,label])=>'<label><input type="checkbox" data-pref="'+k+'" '+((k==='stillCamera'?quiet:pref[k])?'checked':'')+'>'+label+'</label>').join('')+scoreControls()+
@@ -525,6 +591,7 @@ async function send(cmd){
  if(r.state.result==='win')rememberWin(localStorage,mode);
  $('cellInfo').hidden=true;canvas.style.cursor='';
  busy=true;skip=false;modal.close();resetUI();s=r.state;
+ floating.replaceChildren();lastOrders='';
  if(coaching&&(s.result||r.events.some(e=>e.kind==='enemy')))stopLesson();
  $('coach').hidden=true;readGround(null);
  const pausedControls=[...lab.querySelectorAll('header button:enabled,#dispatch,.lens button:enabled')];
@@ -538,6 +605,7 @@ async function send(cmd){
   else view=structuredClone(old);
   if(!pref.reduce)await animate(view,arrived&&r.events[0]?.kind==='move'?r.events.slice(1):r.events,{
    paint:fx=>draw(canvas,view,ui,fx),hint:t=>$('hint').textContent=narrative(s,t),flash:$('flash'),face,report,pref:{...pref,quiet},skip:()=>skip,
+   announce:u=>$('hint').insertAdjacentHTML('beforeend',claim(view,u)),
    enemyTurn:()=>{$('clock').textContent='적 차례 · '+units(s).filter(w=>w.enemy).length+'명 남음'}
   });
  }finally{
@@ -587,13 +655,13 @@ function handle(op){
  if(k==='strike'&&ui.preview&&ui.choice){
   const base=ui.preview.actions.find(a=>a.target===ui.choice.target&&a.action==='attack');
   const next=arg==='attack'?base:attackStyle(base,s.units[ui.choice.target],arg);
-  if(next){cue('target');return execute(next)}
+  if(next){ui.choice=next;ui.style=next.action;cue('target');return render()}
   return;
  }
  if(k==='compare'&&ui.inspect&&ui.preview){
   const move=ui.preview.actions.find(a=>a.action==='attack'&&a.target===ui.inspect);
   if(!move)return;
-  ui.choice=move;ui.inspect=null;ui.action='attack';ui.style='attack';return render();
+  selectAttack(move.target,ui.preview.p,'attack');return render();
  }
  if(k==='target'){
   const p=pos(s.units[ui.inspect]);
@@ -604,14 +672,27 @@ function handle(op){
   return send(command(s,ui.id,ui.preview.p,a.action,a.target,a.to));
  }
  if(k==='cancel')back();
+ else if(k==='move'){select(ui.id);ui.moving=true;ui.note='이동할 칸을 누르세요.'}
+ else if(k==='aimEnemy'){
+  if(ui.preview)choose('attack');
+  else{ui.aiming=true;ui.moving=false}
+ }
  else if(k==='unit'){select(arg);ui.reply=arg}
  else if(k==='stay')destination(pos(s.units[ui.id]));
- else if(k==='skills')ui.skills=true;
+ else if(k==='skills'){if(!ui.preview){ui.preview=ui.here;ui.stops=null}ui.skills=true}
  else if(k==='act'){choose(arg);if(busy||!ui.preview)return}
- else if(k==='choice'){cue('target');return execute(ui.preview.actions[Number(arg)])}
+ else if(k==='choice'){cue('target');return chooseAction(ui.preview.actions[Number(arg)])}
  else return panel(k);
  render();
 }
+floating.addEventListener('click',e=>{
+ const b=e.target.closest('[data-field-order]');
+ if(!b||b.disabled||busy||modal.open||lab.inert)return;
+ const op=b.dataset.fieldOrder;
+ if(op.startsWith('act:')&&!ui.preview){ui.preview=ui.here;ui.stops=null}
+ handle(op);
+ if(e.detail===0&&!busy&&!modal.open)(floating.querySelector('button:enabled')||canvas).focus({preventScroll:true});
+});
 lab.addEventListener('click',e=>{
  const b=e.target.closest('[data-op]');
  if(!b||b.disabled||!lab.contains(b))return;
@@ -643,7 +724,7 @@ function home(){
   cam.zoom=Math.max(.44,Math.min(1,r.height/span(ys)/base,(r.width-375)/span(xs)/base));
  }
 }
-function zoom(f){cam.zoom=Math.min(2.3,Math.max(.44,cam.zoom*f));draw(canvas,s,ui)}
+function zoom(f){cam.zoom=Math.min(2.3,Math.max(.44,cam.zoom*f));draw(canvas,s,ui);positionMenu()}
 function inspectAt(x,y){
  const p=cell(canvas,x,y);
  if(!s.board[p])return;
@@ -654,9 +735,9 @@ function showCell(p){
  const info=w?'<p>HP '+w.hp+' / '+w.maxHp+' · 공격 '+w.atk+' · 방어 '+w.def+'</p><p>이동 '+w.move+' · 사거리 '+reach(state,w)+' · '+(w.enemy?weakness(w)||'적군':w.acted?'행동 완료':'행동 가능')+'</p>':'';
  const ground=tileName[tile(s,p)]+' · '+(isFinite(cost(s,p))?'이동 비용 '+cost(s,p):'통행 불가');
  cue('target');
- pop('<h2>'+(w?w.name:tileName[tile(s,p)])+'</h2>'+info+'<p>'+ground+'</p><p>'+(explain(s,p,s.units[ui.id],ui.stops?.[p])||'')+'</p>',btn('close','닫기'));
+ pop('<h2>'+(w?w.name:tileName[tile(s,p)])+'</h2>'+claim(state,w)+info+'<p>'+ground+'</p><p>'+(explain(s,p,s.units[ui.id],ui.stops?.[p])||'')+'</p>',btn('close','닫기'));
 }
-gestures(canvas,(dx,dy)=>{cam.x-=100*dx/cam.size;cam.y-=100*dy/cam.size;draw(canvas,s,ui)},zoom,
+gestures(canvas,(dx,dy)=>{cam.x-=100*dx/cam.size;cam.y-=100*dy/cam.size;draw(canvas,s,ui);positionMenu()},zoom,
  (x,y)=>{ui.cursor=null;tap(pressedCell||cell(canvas,x,y))},()=>busy||modal.open||lab.inert?null:ui,inspectAt);
 canvas.addEventListener('contextmenu',e=>{
  e.preventDefault();
@@ -732,7 +813,7 @@ document.addEventListener('keydown',e=>{
 onArtLoaded(()=>{if(!busy&&!document.hidden&&!lab.inert){draw(canvas,view,ui);uniforms()}});
 // 명령창이 접힐 때 재생 중인 첫 프레임을 정지 자세로 덮지 않는다.
 new ResizeObserver(()=>{
- if(!busy&&!lab.inert)draw(canvas,view,ui);
+ if(!busy&&!lab.inert){draw(canvas,view,ui);positionMenu()}
 }).observe(canvas);
 // 대기 동작은 낮은 빈도로, 경로는 조작 중에만 그린다.
 let flowTimer=0;

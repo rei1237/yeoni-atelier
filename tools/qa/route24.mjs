@@ -61,9 +61,9 @@ try{
  await op('act:attack');await shot('target');
  await tap(destination,true);await tap(destination,true);
  assert.equal((await run()).length,0);
- await tap(destination);await tap(enemy);await shot('inspect');await op('compare');await shot('compare');
+ await tap(destination);await tap(enemy);await shot('compare');
  await op('cancel');await op('style:smash');
- await tap(enemy);await shot('strike');
+ await tap(enemy);await tap(enemy);await shot('strike');
  assert.equal((await run()).at(-1).action,'smash');
  await op('unit:yeoni');await op('stay');await op('act:wait');await shot('wait');
  assert.equal((await run()).at(-1).action,'wait');

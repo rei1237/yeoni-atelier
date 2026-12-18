@@ -62,6 +62,7 @@ export async function fight(p,avoidRisk=true){
     }else click('stay');
    }
    for(const op of ops)click(op);
+   if(document.querySelector('#opts [data-op="confirm"]:enabled'))click('confirm');
    return store.data.run.commandLog.at(-1);
   },controls(s,cmd));
   assert.deepEqual(actual,cmd,'화면 입력과 게임에 기록된 명령이 달라요.');

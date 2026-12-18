@@ -72,7 +72,7 @@ export function make(id,prep={}){
  let cafe;try{cafe=read(SAVE_KEYS.dev)}catch{}
  const owner=eligible(cafe,id,data.career.wins)?{requestOwner:cafe.meta.createdAt}:{};
  const charm=charmToday(cafe,charmDay())?{charm:cafe.fortuneCharm.id}:{};
- return expedition(id,{...loadout(data.career,today()),...prep,...charm,raid:1,operation:1,growth:1,traits:1,pace:1,campaign:1,pincer:1,pressure:1,moonRank:moonClass(cafe,data.profile?.neo?.level).rank,...owner},613,data.profile);
+ return expedition(id,{...loadout(data.career,today()),...prep,...charm,raid:1,operation:1,growth:1,traits:1,pace:1,campaign:1,pincer:1,pressure:1,retarget:1,collection:1,moonRank:moonClass(cafe,data.profile?.neo?.level).rank,...owner},613,data.profile);
 }
 export function current(id){
  if(data.run?.mapId==='EXP/'+id)return replay(data.run);

@@ -16,13 +16,15 @@ import {growthReceipt} from '../../src/rpg/growth.js';
 import {routeSeal,moonClass} from '../../src/game/route-gifts.js';
 import {trial} from '../expedition.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
-const quests=process.argv.includes('--quests');
-const full=quests&&process.argv.includes('--confirm');
-const dir=quests?(process.argv.includes('--confirm')?'tmp/resident-confirm':'tmp/resident-quests'):process.argv.includes('--before')?'tmp/run52':'tmp/run52-after',profile=path.resolve(dir,'chrome'),origin='http://127.0.0.1:5281';
+const orders=process.argv.includes('--orders'),quests=orders||process.argv.includes('--quests');
+const full=orders||quests&&process.argv.includes('--confirm');
+const patterns=orders&&process.argv.includes('--patterns');
+const controls=orders&&process.argv.includes('--controls');
+const dir=controls?(patterns?'tmp/collection-controls':'tmp/field-controls'):patterns?'tmp/collection52':orders?'tmp/orders52':quests?(full?'tmp/resident-confirm':'tmp/resident-quests'):process.argv.includes('--before')?'tmp/run52':'tmp/run52-after',profile=path.resolve(dir,'chrome'),origin='http://127.0.0.1:5281';
 fs.mkdirSync(dir,{recursive:true});
 const marker=dir+'/url.txt',trace=dir+'/journey.jsonl';
 const ctx=await chromium.launchPersistentContext(profile,{executablePath:process.env.CHROME_PATH,
- viewport:{width:1366,height:768},reducedMotion:'reduce',serviceWorkers:'block',args:['--disable-background-networking','--disable-sync']});
+ viewport:{width:1366,height:768},hasTouch:process.argv.includes('--concert'),reducedMotion:'reduce',serviceWorkers:'block',args:['--disable-background-networking','--disable-sync','--mute-audio']});
 const p=ctx.pages()[0],errors=[],cache=new Map();
 p.setDefaultTimeout(6500);
 p.setDefaultNavigationTimeout(60000);
@@ -135,6 +137,11 @@ async function journey(){
  const rows=fs.readFileSync(trace,'utf8').trim().split('\n').map(line=>JSON.parse(line));
  const owner=rows[0].owner,won=new Set(rows.filter(r=>r.result==='win').map(r=>r.n));
  const op=k=>loc('[data-op="'+k+'"]:visible');
+ if(controls&&!process.argv.includes('--hold')){
+  if(new URL(p.url()).searchParams.get('stage')==='world')await op('deploy').click({timeout:20000});
+  const {verifyOrders}=await import('./field-controls.mjs');
+  await verifyOrders(p,shot);return;
+ }
  for(;;){
   const stage=new URL(p.url()).searchParams.get('stage');
   if(!stage){
@@ -198,6 +205,7 @@ async function journey(){
     await op('chat').click();await op('answer:0').click();await pair('answer');await op('listen').click();
    }
    if([0,12,24,38,51].includes(won.size))await pair('prep'+(won.size+1));
+   if(orders&&process.argv.includes('--hold'))return;
    await op('deploy').click();await p.waitForURL(u=>u.searchParams.get('stage')===id);continue;
   }
   const n=fieldOrder.indexOf(stage)+1;
@@ -205,6 +213,8 @@ async function journey(){
   for(let attempt=1;attempt<=2;attempt++){
    s=await fight(p,attempt===1);
    if(quests){assert.ok(s.prep.charm);assert.equal(s.prep.pressure,1)}
+   if(orders)assert.equal(s.prep.retarget,1);
+   if(patterns)assert.equal(s.prep.collection,1);
    assert.equal(s.prep.requestOwner,owner);assert.equal(s.prep.front,1);
    if(!won.has(n)){
     const xp=u=>u?(u.level-1)*100+u.xp:0;
@@ -249,6 +259,8 @@ async function audit(){
   const proof=data.requests[id],receipt=cafe.ledger.rewards['defense-request:'+id];
   const attempts=rows.filter(r=>r.n===i+1),win=attempts.at(-1);
   assert.equal(proof.prep.requestOwner,cafe.meta.createdAt);
+  if(orders)assert.equal(proof.prep.retarget,1);
+  if(patterns)assert.equal(proof.prep.collection,1);
   assert.equal(proof.prep.front,1);assert.equal(proof.prep.difficulty,0);
   assert.equal(proof.prep.campaign??0,process.argv.includes('--before')?0:1);
   if(full){
@@ -339,7 +351,7 @@ async function revisit(){
   assert.equal(proof.prep.pincer,1);
   const s=replay(proof);
   const bat=s.intents.find(i=>i.id==='bat'),end=bat.route.at(-1)||pos(s.units.bat);
-  const cells=new Set(bat.hits.map(h=>h.p));
+  const cells=new Set(s.prep.retarget?bat.cells.filter(p=>dist(end,p)<=reach(s,s.units.bat,end)):bat.hits.map(h=>h.p));
   assert.equal(cells.size,id==='road47'&&proof.prep.pressure===1?4:3);
   assert.ok(cells.has(bat.goal));
   for(const cell of cells)assert.ok(dist(end,cell)<=reach(s,s.units.bat,end));
@@ -359,7 +371,15 @@ async function revisit(){
  assert.equal(state.gold,JSON.parse(fs.readFileSync(dir+'/audit.json')).sales.at(-1).gold);
 }
 try{
- if(process.argv.includes('--book')){
+ if(process.argv.includes('--concert')){
+  await p.goto(origin+'/?dev=1&visit=home',{waitUntil:'domcontentloaded'});
+  await p.waitForFunction(()=>!!window.__yeoni?.state,null,{timeout:45000});
+  await proceed(act('shift.start'));
+  await loc('[data-sheet="visit-door"]:visible').click();
+  await act('activities.performance').click();
+  const {verifyConcert}=await import('./field-concert.mjs');
+  await verifyConcert(p,shot,pair);
+ }else if(process.argv.includes('--book')){
   await audit();
   await p.goto(origin+'/?dev=1&visit=home',{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>!!window.__yeoni?.state,null,{timeout:45000});

@@ -5,8 +5,8 @@ import {meals} from '../data/field-meals.js';
 import {ranks} from './bonds.js';
 import {provision} from './provisions.js';
 import {exchange} from './dialogue.js';
-import {HUNT,tile,spawnUnits,parseBoard,ECLIPSE,GARDEN,LAB,pos,at,xy,reachable,allies,damage,tide,direction} from './board.js';
-import {plan,refresh} from './intents.js';
+import {HUNT,tile,spawnUnits,parseBoard,ECLIPSE,GARDEN,LAB,pos,at,xy,reachable,allies,tide,direction} from './board.js';
+import {plan,refresh,targets,strike} from './intents.js';
 import {initGrowth,settle,activity,strengthen} from './growth.js';
 import {tactics,attackStyle} from './raiders.js';
 import {actions,perform} from './actions.js';
@@ -61,15 +61,15 @@ function enemyPhase(s,events){
   if(i.route.length){
    events.push({kind:'move',id:u.id,path:i.route});u.facing=direction(i.route.at(-2)||pos(u),i.route.at(-1));Object.assign(u,xy(i.route.at(-1)));
   }
-  for(const {p} of i.hits){
-   const v=at(s,p);
-   if(!v||v.enemy)continue; // 예고 칸을 피했거나 앞선 공격으로 쓰러진 경우
+  const current=s.prep?.retarget===1;
+  const victims=current?targets(s,u,i):i.hits.map(h=>at(s,h.p));
+  for(const v of victims){
+   if(!v?.hp||v.enemy)continue;
+   const p=pos(v);
    u.facing=direction(pos(u),p);
-   const raw=damage(s,u,v);
-   if(!raw){events.push({kind:'miss',id:u.id,p,dodge:true});continue}
-   const amount=Math.min(v.hp,Math.max(0,raw-v.shield));
-   v.shield=Math.max(0,v.shield-raw);v.hp-=amount;
-   events.push({kind:'hit',id:u.id,target:v.id,amount,p});
+   const {amount,loss,absorbed,guarded}=strike(s,u,v);
+   if(!amount){events.push({kind:'miss',id:u.id,p,dodge:true,...(current?{target:v.id}:{})});continue}
+   events.push({kind:'hit',id:u.id,target:v.id,amount:loss,p,...(current?{absorbed,guarded,retargeted:i.retargeted}:{})});
    if(!v.hp)onFall(s,v,events);
    if(!v.hp&&s.objective.holder===v.id){
     s.objective.ground=p;s.objective.holder=null;s.objective.trail.push(p+' 낙하');

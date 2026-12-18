@@ -469,8 +469,8 @@ function act(op){
   const s=make(locationId,crew);
   pop('청토끼의 첫 턴 정찰','<p>“여기, 발자국 보이죠? 제가 먼저 다녀왔어요.”</p>'+
    '<p>지금 배치에서 예상한 이동 경로와 공격 칸이에요. 아군이 움직이면 달라질 수 있어요.</p>'+
-   s.intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+i.reason+'</b><br>'+i.route.length+'칸 이동'+'<br>'+
-    (i.hits.map(h=>side(s,h.p)+' '+(h.amount===null?'공격 '+h.attack:'피해 '+h.amount)).join(' / ')||'공격 없음')+'</article>').join(''));
+   s.intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+(i.retargeted?'재조준':i.reason)+'</b><br>'+i.route.length+'칸 이동'+'<br>'+
+    (i.hits.map(h=>side(s,h.p)+' '+(h.amount===null?'공격 '+h.attack:'피해 '+(h.loss??h.amount))).join(' / ')||(i.fallbackCells?.length?'사거리 안으로 들어오면 공격':'공격 없음'))+'</article>').join(''));
   break;
  }
  case 'members':if(root.classList.contains('preparation'))return recruitList();

@@ -30,7 +30,7 @@ export function recon(s,canvas,key,face,restore,manual=false,only){
  function page(){
   const {enemy,trait,lines}=scenes[n];
   const info=raider(enemy),intent=s.intents.find(i=>i.id===enemy.id),count=intent?.hits.length||0;
-  const action=count?'이번 공격 '+count+'칸':'이번 턴 공격 없음';
+  const action=intent?.retargeted?'대상 재조준':count?'이번 공격 '+count+'칸':intent?.fallbackCells?.length?'사거리 안에서 재조준':'이번 턴 공격 없음';
   box.querySelector('.callout').innerHTML=
    '<header><div><small>적 정찰　'+(n+1)+' / '+scenes.length+'</small><b>'+enemy.name+'</b></div>'+
    '<strong>약점　'+tactics[info.weak]+' +2</strong></header>'+

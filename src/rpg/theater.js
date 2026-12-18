@@ -6,8 +6,10 @@ import {pos,xy} from './board.js';
 import {stridePlan,facing as direction} from './stride.js';
 import {center} from './paint.js';
 import {battleCue,cue} from '../audio/score.js';
+import {impactText} from './enemy-report.js';
 const timing={neo:305,yeoni:428,luna:384,yun:472,bat:300};
-export async function animate(view,events,{paint,hint,flash,face,report,pref,skip,enemyTurn}){
+export async function animate(view,events,{paint,hint,flash,face,report,pref,skip,enemyTurn,announce}){
+ if(pref.reduce)return;
  const play=(ms,frame=()=>({}))=>new Promise(resolve=>{
   const start=performance.now();
   function draw(now){
@@ -73,9 +75,11 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   }else if(e.kind==='hit'||e.kind==='miss'){
    const a=center(pos(u)),b=center(e.p);
    const area=['bell','eclipse'].includes(e.id);
-   const windup=(timing[e.id]||365)*(special?1.43:1);
+   const strike=enemy&&u.enemy;
+   const impactLabel=strike?impactText(e):null;
+   const windup=strike?305:(timing[e.id]||365)*(special?1.43:1);
    u.facing=direction(a,b);
-   const cast={special,cast:u.id,dir:u.facing,a,b,skill:moveName};
+   const cast={special,cast:u.id,dir:u.facing,a,b,skill:moveName,enemyStrike:strike};
    if(area&&!bursts.has(e.id)){
     bursts.add(e.id);
     const pulse=events.filter(w=>w.id===e.id&&['hit','miss'].includes(w.kind)).map(w=>w.p);
@@ -84,7 +88,10 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    }
 
    const defender=v||(e.dodge&&Object.values(view.units).find(w=>w.hp&&pos(w)===e.p));
-   const clash=!e.splash&&defender&&stageClash(flash,u,defender,e,{quiet:pref.quiet,special,skill:moveName});
+   if(strike&&defender)hint([u.name+' → '+defender.name,impactLabel.text,impactLabel.blocked].filter(Boolean).join(' · '));
+   if(strike)announce?.(u);
+   // 보스의 광역기와 아군 기술만 장면을 전환한다. 일반 적은 전장에서 공격 방향을 보여 준다.
+   const clash=(!strike||area)&&!e.splash&&defender&&stageClash(flash,u,defender,e,{quiet:pref.quiet,special,skill:moveName});
    if(clash){
     try{
      if(enemy&&!area)cue('windup');
@@ -95,7 +102,10 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
      const down=defender.hp===e.amount;
      if(down&&defender.enemy)cue('vanish');
      await play(down&&defender.enemy?940:down?565:special?540:465,t=>clash.frame(t,true));
-     if(v)v.hp-=e.amount;
+     if(v&&e.kind==='hit'){
+      v.hp-=e.amount;
+      if(e.absorbed)v.shield=Math.max(0,v.shield-e.absorbed);
+     }
     }finally{clash.close()}
     if(!skip())paint({});
     continue;
@@ -107,19 +117,23 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    if(skip())break;
    if(v||!area||e.dodge)battleCue(e);
    const follow=t=>!area&&!e.splash&&t<.5?{...cast,castT:.6+t*.8}:{};
-   if(v){
+   if(v&&e.kind==='hit'){
     const down=v.hp===e.amount,block=e.amount===0;
     const range=Math.max(1,Math.hypot(b[0]-a[0],b[1]-a[1]));
     const recoil=[(b[0]-a[0])/range,(b[1]-a[1])/range];
     const impact=t=>({...follow(t),special,guard:block?v.id:null,hurt:block?null:v.id,down,recoil,t,p:e.p,text:block?'방어':'−'+e.amount,
+     enemyStrike:strike,...impactLabel,
      shake:pref.quiet||block?0:(special?4:2.2)*Math.sin(36*t)*Math.max(0,1-4*t)});
     if(!area&&!block)await play(special?72:34,()=>impact(0));
     if(down&&v.enemy)cue('vanish');
-    await play(down&&v.enemy?910:down?520:420,impact);
+    await play(down&&v.enemy?910:impactLabel?.blocked?690:down||strike?520:420,impact);
     v.hp-=e.amount;
-   }else if(!area||e.dodge)await play(310,t=>({...follow(t),p:e.p,t,evade:e.dodge?Object.values(view.units).find(w=>w.hp&&pos(w)===e.p)?.id:null,text:e.dodge?'회피':'빗나감'}));
+    if(e.absorbed)v.shield=Math.max(0,v.shield-e.absorbed);
+   }else if(!area||e.dodge)await play(strike?490:310,t=>({...follow(t),p:e.p,t,evade:e.dodge?defender?.id:null,
+    text:e.dodge?'회피':'빗나감',enemyStrike:strike,...impactLabel}));
   }else if(e.kind==='heal'||e.kind==='shield'){
    if(e.kind==='heal')v.hp+=e.amount;
+   else v.shield=e.id===e.target&&events.some(w=>w.kind==='meal')?v.shield+e.amount:e.amount;
    await play(460,t=>({guard:e.kind==='shield'?v.id:null,p:e.p,text:'+'+e.amount,t}));
   }else if(e.kind==='gate'){
    view.objective.ground=null;view.boardChanges.gate=true;
