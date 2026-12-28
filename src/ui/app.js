@@ -1,4 +1,5 @@
 import {bindBench,paintBench} from './hand-cook.js';
+import {riverConfirmation} from './riverside.js';
 import {studyAction} from '../game/farm-album.js';
 import {catCafeActive} from '../game/cat-cafe-rules.js';
 import {cafeReply,replyAt,clearReply} from './reactions.js';
@@ -18,7 +19,7 @@ import {kfpFusionPreview,KFP_WEAPONS} from '../game/kfp-loadout.js';
 import {MENUS,MENU_ORDER,menuLevel,menuUnlocked,menuRequirement} from '../data/menus.js';
 import {BONDS as GIFT_BONDS} from '../data/bonds.js';
 import {foodPreference} from '../data/food-preferences.js';
-import {SUPPLY_ORDER} from '../data/hunt-supplies.js';
+import {bindHuntControls} from './hunt-controls.js';
 import {completeStory} from './story-completion.js';
 import {runningJobs,queuedJobs,stationJobs,stationItems,activeSlotNames,heldKey} from '../game/station-slots.js';
 import {branchStory} from '../story/branches.js';
@@ -88,7 +89,7 @@ import { pixelFx } from './pixel-fx.js';
 import { playNovel, novelActive } from './novel.js';
 import { EVENT_STORIES } from '../story/events.js';
 import {hunterUnlocked,hunterName} from '../game/hunt-cast.js';
-import { HANBI_STORIES } from '../story/hanbi.js';
+import { hanbiStory } from '../story/hanbi.js';
 import { RATE_STORIES, creditorStory } from '../story/creditor.js';
 import { VISIT_STORIES } from '../story/visits.js';
 import { prologueFor } from '../story/prologue.js';
@@ -177,6 +178,11 @@ resize();
 loadAssetImages(undefined,{onProgress:(done,total)=>{const p=document.getElementById('boot-progress');if(p){p.max=total||1;p.value=done;}const count=document.getElementById('boot-count');if(count)count.textContent=total?`${Math.round(done/total*100)}%`:'';}}).then(()=>{document.getElementById('boot-screen')?.remove();applyAssetTheme();render(true);});
 
 const joystick = createJoystick(el.canvas, { radius: 56 });
+function huntControlsReady(){
+  return state?.mode==='hunt'&&state.hunt?.status==='running'&&!state.activity&&!ui.sheet&&!ui.confirm&&
+    !ui.gameRoom&&!novelActive()&&!huntPaused(state.hunt)?state:null;
+}
+bindHuntControls(document,joystick.state,huntControlsReady);
 
 // ── 저장
 let lastSaveFailure = '';
@@ -368,7 +374,7 @@ function storyBeats(id) {
   if (id.startsWith('bond:')) { const [, who, k] = id.split(':'); return BOND_STORIES[who]?.[Number(k) - 1] || castBondStory(who,Number(k)); }
   if (id.startsWith('branch:')) return branchStory(Number(id.slice(7)));
   if (id.startsWith('ev:')) return EVENT_STORIES[id] || null;
-  if (id.startsWith('hanbi:')) return HANBI_STORIES[id.slice(6)] || null;
+  if (id.startsWith('hanbi:')) return hanbiStory(state,id.slice(6)) || null;
   if (id.startsWith('rate:')) return RATE_STORIES[id.slice(5)] || null;
   if (/^(warn|ultimatum|relief):/.test(id)) return creditorStory(id, state.ledger);
   if (id.startsWith('season:')) return seasonStory(Number(id.slice(7)), state);
@@ -750,6 +756,13 @@ const ACTIONS = {
   'branch.buy':d=>run({type:'branch.buy',id:n(d.id),confirmed:true}),
   'branch.switch':d=>{if(run({type:'branch.switch',id:n(d.id)}).ok){ui.camera={};ui.tablePop=null;}},
   'branch.preview':d=>{ui.sheet={kind:'branches',preview:n(d.id)};},
+  'river.restore':d=>{
+    const id=d.id,level=n(d.level);
+    ui.confirm=riverConfirmation(state,id,level,()=>{
+      const r=run({type:'river.restore',id,level,confirmed:true});
+      if(r.ok&&r.scene)toast(r.scene,'good');
+    });
+  },
   'cook.cancel': d=>run({type:'cook.cancel',jobId:d.job}),
   'cook.cancelNext': d => run({ type: 'cook.cancelNext', station: d.station }),
   'shop.buy': d => run({ type: 'shop.buy', ingredientId: d.id, qty: n(d.qty) }),
@@ -999,7 +1012,7 @@ function handleEvents(events) {
       case 'huntCritical': ui.critLine=(ui.critLine||0)+1;showCafeLine(CAFE_LINES.critical[ui.critLine%CAFE_LINES.critical.length],'영냥이','neo_cat');sound('level');break;
       case 'huntStageClear': if(ev.tired)showCafeLine(tiredLine(ev.hunterId),ev.hunterId==='seohanbi'?'서한비':'영냥이',ev.hunterId==='seohanbi'?'seohanbi':'neo_cat');break;
       case 'huntTreasureFound': toast('✦ 보물 상자 발견! 부수면 월정석이 쏟아져요','good',2600);if(state.hunt?.hunterId==='neo'){ui.chatter=null;ui.lastHuntChatter=0;showCafeLine('오늘은 일진이 좋군!','영냥이','neo_cat');}break;
-      case 'huntObjectBroken': sound('gem');floater(cssW/2,Math.max(30,cssH*.12),ev.treasure?`보물 상자 · 월정석 ×${ev.reward}${ev.heal?' · 구운 생선':''}`:`월정석 ×${ev.reward} 발견${ev.snack?' · 구운 생선 조각':''}`,null,'hunt-loot');if(ev.treasure)break;ui.lootLine=(ui.lootLine||0)+1;if(state.hunt?.hunterId==='neo'&&ui.lootLine%2===1)showCafeLine(CAFE_LINES.moonloot[(ui.lootLine>>1)%CAFE_LINES.moonloot.length],'영냥이','neo_cat');break;
+      case 'huntObjectBroken': sound('gem');floater(10,80,ev.treasure?`보물 상자 · 월정석 ×${ev.reward}${ev.heal?' · 구운 생선':''}`:`월정석 ×${ev.reward} 발견${ev.snack?' · 구운 생선 조각':''}`,null,'hunt-loot');if(ev.treasure)break;ui.lootLine=(ui.lootLine||0)+1;if(state.hunt?.hunterId==='neo'&&ui.lootLine%2===1)showCafeLine(CAFE_LINES.moonloot[(ui.lootLine>>1)%CAFE_LINES.moonloot.length],'영냥이','neo_cat');break;
       case 'huntEliteDown': if(state.hunt?.hunterId==='neo'){ui.eliteLine=(ui.eliteLine||0)+1;showCafeLine(CAFE_LINES.elitedown[ui.eliteLine%CAFE_LINES.elitedown.length],'영냥이','neo_cat');}break;
       case 'supplyGift': toast(ev.label,'good',3600);break;
       case 'neoGrowth': toast(`🌙 네오 성장 · 공감·대화·재미·외모가 오르고 사냥 체력 +${TEMP.CALENDAR.HIKE_NEO.huntHp}`,'good',3600);break;
@@ -1059,7 +1072,7 @@ function handleEvents(events) {
       case 'decorBought': if(!state.interior.draft)toast(`📦 ${ev.name} 보관함에 도착 · 카페 꾸미기에서 놓아 주세요`, 'good'); break;
       case 'huntFinished': pixelFx(el.stage,'transform',{frames:8}); if ((ev.bag?.moonstone || 0) > 0) gagOnce('hunt', pickLine(GAG_HUNT_RETURN), 0); break;
       case 'huntStart': pixelFx(el.stage,'transform',{frames:8}); toast(`${hunterName(state.hunt.hunterId)}가 ${state.hunt.depth}단계로 출발했어요 · 보스를 쓰러뜨리면 클리어`, 'good'); break;
-      case 'huntPickup': floater(cssW / 2, Math.max(30,cssH * 0.12), `${ev.name} 획득`, null, 'hunt-loot'); break;
+      case 'huntPickup': floater(10,80, `${ev.name} 획득`, null, 'hunt-loot'); break;
       case 'huntHurt': if(!matchMedia('(prefers-reduced-motion: reduce)').matches)shake(el.stage); break;
       case 'skillLearned': toast(`📜 ${ev.name}을 배웠어요 · 다음 사냥부터 최대 Lv ${ev.cap}`, 'good', 3200); break;
       case 'techResearched': toast(ev.line==='evo'?`🔓 진화 비전 · ${ev.name} 연구 완료 (${ev.level}/${ev.max})`:`🔓 ${ev.name} ${ev.level}/${ev.max} · 무기 Lv ${ev.weapon} · 보조 Lv ${ev.passive}`, 'good', 3200); break;
@@ -1110,7 +1123,10 @@ function render(force = false) {
   document.body.dataset.salon=ui.expeditionVisit?'off':'on';
   document.body.dataset.cafeFocus=['prep','shift'].includes(state?.mode)&&!state.interior.draft?'true':'false';
   if(!state||state.mode==='hunt')ui.screen=null;
-  if(state?.mode!=='hunt')ui.huntMap=true;
+  if(state?.mode!=='hunt'){
+    ui.huntMap=true;
+    document.body.removeAttribute('data-hunt-banner');
+  }
   if(huntFullscreenEnds(state,ui,!!document.fullscreenElement)){ui.huntFullscreen=false;document.exitFullscreen?.()?.catch?.(()=>{});}
   document.getElementById('app').hidden=!!ui.screen;
   const world=document.getElementById('world-screen');world.hidden=!ui.screen;
@@ -1174,8 +1190,10 @@ function draw(t) {
   ctx.imageSmoothingEnabled = true; // 고해상도 일러스트 축소
   if(ui.expeditionVisit&&cssW>=870&&state?.mode!=='hunt')ctx.imageSmoothingQuality='high';
   if (state?.mode === 'hunt' && state.hunt) {
-    if (ui.huntMap && t-lastHuntMapDraw>=250) { drawHuntMap(document.querySelector('.hunt-map-canvas'),getHuntWorld(state)); lastHuntMapDraw=t; }
-    drawHunt(ctx, state, getHuntWorld(state), cssW, cssH, { t, reducedMotion:motionPreference.matches, joy: joystick.state.joy, rect: el.canvas.getBoundingClientRect() });
+    const field=getHuntWorld(state);
+    document.body.toggleAttribute('data-hunt-banner',!!field.banner);
+    if (ui.huntMap && t-lastHuntMapDraw>=250) { drawHuntMap(document.querySelector('.hunt-map-canvas'),field); lastHuntMapDraw=t; }
+    drawHunt(ctx, state, field, cssW, cssH, { t, reducedMotion:motionPreference.matches, joy: joystick.state.joy, rect: el.canvas.getBoundingClientRect() });
     return;
   }
   if (!state) { ctx.fillStyle = '#f3e6d6'; ctx.fillRect(0, 0, cssW, cssH); return; }
@@ -1194,6 +1212,7 @@ const loop = createFrameLoop({
   liveFallback:()=>!state?.activity&&state?.mode==='shift'&&!state.paused&&!ui.gameRoom&&!novelActive()&&ui.sheet?.kind!=='tutorial',
   reset: () => { last = null; },
   onSuspend: () => {
+    joystick.disable();
     if (state && !state.activity && (state.mode === 'shift' || state.mode === 'hunt') && !state.paused) dispatch(state, { type: 'pause' });
     save();
   },
@@ -1203,10 +1222,11 @@ const loop = createFrameLoop({
     last = now;
     if(state?.activity)return;
     if (state) {
-      const huntOn = state.mode === 'hunt' && state.hunt?.status === 'running' && !state.paused && !huntPaused(state.hunt);
+      const huntOn = !state.paused && !!huntControlsReady();
       if (huntOn && !joystick.state.enabled) joystick.enable();
       if (!huntOn && joystick.state.enabled) joystick.disable();
-      const running = !ui.gameRoom && !state.paused && !['tutorial','kfp','trail'].includes(ui.sheet?.kind) && !novelActive() && (state.mode === 'shift' || state.mode === 'hunt'||state.mode==='prep'&&state.foodGifts?.job);
+      const running = state.mode==='hunt'?huntOn:
+        !ui.gameRoom && !state.paused && !['tutorial','kfp','trail'].includes(ui.sheet?.kind) && !novelActive() && (state.mode === 'shift' || state.mode==='prep'&&state.foodGifts?.job);
       if (running && raw > 0) {
         const dt = raw * (DEV && ui.speed!==1 ? ui.speed : state.mode==='shift'&&ui.sheet?.kind!=='craft'?ui.playSpeed:1); // 요리 타이밍 창이 열린 동안만 1배, 닫으면 고른 배속으로
         handleEvents(tick(state, dt, { input: joystick.state.move }));
@@ -1326,13 +1346,6 @@ function showCafeLine(line,speaker,portrait='customer'){
 document.addEventListener('change',e=>{if(e.target.id==='fortune-birth'){ui.fortuneBirth=e.target.value;keepFortuneBirth();render(true);}else if(e.target.id==='fortune-remember'){ui.fortuneRemember=e.target.checked;keepFortuneBirth();render(true);}});
 document.addEventListener('change',e=>{if(e.target.id==='guide-selector'){ui.guideId=e.target.value;ui.guideStep=0;render(true);}});
 
-
-// 눌러 둔 키·입력창·가려진 전투에서는 물품을 사용하지 않는다.
-document.addEventListener('keydown',e=>{
- if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||document.hidden||state?.mode!=='hunt'||ui.sheet||ui.confirm||novelActive()||e.target.closest('input,textarea,select,[contenteditable=true]'))return;
- const n=/^[1-5]$/.test(e.key)?Number(e.key)-1:-1;if(n<0)return;
- e.preventDefault();run({type:'hunt.supply',id:SUPPLY_ORDER[n]});render(true);
-});
 
 document.addEventListener('change',e=>{if(e.target.id==='terrace-song'&&!state?.stage?.activeUntil){ui.terraceSong=e.target.value;ui.terraceLyricPage=0;render(true);}});
 ACTIONS['terrace.lyric']=d=>{ui.terraceLyricPage=Math.max(0,(ui.terraceLyricPage||0)+Number(d.step||0));};

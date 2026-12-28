@@ -443,7 +443,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     const kx = (joy.x - opts.rect.left)*sx, ky = (joy.y - opts.rect.top)*sy;
     const dx = kx - ox, dy = ky - oy, d = Math.hypot(dx, dy), k = d > joyRadius ? joyRadius / d : 1;
     ctx.fillStyle = 'rgba(246,227,180,0.55)'; ctx.strokeStyle = WARD.gold; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(ox + dx * k, oy + dy * k, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ox + dx * k, oy + dy * k, Math.min(22,joyRadius*.44), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
   ctx.textAlign = 'start';
 }
@@ -460,7 +460,7 @@ function star(ctx, x, y, r, color) {
 
 export function drawEnemyWarning(ctx,e,def,now){
  if(e.rolePhase!=='warning'&&e.rolePhase!=='fuse')return;
- const q=Math.max(0,Math.min(1,1-(e.roleUntil-now)/warnDuration(def.role,e.patternTier)));
+ const q=Math.max(0,Math.min(1,1-(e.roleUntil-now)/warnDuration(def.role,e.patternTier,e.storyBrute)));
  ctx.save();
  ctx.strokeStyle='#ffc995';ctx.fillStyle='#e66b452b';ctx.lineWidth=2;
  if(e.warningR){

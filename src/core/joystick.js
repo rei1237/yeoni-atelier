@@ -7,17 +7,15 @@ export const TAP_LIMITS = Object.freeze({ duration: 250, distance: 8 });
 
 export function joystickVector(dx, dy, radius = 56, dead = 6) {
   const length = Math.hypot(dx, dy);
-  if (length < dead) return { x: 0, y: 0 };
-  const magnitude = Math.min(1, length / radius);
+  if (length <= dead) return { x: 0, y: 0 };
+  const magnitude = Math.min(1, (length - dead) / Math.max(1, radius - dead));
   return { x: dx / length * magnitude, y: dy / length * magnitude };
 }
 
-const MOVE_KEYS = {
-  KeyW: [0, -1], ArrowUp: [0, -1],
-  KeyS: [0, 1], ArrowDown: [0, 1],
-  KeyA: [-1, 0], ArrowLeft: [-1, 0],
-  KeyD: [1, 0], ArrowRight: [1, 0],
-};
+// 작은 화면에서도 엄지를 멀리 뻗지 않고 최대 속도로 회피한다. 기준은 CSS 픽셀이다.
+export const touchRadius = (width, height) => Math.min(44, Math.max(34, Math.round(Math.min(width, height) / 10)));
+
+const MOVE_KEYS = new Set(['KeyW', 'ArrowUp', 'KeyS', 'ArrowDown', 'KeyA', 'ArrowLeft', 'KeyD', 'ArrowRight']);
 
 export function createJoystick(surface, { radius = 56 } = {}) {
   const keys = new Set();
@@ -27,11 +25,13 @@ export function createJoystick(surface, { radius = 56 } = {}) {
     joy: { active: false, id: -1, ox: 0, oy: 0, x: 0, y: 0, radius },
   };
   const joy = state.joy;
+  let dead = 6;
 
   const updateKeyboardMove = () => {
     if (joy.active) return;
-    let x = 0, y = 0;
-    for (const k of keys) { const v = MOVE_KEYS[k]; if (v) { x += v[0]; y += v[1]; } }
+    // WASD와 방향키를 함께 사용해도 같은 축은 한 표로 센다.
+    const x = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'));
+    const y = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp'));
     const len = Math.hypot(x, y);
     state.move.x = len ? x / len : 0;
     state.move.y = len ? y / len : 0;
@@ -43,13 +43,18 @@ export function createJoystick(surface, { radius = 56 } = {}) {
   const reset = () => { keys.clear(); resetJoy(); };
 
   const onKeyDown = (e) => {
-    if (!state.enabled || !MOVE_KEYS[e.code]) return;
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
+    if (!state.enabled || !MOVE_KEYS.has(e.code) || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') || e.target?.isContentEditable) return;
+    if (e.repeat && !keys.has(e.code)) return;
     keys.add(e.code); updateKeyboardMove(); e.preventDefault();
   };
   const onKeyUp = (e) => { keys.delete(e.code); updateKeyboardMove(); };
   const onDown = (e) => {
-    if (!state.enabled || joy.active || e.isPrimary === false || (e.button !== undefined && e.button !== 0)) return;
+    if (!state.enabled || joy.active || (e.button !== undefined && e.button !== 0)) return;
+    const touch = e.pointerType === 'touch';
+    joy.radius = touch ? Math.min(radius, touchRadius(surface.clientWidth, surface.clientHeight)) : radius;
+    dead = touch ? 4 : 6;
+    state.move.x = state.move.y = 0;
     joy.active = true; joy.id = e.pointerId;
     joy.ox = joy.x = e.clientX; joy.oy = joy.y = e.clientY;
     surface.setPointerCapture?.(e.pointerId);
@@ -65,7 +70,7 @@ export function createJoystick(surface, { radius = 56 } = {}) {
       dx = e.clientX - joy.ox; dy = e.clientY - joy.oy;
     }
     joy.x = e.clientX; joy.y = e.clientY;
-    Object.assign(state.move, joystickVector(dx, dy, joy.radius));
+    Object.assign(state.move, joystickVector(dx, dy, joy.radius, dead));
   };
   const onEnd = (e) => { if (e.pointerId === joy.id) { resetJoy(); updateKeyboardMove(); } };
 

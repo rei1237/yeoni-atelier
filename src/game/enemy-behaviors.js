@@ -4,10 +4,11 @@ import {TEMP} from '../config/balance.temp.js';
 import {emit} from './state.js';
 const H=TEMP.HUNT;
 // 예고선과 공격 준비 동작이 같은 시각에 끝난다.
-export function warnDuration(role,tier=0){
+export function warnDuration(role,tier=0,storyBrute=false){
  if(role==='dash')return 750;
  if(role==='bomber')return Math.max(650,1100-tier*70);
- if(role==='slam')return Math.max(650,950-tier*45);
+ // 본편 변이 청토끼의 강타는 원 중심에서도 기본 이동 속도로 빠져나갈 시간을 준다.
+ if(role==='slam')return storyBrute?1100:Math.max(650,950-tier*45);
  return Math.max(620,850-tier*35);
 }
 export const dashDuration=(tier=0)=>420+tier*35;
@@ -55,8 +56,8 @@ export function stepEnemyBehaviors(state,w,t,dt){
     else if(d<350+tier*20&&t>=e.nextAttack){e.rolePhase='warning';e.roleUntil=t+warnDuration(def.role,tier);e.aimX=dx/d;e.aimY=dy/d;}
    }else if(def.role==='slam'){
     const radius=95+tier*7;
-    if(e.rolePhase==='approach'&&d<100+tier*10&&t>=e.nextAttack){e.rolePhase='warning';e.roleUntil=t+warnDuration(def.role,tier);e.warningR=radius;}
-    if(e.rolePhase==='warning'){planted=true;if(t>=e.roleUntil){if(d<radius+HUNTER_RADIUS)damageHunter(state,w,def.dmg*(1.5+tier*.12),t);addBattleFx(w,{kind:'burst',x:e.x,y:e.y,r:radius,at:t,until:t+300});e.rolePhase='approach';e.nextAttack=t+Math.max(1000,2300-tier*150);}}
+    if(e.rolePhase==='approach'&&d<100+tier*10&&t>=e.nextAttack){e.rolePhase='warning';e.roleUntil=t+warnDuration(def.role,tier,e.storyBrute);e.warningR=radius;}
+    if(e.rolePhase==='warning'){planted=true;if(t>=e.roleUntil){if(d<radius+HUNTER_RADIUS)damageHunter(state,w,def.dmg*(e.storyBrute?1.7:1.5+tier*.12),t);addBattleFx(w,{kind:'burst',x:e.x,y:e.y,r:radius,at:t,until:t+300});e.rolePhase='approach';e.nextAttack=t+Math.max(1000,2300-tier*150);}}
    }
    if(def.zigzag&&!planted){const z=Math.sin(t/520+e.phase)*.48,nx=mx-my*z,ny=my+mx*z,n=Math.hypot(nx,ny)||1;mx=nx/n;my=ny/n;}
    const blend=1-Math.exp(-12*sec);e.motionX+=(mx*sp-e.motionX)*blend;e.motionY+=(my*sp-e.motionY)*blend;

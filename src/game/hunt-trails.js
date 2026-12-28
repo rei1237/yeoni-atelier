@@ -8,11 +8,13 @@ export const TRAIL_ACTIVE_MS=1000;
 export const trailPrize=depth=>5+Math.floor(depth/10);
 const prizeKey=h=>'trail:'+h.hunterId+':'+h.depth;
 export const trailClaimed=s=>!!s.ledger.rewards[prizeKey(s.hunt)];
-// 공방을 열기 전 영냥이가 같은 문턱에서 쓰러졌다면, 재도전 때 휴식으로 돌파를 도울 수 있다.
+// 같은 관문에서 쓰러졌다면, 재도전 때 휴식으로 돌파를 도울 수 있다.
 export function retryGuard(state,id,depth){
  const prev=state.lastHunt;
- return depth===GEAR_OPEN_STAGE&&id==='neo'&&longStory(state)&&prev?.hunterId===id&&
-  prev.depth===depth&&prev.status==='down'&&placeLock(state,'gear') ? .65 : 0;
+ if(id!=='neo'||!longStory(state)||prev?.hunterId!==id||prev.depth!==depth||prev.status!=='down')return 0;
+ if(depth===GEAR_OPEN_STAGE&&placeLock(state,'gear'))return .65;
+ // 흑월의 문에서는 직전 출발부터 쓰러질 때까지 같은 미돌파 단계였을 때만 적용한다.
+ return depth>=25&&depth<30&&prev.startDepth===depth&&state.hunter.maxStage===depth ? .2 : 0;
 }
 export const TRAILS=Object.freeze([
  {to:20,name:'달꽃 칼날길',attack:'초승달 일섬',kind:'lane',hint:'빛나는 길의 옆으로 비켜요',color:'#e9b8dc',interval:24000},

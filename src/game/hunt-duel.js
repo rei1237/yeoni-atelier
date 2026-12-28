@@ -9,6 +9,10 @@ export function chaseTarget(last,hunterId,depth){
 }
 export function chaseInvite(state,hunterId,depth){
  const help=retryGuard(state,hunterId,depth);
+ if(help&&stageAllows(depth,'rabbit_brute')){
+  const tip=stageAllows(depth,'shade_thorn')?'강타의 원을 벗어나 가시 점선 옆으로 피해요.':'변이 청토끼가 발을 들면 원 밖으로 피해요.';
+  return tip+' 갈림길에서 쉬면 이번 단계에서 받는 피해가 '+Math.round(help*100)+'% 더 줄어요.';
+ }
  if(help)return '공방을 열기 위한 마지막 관문이에요. 갈림길에서 쉬면 이번 단계에서 받는 피해가 '+Math.round(help*100)+'% 줄어요.';
  const target=chaseTarget(state.lastHunt,hunterId,depth);
  if(target&&state.lastHunt.status==='down'&&stageAllows(depth,'shade_thorn')&&!stageAllows(depth,'heukwol_fragment'))

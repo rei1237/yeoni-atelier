@@ -103,7 +103,7 @@ export function enemyPose(e,def,t,depth,reduced,player){
   return [dir,'hit',since/200];
  if(warn){
   const duration=boss?warnMs(def,e.phaseNo,e.task,!!e.leg2,depth):
-   warnDuration(def.role,tier);
+   warnDuration(def.role,tier,e.storyBrute);
   return [dir,'attack',.5*(1-((boss?e.taskUntil:e.roleUntil)-t)/duration)];
  }
  if(acting){
