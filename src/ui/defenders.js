@@ -14,7 +14,7 @@ export function defenders(state,{practice=false,lobby=false}={}){
   const hidden=r.id==='seohanbi';
   if(hidden&&!quest.revealed)return '';
   const ready=r.status==='available';
-  const goal=hidden?quest.steps[quest.next]?.text:r.id==='yun'?'공방 거래 후 영냥이의 보스 토벌 완료':
+  const goal=r.condition.chapter!=null?r.lock:hidden?quest.steps[quest.next]?.text:r.id==='yun'?'공방 거래 후 영냥이의 보스 토벌 완료':
    r.id==='museong'?'영냥이 Lv.8부터 사냥에서 90초 생존':r.condition.month+'월부터 만남';
   const meet=ready&&!lobby&&state.mode==='prep';
   return '<li><div><b>'+(hidden?'붉은 봉인의 손님':r.name+' · '+PIECES[r.id].role)+'</b><small>'+

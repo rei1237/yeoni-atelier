@@ -1,5 +1,6 @@
 import {workshopQuestView} from '../game/workshop-quests.js';
 import {yunQuestView,YUN_COMMISSION} from '../game/yun-quest.js';
+import {recruitView} from '../game/economy.js';
 import { HONEY_COST, HONEY_STATS, UPGRADES, SUPPLIES, supplyPrice, upgradeLevel, upgradeCost, upgradeBundle, armory, SKILL_IDS, skillRank, skillCap, skillMoonstoneCost, capLevels, TECH_LINES, techLevel, techMax, techNext, evoKnown } from '../game/moka-armory.js';
 import { WEAPONS, PASSIVES } from '../data/hunt-kit.js';
 import { bondTier } from '../data/bonds.js';
@@ -50,6 +51,8 @@ export function supplyShop(state,shop='moka'){const tier=bondTier(state.affinity
 function yunCommission(state){
  if(state.roster.yun)return '<section class="card wq-commission is-complete"><span class="wq-badge">합류 완료</span><h3>함께 돌아온 약속</h3><p>윤달이 동료로 함께하고 있어요. 대화와 선물로 인연을 깊게 해 보세요.</p></section>';
  const q=yunQuestView(state),stateLabel=q.ready?'이야기 확인':q.status==='active'?'보스 토벌 중':q.eligible?'부탁 수락 가능':'신뢰 쌓는 중';
+ const wait=q.ready&&recruitView(state).find(r=>r.id==='yun')?.lock;
+ if(wait)return '<section class="card wq-commission"><span class="wq-badge">부탁 완료</span><h3>손잡이에 남은 약속</h3><p>토벌을 마쳤어요. '+esc(wait)+' 윤달의 이야기를 열 수 있어요.</p></section>';
  return `<section class="card wq-commission"><div class="wq-title"><div><small>윤달의 합류 이야기</small><h3>손잡이에 남은 약속</h3></div><span class="wq-badge">${stateLabel}</span></div><p>장비를 믿고 돌아오는 사람에게만 내 이야기를 맡기고 싶어.</p><div class="wq-objective"><small>공방 이용 · 둘 중 한 조건</small><b>${Math.min(q.gold,YUN_COMMISSION.gold).toLocaleString()} / ${YUN_COMMISSION.gold.toLocaleString()}G</b><progress max="${YUN_COMMISSION.gold}" value="${Math.min(q.gold,YUN_COMMISSION.gold)}" aria-label="골드 거래 진행"></progress><b>월정석 ${Math.min(q.moonstone,YUN_COMMISSION.moonstone)} / ${YUN_COMMISSION.moonstone}개</b><progress max="${YUN_COMMISSION.moonstone}" value="${Math.min(q.moonstone,YUN_COMMISSION.moonstone)}" aria-label="월정석 거래 진행"></progress></div><p class="wq-hint">${q.ready?'토벌을 마쳤어요. 윤달의 합류 이야기를 확인해 주세요.':q.status==='active'?'영냥이로 단계 보스를 1마리 쓰러뜨리고 귀환해 주세요.':q.eligible?'신뢰를 쌓았어요. 부탁을 수락하고 보스를 만나러 가요.':'공방에서 장비를 사거나 연구·강화를 하며 신뢰를 쌓아 주세요.'}</p>${q.ready?btn({action:'recruit.event',args:{id:'yun'},cls:'primary',label:'윤달의 합류 이야기 보기'}):q.status==='active'?'<span class="wq-badge">부탁 진행 중</span>':btn({action:'yun.quest',disabled:!q.eligible,label:'부탁 수락하기'})}</section>`;
 }
 // 장비 진열대: 공방 장비 탭과 마을 좌판이 같이 쓴다. 구매·장착은 gear.buy·gear.equip 명령으로만

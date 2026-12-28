@@ -4,6 +4,7 @@ import { BONDS } from '../data/bonds.js';
 import { creditorView,interestDue } from '../game/creditor.js';
 import {TEMP} from '../config/balance.temp.js';
 import {longStory,quarterly} from '../game/term.js';
+import {companionChapter} from '../data/companion-seasons.js';
 import { totalMonths, totalTurns, turnsPerMonth } from '../game/calendar.js';
 const SEASONS = [
   ['다시 피는 간판','새 꽃을 심기 전에 지난봄의 뿌리가 살아 있는지 살폈다.','올해는 손님 이름을 더 많이 기억하고 싶어.'],
@@ -23,7 +24,54 @@ const SEASONS = [
 const YEARS = ['처음 연 문','두 해의 약속','함께 만든 무대','머물고 싶은 자리','다섯 해의 약속'];
 const SPAN = {2:'두 해',5:'다섯 해'};
 const FOCUS = ['yun','yun','neo','moka','seohanbi','solv','museong','bambi','lune','raven','luna','luna_sis'];
+// 첫해에 초대장을 열지 않았어도 같은 대사가 반복되지 않도록 매달 창업 동료의 목소리를 남긴다.
+const secondYear=[
+ ['luna','연이 언니, 저기 봐! 작년에 내가 심고 잊어버린 봉선화야.'],
+ ['luna_sis','잊어버릴까 봐 잔에 적어 뒀어요. 오늘은 이름 끝에 작은 꽃도 그려 봤고요.'],
+ ['neo','그런 메뉴가 있었어? 네 앞치마에 붙은 주문표부터 확인해야겠는데.'],
+ ['luna','접시 밑에 수건 한 장씩 깔았어. 오늘은 빗소리만 들린다!'],
+ ['neo','그래. 벨 한 번만 더 듣고 앉을게.'],
+ ['luna_sis','무대 가장자리에 흰 밀가루로 선을 그었어요. 이 선을 넘는 분은 설거지 당번이에요.'],
+ ['luna','제일 작은 열매는 남겨 놨어. 내년에 또 키우자!'],
+ ['neo','컵은 내가 씻을게. 마지막 노래 한 번만 더 들려줄래?'],
+ ['luna','불빛이 장부 위에 동그랗게 보여. 나도 저 동그라미 안에 이름 쓸래.'],
+ ['neo','그럼 여기 빈 줄은 내 몫이네. 내가 틀리고도 말 안 한 거, 사실 두 개 더 있어.'],
+ ['luna_sis','그날엔 알람을 안 맞출 거예요. 해가 중천에 뜨도록 푹 잘래요.'],
+ ['luna','언니, 맨 아래 칸도 비워 줘. 문 앞에 굴러다니던 편지들을 모아 뒀거든.']
+];
+const secondCameos={
+ 12:['yun','창문 경첩도 손봤어. 이번엔 화분 안 옮기고 활짝 열 수 있을 거야.'],
+ 15:['moka','수건은 마른 걸로 자주 갈아. 미끄러져서 깨 먹으면 내 접시니까.'],
+ 17:['solv','세 걸음째에 멈추는 건 자신 있어. 근데 네 번째까지 가 보고 싶어지는 규칙이네.'],
+ 19:['solv','오늘은 움직임만 보고도 누가 다음 접시를 받을지 알겠더라.'],
+ 22:['museong','그날 노래는 비워 두지. 쉴 때에도 박자가 필요하니까.']
+};
+const secondNotes=[
+ '연이가 새로 가져온 모종은 그 옆에 심었다. 작년의 꽃과 올해의 꽃 사이로 작은 길이 났다.',
+ '그날 첫 손님이 찻잔에 그린 꽃을 알아보고는 연이의 이름을 먼저 불러 주었다.',
+ '주문표에는 뜨거운 물 한 잔과, 뒷면에 조그맣게 축하 인사가 적혀 있었다.',
+ '둘은 접시를 세는 대신 빗방울이 그친 사이를 세어 보았다.',
+ '창가에 둔 차는 끝내 식었다.',
+ '흰 선 위로 작은 구두 자국이 하나 더 찍혔다.',
+ '루나가 종이봉투에 열매를 넣고 다음 봄이라고 써 두었다.',
+ '접시를 건네는 손이 멜로디를 따라 조금 빨라졌다.',
+ '장부 귀퉁이에 둥근 귀 두 개가 달린 이름이 하나 더 생겼다.',
+ '네오는 틀린 숫자 두 개 아래로 고치는 법을 또박또박 적었다.',
+ '그날 아침 가게 문에는 늦게 만나요, 라고 적은 작은 팻말이 걸렸다.',
+ '편지에는 하나같이 받는 사람의 이름만 남아 있었다. 그중 어느 것도 연이 앞으로 온 편지는 아니었다.'
+];
 export function careerMonthStory(index, state) {
+  const story=monthStory(index,state);
+  const event=longStory(state)&&companionChapter(index);
+  // 이전 판에서 먼저 합류한 인물에게 다시 초대장을 보내지 않는다. 회상은 당시 기준으로 유지한다.
+  if(!story||!event||state.roster[event.id]?.usableFrom<index*turnsPerMonth(state)+1)return story;
+  const lead=[{s:'nar',t:event.scene},{s:'yeoni',l:'yeoni:normal',t:event.line},
+    {s:'sys',t:'[ 동료 초대장 · 「'+event.title+'」의 만남 조건을 확인해 보세요 ]'}];
+  const end=story.findIndex(beat=>beat.s==='sys');
+  story.splice(end<0?story.length:end,0,...lead);
+  return story;
+}
+function monthStory(index,state){
   const five=longStory(state),years=totalMonths(state)===60;
   const standard=()=>MONTH_STORIES[index].map(b=>{
     if(!b.t)return b;
@@ -48,6 +96,17 @@ export function careerMonthStory(index, state) {
   if(five&&index>=24)return riverStory(index,state);
   const year = 1 + Math.floor(index / 12), month = (index + 2) % 12 + 1, season = index % 12;
   const [title,scene,line] = SEASONS[season];
+  if(five){
+    const [speaker,reply]=secondYear[season],cameo=secondCameos[index];
+    const page=[
+      {chapter:[`운영 2년차 ${month}월 · ${YEARS[1]}`,title],bg:season>7?'atelier_dark':'atelier_lit',l:'yeoni:normal',c:speaker+':normal',r:null},
+      {s:'nar',t:scene},{s:'yeoni',t:line},{s:speaker,t:reply},
+    ];
+    if(cameo&&state.roster[cameo[0]]?.usableFrom<=index*turnsPerMonth(state)+1)
+      page.push({s:cameo[0],t:cameo[1],r:cameo[0]+':normal'});
+    if(page.length===4)page.push({s:'nar',t:secondNotes[season]});
+    return page;
+  }
   const candidate = FOCUS[season];
   const joined=state.roster[candidate]?.usableFrom;
   const who = BONDS[candidate]?.requiresRecruit && (!joined||joined>index*turnsPerMonth(state)+1) ? 'luna' : candidate;

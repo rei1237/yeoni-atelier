@@ -14,6 +14,8 @@ import { isResting } from './stress.js';
 import {performanceVenueLock,terraceSeats} from './terrace.js';
 import { maxHuntDepth, depthRewardMultiplier, hunterProgress, careerMoonMultiplier } from './hunt-growth.js';
 import { exchangeRate } from './finance.js';
+import {longStory} from './term.js';
+import {recentSales} from './village-bonus.js';
 
 const F = TEMP.FANS, S = TEMP.STAGE, C = TEMP.CONCERT;
 export const DEST1NOVA_IDS = Object.freeze(DEST1NOVA_MEMBERS.map(m => m.id));
@@ -62,7 +64,7 @@ const joinedMembers = state => DEST1NOVA_IDS.filter(id => id !== 'neo' && state.
 export function stagePerformers(state) {
   return DEST1NOVA_IDS.filter(id => {
     const staff=state.staff?.[id],busy=staff&&(staff.carry||staff.carryMore?.length||(staff.job&&staff.job.kind!=='home')||staff.actionUntil>(state.shift?.elapsedMs||0));
-    return state.roster[id] && (state.people[id]?.activity ?? 'idle') === 'idle' && !isResting(state, id)&&!busy;
+    return state.roster[id]?.usableFrom<=state.day && (state.people[id]?.activity ?? 'idle') === 'idle' && !isResting(state, id)&&!busy;
   });
 }
 // 공연 세기 = 1 + 멤버마다(기본+인기 단계) + 의상 + 무대 가구(분위기·LP)
@@ -87,11 +89,17 @@ export const huntingGoldReference=state=>{
   return Math.min(Number.MAX_SAFE_INTEGER,base);
 };
 const popularityGoldScale=tiers=>Math.min(1e12,Math.pow(1+F.TIP_PER_TIER,Math.max(0,tiers)));
-const showMembers=state=>DEST1NOVA_IDS.filter(id=>id==='neo'||state.roster[id]);
+const showMembers=state=>DEST1NOVA_IDS.filter(id=>state.roster[id]?.usableFrom<=state.day);
+// 다섯 해 공연은 출연진·평균 인기도·객석에 따라 커진다. 전원 인기 단계를 곱해 폭증시키지 않는다.
+function showIncome(state,seats,members,tiers){
+ const average=recentSales(state).average;
+ const demand=members.length*.035+Math.min(.05,tiers*.0025)+Math.min(.04,seats*.0002);
+ return Math.round(Math.max(C.TICKET*seats,average)*demand);
+}
 export function stageQuote(state,check=stageCheck(state)){
  if(!check.ok)return {...check,gold:0,seats:terraceSeats(state),members:showMembers(state),performers:[],power:0,fans:0};
  const power=stagePower(state,check.performers),members=showMembers(state),tiers=members.reduce((n,id)=>n+fanTier(state,id),0);
- const gold=Math.min(Number.MAX_SAFE_INTEGER,Math.round(Math.max(huntingGoldReference(state)*1.5,C.TICKET*priceScale(state)*terraceSeats(state))*popularityGoldScale(tiers)*power));
+ const gold=longStory(state)?showIncome(state,terraceSeats(state),members,tiers):Math.min(Number.MAX_SAFE_INTEGER,Math.round(Math.max(huntingGoldReference(state)*1.5,C.TICKET*priceScale(state)*terraceSeats(state))*popularityGoldScale(tiers)*power));
  return {ok:true,gold,seats:terraceSeats(state),members,performers:check.performers,power,fans:Math.max(1,Math.round(S.FANS*power))};
 }
 export function startStage(state, songId='dest1nova-20') {
@@ -150,12 +158,13 @@ export const stageTipExtra = (visit, base) => visit.staged ? Math.floor(base * (
 export const concertMonth = state => calendarOf(state.day, state.calendar?.turnsPerMonth || 3).monthIdx;
 export const concertSeats = state => C.SEATS_BASE + tableCount(state) * C.SEATS_PER_TABLE + terraceSeats(state);
 export function concertQuote(state) {
-  const members = DEST1NOVA_IDS.filter(id => id === 'neo' || state.roster[id]);
+  const members = showMembers(state);
   const tiers = members.reduce((n, id) => n + fanTier(state, id), 0);
-  const showBase=Math.max(C.TICKET*priceScale(state)*concertSeats(state),huntingGoldReference(state)*1.75);
-  const gold=Math.min(Number.MAX_SAFE_INTEGER,Math.round(showBase*popularityGoldScale(tiers)));
+  const gold=longStory(state)?showIncome(state,concertSeats(state),members,tiers):
+   Math.min(Number.MAX_SAFE_INTEGER,Math.round(Math.max(C.TICKET*priceScale(state)*concertSeats(state),huntingGoldReference(state)*1.75)*popularityGoldScale(tiers)));
   const ticket=Math.round(gold/Math.max(1,concertSeats(state)));
-  return { members, seats: concertSeats(state), ticket, gold, fans: C.FANS };
+  const fans=longStory(state)?Math.round(C.FANS*members.length/DEST1NOVA_IDS.length):C.FANS;
+  return { members, seats: concertSeats(state), ticket, gold, fans };
 }
 export function concertCheck(state) {
   if (state.mode !== 'prep') return { ok: false, reason: '영업 준비 중에만 콘서트를 열 수 있어요' };

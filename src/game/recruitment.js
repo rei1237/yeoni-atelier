@@ -4,9 +4,9 @@ import {hunterProgress} from './hunt-growth.js';
 import {hiddenGuestQuest} from './hidden-guest.js';
 import {placeLock} from './unlocks.js';
 import {YUN_COMMISSION,yunQuestView} from './yun-quest.js';
+import {inviteStartIdx} from '../data/companion-seasons.js';
 
-// 운영 연도는 3월부터 다음 해 2월까지다. 1월의 초대 역시 첫해에 들어간다.
-export const inviteStartIdx=cond=>((cond.year||1)-1)*12+(cond.month-TEMP.CALENDAR.START_MONTH+12)%12;
+export {inviteStartIdx};
 function nextVisit(state,cond){
  const turns=turnsPerMonth(state),now=calendarOf(state.day,turns).monthIdx;
  const first=inviteStartIdx(cond),interval=TEMP.CALENDAR.RECRUIT_RETRY_MONTHS;
@@ -15,7 +15,7 @@ function nextVisit(state,cond){
 }
 
 // 영입 판정과 원정 수첩이 같은 사유를 표시한다. 만남이 늦어져도 이미 지난 달로 안내하지 않는다.
-export function recruitLock(s,{id,condition:c}){
+function questLock(s,id){
  if(id==='yun'){
   const q=yunQuestView(s);
   if(q.ready)return '';
@@ -34,9 +34,26 @@ export function recruitLock(s,{id,condition:c}){
   const quest=hiddenGuestQuest(s);
   return quest.ready?'':quest.steps[quest.next].text;
  }
+ return null;
+}
+
+// 선행 의뢰를 먼저 마쳐도 기록은 남는다. 놓친 달을 억지로 다시 보게 하지 않는다.
+export function chapterLock(s,c){
+ if(s.calendar?.ended&&s.ledger.story['ending:'+s.calendar.endingId])return '';
+ if(c.afterEnding)return '결말을 본 뒤';
+ if(c.chapter==null)return '';
+ const now=calendarOf(s.day,turnsPerMonth(s)).monthIdx;
+ if(now<c.chapter)return c.year+'년차 '+c.month+'월부터';
+ return now===c.chapter&&!s.ledger.story['m'+now]?'이번 달 이야기를 마친 뒤':'';
+}
+export function recruitLock(s,{id,condition:c}){
  const needs=[];
+ const wait=chapterLock(s,c);
+ if(wait)needs.push(wait);
+ const quest=questLock(s,id);
+ if(quest!==null)return [...needs,quest].filter(Boolean).join(' · ');
  if(c.hostOpen&&!s.hostbar?.open)needs.push('5월 호스트 카페 개업 이야기');
- if(c.month){
+ if(c.month&&c.chapter==null){
   const date=nextVisit(s,c);
   if(date)needs.push(date);
  }

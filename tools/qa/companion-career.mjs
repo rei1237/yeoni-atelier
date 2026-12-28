@@ -89,7 +89,7 @@ for(let n=1;n<=days;n++){
   cmd('bond.talk',{id:'neo',choiceId:q.answers[0].id,token:q.token});
   story();
  }
- if(n>1&&(!s.roster.seohanbi||!s.roster.yun||!s.roster.museong))hunt();
+ if(n>1&&(!s.ledger.story['hanbi:100']||s.yunQuest?.status!=='complete'||!s.museongEncounter))hunt();
  invite();
  shift();
  if(n%9===0){
@@ -98,9 +98,14 @@ for(let n=1;n<=days;n++){
   s=restore.state;
  }
 }
-assert.equal(availableHeroes(career).length,12);
+const firstDay={moka:10,yun:25,solv:49,museong:64,bambi:91,lune:109,seohanbi:133,raven:154};
+for(const [id,day] of met)assert.ok(day>=firstDay[id],id+' '+day);
+assert.equal(availableHeroes(career).length,4+met.size);
+if(!full)assert.equal(met.size,2);
 for(const [id,day] of met)if(day<=days)assert.ok(s.ledger.story['cast:'+id],id);
 if(full){
+ assert.equal(availableHeroes(career).length,12);
+ assert.equal(new Set([...met.values()].map(day=>Math.floor((day-1)/36))).size,5);
  assert.ok(s.calendar.ended);
  assert.ok(stories.has('ending:'+s.calendar.endingId));
  assert.equal([...stories].filter(k=>/^m\d+$/.test(k)).length,60);

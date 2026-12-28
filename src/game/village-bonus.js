@@ -6,9 +6,13 @@ export function villageOffer(state,kind){
  if(!longStory(state))return null;
  const key='village:'+kind+':'+state.day;
  if(state.ledger.rewards[key])return {claimed:true};
+ return {key,...recentSales(state)};
+}
+
+export function recentSales(state){
  const recent=Object.values(state.ledger.settlements||{}).filter(s=>Number.isFinite(s?.sales)&&s.sales>=0).slice(-3);
  const total=recent.reduce((sum,s)=>sum+s.sales,0);
- return {key,count:recent.length,average:recent.length?Math.floor(total/recent.length):0};
+ return {count:recent.length,average:recent.length?Math.floor(total/recent.length):0};
 }
 
 // 0.01% 단위. 공연은 55만~100만점, 방어는 레벨 1~20과 승리 시 남는 HP 1~6을 반영한다.

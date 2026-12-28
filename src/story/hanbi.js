@@ -1,3 +1,7 @@
+import {fiveYearCast} from '../data/companion-seasons.js';
+import {chapterLock} from '../game/recruitment.js';
+import {longStory} from '../game/term.js';
+
 // 게임 오리지널 외전. 저장 호환용 이야기 키는 유지하고, 실제 본편 15·19·23·27·30단계에 연결한다.
 // 본편 30단계 결전 전까지는 이름·사람 모습을 드러내지 않는다(검은 실루엣과 ??? 만).
 export const HANBI_STORIES = Object.freeze({
@@ -66,3 +70,15 @@ export const HANBI_STORIES = Object.freeze({
     { s: 'sys', t: '[ 봉인된 초대장이 도착했어요. 수첩 → 동료에서 열면 서한비가 합류합니다 ]' },
   ],
 });
+
+// 검은 호랑이를 일찍 만난 경우, 결투 직후에는 신분을 밝히고 나루가 열릴 때 초대한다.
+export function hanbiStory(state,id){
+ const beats=HANBI_STORIES[id];
+ if(Number(id)!==100||!longStory(state))return beats;
+ const wait=chapterLock(state,fiveYearCast.find(c=>c.id==='seohanbi').condition);
+ if(!wait)return beats;
+ return [...beats.slice(0,-1),
+  {s:'seohanbi',t:'아직 강 건너편에 불을 켜야 하는 집이 남아 있어요. 그곳의 손님들도 돌아올 길을 찾아야 하니까요.'},
+  {s:'yeoni',t:'그럼 이 자리는 그대로 둘게. 두 집에 불이 다 들어오면 그땐 같이 차를 내자.'},
+  {s:'sys',t:'[ 봉인을 풀었어요. '+wait+' 동료 초대장에서 다시 만날 수 있어요 ]'}];
+}

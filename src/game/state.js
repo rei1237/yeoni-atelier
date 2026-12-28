@@ -1,4 +1,5 @@
-import {fiveYears} from './term.js';
+import {fiveYears,longStory} from './term.js';
+import {fiveYearCast} from '../data/companion-seasons.js';
 // 게임 상태의 생성과 공용 도우미. 상태는 JSON 으로 그대로 저장할 수 있는 평범한 객체다.
 
 import { RULES } from '../config/rules.js';
@@ -91,7 +92,8 @@ export function emptyStations() {
 
 // 영입 후보: 공식 목록 + (개발 데이터 모드일 때만) 개발용 임시 동료
 export function recruitables(state) {
-  return state.meta.devData && state.calendar?.edition!=='five' ? [...RECRUITABLE, ...DEV_RECRUITABLE] : [...RECRUITABLE];
+  if(longStory(state))return [...fiveYearCast];
+  return state.meta.devData ? [...RECRUITABLE, ...DEV_RECRUITABLE] : [...RECRUITABLE];
 }
 
 export function personDef(state, id) {

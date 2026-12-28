@@ -1,5 +1,6 @@
 import {btn,esc} from './dom.js';
 import {recruitView,inviteStartIdx} from '../game/economy.js';
+import {chapterLock} from '../game/recruitment.js';
 import {calendarOf,turnsPerMonth} from '../game/calendar.js';
 import {hiddenGuestQuest} from '../game/hidden-guest.js';
 import {hunterProgress} from '../game/hunt-growth.js';
@@ -29,12 +30,16 @@ function calendarHint(s,condition){
  const interval=TEMP.CALENDAR.RECRUIT_RETRY_MONTHS;
  const next=first+Math.max(0,Math.ceil((now-first)/interval))*interval;
  const month=calendarOf(next*turns+1,turns).month;
- const date=next===now?'이번 달':(next-now)+'개월 뒤 · '+month+'월';
+ const date=condition.chapter!=null&&next>now?condition.year+'년차 '+condition.month+'월':next===now?'이번 달':(next-now)+'개월 뒤 · '+month+'월';
  return {next,date,repeated:now>first};
 }
 function details(s,row,quest){
  const {id,condition:c}=row;
  const canWalk=s.mode==='prep';
+ const wait=chapterLock(s,c);
+ if(c.afterEnding)return {note:(wait?wait+' · ':'')+(s.debt>0?'인수 빚 완납 · ':'')+'보유금 '+number(c.wealth)+'G 모으기 · 현재 '+number(s.gold)+'G'};
+ if(wait&&special.has(id)&&(id==='yun'?yunQuestView(s).ready:id==='museong'?s.museongEncounter:quest.ready))
+  return {note:'약속을 지켰어요. '+wait+' 초대장을 열 수 있어요.'};
  if(id==='yun'){
   const q=yunQuestView(s),active=q.status==='active',where=active?'hunt':'gear',lock=placeLock(s,where);
   const note=active?'영냥이로 단계 보스를 물리치고 돌아오세요.':lock?'무기 공방은 '+lock:q.eligible?'무기 공방에서 윤달의 부탁을 받아 주세요.':
@@ -57,11 +62,11 @@ function details(s,row,quest){
 }
 export function invitationRows(s){
  const quest=hiddenGuestQuest(s);
- return recruitView(s).filter(r=>!r.devOnly&&(r.id!=='seohanbi'||quest.revealed)).map(r=>{
+ return recruitView(s).filter(r=>!r.devOnly&&(r.id!=='seohanbi'||quest.revealed||r.condition.chapter!=null&&!chapterLock(s,r.condition))).map(r=>{
   const joined=r.status==='recruited',ready=r.status==='available',sealed=r.id==='seohanbi';
-  const when=!special.has(r.id)&&r.condition.month?calendarHint(s,r.condition):null;
+  const when=(!special.has(r.id)||r.condition.chapter!=null)&&r.condition.month?calendarHint(s,r.condition):null;
   const name=joined||['yun','museong'].includes(r.id)?r.name:sealed?'붉은 봉인의 손님':r.meetEvent.title.replace(/^\d+월\s*·\s*/,'');
-  const stamp=joined?'함께하는 중':ready?(when?.repeated?'다시 온 초대장':'도착한 초대장'):when?.date||'만남 조건';
+  const stamp=joined?'함께하는 중':ready?(when?.repeated?'다시 온 초대장':'도착한 초대장'):r.condition.afterEnding?'후일담':when?.date||'만남 조건';
   if(joined)return {...r,name,stamp,when,note:canJoinExpedition(r.id)?'원정 편성 가능':'카페 근무 가능'};
   if(ready)return {...r,name,stamp,when,
    button:s.mode==='prep'?btn({action:'recruit.event',args:{id:r.id},cls:'primary',title:name+' · 이야기 보기',label:sealed?'봉인 열기':'이야기 보기'}):''};
@@ -78,7 +83,7 @@ export function invitationBook(s,joinedId,portrait){
  const section=(title,items)=>items.length?'<h3>'+title+' · '+items.length+'</h3><ul>'+items.map(row).join('')+'</ul>':'';
  const interval=TEMP.CALENDAR.RECRUIT_RETRY_MONTHS;
  const retry=interval===1?'다음 달':interval+'개월 뒤';
- const reminder=[...ready,...locked].some(r=>r.when)?'<p class="mail-note">정기 초대장을 놓치면 '+retry+'에 다시 와요. 개업과 인연 조건을 채우면 편지를 열 수 있어요.</p>':'';
+ const reminder=[...ready,...locked].some(r=>r.when)?'<p class="mail-note">'+(s.calendar.edition==='five'?'첫 만남의 달부터 언제든 초대할 수 있어요. 미리 마친 부탁과 사냥 기록도 남아요.':'정기 초대장을 놓치면 '+retry+'에 다시 와요. 개업과 인연 조건을 채우면 편지를 열 수 있어요.')+'</p>':'';
  const welcome=recent?'<div class="mail-welcome">'+portrait(recent.id)+'<div><b>'+esc(recent.name)+' 합류</b><p>'+(canJoinExpedition(recent.id)?'다음 원정을 준비할 때 편성에 넣을 수 있어요.':'다음 영업부터 카페에서 함께 일해요.')+'</p></div></div>':'';
  const all=joined.filter(r=>canJoinExpedition(r.id));
  const names=all.map(r=>esc(r.name)).join(' · ');
