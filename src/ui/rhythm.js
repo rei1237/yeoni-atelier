@@ -119,6 +119,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     $('[data-rhythm="guide"]').setAttribute('aria-expanded','false');
     $('.rh-head').insertAdjacentHTML('afterend','<section class="visit-lesson" hidden><h3>첫 박자를 맞춰 봐</h3>'+
       '<p>연이　짧은 음은 아래 판정선에 닿을 때 한 번, 꼬리가 있는 음은 끝까지 눌러 줘!</p>'+
+      '<p>'+(quartet()?'곡 고르기에서 함께 부를 노래를 찾아요.':'위아래 방향키로 곡을 골라요.')+' 좌우는 난이도, Enter는 시작, P는 일시정지와 재개예요.</p>'+
       '<p>왼쪽부터 D · F · J · K 또는 네 칸을 눌러요. 오차가 '+WINDOWS.Perfect+'ms 안이면 Perfect, '+WINDOWS.Great+'ms 안이면 Great, '+WINDOWS.Good+'ms 안이면 Good이에요.</p>'+
       '<p>'+(original(track.id)?'원곡의 박자와 강약에 맞춰 음표가 내려와요. 두 줄이 함께 빛나면 두 손으로 눌러요.':quartet()?'네오가 네 박자를 짚어 주면 첫 음이 도착해요. 네 사람의 솔로가 끝나면 합주가 시작돼요.':rhythmSteps[2])+'</p>'+button('guide','선곡으로')+'</section>');
     warm=mountWarmup($('.visit-lesson'),chart,difficulty,DIFFICULTIES[difficulty]);
@@ -370,7 +371,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
       track=next;select();
       $(quartet()?'[data-rhythm=album]':'[data-song][aria-pressed=true]').focus({preventScroll:true});
     }
-    else if(el.dataset.level){difficulty=el.dataset.level;select();if(expedition)$('[data-level][aria-pressed=true]').focus({preventScroll:true});}
+    else if(el.dataset.level){difficulty=el.dataset.level;select();$('[data-level][aria-pressed=true]').focus({preventScroll:true});}
     else if(action==='echo'){
       stopPreview();
       closeEcho=rehearsal(host,chartFor(track.id,difficulty),Math.max(420,60000/bpm()),activityVolume('music',options.volume/100));
@@ -423,11 +424,34 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   host.addEventListener('lostpointercapture',e=>up('p'+e.pointerId,e,'cancel'),{signal});
   document.addEventListener('keydown',e=>{
     if($('.rh-echo[open],.album-list[open]'))return;
+    if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+    const editing=e.target.closest?.('select,input,textarea,[contenteditable],dialog');
+    if(!editing&&e.code==='KeyP'&&['playing','countdown','paused'].includes(phase)){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(!e.repeat)$('[data-rhythm='+(phase==='paused'?'resume':'pause')+']')?.click();
+      return;
+    }
+    if(!editing&&phase==='select'&&$('.visit-lesson').hidden&&!$('.rh-calibration')&&!preparing){
+      const axis={ArrowUp:'song',ArrowDown:'song',ArrowLeft:'level',ArrowRight:'level'}[e.code];
+      if(axis){
+        const choices=[...host.querySelectorAll('button[data-'+axis+']:enabled')];
+        if(!choices.length)return;
+        const index=choices.findIndex(el=>el.getAttribute('aria-pressed')==='true');
+        const direction=e.code==='ArrowLeft'||e.code==='ArrowUp'?-1:1;
+        e.preventDefault();e.stopImmediatePropagation();
+        if(!e.repeat)choices[(index+direction+choices.length)%choices.length].click();
+        return;
+      }
+      if(e.code==='Enter'&&(!e.target.closest?.('button,a')||e.target.closest?.('[data-song],[data-level]'))){
+        const start=$('[data-rhythm=start]:enabled');
+        if(start){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)start.click();return;}
+      }
+    }
     if(e.key==='Escape'&&phase==='select'&&!$('.visit-lesson').hidden){
       e.preventDefault();e.stopImmediatePropagation();$('.rh-cover [data-rhythm=guide]').click();return;
     }
     const lane=keys.indexOf(e.code);
-    if(lane>=0&&phase==='select'&&!$('.visit-lesson').hidden){
+    if(!editing&&lane>=0&&phase==='select'&&!$('.visit-lesson').hidden){
       e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)warm.press(lane);return;
     }
     if(lane>=0&&phase==='result'&&$('.rh-study[open]')){

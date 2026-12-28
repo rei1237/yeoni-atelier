@@ -1,4 +1,5 @@
 import {perform} from '../render/lantern-art.js';
+import {loadAssetImages} from '../render/assets.js';
 import {defenseForm} from '../render/stride-art.js';
 import {delivery} from '../data/deliveries.js';
 import {routeGuests} from '../game/referrals.js';
@@ -11,6 +12,7 @@ import {CLOCK,invasion,threat,dispatchLine,MAPS,PIECES,DIRECTIONS,terrain,stats,
 import {canDeploy,deployCost} from '../game/tactics.js';
 import {mountField} from '../render/tactics-view.js';
 import {scoutHighGround,routeCounts,nextDefenseGoal} from './defense-plan.js';
+import {defenseKey} from './defense-keys.js';
 import {morph} from './dom.js';
 import {lifeMeter} from './life-meter.js';
 import {villagePreview,villageBreakdown} from './village-bonus.js';
@@ -36,6 +38,8 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   const markup=`<section class="tc-room lantern" aria-label="방어 의뢰판"><header class="tc-head"><div><small>연이의 아틀리에 · 방어 의뢰판</small><h2></h2></div><div class="tc-tools">${btn('options','설정')}${btn('exit','카페로')}</div></header><div class="tc-status" aria-label="전투 현황"></div><div class="tc-work"><div class="tc-front"><div class="tc-board"><canvas aria-label="전술 전장"></canvas><div class="tc-grid" aria-label="전장 타일"></div></div><div class="tc-legend">금빛 고지 · 황토색 길 · 붉은 출현구 · 푸른 보호 목표</div></div><section class="tc-panel" aria-label="전술 조작"></section></div><p class="tc-notice" role="status"></p></section>`;
   root.innerHTML=markup;
   const q=s=>root.querySelector(s),panel=q('.tc-panel'),grid=q('.tc-grid'),status=q('.tc-status'),field=mountField(q('canvas'),expedition);
+  // 첫 방문이 방어 의뢰일 때도 농장 화면을 먼저 열 필요 없이 원화를 불러온다.
+  void loadAssetImages(undefined,{keys:['backgrounds/farm_ground']});
   function action(op,fields={}){
     const b=state.activity?.battle;
     const r=send({type:'tactics.'+op,sessionId:state.activity?.id,runId:b?.runId,...fields});
@@ -124,14 +128,19 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
      <p>루나　연이 언니, 마을 분들이 카페에 부탁을 남겼어. 꽃길로 돌아가는 길을 지켜 달래!</p>
      <ol>${defenseSteps.map(line=>'<li>'+line+'</li>').join('')}</ol>
      <p>‘추천 자리 보기’를 눌러 두 길이 사거리에 몇 칸씩 들어오는지 비교해 보세요. 방향을 바꿔도 배치를 확정하기 전에는 DP가 들지 않아요.</p>
+     <p>숫자키로 앞에서부터 동료나 시설을 골라요. 방향키로 칸을 찾아 Enter로 선택하고, W A S D로 방향을 정한 뒤 Enter를 다시 눌러 확정해요.</p>
+     <p>H 추천 자리 · G 습격 시작 · P 일시정지와 재개 · F 기술. 전투 중 동료를 돌리면 1 DP를 써요.</p>
      ${btn('lesson','의뢰로 돌아가기','class="tc-primary"')}
     </section>`;
   }
   function markTiles(b){
     const active=b&&!unitId&&!options&&!confirmLeave&&!train&&b.phase!=='result'&&!b.paused;
+    const focusable=b&&!options&&!confirmLeave&&!train&&b.phase!=='result';
+    const entry=grid.contains(document.activeElement)?document.activeElement:grid.querySelector('button:enabled');
     for(const cell of grid.children){
       const x=+cell.dataset.x,y=+cell.dataset.y;
       const open=!!active&&canDeploy(b,piece,x,y).ok;
+      cell.tabIndex=focusable&&cell===entry?0:-1;
       cell.classList.toggle('tc-legal',open);
       cell.classList.toggle('tc-picked',active&&selection?.x===x&&selection?.y===y);
       const label=(x+1)+'열 '+(y+1)+'행 '+tileName[terrain(map,x,y)]+(open?' · 배치 가능':'');
@@ -188,7 +197,10 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   }
   grid.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')point(e)});
   grid.addEventListener('pointerleave',()=>point());
-  grid.addEventListener('focusin',point);
+  grid.addEventListener('focusin',e=>{
+    for(const cell of grid.children)cell.tabIndex=cell===e.target?0:-1;
+    point(e);
+  });
   grid.addEventListener('focusout',()=>point());
   function draw(b){
     const model=showLobby||!b?previewFor():b;
@@ -241,7 +253,9 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     const key=signature(b);if(!dirty&&key===lastKey)return;dirty=false;lastKey=key;
     const focus=focusKey(document.activeElement),scroll=panel.scrollTop,deckLeft=q('.tc-deck')?.scrollLeft||0;
     q('h2').textContent=MAPS[model.map].name;
-    q('.tc-notice').textContent=notice;
+    const keyboard=b&&!showLobby&&!confirmLeave&&!options&&!train&&b.phase!=='result'&&matchMedia('(pointer:fine)').matches;
+    const hint=b?.phase==='ready'?'숫자 선택 · 방향키 이동 · Enter 배치 · WASD 방향 · H 추천 · G 시작':'P 일시정지 · F 기술 · 숫자 선택 · 방향키 이동 · Enter 배치';
+    q('.tc-notice').textContent=notice||(keyboard?hint:'');
     const current=b&&!showLobby;
     const next=current?b.schedule[b.nextSpawn]:null,upcoming=next?(threat(b.chapter,next.id).name+' · '+(MAPS[b.map].routes.length===1?'대문':(routeName(b.map,next.lane)))):'마지막 방어';
     morph(status,current?`<b>HP ${b.gate}/6${lifeMeter(b.gate,6,b.gate<=2,reduced||!b.settings.intensity)}</b><span>웨이브 ${b.wave}/${b.schedule.at(-1).wave}</span><span>남은 적 ${b.schedule.length-b.nextSpawn+b.enemies.length+b.summons.length}</span><b>${b.dp} DP</b><small>${b.paused?'일시정지':next?Math.max(0,Math.ceil((next.at-b.turn)/10))+'초 뒤 '+upcoming:upcoming}</small>`:`<b>Lv. ${level}</b><span>${model.schedule.at(-1).wave} 웨이브</span><span>기본 ${rewardBase(level)}G</span>`);
@@ -367,7 +381,11 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     updatePreview();
   }
   function escape(e){
-    if(e.key!=='Escape')return;
+    if(e.key!=='Escape'){
+      const b=state.activity?.battle;
+      if(!disposed&&!showLobby&&!options&&!lesson&&!train&&!confirmLeave&&b&&b.phase!=='result')defenseKey(e,root,b,selection);
+      return;
+    }
     e.preventDefault();e.stopImmediatePropagation();
     if(options)options=false;else if(lesson)lesson=false;else if(confirmLeave)dismissExit();else if(selection){selection=null;unitId=null;}else{q('[data-tac="exit"]').click();return;}
     dirty=true;render();
