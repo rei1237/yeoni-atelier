@@ -1,4 +1,5 @@
 import {practicePanel} from './hunt-training.js';
+import {chaseInvite} from '../game/hunt-duel.js';
 // 04 원정에서 카페를 거쳐 온 사냥터. 사냥 선택과 실행은 기존 명령을 공유한다.
 import {btn,esc} from './dom.js';
 import {HUNT_CAST,hunterUnlocked,hunterName,selectedHunter} from '../game/hunt-cast.js';
@@ -53,7 +54,7 @@ function stageNotes(state,id,depth){
  return `<h3>${depth}단계 · ${stageName(depth)}</h3><p class="moon-quote">${move}</p>
  <p class="trail-trial">${state.ledger.rewards['moonwalk:'+id+':'+depth]?'달빛 발자국 ✓ 이 단계에서 획득':'달빛 발자국 · 체력 70% 이상으로 보스 격파'}</p>
  ${practicePanel(state,id)}<dl>${row('보스',name)}${row('등장까지',stageDef(depth).prepMs/1000+'초')}${row('회복 수프',(state.armory?.supplies?.tonic||0)+'개')}${row('월정석','×'+scale.reward.toFixed(1))}</dl>
- <p>하루 한 번, 행동력 1로 떠나는 실시간 사냥이에요. 방향키나 드래그로 움직여 보스를 쓰러뜨리세요.</p>
+ <p>하루 한 번 · 행동력 1 · 보스를 쓰러뜨리면 클리어</p><p>${chaseInvite(state,id,depth)}</p>
  <details><summary>등장하는 적과 능력치</summary><p>체력 ×${scale.hp.toFixed(1)} · 피해 ×${scale.dmg.toFixed(1)}</p>
  <p>${stagePool(depth).map(([k])=>esc(ENEMIES[k].name)).join(' · ')}</p></details>`;
 }

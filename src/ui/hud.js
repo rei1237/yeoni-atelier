@@ -1,3 +1,4 @@
+import {lifeMeter} from './life-meter.js';
 import {guestBook,todayNote} from './promise-book.js';
 import {shortIngredients} from '../game/delivery.js';
 import {referralPreview} from '../game/referrals.js';
@@ -57,6 +58,7 @@ import { stageDef } from '../data/hunt-stages.js';
 import { calendarOf, dateLabel, turnsLeft, isEnded, PARTS } from '../game/calendar.js';
 import { WEAPONS, PASSIVES } from '../data/hunt-kit.js';
 import { debtStage, recruitView } from '../game/economy.js';
+import {invitationCount,invitationButton} from './invitations.js';
 import { preview as interiorPreview } from '../game/interior.js';
 import { cellToPx } from '../render/cafe-view.js';
 import { btn, esc } from './dom.js';
@@ -107,7 +109,7 @@ function huntTopbar(state,ui){
  const h=state.hunt,hp=Math.max(0,Math.ceil(h.hp)),max=Math.max(1,Math.ceil(h.maxHp));
  const low=hp/max<=.25,xp=Math.max(0,h.xp||0),next=Math.max(1,h.xpNext||1),portrait=h.hunterId==='seohanbi'?'seohanbi':hunterPortrait(h.hunterId);
  const route=h.depth<=30?'본편':'챌린지';
- return `<div class="hunt-identity"><span class="hunt-face">${assetIcon('badges/'+portrait)}</span><div><b>달빛 사냥터 · ${esc(hunterName(h.hunterId))}</b><span>${h.depth}단계 · ${route}${state.paused?' · 일시정지':''}${ui.dev&&ui.speed!==1?' · 개발 '+ui.speed+'배':''}</span></div></div><div class="hunt-clock"><small>생존 시간</small><b>${fmtTime(h.elapsedMs)}</b></div>${btn({action:'pause',cls:'hunt-pause',title:state.paused?'사냥 계속하기':'사냥 일시정지',label:state.paused?'계속':'멈춤'})}${ui.canFullscreen?btn({action:'hunt.fullscreen',cls:'hunt-full',pressed:!!ui.fullscreen,title:ui.fullscreen?'전체화면 끝내기':'전체화면으로 보기',label:FULL_ICON[ui.fullscreen?1:0]}):''}<div class="hunt-vitals"><div class="hunt-health${low?' is-low':''}"><div><span>${low?'체력 낮음':'체력'}</span><b>${hp.toLocaleString('ko-KR')} <small>/ ${max.toLocaleString('ko-KR')}</small></b></div><meter min="0" max="${max}" value="${Math.min(hp,max)}" low="${max*.25}" optimum="${max}" aria-label="체력 ${hp} / ${max}"></meter></div><div class="hunt-experience"><div><span>원정 Lv.${h.level||1}</span><small>${xp.toLocaleString('ko-KR')} / ${next.toLocaleString('ko-KR')}</small></div><progress max="${next}" value="${Math.min(xp,next)}" aria-label="원정 경험치 ${xp} / ${next}"></progress></div></div><div class="hunt-wallet">${assetIcon('icons/moonstone')}<span>이번 원정 월정석</span><b>${(h.bag.moonstone||0).toLocaleString('ko-KR')}</b></div>`;
+ return `<div class="hunt-identity"><span class="hunt-face">${assetIcon('badges/'+portrait)}</span><div><b>달빛 사냥터 · ${esc(hunterName(h.hunterId))}</b><span>${h.depth}단계 · ${route}${state.paused?' · 일시정지':''}${ui.dev&&ui.speed!==1?' · 개발 '+ui.speed+'배':''}</span></div></div><div class="hunt-clock"><small>생존 시간</small><b>${fmtTime(h.elapsedMs)}</b></div>${btn({action:'pause',cls:'hunt-pause',title:state.paused?'사냥 계속하기':'사냥 일시정지',label:state.paused?'계속':'멈춤'})}${ui.canFullscreen?btn({action:'hunt.fullscreen',cls:'hunt-full',pressed:!!ui.fullscreen,title:ui.fullscreen?'전체화면 끝내기':'전체화면으로 보기',label:FULL_ICON[ui.fullscreen?1:0]}):''}<div class="hunt-vitals"><div class="hunt-health${low?' is-low':''}"><div><span>${low?'체력 낮음':'체력'}</span><b>${hp.toLocaleString('ko-KR')} <small>/ ${max.toLocaleString('ko-KR')}</small></b></div>${lifeMeter(hp,max,low)}</div><div class="hunt-experience"><div><span>원정 Lv.${h.level||1}</span><small>${xp.toLocaleString('ko-KR')} / ${next.toLocaleString('ko-KR')}</small></div><progress max="${next}" value="${Math.min(xp,next)}" aria-label="원정 경험치 ${xp} / ${next}"></progress></div></div><div class="hunt-wallet">${assetIcon('icons/moonstone')}<span>이번 원정 월정석</span><b>${(h.bag.moonstone||0).toLocaleString('ko-KR')}</b></div>`;
 }
 
 // 상단 바용 짧은 날짜: '3월 상순' / '후일담 2일째'
@@ -190,7 +192,8 @@ function cafePanel(state,ui){
  const count=Object.keys(state.customers).length,capacity=cafeCapacity(state),sc=startCheck(state);
  const shortage=shortIngredients(state);
  const refill=shortage.length?btn({action:'delivery.refill',cls:'cafe-refill',label:icon('bag')+'<span>'+esc(INGREDIENTS[shortage[0]].name)+(shortage.length>1?' 외 '+(shortage.length-1)+'종':'')+' 부족 · 모카에게 주문</span>',title:'모자란 재료를 5개씩 채울 수 있도록 담아요. 가격과 수량을 확인한 뒤 주문하세요.'}):'';
- const tabs=shift?[['orders',`주문 ${pending}`],['kitchen',`픽업 ${ready}`],['crew','직원']]:[['prepare','영업 준비'],['kitchen','주방'],['crew',ui.expeditionVisit?'동료':'직원']];
+ const mail=ui.expeditionVisit&&!shift?invitationCount(state):0;
+ const tabs=shift?[['orders',`주문 ${pending}`],['kitchen',`픽업 ${ready}`],['crew','직원']]:[['prepare','영업 준비'],['kitchen','주방'],['crew',ui.expeditionVisit?'동료'+(mail?'<b class="mail-count" aria-label="초대장 '+mail+'통">'+mail+'</b>':''):'직원']];
  let content = '';
  switch (selected) {
   case 'orders':
@@ -216,6 +219,7 @@ function cafePanel(state,ui){
    content = navRow([['town','재성의 섬'],['shop','재료'],['companions','동료'],['manage','수첩']]);
    break;
  }
+ if(ui.expeditionVisit&&selected==='crew')content=invitationButton(state,mail)+content;
  if(ui.expeditionVisit&&selected==='menu'){
   content='<div class="ledger-tools">'+[
    ['sheet.open','book','카페 수첩',{sheet:'manage'}],

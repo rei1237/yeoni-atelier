@@ -1,4 +1,5 @@
 import {btn} from './dom.js';
+import {albumPage,lessonPage} from './farm-album.js';
 import {CROPS,SEASONS,WEATHER,farmLevel} from '../data/farm.js';
 import {INGREDIENTS} from '../data/menus.js';
 import {keepsakes,festivalReady,donated,finds,trails,gestures,treats,ornaments,ornamentNames,needed,seasonOf,journal,foundCount,special,hasHarvest,todayTrail,forecastTomorrow} from '../game/garden-life.js';
@@ -14,8 +15,8 @@ export function seasonPlan(s){
 }
 export function gardenTabs(s,ui){
  const {walked,ready}=seasonPlan(s);
- return '<nav class="life-tabs" aria-label="농장 생활">'+['텃밭','산책 '+walked+'/3','간식 공방',ready?'축제 열기':'사계절 수첩'].map((label,index)=>
-  btn({action:'farm.tab',args:{index},pressed:(ui.farmTab||0)===index,label})).join('')+'</nav>';
+ return '<nav class="life-tabs" aria-label="농장 생활">'+['텃밭','산책 '+walked+'/3','간식 공방',ready?'축제 열기':'사계절 수첩','수확 도감'].map((label,index)=>
+  btn({action:'farm.tab',args:{index},pressed:(ui.farmTab===5?4:ui.farmTab||0)===index,label})).join('')+'</nav>';
 }
 export const decoration=s=>journal(s).ornament!=null?'<span class="garden-art">'+object(ornaments[journal(s).ornament])+'</span>':'';
 function stroll(s,ui){
@@ -64,5 +65,5 @@ function notebook(s){
  '<p>손님 엽서 '+Object.keys(book.cards||{}).length+' / 8 · 간식 공방에 모아 두었어요.</p>';
 }
 export function gardenPage(s,ui){
- return '<section class="garden-life">'+[null,stroll,picnic,notebook][ui.farmTab](s,ui)+'</section>';
+ return '<section class="garden-life">'+[null,stroll,picnic,notebook,albumPage,lessonPage][ui.farmTab](s,ui)+'</section>';
 }

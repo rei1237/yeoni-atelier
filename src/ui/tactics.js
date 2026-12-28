@@ -10,6 +10,9 @@ import {activityVolume} from './audio.js';
 import {CLOCK,invasion,threat,dispatchLine,MAPS,PIECES,DIRECTIONS,terrain,stats,upgradeCost,MAX_RANK,firstBonus,rewardBase,scheduleFor,isHero} from '../data/tactics.js';
 import {canDeploy,deployCost} from '../game/tactics.js';
 import {mountField} from '../render/tactics-view.js';
+import {scoutHighGround,routeCounts,duoDefense} from './defense-plan.js';
+import {morph} from './dom.js';
+import {lifeMeter} from './life-meter.js';
 const tileName={entry:'출현구',exit:'보호 목표',rock:'장식 지형',high:'고지',road:'길'};
 const dirName={north:'위',east:'오른쪽',south:'아래',west:'왼쪽'};
 const btn=(op,label,attrs='')=>`<button type="button" data-tac="${op}" ${attrs}>${label}</button>`;
@@ -118,6 +121,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
      <h3>꽃길의 첫 방어</h3>
      <p>루나　연이 언니, 마을 분들이 카페에 부탁을 남겼어. 꽃길로 돌아가는 길을 지켜 달래!</p>
      <ol>${defenseSteps.map(line=>'<li>'+line+'</li>').join('')}</ol>
+     <p>‘추천 자리 보기’를 눌러 두 길이 사거리에 몇 칸씩 들어오는지 비교해 보세요. 방향을 바꿔도 배치를 확정하기 전에는 DP가 들지 않아요.</p>
      ${btn('lesson','의뢰로 돌아가기','class="tc-primary"')}
     </section>`;
   }
@@ -234,7 +238,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     q('.tc-notice').textContent=notice;
     const current=b&&!showLobby;
     const next=current?b.schedule[b.nextSpawn]:null,upcoming=next?(threat(b.chapter,next.id).name+' · '+(MAPS[b.map].routes.length===1?'대문':(routeName(b.map,next.lane)))):'마지막 방어';
-    status.innerHTML=current?`<b>HP ${b.gate}/6</b><span>웨이브 ${b.wave}/${b.schedule.at(-1).wave}</span><span>남은 적 ${b.schedule.length-b.nextSpawn+b.enemies.length+b.summons.length}</span><b>${b.dp} DP</b><small>${b.paused?'일시정지':next?Math.max(0,Math.ceil((next.at-b.turn)/10))+'초 뒤 '+upcoming:upcoming}</small>`:`<b>Lv. ${level}</b><span>${model.schedule.at(-1).wave} 웨이브</span><span>기본 ${rewardBase(level)}G</span>`;
+    morph(status,current?`<b>HP ${b.gate}/6${lifeMeter(b.gate,6,b.gate<=2,reduced||!b.settings.intensity)}</b><span>웨이브 ${b.wave}/${b.schedule.at(-1).wave}</span><span>남은 적 ${b.schedule.length-b.nextSpawn+b.enemies.length+b.summons.length}</span><b>${b.dp} DP</b><small>${b.paused?'일시정지':next?Math.max(0,Math.ceil((next.at-b.turn)/10))+'초 뒤 '+upcoming:upcoming}</small>`:`<b>Lv. ${level}</b><span>${model.schedule.at(-1).wave} 웨이브</span><span>기본 ${rewardBase(level)}G</span>`);
     if(grid.dataset.map!==model.map||grid.dataset.active!==String(!!current)){
       grid.dataset.map=model.map;grid.dataset.active=String(!!current);
       grid.innerHTML=Array.from({length:42},(_,i)=>{const x=i%7,y=Math.floor(i/7),t=terrain(model.map,x,y);return btn('tile','',`data-x="${x}" data-y="${y}" aria-label="${x+1}열 ${y+1}행 ${tileName[t]}" ${!current||t==='rock'?'disabled':''}`);}).join('');
@@ -244,6 +248,22 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       if(lesson)panel.innerHTML=lessonCard();
       else panel.querySelector('.tc-selects').insertAdjacentHTML('beforebegin',
         '<div class="tc-letter">'+(expedition?dispatchLine(invasion(state),1):'배달길 · '+(routeGuests(state.defenseProgress?.highest||0)?'매 영업 소개 '+routeGuests(state.defenseProgress.highest)+'팀':'첫 승리부터 소개 손님'))+btn('lesson','방어 방법')+'</div>');
+    }
+    if(current&&!options&&!confirmLeave&&!train){
+      if(b.phase==='ready'&&!b.paused&&!unitId){
+        const tip=panel.querySelector('.tc-tip');
+        if(tip&&scoutHighGround(b,piece)){
+          tip.insertAdjacentHTML('beforebegin',btn('suggest','추천 자리 보기','class="tc-recommend"'));
+        }else if(selection&&isHero(piece)&&canDeploy(b,piece,selection.x,selection.y).ok){
+          const lanes=routeCounts(b.map,selection,stats(piece,b.training[piece]).range,dir);
+          const line=lanes.map((n,i)=>routeName(b.map,i)+' '+n+'칸').join(' · ');
+          panel.querySelector('.tc-dir').insertAdjacentHTML('afterend','<p class="tc-tip">공격 범위　'+line+'</p>');
+        }
+      }else if(b.phase==='result'&&b.won){
+        const line=duoDefense(b)?'✦ 별과 달의 파수꾼　영냥이와 루나 둘이서 한 명도 놓치지 않았어요.':
+          '다음 도전 · 영냥이와 루나만 한 번씩 배치해 돌파 없이 이겨 보세요.';
+        panel.querySelector('h3').insertAdjacentHTML('afterend','<p class="trail-trial">'+line+'</p>');
+      }
     }
     if(!current||scoutRows.length)prepareScout();
     markTiles(current?b:null);
@@ -289,6 +309,13 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
           else notice=PIECES[piece].tile==='high'?'금빛 고지를 누르세요.':'강조된 길을 누르세요.';
         }
         break;
+      case 'suggest':{
+        const plan=scoutHighGround(b,piece);
+        if(!plan)break;
+        selection={...plan.tile};dir=plan.dir;
+        notice=PIECES[piece].name+' · '+(selection.x+1)+'열 '+(selection.y+1)+'행 · '+dirName[dir]+' 방향';
+        break;
+      }
       case 'dir':dir=el.dataset.dir;break;
       case 'confirm':if(selection&&action('place',{id:piece,...selection,dir})){
         const placed=b.units.find(v=>v.x===selection.x&&v.y===selection.y);

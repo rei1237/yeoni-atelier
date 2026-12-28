@@ -1,9 +1,10 @@
 import {relicAt} from '../game/route-gifts.js';
 import {defenseHint,defenseOpen} from '../game/interference.js';
 import {defenders} from './defenders.js';
+import {invitationButton,invitationBook} from './invitations.js';
 import {teaTable} from './window-table.js';
 import {VISITS,expeditionLink} from './expedition-link.js';
-import {doorstep,requestBook} from './visit-home.js';
+import {doorstep,requestBook,memoryBook} from './visit-home.js';
 import {defenseSheet} from './cafe-defense.js';
 import {terraceSheet} from './terrace.js';
 import {NOTEBOOK} from './notebook.js';
@@ -95,6 +96,7 @@ export function sheetHtml(state, ui) {
   switch (s.kind) {
     case 'tea': return ui.expeditionVisit&&state.mode==='prep'?head('창가의 티타임')+teaTable(state,s):'';
     case 'requests': return ui.expeditionVisit&&state.mode==='prep'?head('주민 방어 의뢰')+requestBook(state):'';
+    case 'memories': return ui.expeditionVisit?head('연이의 앨범')+memoryBook(state,s.tab):'';
     case 'visit-neo':
     case 'visit-door': return ui.expeditionVisit&&state.mode==='prep'?head(s.kind==='visit-neo'?'영냥이의 여행 가방':'카페 문을 열면')+doorstep(state,s.kind==='visit-neo'):'';
     case 'visit-locked': return ui.expeditionVisit?head(VISITS[s.id])+lockedRoom(s.reason):'';
@@ -120,6 +122,7 @@ export function sheetHtml(state, ui) {
     case 'more': return moreSheet(state, ui);
     case 'debt': return debtSheet(state);
     case 'companions': return companionSheet(state,ui);
+    case 'invitations': return ui.expeditionVisit?head('동료 초대장')+invitationBook(state,s.joined,companionPortrait):'';
     case 'rankup': return rankUpSheet(state, ui.sheet.up);
     case 'outfits': return state.hostbar.open?dressroomSheet(state, ui):`${head('아직 닫힌 드레스룸')}<div class="locked-room"><b>옷걸이에 초대장이 걸려 있어요</b><p>첫해 5월의 호스트 카페 개업 이야기를 마치면 동료들과 새 의상을 골라요.</p></div>`;
     case 'farm': return placeLock(state,'farm')?`${head(PLACE_NAMES.farm)}${lockedRoom(placeLock(state,'farm'))}`:farmSheet(state, ui);
@@ -581,6 +584,7 @@ function companionSheet(state,ui) {
     ...STAFF_CREW.map(id => `<div class="item">${companionPortrait(id)}<div class="meta grow"><b>${PEOPLE[id].name} · ${PEOPLE[id].work === 'baker' ? '굽기 담당' : '서빙·정리 담당'}</b><span>빚을 갚을 때까지 처음부터 일을 돕는다${state.mode === 'shift' ? ` · ${esc(staffStatusText(state, id))}` : ''}</span>${stressLine(state, id)}</div></div>`),
   ];
   for (const r of recruitView(state)) {
+    if(ui.expeditionVisit&&(r.devOnly||r.status!=='recruited'))continue;
     const def = personDef(state, r.id);
     if(r.id === 'seohanbi' && !state.roster.seohanbi) {
       const quest = hiddenGuestQuest(state);if(!quest.revealed)continue;
@@ -612,7 +616,7 @@ function companionSheet(state,ui) {
   for (let i = 0; i < LOCKED_SLOT_COUNT; i++) rows.push('<div class="item"><span class="swatch" style="background:#ddd"></span><div class="meta grow"><b>🔒 새로운 인연</b><span>퀘스트로 영입 (아직 정해진 동료 없음)</span></div></div>');
   const profiles=`<summary>동료 소개 · 근무 · 새로운 만남</summary><p class="small">네오·루나 자매는 창업 동료로 무급입니다. 새 동료는 월 ${won(TEMP.PAYROLL_BASE)}(근무 순 비례) + 근무 중 매출·팁의 ${TEMP.PAYROLL_SHARE*100}%를 월말에 지급해요. 이번 달 예상 ${won(payrollView(state).accrued)} · 미지급 ${won(payrollView(state).arrears)}</p><div class="list">${rows.join('')}</div>`;
   if(ui.expeditionVisit)return `<article class="visit-sheet friends" data-key="companions">
-    ${head('동료와 인연')}${defenders(state)}
+    ${head('동료와 인연')}${invitationButton(state)}${defenders(state)}
     <div class="friend-wealth"><span>행동력 ${state.ap.left}</span><span>보유 ${won(state.gold)}</span></div>
     ${bondRows}
     <details class="companion-profiles">${profiles}</details>
@@ -789,6 +793,7 @@ function visitNotebook(state){
  const index=[0,2].map(from=>`<div class="book-leaf">${groups.slice(from,from+2).join('')}</div>`).join('');
  return `<article class="visit-sheet ledger" data-key="manage">
   <h2>${inkIcon('book')}카페 수첩<small>${esc(dateLabel(state,state.day))}</small>${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2>
+  ${btn({action:'sheet.open',args:{sheet:'memories'},label:inkIcon('book')+' 업적 앨범 · 인연 임무'})}
   ${outings(state)}<nav aria-label="수첩 차례">${index}</nav>
   <details><summary>동료들의 자동 서빙과 조리</summary>
    ${['hall','hall_neo','kitchen'].map(id=>automationRow(state,id)).join('')}

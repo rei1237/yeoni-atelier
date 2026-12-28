@@ -107,3 +107,79 @@ img[src*="/illustrated/pantry/"]{image-rendering:auto!important;object-fit:conta
 #sheet .combo-clue{padding:9px 12px;line-height:1.45;border-radius:10px;background:#e2eee4;color:#204d45;word-break:keep-all}
 #sheet .recipe-list .awaiting:has(button){opacity:1}
 #sheet .recipe-list .awaiting button{margin-top:6px;min-height:44px}
+
+/* 수확 도감과 연습 밭. 밭에 쓰던 작물 그림으로 성장과 완성을 구분한다. */
+#sheet-wrap #sheet:has(.life-tabs)>h2{padding-inline:10px 5px}
+body[data-mode] #sheet .life-tabs button{flex:1.1}
+body[data-mode] #sheet .life-tabs button:first-child{flex:.76}
+body[data-mode] #sheet .life-tabs button:nth-child(4){flex:1.24}
+#sheet .farm-first-step,#sheet :is(.album-cover,.harvest-finale,.study-clear,.study-stock,.study-rounds){
+ display:flex;align-items:center;gap:10px;margin-block:8px;line-height:1.45;word-break:keep-all
+}
+#sheet .farm-first-step{color:#234c42;font-size:14px;justify-content:space-between}
+body[data-mode] #sheet .farm-first-step button,body[data-mode] #sheet .album-cover button,body[data-mode] #sheet .study-clear button{
+ flex:0 0 auto;min-height:44px;padding:6px 12px;color:#fff5da;font-size:14px;line-height:1.35;background:#236352;border:1px solid #195546;border-radius:10px;box-shadow:0 2px 0 #153d30
+}
+#sheet :is(.album-cover,.harvest-finale,.study-clear){border:1px solid #cdad70;background:linear-gradient(105deg,#fffdf3,#f6e6c6);padding:10px;border-radius:14px 4px}
+#sheet .album-cover>div{flex:1}
+#sheet .garden-life .album-cover h3{font-family:serif;margin:0 0 3px;font-size:1.23em}
+#sheet .album-cover b{color:#225c4c}
+#sheet .harvest-finale{color:#ffedbb;background:linear-gradient(115deg,#163f40,#162947)}
+#sheet .harvest-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#sheet .harvest-season{background:#fffdf6;padding:10px;border:1px solid #d8bd90;border-radius:14px;display:flex;flex-direction:column}
+#sheet .harvest-season>div:first-of-type{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+#sheet .garden-life .harvest-season h3{font-size:1.04em;margin:0 0 8px}
+#sheet .crop-sample{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto;align-items:center;gap:6px;min-width:0;color:#184a40}
+#sheet .crop-sample .pixel-icon{width:clamp(34px,4vw,58px)}
+#sheet .crop-sample>small,#sheet .crop-sample>strong,#sheet .crop-sample>button,#sheet .crop-stamps{grid-column:1/-1;text-align:center}
+#sheet .crop-sample small{font-size:.82em;color:#66523b}
+#sheet .crop-stamps{display:flex;gap:3px;justify-content:center}
+#sheet .crop-stamps span{flex:1;border-radius:6px;font-size:13px;color:#785537;background:#f4eadb;white-space:nowrap}
+#sheet .crop-stamps .stamped{color:#fef6d6;background:#286450}
+#sheet .letter-clue,#sheet .harvest-letter{padding:8px 4px 0;color:#72452b;margin-top:12px;border-top:1px dashed #cfb47e;font-size:.95em;text-align:center}
+#sheet .harvest-letter summary{cursor:pointer;line-height:1.5;padding:12px 0;font-weight:700}
+#sheet .harvest-letter p{text-align:left}
+#sheet .study-stock{justify-content:center;gap:15px;padding:8px;color:#fff6d9;background:#214b43;border-radius:11px}
+#sheet .study-beds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:10px}
+#sheet .study-bed{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:12px;border:1px solid #d8bd90;border-radius:14px;background:#fffdf6}
+#sheet .study-bed.ready{background:#ecf5e5;border-color:#65966b}
+#sheet .study-bed progress{accent-color:#317653;display:block;margin-top:6px;width:100%;height:10px}
+#sheet .study-tools{display:flex;align-items:center;gap:5px;grid-column:1/-1}
+#sheet .study-tools span{flex:1;color:#325477;text-align:center;font-size:.9em}
+#sheet .garden-life .study-tools button[aria-disabled=true]:not([aria-pressed=true]){opacity:.68}
+#sheet .study-clear{justify-content:center;flex-wrap:wrap}
+#sheet .study-help{margin-block:8px;padding:6px 0;font-size:.92em;color:#66523b}
+#sheet .garden-life .study-request{gap:8px;margin-block:8px}
+#sheet .study-request p{margin:0}
+@media(max-width:850px){
+ #sheet .harvest-pages{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ #sheet .garden-life:has(.study-beds,.harvest-pages){font-size:14px}
+ #sheet .study-rounds{gap:4px}
+ #sheet .study-bed{padding:8px;gap:6px}
+ #sheet .study-beds{gap:6px}
+ #sheet .study-bed progress{margin-top:0}
+ #sheet .garden-life .study-bed small{font-size:13px}
+ #sheet .crop-sample{display:flex;flex-direction:column;text-align:center;gap:3px}
+ #sheet .crop-sample>div:first-of-type{flex:1}
+ #sheet .crop-sample>.crop-stamps,#sheet .crop-sample>button{width:100%}
+ #sheet .harvest-season>div:first-of-type{gap:8px}
+ #sheet .crop-stamps span{font-size:12px}
+ #sheet .study-clear b{flex-basis:100%;text-align:center}
+ #sheet .farm-first-step{font-size:13px}
+}
+@media(max-width:360px){
+ #sheet .album-cover{padding:8px;gap:6px}
+ #sheet .album-cover img{display:none}
+ #sheet .crop-stamps{gap:2px}
+ #sheet .crop-stamps span{font-size:11px}
+ #sheet .harvest-season{padding:8px 5px}
+ #sheet .study-stock{gap:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #sheet .study-plant,#sheet .harvest-letter[open] p,#sheet .study-clear{animation:seed-rise .38s ease-out both}
+ #sheet .farm-cell.ripe .harvest-ready{animation:harvest-lift 2.6s ease-in-out 2}
+ @keyframes seed-rise{from{opacity:.55;transform:translateY(5px) scale(.96)}to{opacity:1;transform:none}}
+ @keyframes harvest-lift{50%{margin-top:-3px}}
+}

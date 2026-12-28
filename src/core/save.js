@@ -25,12 +25,19 @@ export function memoryStorage() {
 }
 
 export function browserStorage() {
+  let ls;
   try {
-    const ls = globalThis.localStorage;
+    ls = globalThis.localStorage;
     const probe = '__yeoni_probe__';
     ls.setItem(probe, '1'); ls.removeItem(probe);
     return ls;
-  } catch { return null; }
+  } catch (e) {
+    // 가득 찬 저장소도 읽거나 같은 크기의 기록을 갱신할 수 있다.
+    if (e.name === 'QuotaExceededError') {
+      try { ls.getItem('__yeoni_probe__'); return ls; } catch {}
+    }
+    return null;
+  }
 }
 
 // 저장하지 않는 칸: 인테리어 초안(편집 중 취소와 같은 효과), 사냥 전장(이어하기 때 새로 생성)
@@ -39,7 +46,9 @@ export function serialize(state) {
   return JSON.stringify(copy);
 }
 
-const REQUIRED = ['version', 'meta', 'rng', 'mode', 'day', 'gold', 'debt', 'stock', 'roster', 'people', 'ledger', 'stats', 'interior', 'seq'];
+const REQUIRED_OBJECTS = ['meta', 'rng', 'stock', 'roster', 'people', 'ledger', 'stats', 'interior', 'seq'];
+const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const damaged = () => ({ ok:false, reason:'저장 기록을 읽을 수 없어요. 기존 기록을 그대로 남겼어요.' });
 
 function migrate(data) {
   // v1 이 첫 버전이다. 이후 버전이 생기면 여기서 단계별로 올린다.
@@ -114,18 +123,24 @@ function migrate(data) {
 
 export function deserialize(text) {
   let data;
-  try { data = JSON.parse(text); } catch { return { ok: false, reason: '저장 데이터를 읽을 수 없습니다(손상됨)' }; }
+  try { data = JSON.parse(text); } catch { return damaged(); }
   if (!data || typeof data !== 'object') return { ok: false, reason: '저장 데이터 형식이 아닙니다' };
   if (typeof data.version !== 'number' || data.version > SAVE_VERSION) return { ok: false, reason: `지원하지 않는 저장 버전입니다 (${data.version})` };
-  for (const k of REQUIRED) if (data[k] === undefined) return { ok: false, reason: `저장 데이터에 ${k} 항목이 없습니다` };
+  if (!REQUIRED_OBJECTS.every(k => record(data[k])) || ![data.day, data.gold, data.debt].every(Number.isFinite)) return damaged();
+  const scene = { shift:'shift', hunt:'hunt', settlement:'lastSettlement' };
+  if (typeof data.mode !== 'string' || (data.mode !== 'prep' && (!Object.hasOwn(scene, data.mode) || !record(data[scene[data.mode]])))) return damaged();
+  if ((data.mode === 'shift' || data.mode === 'hunt') && !Number.isFinite(data[data.mode].elapsedMs)) return damaged();
   if (!data.roster.neo) return { ok: false, reason: '저장 데이터의 동료 명단이 올바르지 않습니다' };
-  const state = migrate(data);
-  state.version = SAVE_VERSION;
-  state.interior.draft = null;
-  // 영업·사냥 중 저장을 이어하면 일시정지 상태로 시작한다(같은 손님·같은 남은 시간)
-  if (state.mode === 'shift' || state.mode === 'hunt') state.paused = true;
-  restoreActivity(state);
-  return { ok: true, state };
+  try {
+    const state = migrate(data);
+    if (!Array.isArray(state.outfits.owned) || !Array.isArray(state.interior.furniture)) return damaged();
+    state.version = SAVE_VERSION;
+    state.interior.draft = null;
+    restoreActivity(state);
+    // 중단된 공연을 정리한 뒤에도 주문·사냥 시간은 직접 이어갈 때까지 보존한다.
+    if (state.mode === 'shift' || state.mode === 'hunt') state.paused = true;
+    return { ok: true, state };
+  } catch { return damaged(); }
 }
 
 export function saveGame(storage, key, state) {
@@ -135,18 +150,22 @@ export function saveGame(storage, key, state) {
 
 export function loadGame(storage, key) {
   if (!storage) return { ok: false, reason: '저장소를 쓸 수 없습니다' };
-  const text = storage.getItem(key);
+  let text;
+  try { text = storage.getItem(key); }
+  catch { return { ok:false, reason:'저장 기록에 접근하지 못했어요. 브라우저의 저장 권한을 확인해 주세요.' }; }
   if (text == null) return { ok: false, reason: '저장된 게임이 없습니다', empty: true };
   return deserialize(text);
 }
 
 export function hasSave(storage, key) {
-  return !!storage && storage.getItem(key) != null;
+  try { return !!storage && storage.getItem(key) != null; }
+  catch { return false; }
 }
 
 // 초기화는 사용자가 고르고 확인했을 때만(confirmed === true) 한다.
 export function resetSave(storage, key, { confirmed } = {}) {
   if (confirmed !== true) return { ok: false, reason: '초기화 확인이 필요합니다' };
-  storage?.removeItem(key);
+  try { storage.removeItem(key); }
+  catch { return { ok:false, reason:'저장을 지우지 못했어요. 브라우저의 저장 권한을 확인해 주세요.' }; }
   return { ok: true };
 }

@@ -1,0 +1,38 @@
+/* 영업 준비의 동료 버튼과 초대장에서 같은 봉투와 인장을 쓴다. */
+#app #panel .cafe-actions .mail-count {
+ display:inline-grid;place-items:center;margin-left:4px;min-width:18px;height:18px;
+ border-radius:10px;background:#9c3050;color:#fff9e8;font:700 12px/1 system-ui;
+}
+body.expedition-visit :is(#panel,#sheet) button.invitation-link {
+ display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;
+ width:100%;min-height:64px;margin:4px 0 10px;padding:10px 14px;
+ color:#234d4d;background:linear-gradient(105deg,#e1f2e8,#fff9e9);
+ border:1px solid #96b4a2;border-radius:12px;box-shadow:none;
+}
+body.expedition-visit :is(#panel,#sheet) button.invitation-link.mail-ready {
+ background:linear-gradient(110deg,#912e49,#bb5166);color:#fffaf0;border:1px solid #802541;
+}
+.invitation-link span:nth-child(2){display:grid;flex:1;gap:4px}
+.invitation-link b{font-size:15px}
+.invitation-link small{font-size:12px;line-height:1.4;color:inherit}
+.letter-seal{display:inline-block;flex:none;width:32px;height:23px;position:relative;overflow:hidden;border:1px solid #b68c55;border-radius:3px;background:#ffefd1;transform:rotate(-8deg)}
+.letter-seal::before{content:'';position:absolute;width:24px;height:24px;top:-15px;left:2px;transform:rotate(45deg);background:#fffaf1;border:1px solid #b68c55}
+.letter-seal::after{content:'';position:absolute;width:9px;height:9px;border:1px solid #eac885;background:#ad3659;border-radius:50%;left:10px;top:6px}
+#sheet .invitation-book{padding:0 2px 12px;color:#34272d}
+#sheet .invitation-book h3{font-size:15px;color:#752e43;margin:14px 0 8px}
+#sheet .invitation-book p{font-size:13px;line-height:1.5;color:#56443a;margin:3px 0 0;word-break:keep-all}
+#sheet .invitation-book ul{list-style:none;display:grid;gap:8px;padding:0;margin:0}
+#sheet .mail-item{display:flex;align-items:center;gap:10px;border:1px solid #dcc4a1;border-radius:12px;padding:12px;background:#fffcf5}
+#sheet .mail-item>div{flex:1}
+#sheet .mail-item b,#sheet .mail-welcome b{font-size:15px;display:block;color:#362235}
+#sheet .mail-item small{color:#75573e;display:block;font-size:12px;margin-bottom:4px}
+#sheet .mail-item.available{border-color:#bf895e;background:linear-gradient(115deg,#ffe4db,#fff3e1)}
+#sheet .mail-item.available small{color:#923351;font-weight:800}
+#sheet .mail-item button{flex:none;min-height:44px;max-width:108px;font-size:13px;line-height:1.35;padding:8px 10px;white-space:normal;word-break:keep-all}
+#sheet .mail-welcome{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:#174446;color:#fff7de}
+#sheet .mail-welcome b{color:#ffdc99}
+#sheet .mail-welcome p{color:#fff7de}
+#sheet .mail-welcome canvas{display:block;flex:none;width:60px;height:60px}
+#sheet .invitation-book .mail-note{margin:12px 0;padding:4px 10px;border-left:3px solid #bc8958}
+#sheet .mail-back{width:100%;margin-top:12px}
+@media(max-width:350px){#sheet .mail-item{flex-wrap:wrap}#sheet .mail-item>div{flex-basis:100%}#sheet .mail-item button{width:100%;max-width:none}}

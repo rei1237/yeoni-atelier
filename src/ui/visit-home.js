@@ -14,6 +14,16 @@ import {expeditionLink,expeditionVisit} from './expedition-link.js';
 const story=expeditionVisit(globalThis.location?.search)?await import('../rpg/homecoming.js'):null;
 
 const board=story?await import('../rpg/requests.js'):null;
+const album=story?await import('../rpg/keepsakes.js'):null;
+const albumUI=story?await import('../rpg/album-view.js'):null;
+const honors=story?await import('../rpg/achievements.js'):null;
+export function memoryBook(state,tab='album'){
+ if(!album)return '';
+ const career=honors.albumCareer(state,board.cafeCareer(globalThis.localStorage));
+ const book=album.keepsakes(state,career);
+ const link=(key,label,cls,disabled)=>btn({action:'sheet.open',args:{sheet:'memories',tab:key},label,cls,disabled});
+ return albumUI.albumView(state,career,book,tab,link)+btn({action:'sheet.open',args:{sheet:'manage'},label:'카페 수첩으로'});
+}
 export function requestCard(state){
  if(!defenseOpen(state))return '<p>'+(state.stats.shiftsCompleted?defenseHint:'오늘은 첫 손님을 맞아 보세요. 영업을 마치면 영냥이의 이야기가 이어져요.')+'</p>';
  const q=board?.cafeBoard(state,globalThis.localStorage);
@@ -47,8 +57,10 @@ function giftShelf(s){
 }
 export function requestBook(state){
  if(!defenseOpen(state))return requestCard(state);
- return '<div class="request-book">'+requestCard(state)+fortuneLink(state)+residentPost(state,board)+giftShelf(state)+'<p>첫 승리 후 카페로 돌아오면 금고에 사례금이 들어와요. 의뢰는 쉬어 가도 좋아요.</p>'+
- '<p>날쌘 적은 조준, 방패병과 짐꾼은 강타에 약해요. 일반 공격에는 필살 기회가 있어요.</p>'+
+ const score=album?.keepsakes(state,board.cafeCareer(globalThis.localStorage)).stars;
+ const stars=score?.count?route('원정 별 '+score.count+' / '+score.total+' · 기록과 재도전','title','log'):'';
+ return '<div class="request-book">'+requestCard(state)+stars+fortuneLink(state)+residentPost(state,board)+giftShelf(state)+'<p>첫 승리 후 카페로 돌아오면 금고에 사례금이 들어와요. 의뢰는 쉬어 가도 좋아요.</p>'+
+ '<p>날쌘 적은 조준, 방패병과 짐꾼은 강타에 약해요. 일반 공격에는 회심 기회가 있어요.</p>'+
  '<details class="bounty"><summary>상인회 특별 의뢰와 사례금</summary>'+
  board.specialRequests().map(q=>'<p><span>'+q.title+'</span><b>'+(state.ledger.rewards[board.receiptKey(q.id)]?'수령 완료':board.money(q.gold))+'</b></p>').join('')+'</details>'+
  (routeAccess(state).open?expeditionLink():'')+btn({action:'activities.defense',label:'거점 방어전 · 실시간 배치'})+'</div>';

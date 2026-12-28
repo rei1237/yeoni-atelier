@@ -14,6 +14,8 @@ import {enemyVisualSize,drawSaju,drawZoneDetails,drawImpact,drawMoonWave} from '
 
 import {atlas as sceneArt} from './lantern-art.js';
 import {drawHuntCompass} from './hunt-compass.js';
+import {paintGauge} from './life-gauge.js';
+import {chaseCue} from '../game/hunt-duel.js';
 import {fieldTheme} from '../game/hunt-field.js';
 import { TEMP } from '../config/balance.temp.js';
 import { ENEMIES } from '../data/hunt-kit.js';
@@ -97,6 +99,33 @@ function drawWardPulse(ctx, b, now, still) {
     ctx.globalAlpha = (1 - q) * .9; ctx.beginPath(); ctx.arc(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d * .6 - q * 26, 1.8, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
+}
+
+// 이동한 거리마다 번갈아 꽃잎을 남긴다. 카메라가 움직여도 같은 지점에서 흩어진다.
+const footprints=new WeakMap();
+function drawSteps(c,p,hs,still){
+ if(still){footprints.delete(p);return}
+ const now=hs.elapsedMs;
+ let track=footprints.get(p);
+ if(!track){
+  track={x:p.x,y:p.y,side:1,marks:[]};footprints.set(p,track);
+ }
+ if(p.moving&&Math.hypot(track.x-p.x,track.y-p.y)>=22){
+  const offset=track.side*6;
+  track.marks.push({x:track.x-p.dirY*offset,y:track.y+11+p.dirX*offset,at:now,angle:Math.atan2(p.dirY,p.dirX)});
+  track.side=-track.side;track.x=p.x;track.y=p.y;
+ }
+ while(track.marks.length&&(now-track.marks[0].at>=550||track.marks.length>6))track.marks.shift();
+ for(const mark of track.marks){
+  const t=(now-mark.at)/550;
+  c.save();c.translate(mark.x,mark.y-t*8);c.rotate(mark.angle+t*1.4);
+  c.fillStyle=hs.hunterId==='yeoni_pig'?'#ffadcd':hs.hunterId==='seohanbi'?'#cdb1ff':'#ffe8a6';
+  c.globalAlpha=.86*(1-t);
+  if(hs.hunterId==='yeoni_pig')petal(c,5);
+  else if(hs.hunterId==='seohanbi')wardStar(c,5);
+  else crescent(c,4);
+  c.restore();
+ }
 }
 
 export function drawHunt(ctx, state, world, w, h, opts = {}) {
@@ -230,9 +259,8 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
       drawActor(ctx, def.art || e.type, { x: e.x, y: e.y + visualSize * 0.3, size: visualSize, state:e.rolePhase==='warning'||e.rolePhase==='fuse'?'attack':hit?'hurt':'walk', facing:e.facing||'down', t:now+e.uid*73, seed:e.uid, flash:hit&&!opts.reducedMotion, flipX:enemyFlipX(e,def) });
     ctx.restore();
     if (def.elite && !def.boss) {
-      const bw = visualSize * 0.8, k = Math.max(0, e.hp / e.maxHp);
-      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(e.x - bw / 2, e.y - visualSize * 0.62, bw, 5);
-      ctx.fillStyle = '#ffd38a'; ctx.fillRect(e.x - bw / 2, e.y - visualSize * 0.62, bw * k, 5);
+      const bw=visualSize*.8;
+      paintGauge(ctx,e,e.x-bw/2,e.y-visualSize*.62,bw,7,now,true,opts.reducedMotion);
     }
   }
 
@@ -267,6 +295,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   // 개다래 열매 버프: 발밑에 옅은 초록·금빛(끝나기 2초 전부터 옅어진다)
   const buff=catnipLeft(hs);if(buff>0){const g=ctx.createRadialGradient(p.x,p.y+14,6,p.x,p.y+14,58),a=Math.min(1,buff/2000)*(opts.reducedMotion?.5:.42+.12*Math.sin(now/180));g.addColorStop(0,`rgba(214,236,150,${a})`);g.addColorStop(1,'rgba(214,236,150,0)');ctx.fillStyle=g;ctx.fillRect(p.x-58,p.y-44,116,116);}
   // 영냥이
+  drawSteps(ctx,p,hs,opts.reducedMotion);
   const hurt = now < p.hurtUntil;
   const st = p.action !== 'idle' ? p.action : p.moving ? 'walk' : 'idle';
   if (hurt && !end?.down && !opts.reducedMotion && Math.floor(t / 80) % 2) ctx.globalAlpha = 0.66;
@@ -340,6 +369,17 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   drawHuntCompass(ctx,world,hs,w,h,scale);
   // 보스 체력(화면 아래쪽, 위쪽 알림·대사와 겹치지 않게): 이름·남은 체력·페이즈 눈금. 화면 밖이면 가장자리 화살표로 방향을 알린다
   const bi = findBoss(world);
+  const cue=bi<0&&h>=215&&!state.paused?chaseCue(hs,state.lastHunt,p.moving):'';
+  if(cue){
+    ctx.save();
+    ctx.font='700 14px AtelierSans,system-ui,sans-serif';ctx.textAlign='center';
+    const width=Math.min(w-16,ctx.measureText(cue).width+32);
+    roundPanel(ctx,(w-width)/2,h-46,width,32,14);
+    ctx.fillStyle='#141b34e8';ctx.fill();
+    ctx.strokeStyle=WARD.gold;ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='#fff3cc';ctx.fillText(cue,w/2,h-25,width-16);
+    ctx.restore();
+  }
   if (bi >= 0) {
     const e = world.enemies.items[bi], def = ENEMIES[e.type];
     // 달밤 판: 남색 둥근 판·금 가는 테·초승달·장미→진홍 막대·꽃잎 마름모 페이즈 눈금
@@ -353,12 +393,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     ctx.fillText(counterWindow(hs,e)?'빈틈! 가까이 · 피해 3배':def.name, bx + 12, by + 14);
     ctx.fillStyle = '#E6E9F5';
     ctx.textAlign = 'right'; ctx.fillText(`${Math.max(0, Math.ceil(e.hp)).toLocaleString('ko-KR')} / ${e.maxHp.toLocaleString('ko-KR')}`, bx + bw, by + 14);
-    roundPanel(ctx, bx, by + 20, bw, 9, 4.5); ctx.fillStyle = '#2B1A33'; ctx.fill();
-    const q = Math.max(0, e.hp / e.maxHp);
-    if (q > 0) {
-      const g = ctx.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#B3243F'); g.addColorStop(1, '#E7A3B5');
-      roundPanel(ctx, bx, by + 20, Math.max(9, bw * q), 9, 4.5); ctx.fillStyle = g; ctx.fill();
-    }
+    paintGauge(ctx,e,bx,by+19,bw,11,now,true,opts.reducedMotion);
     for (const ph of (def.phases || []).slice(1)) {
       ctx.save(); ctx.translate(bx + bw * ph.below, by + 24.5); ctx.rotate(Math.PI / 4);
       ctx.fillStyle = '#F3EBDD'; ctx.strokeStyle = WARD.gold; ctx.lineWidth = 1; ctx.fillRect(-3.5, -3.5, 7, 7); ctx.strokeRect(-3.5, -3.5, 7, 7); ctx.restore();

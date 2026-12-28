@@ -1,0 +1,36 @@
+/* 사냥꾼과 방어 거점의 체력. 채움과 잔상, 판독용 원본 meter를 한 자리에서 갱신한다. */
+#topbar .hunt-health .skirmish-life,.tc-status .skirmish-life{
+ display:block;position:relative;isolation:isolate;margin:0 3px;
+ height:13px;box-sizing:border-box;border:1px solid #eed39b;border-radius:6px 2px;
+ background:linear-gradient(#080f1c 30%,#283454);box-shadow:0 0 0 1px #0f1523,inset 0 -1px #fff1c257;
+}
+#topbar .hunt-health .skirmish-life meter,.tc-status .skirmish-life meter{
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:0;
+}
+.skirmish-life i{
+ display:block;position:absolute;inset:2px 3px;
+ border-radius:5px 1px;transform-origin:0 50%;transform:scaleX(var(--life));
+ background:#ffe2a3;
+ transition:transform .46s .12s cubic-bezier(.2,.85,.4,1);
+}
+.skirmish-life i:last-child{
+ background:linear-gradient(#adffe9,#43d2bd 37%,#0b9b8e 63%,#057269);
+ transition:transform .14s ease-out;
+}
+.skirmish-life.danger i:last-child{background:linear-gradient(#ffcc99,#ff735a 42%,#ce422d 70%,#a02f29)}
+.skirmish-life::before,.skirmish-life::after{
+ content:"";position:absolute;z-index:1;top:50%;width:6px;height:6px;
+ transform:translateY(-50%) rotate(45deg);border:1px solid #906238;
+ background:linear-gradient(135deg,#fff9dd 18%,#edca7b 44%,#b9894d 56%,#ffebb9);
+ box-shadow:0 0 0 1px #111729;
+}
+.skirmish-life::before{left:-3px}
+.skirmish-life::after{right:-3px}
+.tc-status b:has(.skirmish-life){min-width:clamp(48px,calc(100vw - 330px),102px);text-align:center}
+.tc-status .skirmish-life{height:10px;margin-top:3px}
+.tc-status .skirmish-life i{inset:1px 2px}
+.tc-status .skirmish-life::before,.tc-status .skirmish-life::after{width:4px;height:4px}
+.tc-status .skirmish-life.still i{transition:none}
+@media(prefers-reduced-motion:reduce){
+ #topbar .skirmish-life i,.tc-status .skirmish-life i{transition:none}
+}

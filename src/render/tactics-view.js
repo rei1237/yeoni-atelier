@@ -1,13 +1,15 @@
-import {defenseForm,defenseGesture,enemySheet} from './stride-art.js';
+import {compass,defenseForm,defenseGesture,enemySheet} from './stride-art.js';
 import {atlas,prop,perform,shadowActor,zombie} from './lantern-art.js';
 import {threat} from '../data/tactics.js';
 import {MAPS,PIECES,DIRECTIONS,terrain} from '../data/tactics.js';
 import {chargeArea,covers} from '../game/tactics.js';
 import {drawActor} from './sprite-renderer.js';
+import {paintGauge} from './life-gauge.js';
 import {imageFor} from './assets.js';
 
 const SIZE=80, origin={x:22,y:35}, width=604,height=542;
 const pos=p=>({x:origin.x+(p.x+.5)*SIZE,y:origin.y+(p.y+.5)*SIZE});
+const facingByDir={north:'up',east:'right',south:'down',west:'left'};
 const styles={cafe:['#f2dcac','#9d785a','#d3b68d'],forest:['#e2d6ad','#695f51','#bcab88'],garden:['#85a6ae','#1a3641','#d1b272']};
 const color={beat:'#ffe48c',feather:'#bc83ff',moon:'#e7ceff',heal:'#a5ffd1',guard:'#9eccff',hit:'#ffa4a2',bolt:'#ffe2a0',acid:'#c4f774',bell:'#b4f4ed',shock:'#ffc87b',warn:'#ff7c6c',leak:'#ff796b',overflow:'#ffbc78',place:'#f8e8b6',slash:'#e4daf6'};
 export function mountField(canvas,expedition=false){
@@ -38,10 +40,6 @@ export function mountField(canvas,expedition=false){
     if(i)g.drawImage(i,p.x-w/2,p.y-h,w,h);
   }
   function shadow(p,w){g.beginPath();g.fillStyle='rgba(31,24,37,.34)';g.ellipse(p.x,p.y+1,w,w*.27,0,0,Math.PI*2);g.fill();}
-  function bar(p,hp,max,w,enemy){
-    g.fillStyle='#372b33';g.fillRect(p.x-w/2,p.y+4,w,4);
-    g.fillStyle=enemy?'#f2a299':'#9ae6bb';g.fillRect(p.x-w/2,p.y+4,Math.max(0,hp/max)*w,3);
-  }
   function cellType(map,x,y,selected,inRange){
     const kind=terrain(map,x,y),p=pos({x,y}),l=p.x-SIZE/2+3,top=p.y-SIZE/2+3;
     if(kind==='rock'&&!selected&&!inRange)return;
@@ -114,20 +112,20 @@ export function mountField(canvas,expedition=false){
   function actor(b,u){
     const p=pos(u);p.y+=21;
     shadow(p,22);
-    const facing={north:'up',east:'right',south:'down',west:'left'}[u.dir];
+    const facing=facingByDir[u.dir];
     const flash=u.hitAt!=null&&b.turn-u.hitAt<2&&b.settings.flash&&b.settings.intensity;
     if(PIECES[u.id].actor){
       const age=moment-u.attackAt,magic=moment-u.castAt,hit=moment-u.hitAt;
       const clip=!b.settings.intensity?'idle':magic<6?'special':age<4?'attack':hit<3?'hit':'idle';
       const t=clip==='special'?magic/6:clip==='attack'?age/4:clip==='hit'?hit/3:(moment+u.uid*5)%26/26;
-      if(!perform(g,PIECES[u.id].actor,u.dir==='west'?1:2,clip,t,p.x,p.y,84))
+      if(!perform(g,PIECES[u.id].actor,compass[facing],clip,t,p.x,p.y,84))
         drawActor(g,PIECES[u.id].actor,{x:p.x,y:p.y,size:75,state:'idle',facing,t:moment*100,flash});
       const [dx,dy]=DIRECTIONS[u.dir];
       g.save();g.translate(p.x,p.y-24);g.rotate(Math.atan2(dy,dx));
       g.strokeStyle='#25414c';g.lineWidth=2;g.fillStyle='#fff3a1';g.beginPath();
       g.moveTo(44,0);g.lineTo(33,-7);g.lineTo(33,7);g.closePath();g.fill();g.stroke();g.restore();
     }else if(!prop(g,{barrier:9,bell:10,lantern:11}[u.id],p.x,p.y-23,66))object('objects',PIECES[u.id].object,p,59);
-    if(u.hp<u.maxHp)bar(p,u.hp,u.maxHp,36,false);
+    paintGauge(g,u,p.x-21,p.y+4,42,8,moment*100,false,!b.settings.intensity);
     if(u.shield>0){g.strokeStyle='#aed3ff';g.lineWidth=3;g.beginPath();g.arc(p.x,p.y-20,23,0,Math.PI*2);g.stroke();}
   }
   function enemy(b,e,index,count){
@@ -150,7 +148,7 @@ export function mountField(canvas,expedition=false){
       g.fillStyle='#ffe788';g.textAlign='center';g.font='bold 18px sans-serif';
       g.fillText('✦',p.x,p.y-size*.88);
     }
-    if(e.hp<e.maxHp||e.elite||spec.boss)bar(p,e.hp,e.maxHp,35,true);
+    if(e.hp<e.maxHp||e.elite||spec.boss)paintGauge(g,e,p.x-20,p.y+4,40,8,moment*100,true,!b.settings.intensity);
     if((e.index>1||e.windup>b.turn)&&(e.elite||e.windup>b.turn||spec.reach||e.id==='splitter')){
       g.textAlign='center';g.font='bold 11px sans-serif';g.fillStyle='#372d3e';g.fillRect(p.x-15,p.y-size*.85-9,30,14);
       g.fillStyle='#fff1c1';g.fillText(e.windup>b.turn?'돌진':e.elite?'정예':spec.reach?'사격':'분열',p.x,p.y-size*.85+2);g.textAlign='left';
@@ -195,7 +193,7 @@ export function mountField(canvas,expedition=false){
       for(const f of b.effects)if(f.kind==='defeated'&&b.settings.intensity){
         const p=pos(f.at),t=Math.min(1,(moment-f.turn)/6);
         g.save();g.globalAlpha=1-t*t;
-        perform(g,PIECES[f.id].actor,f.dir==='west'?1:2,'fall',t,p.x,p.y+21,84);
+        perform(g,PIECES[f.id].actor,compass[facingByDir[f.dir]],'fall',t,p.x,p.y+21,84);
         g.restore();
       }
       for(const f of b.effects)if(f.kind==='fall'&&b.settings.intensity){

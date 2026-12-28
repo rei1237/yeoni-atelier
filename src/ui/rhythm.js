@@ -4,6 +4,7 @@ import {rhythmSteps} from './visit-lessons.js';
 import {activityVolume,cafeSound} from './audio.js';
 import {PERFORMANCE_TRACKS,DIFFICULTIES,chartFor} from '../data/rhythm-charts.js';
 import {mountReview} from './recital-review.js';
+import {mountWarmup} from './rhythm-warmup.js';
 import {createPlay,advancePlay,applyInput,WINDOWS,summarizePlay} from '../game/rhythm.js';
 import {audibleTime,inputTime,timingReport} from './rhythm-clock.js';
 import {stageField} from './rhythm-field.js';
@@ -44,7 +45,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   media.preload='auto';media.volume=activityVolume('music',options.volume/100);media.playsInline=true;
   const host=document.createElement('section');host.className='rh-stage';root.append(host);
   let track=PERFORMANCE_TRACKS[0],difficulty='normal',phase='select',run=null,play=null,log=[],raf=0,timer=0,loadTimer=0,generation=0,field=null,context=null,node=null,closed=false;
-  let scoredPlay,scoredPoints,closeEcho,offsets=[];
+  let scoredPlay,scoredPoints,closeEcho,offsets=[],warm;
   let lastPaint=-1,playedUntil=0,info='',receipt=state.activity?.receipt||null,stopCalibration=null;
   const keyOwners=new Map(),pressed=new Map();
   const $=q=>host.querySelector(q);
@@ -119,6 +120,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
       '<p>연이　짧은 음은 아래 판정선에 닿을 때 한 번, 꼬리가 있는 음은 끝까지 눌러 줘!</p>'+
       '<p>왼쪽부터 D · F · J · K 또는 네 칸을 눌러요. 오차가 '+WINDOWS.Perfect+'ms 안이면 Perfect, '+WINDOWS.Great+'ms 안이면 Great, '+WINDOWS.Good+'ms 안이면 Good이에요.</p>'+
       '<p>'+(original(track.id)?'원곡의 박자와 강약에 맞춰 음표가 내려와요. 두 줄이 함께 빛나면 두 손으로 눌러요.':quartet()?'네오가 네 박자를 짚어 주면 첫 음이 도착해요. 네 사람의 솔로가 끝나면 합주가 시작돼요.':rhythmSteps[2])+'</p>'+button('guide','선곡으로')+'</section>');
+    warm=mountWarmup($('.visit-lesson'));
   }
   function heading(){
     host.classList.toggle('rh-quartet',quartet());
@@ -369,6 +371,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     else if(action==='guide'){
       const guide=$('.visit-lesson'),toggle=$('.rh-cover [data-rhythm=guide]');
       guide.hidden=!guide.hidden;toggle.setAttribute('aria-expanded',String(!guide.hidden));
+      warm.reset();
       if(guide.hidden)toggle.focus();else guide.querySelector('button').focus();
     }
     else if(action==='start')begin();
@@ -416,13 +419,20 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
       e.preventDefault();e.stopImmediatePropagation();$('.rh-cover [data-rhythm=guide]').click();return;
     }
     const lane=keys.indexOf(e.code);
+    if(lane>=0&&phase==='select'&&!$('.visit-lesson').hidden){
+      e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)warm.press(lane);return;
+    }
     if(lane>=0&&phase==='result'&&$('.rh-study[open]')){
       e.preventDefault();if(!e.repeat)$('[data-study="'+lane+'"]').click();return;
     }
     if(lane>=0&&phase==='playing'){e.preventDefault();if(!e.repeat)down(e.code,lane,e);}
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(['playing','countdown','starting','loading'].includes(phase))interrupted('연주를 멈췄어요.');else exit();}
   },{capture:true,signal});
-  document.addEventListener('keyup',e=>up(e.code,e),{signal});
+  document.addEventListener('keyup',e=>{
+    const lane=keys.indexOf(e.code);
+    if(lane>=0&&phase==='select'&&!$('.visit-lesson').hidden){warm.release(lane);return}
+    up(e.code,e);
+  },{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupted('화면이 전환되어 잠시 멈췄어요.');},{signal});
   window.addEventListener('blur',()=>interrupted('다른 화면으로 이동해 잠시 멈췄어요.'),{signal});
   window.addEventListener('pagehide',()=>interrupted('연주를 멈췄어요.'),{signal});

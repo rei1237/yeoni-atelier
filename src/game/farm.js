@@ -52,9 +52,9 @@ export function careAll(state) {
   for(const [i,kind] of tasks){if(care(state,i,kind).ok)gainYeoni(state,'farm');}
   spendFarmEnergy(state,tasks.length);return {ok:true,count:tasks.length};
 }
-export function farmForecast(state,p){
- const c=CROPS[p.cropId],wet=p.wateredDay===state.day||farmWeather(state.farm,state.day,state.calendar?.turnsPerMonth || 3)==='rain',tended=p.caredDay===state.day;
- const harsh=['dry','frost'].includes(farmWeather(state.farm,state.day,state.calendar?.turnsPerMonth || 3))&&!state.farm.greenhouse;
+export function farmForecast(state,p,weather=farmWeather(state.farm,state.day,state.calendar?.turnsPerMonth || 3)){
+ const c=CROPS[p.cropId],wet=p.wateredDay===state.day||weather==='rain',tended=p.caredDay===state.day;
+ const harsh=['dry','frost'].includes(weather)&&!state.farm.greenhouse;
  const growth=(harsh&&!tended?.1:.25)+(wet?.75:0)+(tended?1:0);
  return {growth,remaining:Math.max(0,Math.ceil((c.turns-p.growth)/growth)),qty:c.yield+Math.min(3,(p.careTurns||0)+(tended?1:0))+Math.floor((farmLevel(state.farm)-1)/FARM.levelYieldEvery)};
 }

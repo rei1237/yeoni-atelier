@@ -1,3 +1,11 @@
+@import url('src/ui/life-meter.css');
+/* 화면 중앙의 사건 문구와 하단 보스 체력판을 지도·갈림길 버튼이 가리지 않도록 비운다. */
+@media(max-width:690px){
+ body[data-mode=hunt] #app #panel .hunt-dock>.trail-open[data-action]{bottom:calc(100% + 54px)}
+}
+@media(max-width:690px) and (min-height:521px){
+ body[data-mode=hunt] #app #panel .hunt-map-pop{top:calc(172px + env(safe-area-inset-top))}
+}
 /* 달그늘의 사냥터: 정보 우선의 남색·아이보리·금빛 상단. */
 body[data-mode=hunt] #topbar{display:grid;grid-template-columns:minmax(0,1fr) auto 48px;gap:10px 12px;padding:12px 16px 9px;padding-top:max(12px,env(safe-area-inset-top));min-height:0;flex:none;background:#20263a;color:#fff8e9;border-bottom:1px solid #ad9370;box-shadow:0 4px 16px #10132330}
 .hunt-identity{display:flex;align-items:center;gap:10px;min-width:0}.hunt-identity>div{display:grid;gap:5px;min-width:0}.hunt-identity b{font-size:15px;line-height:1.35;word-break:keep-all}.hunt-identity span:not(.hunt-face){font-size:12px;color:#ded0b9}

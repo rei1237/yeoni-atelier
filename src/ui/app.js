@@ -1,4 +1,5 @@
 import {bindBench,paintBench} from './hand-cook.js';
+import {studyAction} from '../game/farm-album.js';
 import {catCafeActive} from '../game/cat-cafe-rules.js';
 import {cafeReply,replyAt,clearReply} from './reactions.js';
 import {expeditionVisit,expeditionLink} from './expedition-link.js';
@@ -129,8 +130,8 @@ if(ui.expeditionVisit){
  const sheet=document.createElement('link');sheet.rel='stylesheet';
  sheet.href='src/rpg/visit.css';document.head.append(sheet);
  const counter=sheet.cloneNode();counter.href='src/rpg/counter.css';document.head.append(counter);
- for(const file of ['letter','atelier','porcelain','daybook','tea']){const skin=sheet.cloneNode();skin.href='src/rpg/'+file+'.css';document.head.append(skin);}
- for(const path of ['src/ui/fortune-play.css','src/ui/resident-book.css']){const skin=sheet.cloneNode();skin.href=path;document.head.append(skin);}
+ for(const file of ['letter','atelier','porcelain','daybook','tea','keepsakes']){const skin=sheet.cloneNode();skin.href='src/rpg/'+file+'.css';document.head.append(skin);}
+ for(const path of ['src/ui/fortune-play.css','src/ui/resident-book.css','src/ui/invitations.css']){const skin=sheet.cloneNode();skin.href=path;document.head.append(skin);}
  document.body.classList.add('expedition-visit');
 }
 // 개발 방문만 편지와 원정 음향을 불러온다. 일반 카페는 전술 모듈을 요청하지 않는다.
@@ -177,12 +178,24 @@ loadAssetImages(undefined,{onProgress:(done,total)=>{const p=document.getElement
 const joystick = createJoystick(el.canvas, { radius: 56 });
 
 // ── 저장
+let lastSaveFailure = '';
 function save(quiet = true) {
   if (!state) return;
   const r = slot.save(state,serialize);
   ui.hasSave = hasSave(storage, SAVE_KEY);
   if (!quiet) toast(r.ok ? (storageOk ? '💾 저장했습니다' : '💾 임시 저장(새로고침하면 사라짐)') : r.reason, r.ok ? 'good' : 'bad');
+  else if (!r.ok && !state.activity && lastSaveFailure !== r.reason) toast(r.reason, 'bad', 6500);
+  lastSaveFailure = r.ok ? '' : r.reason;
   return r;
+}
+
+function confirmedSlot(expected) {
+  if (slot.matches(expected)) return true;
+  slot.release();
+  ui.hasSave = hasSave(storage, SAVE_KEY);
+  toast(slot.snapshot() === undefined ? '브라우저의 저장 권한을 확인해 주세요.' : '다른 탭에서 저장 기록이 바뀌었어요. 새 기록을 확인한 뒤 다시 선택해 주세요.', 'bad', 6000);
+  render(true);
+  return false;
 }
 
 const activityScreen=createActivityScreen({expedition:!!ui.expeditionVisit,stateOf:()=>state, command:dispatch, save:()=>save(), render:()=>render(true), notify:m=>toast(m,'bad')});
@@ -301,14 +314,15 @@ function run(cmd, { keepQuiet = false } = {}) {
   return r;
 }
 
-async function startNew(arriving=false) {
-  if(state || novelActive() || !await ownSlot() || state)return;
-  if(arriving&&storage.getItem(SAVE_KEY)!==null){slot.release();return ACTIONS['game.continue']();}
+async function startNew(arriving=false, expected=null) {
+  if(state || novelActive() || !await ownSlot() || state || ui.huntLoading)return;
+  if(arriving&&slot.snapshot()!=null){slot.release();return ACTIONS['game.continue']();}
+  if(!confirmedSlot(expected))return;
   state = LOCAL_ROOM?createLocalRoom(LOCAL_ROOM):HOST_DEMO?createHostDemo():createGame({ dev: DEV, seed: (Date.now() % 2147483647) | 0 });
   ui.worldAt='atelier';
   recordWallClock(state, Date.now());
   ui.sheet = null; ui.selectedSlot = null; ui.recruitEvent = null; ui.ending = null; ui.credits = false;
-  save();
+  if(!save().ok){state=null;slot.release();lastSaveFailure='';render(true);return;}
   if(LOCAL_ROOM){openLocalRoom();return;}
   if(HOST_DEMO){ui.guideId='host';ui.guideStep=0;ui.guideReturn={kind:null};ui.sheet={kind:'tutorial'};return;}
   // 새 게임은 프롤로그부터. 영업 준비 화면이라 그동안 시간은 흐르지 않는다.
@@ -328,11 +342,23 @@ function openLocalRoom(autoEnter=true){
  }
 }
 
-function goTitle() {
+function saveBeforeLeaving(external=true) {
+  if (!state) return true;
+  if (external && !storageOk) {
+    toast('브라우저 저장이 제한되어 있어요. 화면을 나가면 진행이 사라져요.', 'bad');
+    return false;
+  }
+  const result=save();
+  if (!result.ok) toast('저장하지 못해 이 화면에 머물러요. '+result.reason, 'bad', 6000);
+  return result.ok;
+}
+
+function goTitle(external=false) {
   if (state && (state.mode === 'shift' || state.mode === 'hunt') && !state.paused) dispatch(state, { type: 'pause' });
-  save();
+  if (!saveBeforeLeaving(external)) return false;
   history.replaceState({},'',location.pathname+location.search);
   slot.release();ui.screen=null; state = null; ui.sheet = null; ui.selectedSlot = null; ui.recruitEvent = null; ui.ending = null; ui.credits = false;
+  return true;
 }
 
 // 달 이야기·결말: id → 박자
@@ -357,7 +383,7 @@ function maybeStory() {
     ui.sheet = null; ui.ending = endingId; render(true); return;
   }
   if(letter&&state.mode==='prep'&&!state.activity&&!state.paused&&!ui.sheet&&!ui.screen&&
-     letter.interlude(state,()=>render(true)))return;
+     letter.interlude(state,()=>render(true),saveBeforeLeaving))return;
   const id = pendingStory(state);
   if (!id) return;
   if (ui.sheet?.kind==='hunt'||(ui.sheet?.kind==='tutorial'&&ui.guideReturn?.kind==='hunt')) return; // 계절 이야기는 첫 출발 준비를 마친 뒤에 보여 준다
@@ -471,6 +497,7 @@ const ACTIONS = {
   'cafe.promise': d => run({type:'cafe.promise',id:d.id}),
   'farm.catalog': () => {ui.allSeeds=!ui.allSeeds},
   'farm.tab': d => {ui.farmTab=n(d.index);el.sheet.scrollTop=0},
+  'farm.study': d => {ui.farmStudy=studyAction(ui.farmStudy,d);if(d.op==='round')el.sheet.scrollTop=0},
   'farm.trail': d => {ui.trail=n(d.index)},
   'farm.walk': d => run({type:'farm.walk',index:n(d.index),gesture:n(d.gesture),day:n(d.day)}),
   'farm.bake': d => run({type:'farm.bake',id:d.id,day:n(d.day)}),
@@ -513,7 +540,14 @@ const ACTIONS = {
     if(!townCheck(state).ok||recruitView(state).find(x=>x.id===d.id)?.status!=='available'){toast('만남 시기와 조건을 먼저 확인해 주세요.');return;}
     const story=personDef(state,d.id)?.meetEvent;if(!story)return;ui.sheet=null;ui.recruitEvent=d.id;
     const whoByName=Object.fromEntries(Object.entries(SPEAKERS).map(([id,s])=>[s.name,id]));
-    playNovel([{chapter:['새로운 인연',story.title],bg:'atelier_lit',l:'yeoni:normal',c:'neo:normal',r:`${d.id}:normal`},...story.lines.map(line=>{const i=line.indexOf(':');return {s:whoByName[line.slice(0,i)]||'nar',t:line.slice(i+1).trim()};})],{onEnd:()=>{run({type:'recruit.complete',id:d.id});ui.recruitEvent=null;render(true);}});
+    const started=state;
+    playNovel([{chapter:['새로운 인연',story.title],bg:'atelier_lit',l:'yeoni:normal',c:'neo:normal',r:`${d.id}:normal`},...story.lines.map(line=>{const i=line.indexOf(':');return {s:whoByName[line.slice(0,i)]||'nar',t:line.slice(i+1).trim()};})],{onEnd:()=>{
+      if(state!==started||ui.recruitEvent!==d.id)return;
+      const result=run({type:'recruit.complete',id:d.id});
+      ui.recruitEvent=null;
+      if(ui.expeditionVisit&&result.ok)ui.sheet={kind:'invitations',joined:d.id};
+      render(true);
+    }});
   },
   'cast.read': d => {
     const story = personDef(state, d.id)?.followup;
@@ -551,16 +585,30 @@ const ACTIONS = {
   'lore.close':()=>{ui.loreBook=null;},
   'game.install':()=>installApp(),
   'game.wake':()=>{ui.exited=false;},
-  'game.exit':()=>{if(state&&(!storageOk||!save().ok)){toast('저장을 완료하지 못했어요. 종료 전에 저장 상태를 확인해 주세요.','bad');return;}ui.exitSaved=!!state;goTitle();ui.exited=true;if(audioStatus().music)audioAction('music');if(window.opener)window.close();},
+  'game.exit':()=>{
+    const playing=!!state;
+    if(!goTitle(true))return;
+    ui.exitSaved=playing;ui.exited=true;
+    if(audioStatus().music)audioAction('music');
+    if(window.opener)window.close();
+  },
   'game.continue': async () => {
     if(state || novelActive() || ui.huntLoading)return;
-    if(!await ownSlot() || state)return;
+    if(!await ownSlot() || state || ui.huntLoading)return;
     const r = loadGame(storage, SAVE_KEY);
     if (!r.ok) { slot.release();toast(r.reason, 'bad'); return; }
     if(r.state.mode==='hunt'){
       ui.huntLoading=true; const notice=toast('사냥터 그림을 준비하고 있어요.','',12000);
-      try { const keys=huntAssets(r.state.hunt?.hunterId||'neo',ASSETS.enemies); await loadAssetImages(undefined,{keys}); if(state||novelActive())return; if(keys.some(id=>!imageFor(id))){toast('사냥터 그림을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.','bad');return;} }
-      finally { notice?.remove(); ui.huntLoading=false; }
+      let prepared=false;
+      try {
+        const keys=huntAssets(r.state.hunt?.hunterId||'neo',ASSETS.enemies);
+        await loadAssetImages(undefined,{keys});
+        if(state||novelActive())return;
+        if(keys.some(id=>!imageFor(id))){toast('사냥터 그림을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.','bad');return;}
+        prepared=true;
+      }
+      catch { toast('사냥터를 열지 못했어요. 연결을 확인한 뒤 이어가 주세요.','bad');return; }
+      finally { notice?.remove(); ui.huntLoading=false; if(!prepared&&!state)slot.release(); }
     }
     state = r.state;
     const award=letter?.settleRequests(state,dispatch);
@@ -570,22 +618,31 @@ const ACTIONS = {
     if (state.activity) activityScreen.show(); else openLocalRoom(false);
     const stored=save(); // 카페 금고와 의뢰 원장을 함께 저장한다.
     if(award&&stored?.ok)toast('원정 사례금 +'+award+' · 보급 상자 도착! 외출 › 주민 방어 의뢰에서 기념품을 팔 수 있어요.','good',5500);
-    if (state.paused) toast('저장한 지점에서 일시정지 상태로 이어집니다', 'good');
+    if (stored?.ok && state.paused) toast('저장한 지점에서 일시정지 상태로 이어집니다', 'good');
   },
   'game.new': () => {
     if(state || novelActive() || ui.huntLoading)return;
-    if (!ui.hasSave) { startNew(); return; }
-    ui.confirm = { title:'새로운 카페를 열까요?', text:'지금까지의 저장은 지워지고 첫날부터 시작해요. 현재 이야기를 계속하려면 아래 버튼을 눌러 주세요.', art:'ui/new_game', yesLabel:'새 이야기 시작', noLabel:'현재 이야기 유지', danger:true, onYes:startNew };
+    const expected = slot.snapshot();
+    if (expected === null) { startNew(); return; }
+    if (expected === undefined) { toast('브라우저의 저장 권한을 확인해 주세요.', 'bad'); return; }
+    ui.hasSave = true;
+    ui.confirm = { title:'새로운 카페를 열까요?', text:'지금까지의 저장은 지워지고 첫날부터 시작해요. 현재 이야기를 계속하려면 아래 버튼을 눌러 주세요.', art:'ui/new_game', yesLabel:'새 이야기 시작', noLabel:'현재 이야기 유지', danger:true, onYes:()=>startNew(false, expected) };
   },
   'game.reset': () => {
+    if (state || ui.huntLoading) return;
+    const expected = slot.snapshot();
     ui.confirm = { title: '저장을 초기화할까요?', text: '이 기기에 저장된 연이의 아틀리에 진행이 지워집니다. 되돌릴 수 없습니다.', yesLabel: '초기화', danger: true,
-      onYes: async () => { if(!await ownSlot())return;const r = resetSave(storage, SAVE_KEY, { confirmed: true }); slot.refresh();if(!state)slot.release();ui.hasSave = hasSave(storage, SAVE_KEY); toast(r.ok ? '저장을 지웠습니다' : r.reason, r.ok ? 'good' : 'bad'); } };
+      onYes: async () => {
+        if (!await ownSlot() || state || ui.huntLoading || !confirmedSlot(expected)) return;
+        const r = resetSave(storage, SAVE_KEY, { confirmed: true });
+        slot.refresh();slot.release();ui.hasSave = hasSave(storage, SAVE_KEY);
+        toast(r.ok ? '저장을 지웠습니다' : r.reason, r.ok ? 'good' : 'bad');
+        render(true);
+      } };
   },
   'game.save': () => save(false),
   'game.title': () => {
-    if(!ui.expeditionVisit)return goTitle();
-    if(state&&(!storageOk||!save().ok)){toast('저장 상태를 확인한 뒤 다시 눌러 주세요.','bad');return;}
-    goTitle();location.replace('/lab.html?dev=1&stage=title');
+    if(goTitle(!!ui.expeditionVisit)&&ui.expeditionVisit)location.replace('/lab.html?dev=1&stage=title');
   },
   'game.prologue': () => {if(!state&&!novelActive())playNovel(PROLOGUE, { onEnd: () => render(true) });},
   'story.replay': () => { ui.ending = null; replayStory(); },
@@ -805,6 +862,9 @@ ACTIONS['bond.gift'] = d => {const b=BONDS[d.id],g=d.gift===b?.gift.id?b.gift:d.
 
 document.addEventListener('click', e => {
   if(state?.activity)return;
+  if(state&&!e.defaultPrevented&&e.target.closest('a[href*="lab.html"]:not([target="_blank"])')&&!saveBeforeLeaving()){
+    e.preventDefault();return;
+  }
   const tools=document.querySelector('.cafe-compact-tools[open]');
   if(tools&&(!tools.contains(e.target)||e.target.closest('button')))tools.open=false;
   if(ui.tablePop&&!e.target.closest('.table-pop,.table-badge,.hit')){ui.tablePop=null;render(true);}
@@ -977,7 +1037,7 @@ function handleEvents(events) {
       case 'learned': toast(`📖 새 레시피: ${ev.name}`, 'good'); break;
       case 'discovered': ui.discovery = ev.menuId; break;
       case 'comboMiss': toast(`🤔 ${ev.hint}`, '', 2600); break;
-      case 'recruited': toast(`👥 ${ev.name} 영입 완료 · 다음 영업부터 접대 가능`, 'good', 3600); break;
+      case 'recruited': toast(ui.expeditionVisit?`${ev.name} 합류 · 다음 영업부터 함께해요`:`👥 ${ev.name} 영입 완료 · 다음 영업부터 접대 가능`, 'good', 3600); break;
       case 'reward': toast('🎁 보상을 받았습니다', 'good'); break;
       case 'repaid': toast(`💳 ${ev.amount}G 상환 · 남은 빚 ${ev.debt}G`, 'good'); gagOnce('repay', pickLine(GAG_CHEONGTOKKI_REPAY), 0); break;
       case 'bought': if (ev.delivery) { toast(ev.fee?`🛵 모카 긴급 배달 · 배달비 ${ev.fee}G 포함 ${ev.cost}G`:`🛵 모카 무료 배달 · 재료값 ${ev.cost}G`); gagOnce('delivery', pickLine(GAG_MOKA_DELIVERY), 20000); } else gagOnce('moka', pickLine(GAG_MOKA_BUY), 12000); break;
