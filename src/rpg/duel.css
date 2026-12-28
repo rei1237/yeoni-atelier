@@ -1,3 +1,4 @@
+@import url('./secret-stage.css');
 /* 전장 안에서 전투 결과만 확대한다. 아래의 조작 띠와 건너뛰기는 계속 쓸 수 있다. */
 #lab.battle #flash[data-scene]:not(:empty){
  position:absolute;inset:0;transform:none;display:block;width:100%;height:100%;overflow:hidden;

@@ -1,9 +1,9 @@
 import {techniqueNames} from './techniques.js';
-import {stageClash,growthCard} from './duel.js';
+import {stageClash,growthCard,secretCutIn} from './duel.js';
 import {passive} from './growth.js';
 import {ultimate} from './actions.js';
 import {pos,xy} from './board.js';
-import {stridePlan,facing as direction} from './stride.js';
+import {stridePlan,swapPlan,facing as direction} from './stride.js';
 import {center} from './paint.js';
 import {battleCue,cue} from '../audio/score.js';
 import {impactText} from './enemy-report.js';
@@ -21,12 +21,13 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   }
   draw(start);
  });
- let enemy=false,special=false,moveName='attack';
+ let enemy=false,special=false,secret=null,moveName='attack';
  const bursts=new Set();
  for(const e of events){
   if(skip())break;
   const u=view.units[e.id],v=view.units[e.target];
-  if(!['move','hit','miss'].includes(e.kind))battleCue(e);
+  if(e.kind==='action'&&e.secret)cue('charge');
+  else if(!['move','hit','miss'].includes(e.kind))battleCue(e);
   hint((enemy?'적 행동 중 · ':'')+report(e).replaceAll(/<[^>]*>/g,' '));
   if(e.kind==='arrival'){
    view.units[e.id]=structuredClone(e.unit);
@@ -54,7 +55,25 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    u.facing=plan.at(1).dir;
    Object.assign(u,xy(e.path.at(-1)));
   }else if(e.kind==='action'){
-   special=!!e.rank;moveName=e.action;
+   secret=e.secret||null;
+   special=!!e.rank||!!secret;moveName=e.action;
+   if(secret){
+    const cut=secretCutIn(flash,u,secret,pref.quiet);
+    try{await play(1760,cut.frame)}finally{cut.close()}
+    // 화면 재생본에서만 HP를 맞춘다. 판정과 저장은 연출 전에 끝난다.
+    u.hp-=secret.cost;
+    if(secret.job==='neo'&&v.hp>secret.hits[0].amount)v.bound=view.round;
+    if(!skip()&&!document.hidden)cue('ultimate');
+    continue;
+   }
+   if(e.action==='swap'){
+    const from=pos(u),to=pos(v),a=center(from),b=center(to);
+    const plan=swapPlan(u,v,a,b);
+    await play(plan.ms,plan.at);
+    Object.assign(u,xy(to),{facing:direction(a,b)});
+    Object.assign(v,xy(from),{facing:direction(b,a)});
+    continue;
+   }
    if(e.rank){
     flash.dataset.hero=u.id;
     flash.innerHTML=face(u)+'<b>'+ultimate(u,e.action)+'</b><span>'+e.line+'</span>';
@@ -91,7 +110,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    if(strike&&defender)hint([u.name+' → '+defender.name,impactLabel.text,impactLabel.blocked].filter(Boolean).join(' · '));
    if(strike)announce?.(u);
    // 보스의 광역기와 아군 기술만 장면을 전환한다. 일반 적은 전장에서 공격 방향을 보여 준다.
-   const clash=(!strike||area)&&!e.splash&&defender&&stageClash(flash,u,defender,e,{quiet:pref.quiet,special,skill:moveName});
+   const clash=(!strike||area)&&!e.splash&&defender&&stageClash(flash,u,defender,e,{quiet:pref.quiet,special,secret,skill:moveName});
    if(clash){
     try{
      if(enemy&&!area)cue('windup');
@@ -132,9 +151,10 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    }else if(!area||e.dodge)await play(strike?490:310,t=>({...follow(t),p:e.p,t,evade:e.dodge?defender?.id:null,
     text:e.dodge?'회피':'빗나감',enemyStrike:strike,...impactLabel}));
   }else if(e.kind==='heal'||e.kind==='shield'){
+   const gain=secret&&e.kind==='shield'?e.amount-v.shield:e.amount;
    if(e.kind==='heal')v.hp+=e.amount;
    else v.shield=e.id===e.target&&events.some(w=>w.kind==='meal')?v.shield+e.amount:e.amount;
-   await play(460,t=>({guard:e.kind==='shield'?v.id:null,p:e.p,text:'+'+e.amount,t}));
+   await play(460,t=>({guard:e.kind==='shield'?v.id:null,p:e.p,text:'+'+gain,t}));
   }else if(e.kind==='gate'){
    view.objective.ground=null;view.boardChanges.gate=true;
    await play(480,()=>({text:'수문 개방',p:view.gate}));
@@ -142,7 +162,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    view.objective.ground=null;view.objective.holder=u.id;
    await play(360,()=>({p:e.p,text:'획득'}));
   }else if(e.kind==='enemy'){
-   enemy=true;special=false;moveName='attack';enemyTurn();flash.innerHTML='<b>적 차례</b>';await play(350);flash.innerHTML='';
+   enemy=true;special=false;secret=null;moveName='attack';enemyTurn();flash.innerHTML='<b>적 차례</b>';await play(350);flash.innerHTML='';
   }else if(e.kind==='level'){
    if(u.hp)u.hp+=e.after[0]-e.before[0];
    u.maxHp=e.after[0];

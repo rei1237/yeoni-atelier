@@ -38,6 +38,33 @@
 #hint .collector{margin-top:4px}
 #hint .collector .claim-seal{width:30px}
 #lab.battle #hint .collector b{color:#ffe185}
+#lab.battle #hint .numbers .lethal{background:#8d2745;color:white;border-radius:10px}
+#lab.battle #hint .numbers .lethal b{color:#ffe1a1}
+/* 확인을 누르기 전, 실제 종료 판정으로 예상한 동료별 체력 */
+#lab.battle #modal:has(.end-turn){width:min(92vw,458px)}
+#modal .end-turn{word-break:keep-all}
+#modal .turn-caption{display:flex;justify-content:space-between;align-items:center;
+ font:700 15px/1.4 var(--display);margin:14px 0 7px}
+#modal .turn-caption span{font-size:14px;color:var(--reef)}
+#modal .turn-party{display:flex;gap:6px}
+#modal .turn-ally{display:grid;justify-items:center;align-content:start;gap:3px;
+ min-width:0;flex:1;max-width:150px;padding:8px 2px;border-radius:14px;background:#f2eadb;
+ font:700 15px/1.3 var(--display);font-variant-numeric:tabular-nums}
+#modal .turn-ally .badge{margin:0;width:44px;height:44px;object-fit:contain;
+ border-radius:50%;background:#fffaf2;border:1px solid #daaf86}
+#modal .turn-ally strong{font-size:17px;color:var(--reef)}
+#modal .turn-ally small{font:600 12px/1.35 var(--body);color:#6b5650}
+#lab.battle #modal .turn-advice{border:0;margin:12px 0 0;padding:7px 10px;
+ background:#d7eee4;border-radius:10px;color:#21564c;font:700 15px/1.4 var(--body)}
+#lab.battle #modal .turn-advice.danger,#modal .turn-ally.fallen{background:#f8dedc;color:#872340}
+#modal .turn-ally.fallen strong{color:#872340}
+#lab.battle #modal .end-turn+footer button{flex:1;min-height:44px}
+@media(max-height:480px){
+ #lab.battle #modal:has(.end-turn){padding:8px 14px}
+ #modal .turn-ally .badge{display:none}
+ #modal .turn-caption,#lab.battle #modal .turn-advice,#lab.battle #modal .end-turn+footer{margin-top:6px}
+ #lab.battle #modal .end-turn h2{margin:0;padding-bottom:4px}
+}
 @media(max-width:600px){
  #lab.battle #fieldOrders{width:166px;font-size:14px}
  #lab.battle #fieldOrders button{font-size:14px;gap:2px}

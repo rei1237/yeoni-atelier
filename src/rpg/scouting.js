@@ -3,6 +3,7 @@ import {raider,tactics} from './raiders.js';
 import {sightings,traitText} from './sighting.js';
 import {objectiveTip} from './operation.js';
 import {landscape} from './landscape.js';
+import {scenery} from './field-guide.js';
 
 const foes=s=>units(s).filter(u=>u.enemy);
 const label=(u,i)=>'<b>'+ (i+1)+'</b> '+u.name;
@@ -12,10 +13,16 @@ export function missionStats(s){
  const goal=o?.kind==='defend'?['최소 격파',(o.required||1)+'명']:['목표',({boss:'우두머리',cargo:'수송',rescue:'구출'})[o?.kind]||'전멸'];
  return '<div class="task-stats">'+[[o?.kind==='defend'?'방어 시간':'제한 시간',turns?turns+'턴':'제한 없음'],goal,['시작 적군',foes(s).length+'명']].map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('')+'</div>';
 }
+const deployments=new WeakMap();
 export function deployment(canvas,s,team,focus){
  const ctx=canvas.getContext('2d');
  canvas.width=s.width*100;canvas.height=s.height*100;
- ctx.drawImage(landscape(s),0,0,canvas.width,canvas.height);
+ const refresh=()=>{
+  if(canvas.isConnected&&deployments.get(canvas)===refresh)deployment(canvas,s,team,focus);
+ };
+ deployments.set(canvas,refresh);
+ const illustrated=scenery(ctx,s,canvas,0,0,100,refresh);
+ ctx.drawImage(landscape(s,100,illustrated),0,0,canvas.width,canvas.height);
  ctx.fillStyle='#12232636';ctx.fillRect(0,0,canvas.width,canvas.height);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;
  for(const wave of s.operation?.waves||[])if(wave.status==='waiting'){

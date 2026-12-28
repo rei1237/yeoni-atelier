@@ -1,5 +1,6 @@
 import {reaction} from './motion.js';
 import {animated} from './reels.js';
+import {secretImpact,secretInk} from './secret-stage.js';
 // 원정 시트의 접근, 공격, 필살, 회피, 피격, 쓰러짐 행과 적 HD 동작을 이어 붙인다.
 // 단위는 전투원의 한 변 길이. 아군은 항상 왼쪽, 적은 항상 오른쪽을 지킨다.
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -81,7 +82,7 @@ export function drawClash(c,w,h,state,t,impact){
  const jump=recoil*(dodge?.28:.12)*size;
  const flying=['shade_bat','clock','heukwol_fragment'].includes(foe?attacker.form:state.defender.form);
  const alpha=hit?hit.alpha:down?clamp(1.85-2*p):1;
- const color=ink[attacker.id]||'#be90ff';
+ const color=state.secret?secretInk(state.secret.job):ink[attacker.id]||'#be90ff';
  c.save();
  if(impact&&!block&&!dodge&&!quiet)c.translate(Math.sin(t*34)*clamp(1-t*3)*(special?5:2.8),0);
  const shadow=(x,a)=>ellipse(c,x,base,size*.39,size*.067,'rgba(36,14,24,'+.47*a+')');
@@ -110,6 +111,7 @@ export function drawClash(c,w,h,state,t,impact){
  const contactX=foe?margin+size*.255:w-margin-size*.255;
  const x=cast&&!impact?(foe?w-margin:margin)*(1-lunge)+contactX*lunge:contactX;
  const y=base-size*.42;
+ if(state.secret)secretImpact(c,state.secret.job,t,impact,size,right,y,left);
  c.save();c.translate(x,y);c.scale(size*dir,size);
  if(lunge>.42||impact){
   c.globalAlpha=clamp((lunge-.42)*2);
@@ -123,7 +125,7 @@ export function drawClash(c,w,h,state,t,impact){
    const light=c.createRadialGradient(0,0,0,0,0,special?.66:.37);
    light.addColorStop(0,'#fff');light.addColorStop(.19,'#ffeda3');light.addColorStop(1,'#ffd06800');
    c.globalAlpha=clamp(1-t*2);ellipse(c,0,0,.68,.68,light);
-   c.globalAlpha=1-t;sparkles(c,t,color,special,attacker.id==='yeoni');
+   c.globalAlpha=1-t;sparkles(c,t,color,special,(state.secret?.job||attacker.id)==='yeoni');
   }
  }
  c.restore();

@@ -2,8 +2,6 @@ import {pos,xy,units} from './board.js';
 import {names} from './actions.js';
 import {glyph} from './glyph.js';
 import {techniqueNames} from './techniques.js';
-import {relative} from './pointer.js';
-import {raider,tactics} from './raiders.js';
 
 function order(op,label,icon,kind='',why=''){
  return '<button type="button" data-field-order="'+op+'" class="'+kind+'"'+(why?' disabled title="'+why+'"':'')+'>'+
@@ -13,20 +11,17 @@ const back=()=>order('cancel','취소','cancel');
 export function fieldOrders(s,ui,pv,skills,targets){
  const u=s.units[ui.id],selected=ui.choice;
  if(!u||u.acted||!pv||ui.inspect||ui.aim||s.result||s.pendingLink||ui.moving)return '';
+ // 공격을 고른 뒤에는 아래 예측창에 명령을 모아 보드를 비워 둔다.
+ if(selected?.chance?.amount&&s.units[selected.target]?.enemy)return '';
  const can=k=>pv.actions.some(a=>a.action===k);
  const skill=k=>order('act:'+k,names[k],k==='heal'?'heart':'skills','magic',can(k)?'':techniqueNames[k]&&u.skillRest>=s.round?'휴식 중':'대상 없음');
  let title=u.name,buttons='';
  if(selected){
   const foe=s.units[selected.target],hit=selected.chance?.amount;
   title=(foe?.name||names[selected.action])+(hit?' · '+(selected.action==='heal'?'회복 ':'피해 ')+hit[0]:'');
-  if(ui.attackTarget){
-   title=relative(pos(u),pv.p)+' · 피해 '+hit[0];
-   if(raider(foe))buttons='<div class="field-styles">'+['attack','aim','smash'].map(k=>
-    '<button type="button" data-field-order="strike:'+k+'" aria-pressed="'+(selected.action===k)+'">'+(k==='attack'?'일반':tactics[k])+'</button>').join('')+'</div>';
-  }
   buttons+=order('confirm','확정','confirm','commit')+back();
  }else if(ui.action||ui.aiming){
-  title=ui.aiming?'적 선택':names[ui.action]+' 대상';
+  title=(ui.aiming==='secret'||ui.action==='secret')?'필살기 대상':ui.aiming?'적 선택':names[ui.action]+' 대상';
   buttons=back();
  }else if(pv.win){
   title='목표 도착';buttons=order('act:return','귀환','flag','commit')+back();
@@ -37,6 +32,8 @@ export function fieldOrders(s,ui,pv,skills,targets){
    order('skills','기술','skills','magic')+order('act:wait','대기','wait','guard');
   const support=['heal','pull','pass','scout'].find(can);
   if(support)buttons+=skill(support);
+  if(can('swap'))buttons+=order('act:swap','교대','swap','exchange');
+  if(ui.preview?can('secret'):ui.reachableSecrets?.length)buttons+=order('invoke','필살기','secret','sacred');
   buttons+=back();
  }
  const primary=!ui.skills&&!ui.action&&!ui.aiming&&!pv.win&&!selected;

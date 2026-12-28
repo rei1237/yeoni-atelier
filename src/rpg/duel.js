@@ -5,6 +5,7 @@ import {imageFor,hdImageFor} from '../render/assets.js';
 import {badgeId,costumedBoss} from './crew.js';
 import {motionRow} from './motion.js';
 import {drawClash} from './duel-canvas.js';
+import {revealSecret,secretSummary} from './secret-stage.js';
 
 if(typeof document!=='undefined'){
  const style=document.createElement('link');
@@ -13,6 +14,7 @@ if(typeof document!=='undefined'){
 }
 
 const portrait=u=>'<img alt="" src="assets/illustrated/portraits/'+(u.id==='yun'?'yun':badgeId(u.form))+'.webp">';
+export const secretCutIn=(flash,unit,art,quiet)=>revealSecret(flash,unit,art,portrait,quiet);
 const lines={
  neo:['다음엔 내 뒤에 숨지 않아도 되겠군.','그래도 위험하면 불러라. 들린다.'],
  yeoni:['꿀악! 아까보다 지팡이가 가벼워졌어!','오늘의 나한테는 별 다섯 개야!'],
@@ -48,9 +50,10 @@ export function curtainCall(modal,s,group){
   banner.insertAdjacentHTML('beforeend','<div class="trio">'+group.map(id=>portrait(s.units[id])).join('')+'</div>');
  }
 }
+import {vitality,setVitality} from './vitals.js';
 function status(u){
  return '<div class="duel-life '+(u.enemy?'adversary':'ally')+'"><b>'+u.name+'</b><small>'+u.hp+'/'+u.maxHp+'</small>'+
-  '<div><i style="width:'+(100*u.hp/u.maxHp)+'%"></i></div></div>';
+  vitality(u,'clash-hp')+'</div>';
 }
 // 1회 타격을 시각화한다. 별도의 전투 판정, 반격, 난수 호출은 없다.
 export function stageClash(flash,attacker,defender,e,options){
@@ -69,6 +72,11 @@ export function stageClash(flash,attacker,defender,e,options){
  flash.dataset.scene='duel';
  flash.dataset.attacker=attacker.id;
  flash.innerHTML=status(ally)+status(foe);
+ if(options.secret){
+  flash.dataset.secret=options.secret.job;
+  flash.insertAdjacentHTML('beforeend','<div class="secret-report"><strong>'+options.secret.name+
+   '</strong>'+secretSummary(options.secret,defender.hp)+'</div>');
+ }
  flash.append(canvas);
  const hud=flash.querySelector(defender.enemy?'.adversary':'.ally');
  const gauge=hud.querySelector('i'),label=hud.querySelector('small');
@@ -86,12 +94,12 @@ export function stageClash(flash,attacker,defender,e,options){
    changed=true;flash.dataset.contact='true';
    const hp=defender.hp-(e.amount||0);
    label.textContent=hp+'/'+defender.maxHp;
-   gauge.style.width=100*hp/defender.maxHp+'%';
+   setVitality(gauge,hp,defender.maxHp);
   }
  }
  return {frame,close(){
   canvas.width=canvas.height=0;
   flash.replaceChildren();
-  delete flash.dataset.scene;delete flash.dataset.contact;delete flash.dataset.attacker;
+  delete flash.dataset.scene;delete flash.dataset.contact;delete flash.dataset.attacker;delete flash.dataset.secret;
  }};
 }

@@ -1,0 +1,59 @@
+/* 연꽃 봉오리를 본뜬 금속 끝장식. 숫자와 실측 길이는 장식에서 독립적이다. */
+.vita{
+ --stone:#1ca79f;--light:#a7ffe5;--shade:#156068;--trail:#ffc46e;--gem:#64e1c1;
+}
+body #lab:is(.preparation,.battle,.journey) :is(#party,#wings,#flash,#modal,.formation,.enemy-brief) .vita.vita,
+body #lab .vita.vita{
+ position:relative;isolation:isolate;display:block;box-sizing:border-box;overflow:visible;
+ height:12px;border:2px solid transparent;
+ background:repeating-linear-gradient(130deg,transparent 0 3px,#06142650 3px 5px) padding-box,
+  linear-gradient(to right,var(--trail) var(--paid),#f6848d var(--paid) var(--before),#081628 var(--before)) padding-box,
+  linear-gradient(180deg,#fff4cc,#af793e 32%,#774729 65%,#ffd384) border-box;
+ box-shadow:0 0 0 1px #180f22b0,0 2px 3px #05091b54,inset 0 1px 2px #05091b9c;
+ border-radius:3px;min-width:12px;text-shadow:none
+}
+body #lab .vita.vita.adverse{--stone:#e3496f;--light:#ffd5bf;--shade:#941a47;--gem:#ff7185}
+body #lab .vita.vita[data-health=danger]:not(.adverse){--stone:#ed7834;--light:#ffecab;--shade:#b04321;--gem:#ffad46}
+body #lab .vita.vita[data-health=fallen]{--gem:#3c3245}
+body #lab:is(.preparation,.battle,.journey) :is(#party,#wings,#flash,#modal,.formation,.enemy-brief) .vita.vita>i,
+body #lab .vita.vita>i{
+ height:100%;display:block;border-radius:1px;overflow:hidden;position:relative;
+ background:linear-gradient(to bottom,#ffffff95 0%,#ffffff00 43%,#ffffff16 46%,#05142b30 91%,#ffffff42),
+ linear-gradient(to right,var(--shade),var(--stone) 36%,var(--light));
+ box-shadow:inset 0 0 0 1px #fff3
+}
+body #lab .vita.vita:before{
+ position:absolute;inset:0;content:'';z-index:1;
+ background:repeating-linear-gradient(to right,transparent 0 calc(var(--notch) - 1px),#03182870 calc(var(--notch) - 1px) var(--notch))
+}
+body #lab .vita.vita:after{
+ content:'';width:10px;height:10px;position:absolute;z-index:2;left:-5px;top:50%;transform:translateY(-50%) rotate(45deg);
+ border-radius:60% 10%;border:1px solid #fce1a0;box-shadow:0 0 0 1px #241833,inset 0 0 0 2px #1e2538;
+ background:radial-gradient(circle at 40% 30%,white 3%,var(--gem) 45%,#17223b)
+}
+body #lab .vita.vita.adverse:after{left:auto;right:-5px;transform:translateY(-50%) rotate(135deg)}
+body #lab.battle section.orders #party button .life.vita{
+ height:10px;margin:6px 0 5px 3px;width:calc(100% - 5px)
+}
+body #lab.battle #wings .remaining.vita{height:13px;margin-top:2px}
+body #lab.battle #flash .duel-life{border-radius:3px 17px 3px 17px;
+ background:linear-gradient(115deg,#11243bfa,#184457ed);padding-bottom:12px;
+ box-shadow:inset 0 0 0 2px #0d1c2d,inset 0 0 0 3px #ffd68644,0 3px 9px #0b0c22a6;border:1px solid #f8cc8d}
+body #lab.battle #flash .duel-life.adversary{border-radius:17px 3px 17px 3px;color:#fff5e9;background:linear-gradient(115deg,#452139ef,#7a2b46f5)}
+body #lab.battle #flash .duel-life small{color:#ffe3ad;font-variant-numeric:tabular-nums;white-space:nowrap}
+body #lab.battle #flash .duel-life .vita{grid-column:1/-1;margin:2px 4px;height:15px}
+body #lab.battle #flash .duel-life .vita i{transition:width .21s cubic-bezier(.13,.58,.24,1)}
+body #lab.battle #flash .duel-life .vita:after,body #lab.battle #wings .remaining.vita:after{width:13px;height:13px}
+body #lab #modal .hp-rule.vita{height:13px;margin:7px 4px}
+body #lab .formation .hp-rule.vita{height:9px;margin-inline:4px}
+body #lab .enemy-brief .vita.enemy-life{height:9px;margin:6px 4px}
+body #lab #modal .turn-party .vita.turn-vita{width:82%;height:9px;margin:4px 0}
+body #lab #modal .turn-party .turn-ally{grid-template-columns:minmax(0,1fr)}
+@media(max-width:650px),(max-height:520px){
+ body #lab.battle #flash .duel-life{padding:6px 9px 8px}
+ body #lab.battle #flash .duel-life .vita,body #lab.battle #wings .remaining.vita{height:10px}
+ body #lab.battle section.orders #party button .life.vita{height:8px;margin:4px 0 4px 2px}
+ body #lab.battle #flash .duel-life .vita:after,body #lab.battle #wings .remaining.vita:after{width:9px;height:9px}
+ body #lab.battle .orders #party .vita:after,body #lab .formation .hp-rule.vita:after{width:7px;height:7px;left:-4px;box-shadow:0 0 0 1px #1c1a32,inset 0 0 0 1px #132033}
+}
+@media(prefers-reduced-motion:reduce){body #lab.battle #flash .duel-life .vita i{transition:none}}

@@ -184,7 +184,7 @@ export function huntIntro(beats){
   {s:'sys',t:'영냥이는 게임 속 하루에 한 번 사냥을 떠날 수 있어요. 출발할 때 행동력 1을 써요.'});
  return scene;
 }
-export function interlude(state,refresh){
+export function interlude(state,refresh,saveBeforeLeaving){
  const m=mark();if(!m)return false;
  if(document.querySelector('.departure[open]'))return true;
  if(m.owner!==state.meta.createdAt)return false;
@@ -210,7 +210,13 @@ export function interlude(state,refresh){
   document.body.append(dialog);
   dialog.onclose=()=>{dialog.remove();scoreScene('cafe');refresh()};
   dialog.querySelector('button').onclick=()=>dialog.close();
-  dialog.lastElementChild.onclick=()=>location.assign('/lab.html?dev=1&stage=world&at=garden');
+  dialog.lastElementChild.onclick=()=>{
+   if(!saveBeforeLeaving()){
+    dialog.querySelector('p').textContent='카페를 저장하지 못했어요. 카페에 남아 저장 상태를 확인한 뒤 주민 방어 의뢰에서 출발해 주세요.';
+    return;
+   }
+   location.assign('/lab.html?dev=1&stage=world&at=garden');
+  };
   dialog.showModal();
  },here);
  return true;

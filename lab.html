@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="src/rpg/route-book.css">
 <link rel="stylesheet" href="game-round.css">
 <link rel="stylesheet" href="src/rpg/round.css">
+<link rel="stylesheet" href="src/rpg/keepsakes.css">
+<link rel="stylesheet" href="src/rpg/vitals.css">
 <title>연이의 아틀리에 · 토끼 자매의 카페</title>
 <main id="lab"></main>
 <div id="novel" class="novel" hidden></div>
@@ -19,8 +21,16 @@
  if(q.get('dev')!=='1')location.replace('/');
  else {
   const {campaignIds:ids}=await import('./src/rpg/fields.js');
-  const {campaignOpen}=await import('./src/rpg/save4.js');
-  if(ids.includes(q.get('stage'))&&!campaignOpen(q.get('stage')))location.replace('/lab.html?dev=1&stage=title');
+  const {isPractice}=await import('./src/rpg/practice.js');
+  const {campaignOpen,unavailable}=await import('./src/rpg/save4.js');
+  if(unavailable){
+   const root=document.getElementById('lab');
+   root.className='title';
+   root.innerHTML=`<div class="cafe-illustration"><img src="assets/illustrated/backgrounds/title-landscape-hd.webp" alt=""></div>
+    <section role="alert" class="cafe-welcome"><h2>원정 기록을 열 수 없어요</h2>
+     <p>기존 기록은 그대로 두었어요. 브라우저의 저장 권한을 확인한 뒤 다시 열어 주세요.</p>
+     <a class="primary" href="">다시 열기</a><a href="/?dev=1">카페 저장 메뉴로</a></section>`;
+  }else if(ids.includes(q.get('stage'))&&!isPractice(q)&&!campaignOpen(q.get('stage')))location.replace('/lab.html?dev=1&stage=title');
   else await import(ids.includes(q.get('stage'))?'./src/rpg/screen.js':'./src/rpg/journey.js');
  }
 </script>

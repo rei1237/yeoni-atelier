@@ -1,0 +1,127 @@
+/* 방어선의 청록과 배지의 금색을 전장 명령에 함께 쓴다. */
+#lab.battle {
+  --squad:#12494b;
+  --squad-dark:#112e39;
+  --squad-gold:#efca89;
+  --squad-paper:#fff9eb;
+}
+body #lab.battle > header {
+  background: linear-gradient(112deg,var(--squad-dark),#164d50 62%,#163843);
+  box-shadow: inset 0 -1px #eac585,0 3px 10px #221c1e47;
+}
+#lab.battle header .field-name h1 { letter-spacing: -.035em; font-weight: 750; }
+#lab.battle header .field-name { gap: 7px; }
+#lab.battle #turn { color: #ffdb92; font-variant-numeric: tabular-nums; }
+body #lab.battle #fieldOrders {
+  color: #ffe6b6;
+  background: linear-gradient(145deg,#1d4b51f7,#122d40fa);
+  border: 1px solid #f5d28b;
+  border-radius: 14px;
+  box-shadow: 0 5px 12px #10121e66, inset 0 0 0 2px #ffffff1a;
+}
+#lab.battle #fieldOrders button { border-radius: 9px; }
+#lab.battle #fieldOrders .exchange,#lab.battle #opts .exchange-order {
+  background: #e4eeff;
+  color: #2f486b;
+}
+#lab.battle #fieldOrders .field-buttons.primary-orders:has(button:nth-child(7)){
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+#lab.battle #fieldOrders .primary-orders:has(button:nth-child(7)) button:last-child { grid-column: span 2; }
+@media(min-width:601px){
+  #lab.battle #fieldOrders:has(.primary-orders button:nth-child(7)) { width:196px; }
+  #lab.battle #fieldOrders .field-buttons.primary-orders:has(button:nth-child(7)){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#lab.battle #opts button.exchange-order .glyph { display:none; }
+#lab.battle .swap-line { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+#lab.battle .swap-line span { color: #124f51; font-weight:650; }
+#lab.battle .swap-line .fatal { color:#9e2244; }
+#lab.battle.dueling #opts button.stance-open{
+  --top-icing: #237577;
+  --icing: #145256;
+  --icing-text: #fff5d6;
+  --icing-line: #16484c;
+  --icing-base: #0b373b;
+  line-height:1.3;
+}
+#lab.battle #modal:has(.stance-list) {
+  width:min(94vw,575px);
+  padding:clamp(10px,2vw,20px);
+  background:var(--squad-paper);
+  box-shadow:0 8px 65px #0c1d2799;
+  color:#372f32;
+  border:2px solid #e2b475;
+  border-radius:18px;
+}
+#lab.battle #modal .stance-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 12px;
+  margin:0;
+  background:linear-gradient(105deg,#102f3c,#1a5655 55%,#682c41);
+  color:#ffe7b6;
+  border-radius:11px;
+  font:700 14px/1.4 var(--body);
+  text-align:left;
+}
+#lab.battle #modal .stance-head div{flex:1}
+#lab.battle #modal .stance-head h2 {
+  margin:0;
+  padding:3px 0 0;
+  color:white;
+  border:none;
+  font:750 clamp(17px,4.5vw,23px)/1.2 var(--display);
+}
+#lab.battle .stance-head :is(.face,.foe) {
+  width:clamp(42px,13vw,65px);
+  height:clamp(42px,13vw,65px);
+  display:block;
+  object-fit:contain;
+  background-size:contain;
+  background-repeat:no-repeat;
+  filter:drop-shadow(0 3px 4px #16152866);
+}
+#lab.battle #modal .stance-note {font:500 14px/1.5 var(--body);margin:12px 2px;color:#62403a}
+#lab.battle #modal .stance-list { display:grid;gap:7px;margin:0; }
+#lab.battle #modal button.stance-row {
+  display:grid;
+  grid-template-columns: .92fr .89fr 1.22fr;
+  align-items:center;
+  gap:2px;
+  width:100%;
+  padding:9px 2px;
+  margin:0;
+  border:1px solid #ddbd96;
+  border-radius:11px;
+  background:#fffdf7;
+  color:#423037;
+  box-shadow:0 2px 2px #63352713;
+  font:700 clamp(13px,3.6vw,16px)/1.5 var(--body);
+  text-align:center;
+}
+#lab.battle #modal button.stance-row[aria-pressed=true] {background:#e8f6ee;box-shadow:inset 0 0 0 1px #28706a;border-color:#28706a;}
+#lab.battle #modal .stance-row:is(:hover,:focus-visible) {outline:2px solid #bc7333;outline-offset:0}
+.stance-row span+span{border-left:1px solid #d9c6aa}
+#lab.battle #modal .stance-row small{display:block;font-size:clamp(11px,3vw,13px);color:#5d504e;line-height:1.4;font-weight:550}
+.stance-hit b {color:#963550}
+.stance-loss.clear {color:#106558}
+.stance-loss.hurt {color:#a04413}
+#lab.battle #modal .stance-loss.fatal :is(b,small) {color:#a31e43}
+#lab.battle #modal .stance-list + footer {margin:12px 0 0}
+@media(orientation:portrait),(max-width:680px){
+  #lab.battle.dueling .orders #opts:has(.stance-open){display:grid;grid-template-columns:.82fr 1fr 1.18fr;width:100%}
+  #lab.battle.dueling .orders #opts:has(.stance-open) button{font-size:clamp(13px,3.5vw,16px);padding:4px 1px;min-height:44px;gap:2px}
+  #lab.battle.dueling .orders #opts:has(.stance-open) .glyph{width:17px;height:17px}
+  #lab.battle #opts:has(.exchange-order) button{padding-inline:1px;gap:1px;min-width:0}
+}
+@media(max-width:360px){
+  #lab.battle.dueling .orders #opts:has(.stance-open) .glyph {display:none}
+  #lab.battle .swap-line {font-size:12px;gap:4px}
+}
+@media(max-height:480px){
+  #lab.battle #modal .stance-note {font-size:13px;margin:7px 0}
+  #lab.battle .stance-head :is(.face,.foe){width:39px;height:39px}
+  #lab.battle #modal button.stance-row{padding:5px 1px}
+}

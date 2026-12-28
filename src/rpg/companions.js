@@ -22,7 +22,7 @@ export const gearIcons=key=>iconsFor(jobOf(key));
 const iconsFor=id=>[id==='neo'||id==='yun'?'claw_glove':'crescent_wand',id==='yun'?'scale_vest':'fluff_cape','tech_charm'];
 export function gearLines(g){
  const e=equipment(g);
- return ['공격 +'+e.atk+' · 기량 +'+e.skill,'방어 +'+e.def+' · HP +'+e.hp,'행운 +'+e.luck+' · 필살 +'+e.crit+'%p'];
+ return ['공격 +'+e.atk+' · 기량 +'+e.skill,'방어 +'+e.def+' · HP +'+e.hp,'행운 +'+e.luck+' · 회심 +'+e.crit+'%p'];
 }
 
 // 명단 선택은 실제 출전 위치를 바꾸지 않는다. 전투 중에는 시작 시점의 장비와 인연을 표시한다.
@@ -42,8 +42,11 @@ export function companionInfo(s,id){
   })):[]),
   finisher:[...new Set([u.finisher,ultimate(u,'attack'),...skills[job].map(([type])=>ultimate(u,type))])]};
 }
+import {vitality} from './vitals.js';
+import {secretArt} from './secret-art.js';
 function overview(s,id,battle){
  const {u,role,links,gear,moves,finisher}=companionInfo(s,id);
+ const art=secretArt(s,u);
  const stats=[['공격',u.atk],['방어',u.def],['기량',u.skill],['속도',u.speed],['행운',u.luck],['이동',u.move],['사거리',u.range]];
  const line=(icon,title,copy)=>'<div class="loadout-line">'+icon+'<div><b>'+title+'</b><small>'+copy+'</small></div></div>';
  const skillIcon=k=>image('illustrated/skills/'+k);
@@ -53,16 +56,17 @@ function overview(s,id,battle){
  return '<div class="portrait-stage" data-cast="'+id+'">'+
   '<div class="portrait-sign"><small>'+role+'</small><h2>'+u.name+'</h2></div>'+
   '<i aria-hidden="true"></i>'+image('illustrated/portraits/'+imagePath,'full-portrait')+
-  '<div class="signature">'+glyph('moon')+'<span><small>필살기'+(resting?' · 휴식 중':'')+'</small>'+finisher.join(' · ')+'</span></div></div>'+
+  '<div class="signature">'+glyph(art?'secret':'moon')+'<span><small>'+(art?'필살기 · '+(art.used?'사용 완료':'HP −'+art.cost):'회심'+(resting?' · 휴식 중':''))+'</small>'+(art?art.name:finisher.join(' · '))+'</span></div></div>'+
   '<div class="captains-book" data-page="stats"><div class="book-body"><div class="combat-book"><h3>'+glyph('flag')+'전투 능력</h3>'+
   '<div class="stat-tally"><b>Lv. '+u.level+'</b><span>EXP '+u.xp+'</span></div>'+
-  '<div class="stat-tally">HP <b>'+u.hp+' / '+u.maxHp+'</b></div><div class="hp-rule"><i style="width:'+100*u.hp/u.maxHp+'%"></i></div>'+
+  '<div class="stat-tally">HP <b>'+u.hp+' / '+u.maxHp+'</b></div>'+vitality(u,'hp-rule')+
   '<dl>'+stats.map(([n,v])=>'<div><dt>'+n+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'+
   (battle?'<p>'+(u.hp?status:'전투 이탈')+'</p>':'')+
   '<div class="mini-kit" aria-hidden="true">'+gear.map(g=>image('sprites/icons/'+g.icon)).join('')+'</div></div>'+
   '<div class="gear-book"><h3>'+glyph('forge')+'장비</h3>'+
   gear.map(g=>line(image('sprites/icons/'+g.icon),g.name+' <em>+'+g.level+'</em>',g.line)).join('')+'</div>'+
   '<div class="skill-book"><h3>'+glyph('skills')+'기술</h3>'+
+  (art?line(skillIcon('crescent'),art.name+' · HP −'+art.cost,art.desc+' · 전투마다 한 번')+line(skillIcon('bolt'),'회심',finisher.join(' · ')):'')+
   moves.map(m=>line(skillIcon(m.icon),m.name,m.line)).join('')+
   line(skillIcon('luck'),u.level>=3?'특성 습득':'Lv. 3 특성',passive[id])+'</div>'+
   '<div class="bond-book"><h3>'+glyph('heart')+'인연</h3><div class="ties">'+(!links.length?'<p>야영지 인연 대화가 없는 동료예요.</p>':'')+links.map(v=>

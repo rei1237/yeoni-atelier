@@ -27,7 +27,7 @@ test('장비 강화 표시, 인연 순서와 필살기 분기는 전투 스냅�
  const neo=companionInfo(s,'neo');
  assert.deepEqual(neo.gear.map(g=>g.level),gear);
  assert.equal(neo.gear[0].line,'공격 +'+bonus.atk+' · 기량 +'+bonus.skill);
- assert.equal(neo.gear[2].line,'행운 +'+bonus.luck+' · 필살 +'+bonus.crit+'%p');
+ assert.equal(neo.gear[2].line,'행운 +'+bonus.luck+' · 회심 +'+bonus.crit+'%p');
  assert.deepEqual(neo.links.map(l=>l.level),[4,2,0]);
  assert.deepEqual(companionInfo(s,'luna').finisher,['월광의 가호','월광심판','은월의 인도']);
  assert.equal(companionInfo(s,'yun'),null);

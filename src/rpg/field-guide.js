@@ -9,22 +9,44 @@ export function vista(id){
  const i=regions.indexOf(district(id));
  return 'background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100+'%';
 }
-const images=new Map();
-export function scenery(c,s,r,left,top,size){
- if(s.field==='garden')return false;
- const region=regions.indexOf(district(s.field));
- const index=region===0&&s.field!=='garden'?8:region;
+export function fieldArt(field){
+ const region=regions.indexOf(district(field));
+ const index=region===0&&field!=='garden'?8:region;
  const final=region===7;
  const name=final?'../salon/observatory':!index?'garden':index<=4?'riverside':'moonrise';
  const cell=final?0:Math.max(0,index-1)%4,cols=final?1:index?2:1;
+ return {name,cell,cols,margin:!index?.15:final?.12:.135};
+}
+const images=new Map();
+export function scenery(c,s,r,left,top,size,refresh){
+ if(typeof Image==='undefined')return false;
+ const {name,cell,cols,margin}=fieldArt(s.field);
  if(!images.has(name))images.set(name,artImage(name+'.png'));
  const img=images.get(name);
- if(!img.naturalWidth)return false;
+ if(!img.naturalWidth){
+  if(refresh&&!img.complete)img.addEventListener('load',refresh,{once:true});
+  return false;
+ }
  const sw=img.width/cols,sh=img.height/cols;
- const w=Math.max(s.width*100*(final?1.1:1.48),r.width*100/size),h=Math.max(r.height*100/size*1.12,w*.53);
- const y=-top*100/size-(h-r.height*100/size)*.5;
- c.drawImage(img,cell%2*sw+2,Math.floor(cell/2)*sh+2,sw-4,sh-4,(s.width*100-w)/2,y,w,h);
- c.fillStyle=index?'#172c393d':'#132b3121';c.fillRect(0,0,s.width*100,s.height*100);
+ // 길과 건물은 전장 좌표에 고정한다. 축소했을 때만 판 바깥의 그림을 늘려 여백을 채운다.
+ const W=s.width*100,H=s.height*100;
+ function slices(span,start,length,trim,offset,viewport){
+  const edge=length*trim,pad=span*trim/(1-2*trim);
+  const bands=[[start+edge,length-2*edge,0,span]];
+  if(offset>0){
+   const outer=Math.max(pad,(viewport*100/size-span)/2+6);
+   bands.push([start,edge,-outer,outer],[start+length-edge,edge,span,outer]);
+  }
+  return bands;
+ }
+ const colsX=slices(W,cell%2*sw+2,sw-4,margin,left,r.width);
+ const rowsY=slices(H,Math.floor(cell/2)*sh+2,sh-4,.055,top,r.height);
+ for(const [sx,w,x,dw] of colsX)for(const [sy,h,y,dh] of rowsY){
+  c.drawImage(img,sx,sy,w,h,x,y,dw,dh);
+  if(x||y){
+   c.fillStyle='#0e203858';c.fillRect(x,y,dw,dh);
+  }
+ }
  return true;
 }
 export function guide(s){

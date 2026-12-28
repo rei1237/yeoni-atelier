@@ -56,7 +56,7 @@ export function gardenEdges(c,s,margin=338){
 let last,layer;
 export function landscape(s,cellSize=100,illustrated=false,focus=false){
  const scale=cellSize>118?Math.min(2,Math.sqrt(820/(s.width*s.height))):1;
- const key=[s.field==='garden'&&!!atlas('../salon/avenue'),!!atlas('tiles'),illustrated,focus,scale,s.field,s.width,s.height,s.boardChanges.bridge,s.boardChanges.gate].join();
+ const key=[!illustrated&&s.field==='garden'&&!!atlas('../salon/avenue'),!!atlas('tiles'),illustrated,focus,scale,s.field,s.width,s.height,s.boardChanges.bridge,s.boardChanges.gate].join();
  if(key===last)return layer;
  last=key;
  const region=district(s.field);
@@ -194,15 +194,41 @@ export function landscape(s,cellSize=100,illustrated=false,focus=false){
   }
   c.fillStyle='#185e65';c.fillRect(-4,-14,8,28);c.fillRect(-14,-4,28,8);
  }
- function water(t){
+ function water(t,x){
+  // 물가와 반사광의 위상은 인접한 칸에서도 이어진다.
+  c.save();c.beginPath();c.rect(-50,-50,100,100);c.clip();
   const g=c.createLinearGradient(0,-50,0,50);
-  ['#62745a','#7bd6cb','#2b849b','#43a9ae','#a5e9d2','#697852'].forEach((v,i)=>g.addColorStop([0,.08,.34,.79,.94,1][i],v));
+  ['#142b45','#19576d','#16787c','#40a995','#215f6a'].forEach((v,i)=>g.addColorStop([0,.18,.56,.87,1][i],v));
   c.fillStyle=g;c.fillRect(-50,-50,100,100);
-  for(let i=0;i<48;i++)oval(rnd()*90-45,rnd()*96-48,rnd()*7,.8,'#cffffca8');
-  if(t==='~'){
-   for(let i=0;i<6;i++)oval(-41+rnd()*78,-42+rnd()*76,8+rnd()*6,7,i%2?'#529674':'#85b76a');
-   if(rnd()>.4)art('crops/dew-2',0,-9,43,36,.72);
-  }else if(t==='g'||t==='x'){if(t==='g')fence()}
+  for(let i=0;i<95;i++){
+   const dx=100*rnd()-50,dy=80*rnd()-40;
+   oval(dx,dy,rnd()*12+1,.45+rnd(),i%5?'#72eade47':'#effffbc9',Math.sin((100*x+dx)*.04+dy)*.12);
+  }
+  for(const sign of [-1,1]){
+   const bank=dx=>sign*(40+4*Math.sin((x*100+dx)*.032+sign)+2*Math.sin((x*100+dx)*.119));
+   c.beginPath();c.moveTo(-52,sign*55);
+   for(let dx=-52;dx<=52;dx+=2)c.lineTo(dx,bank(dx));
+   c.lineTo(52,sign*55);stroke('#9cf5dfac',5);stroke('#263c37',3);
+   c.fillStyle=region==='river'?'#604633':'#456346';c.fill();
+   for(let dx=-52;dx<53;dx+=9){
+    const dy=bank(dx);
+    oval(dx,dy,7,4,'#233e389c');
+    oval(dx,dy-2,6,3,rnd()>.5?'#857f60':'#a69978');
+    oval(dx-1,dy-4,4,1,'#ffe3ad9c');
+   }
+  }
+  if(t==='~'&&x%3===1&&rnd()<.85){
+   const dx=rnd()*54-27,dy=rnd()>.5?21:-21;
+   for(let j=0;j<5;j++){
+    const a=dx+17*Math.sin(j*3.9),b=dy+10*Math.cos(j*3.9);
+    oval(a+2,b+3,10,6,'#093f48ad');oval(a,b,10,6,'#98c778');oval(a,b+1,10,5,'#598c56');
+   }
+   for(let j=-2;j<=2;j++)oval(dx+j*3,dy-4,3,8,j%2?'#ffa6b7':'#fff6dc',j*.57);
+   oval(dx,dy,3,2,'#ffdf84');
+  }
+  c.restore();
+  if(t==='~'||t==='under')return;
+  if(t==='g'||t==='x'){if(t==='g')fence()}
   else{
    for(let j=0;j<6;j++){
     c.fillStyle=t==='v'?'#638542':j%2?'#d7c6aa':'#bfb199';
@@ -214,18 +240,65 @@ export function landscape(s,cellSize=100,illustrated=false,focus=false){
    }
   }
  }
- for(const [p] of Object.entries(s.board)){
+ if(illustrated){
+  const wash=c.createLinearGradient(0,0,W*.85,H*.32);
+  wash.addColorStop(0,'#0d263962');
+  wash.addColorStop(.43,dark?'#26314626':lawn?'#14605626':'#122e4340');
+  wash.addColorStop(.68,dark?'#21344931':lawn?'#18565039':'#14384d34');
+  wash.addColorStop(1,'#18284868');
+  c.fillStyle=wash;c.fillRect(0,0,W,H);
+  // 숲에서 들어오는 그림자는 월드 좌표에 남겨 스크롤 중에도 발판과 같은 속도로 흐른다.
+  if(['garden','hill','hunt','marsh'].includes(region)){
+   for(let j=0;j<22;j++){
+    const x=j%2?rnd()*W*.29:W-rnd()*W*.31,y=rnd()*H,r=112+176*rnd();
+    const shade=c.createRadialGradient(x,y,0,x,y,r);
+    shade.addColorStop(0,'#063a4490');shade.addColorStop(.4,'#073e4735');shade.addColorStop(1,'#032e3a00');
+    oval(x,y,r,r,shade);
+    for(let n=0;n<34;n++){
+     const a=rnd()*6.28,d=rnd()*r*.82;
+     oval(x+d*Math.cos(a),y+d*Math.sin(a),rnd()*22+6,rnd()*10+3,n%6?'#142d3913':'#ffea9c24',a*.36);
+    }
+   }
+   // 오솔길을 따라 남은 밝은 꽃잎과 풀 이삭. 화면을 다시 그려도 자리가 바뀌지 않는다.
+   for(let j=0;j<W*H/7800;j++){
+    const x=rnd()*W,y=rnd()*H,a=rnd()*2.1;
+    for(let n=0;n<4;n++){
+     const cx=x+rnd()*46,cy=y+rnd()*31;
+     oval(cx+1.5,cy+2,3.6,1.8,'#18362e39',a+n);
+     oval(cx,cy,3.7,1.9,n%2?flower+'cf':'#fff6c5c2',a+n);
+    }
+   }
+  }
+ }
+ for(const p of Object.keys(s.board)){
   const {x,y}=xy(p),t=tile(s,p);
   c.save();c.translate(x*100+50,y*100+50);
   const icon={'#':0,h:1,r:2,f:3,m:4,v:5,b:6,g:7,w:14}[t];
   if(icon!=null&&atlas('tiles')){
-   if('bvg'.includes(t))water('~');
-   prop(c,icon,0,0,t==='#'?102:96);
+   const crossing='bvg'.includes(t);
+   if(crossing)water('under',x);
+   if('frh#'.includes(t)){
+    const shade=c.createRadialGradient(6,9,15,8,11,57);
+    shade.addColorStop(0,'#1227397f');shade.addColorStop(1,'#28374500');
+    oval(7,11,57,57,shade);
+    if('fr'.includes(t)){
+     for(let j=0;j<15;j++){
+      const a=rnd()*6.28,r=rnd()*19+35;
+      oval(Math.cos(a)*r,Math.sin(a)*r*.7+9,2.5,1.6,j%4?'#c2d581a6':flower+'ad',a);
+     }
+    }
+    if(rnd()>.5)c.scale(-1,1);
+   }
+   if(t!=='w'){
+    oval(5,22,44,17,'#1b273949',-.14);
+    oval(1,23,34,13,'#1b273968');
+   }
+   prop(c,icon,0,0,crossing?119:t==='#'?104:'rf'.includes(t)?86+16*rnd():98);
    c.restore();continue;
   }
   if(t==='#')fence();
   if(t==='m')shrine();
-  if('~bvxg'.includes(t))water(t);
+  if('~bvxg'.includes(t))water(t,x);
   if(t==='w'){
    oval(0,3,48,41,'#423236aa');
    for(let j=0;j<26;j++)oval(-35+rnd()*70,-33+rnd()*66,9+rnd()*6,4,j%4?'#644859':'#c99a8f');
@@ -243,10 +316,10 @@ export function landscape(s,cellSize=100,illustrated=false,focus=false){
    if(t==='f')art('objects/bamboo',0,-7,94,88,.73);
    else art('crops/tea-2',-6,2,88,74,.79);
   }
-  if(!lawn&&(x===0||x===s.width-1||y===0||y===s.height-1)&&t==='.'&&rnd()>.45)canopy(x===0?-27:27,5,40,!dark&&rnd()>.5);
+  if(!illustrated&&!lawn&&(x===0||x===s.width-1||y===0||y===s.height-1)&&t==='.'&&rnd()>.45)canopy(x===0?-27:27,5,40,!dark&&rnd()>.5);
   c.restore();
  }
- if(illustrated)c.globalAlpha=focus?.78:.43;
+ if(illustrated)c.globalAlpha=focus?.71:.43;
  grid(c,s.width,s.height);
  return layer;
 }

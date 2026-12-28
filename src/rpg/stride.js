@@ -78,3 +78,19 @@ export function stridePlan(form,points){
  }
  return {ms,at};
 }
+
+// 두 사람의 보폭은 유지하되 같은 순간 서로의 칸에 닿도록 맞춘다.
+export function swapPlan(u,v,a,b){
+ const first=stridePlan(u.form,[a,b]),second=stridePlan(v.form,[b,a]);
+ function sideStep(id,plan,start,t){
+  const stride=plan.at(t),point=stride.point;
+  const distance=Math.hypot(point[0]-start[0],point[1]-start[1]);
+  const arc=distance<100?45*Math.sin(Math.PI*distance/100):0;
+  point[0]-=stride.direction[1]*arc;
+  point[1]+=stride.direction[0]*arc;
+  return {move:id,stride,point};
+ }
+ return {ms:Math.max(first.ms,second.ms),at:t=>({
+  ...sideStep(u.id,first,a,t),partner:sideStep(v.id,second,b,t)
+ })};
+}

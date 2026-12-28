@@ -1,3 +1,4 @@
+import {drawVitality} from './vitals.js';
 import {reaction} from './motion.js';
 import {perform,prop} from '../render/lantern-art.js';
 import {animated} from './reels.js';
@@ -5,6 +6,7 @@ import {scenery,marker} from './field-guide.js';
 import {costumedBoss} from './crew.js';
 import {drawWalker,drawFooting,restFrame} from './walk-paint.js';
 import {motionRow} from './motion.js';
+import {restPose,advancePose,strikePose,placeBody} from './field-motion.js';
 import {coord,xy,pos,tile,cost,units} from './board.js';
 import {imageFor,hdImageFor,fullImageFor} from '../render/assets.js';
 export const art=['objects/flower_cart','actors/cheongtokki','crops/tea-2','crops/dew-2','crops/rice-2','objects/hunt_obsidian','tiles/hunt_rabbit','actors/yun@yun_garden','portraits/yun@yun_garden','talking/yun','tiles/hunt_ruins','objects/moon_lamp','backgrounds/farm_ground','buildings/cafe_blossom','talking/cheongtokki','enemies/blue_rabbit','tiles/hunt_heukwol','enemies/heukwol_fragment','backgrounds/cafe_room','objects/basic_table','objects/lotus_pot','objects/garden_bench','objects/bamboo','buildings/cafe_original','talking/yeoni_pig','talking/neo_cat','talking/luna','ui/command-jewels','actors/neo_cat_attack','enemies/shade_bat','enemies/shade_hand','backgrounds/river_night','tiles/hunt_garden','actors/yeoni_pig','actors/neo_cat','actors/luna',
@@ -16,8 +18,23 @@ export function cell(canvas,x,y){
  return coord(Math.floor((x-r.left-cam.left)/cam.size),Math.floor((y-r.top-cam.top)/cam.size));
 }
 const center=p=>[(xy(p).x+.5)*100,(xy(p).y+.5)*100];
-import {boundary,stepTile,threatTile,brackets,rangeTile,threatZones,fallbackTile,attackStopTile} from './tactical-tiles.js';
+import {boundary,stepTile,threatTile,brackets,rangeTile,forecastLayer,fallbackTile,attackStopTile,effectArea} from './tactical-tiles.js';
+import {pinnedTile} from './range-pins.js';
 import {landscape as terrain,meadow,gardenEdges} from './landscape.js';
+// 이동할 때에는 같은 위치에 발밑 효과가 그려지므로 정지 발판만 서서히 지운다.
+function footing(c,enemy,active){
+ const shade=c.createRadialGradient(0,0,5,0,0,55);
+ shade.addColorStop(0,'#101a2fcf');shade.addColorStop(.74,'#14223a88');shade.addColorStop(1,'#15233600');
+ c.save();c.translate(7,22);c.rotate(-.11);c.scale(1,.5);
+ c.fillStyle=shade;c.fillRect(-55,-55,110,110);c.restore();
+ const rim=active?'#ffe791':enemy?'#ffafa8':'#c1ffff';
+ c.beginPath();c.ellipse(0,25,42,14,0,0,Math.PI*2);
+ c.lineWidth=8;c.strokeStyle=enemy?'#591d34':'#102f59';c.stroke();
+ c.lineWidth=4;c.strokeStyle=rim;c.stroke();
+ c.fillStyle=enemy?'#a42a42':'#186fa0';c.fill();
+ c.beginPath();c.ellipse(0,23,36,11,0,0,Math.PI*2);
+ c.fillStyle='#151732bb';c.fill();
+}
 export function draw(canvas,s,ui,fx={}){
  const origin=ui.preview&&pos(s.units[ui.id]);
  if(ui.preview)s=ui.preview.state;
@@ -36,7 +53,6 @@ export function draw(canvas,s,ui,fx={}){
   return n/2-cam[key]*size/100;
  }
  const left=cam.left=offset('x',r.width,s.width*100),top=cam.top=offset('y',r.height,s.height*100);
- if(s.operation&&!fx.flow)canvas.closest('#lab')?.classList.toggle('rail',left>=200&&r.height>=438);
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  c.resetTransform();c.clearRect(0,0,w,h);c.setTransform(size*dpr/100,0,0,size*dpr/100,left*dpr,top*dpr);
  if(fx.shake)c.translate(fx.shake,-fx.shake*.55);
@@ -56,7 +72,10 @@ export function draw(canvas,s,ui,fx={}){
  }
  const board=ui.projection||ui.preview?.state||s;
  const actors=units(s),occupied=new Set(actors.map(pos));
- const {danger,fallback}=threatZones(board,ui.inspect);
+ const {danger,fallback,routes,detailed}=forecastLayer(board,ui);
+ const aimed=Object.fromEntries([...danger].map(p=>[p,true]));
+ const retarget=Object.fromEntries([...fallback].map(p=>[p,true]));
+ const markers=[];
  for(const p of Object.keys(s.board)){
   const [x,y]=center(p);
   if(x*size/100+left < -size||y*size/100+top < -size||x*size/100+left>r.width+size||y*size/100+top>r.height+size)continue;
@@ -66,15 +85,17 @@ export function draw(canvas,s,ui,fx={}){
   if(ui.extra?.[p])rangeTile(c,x,y,boundary(ui.extra,p));
   else if(!ui.extra&&ui.range?.[p])rangeTile(c,x,y,boundary(ui.range,p));
   if(!ui.inspect&&ui.stops?.[p]&&!occupied.has(p)&&!ui.attackStops?.has(p))stepTile(c,x,y,boundary(ui.stops,p),size<35);
-  if(fallback.has(p))fallbackTile(c,x,y);
+  if(fallback.has(p))fallbackTile(c,x,y,boundary(retarget,p));
   if(danger.has(p)){
-   threatTile(c,x,y,occupied.has(p),fx.flow||0);
+   threatTile(c,x,y,occupied.has(p),fx.flow||0,boundary(aimed,p),detailed);
   }
+  const pin=ui.pins?.cells[p];
+  if(pin)pinnedTile(c,x,y,pin,danger.has(p)||fallback.has(p)||!!ui.zones?.now[p]||!!ui.zones?.later[p]);
   const mark=marker(s,p);
   if(mark){
    c.save();c.strokeStyle='#ffedaa';c.lineWidth=4;c.fillStyle=mark[1]+'55';
    c.beginPath();c.roundRect(x-46,y-46,92,92,13);c.fill();c.stroke();c.restore();
-   if(!occupied.has(p))label(mark[0],x,y,'#fff7df',23,mark[1]);
+   if(!occupied.has(p))markers.push([mark[0],x,y,'#fff7df',23,mark[1]]);
   }
   if(!occupied.has(p)){
    const t=tile(s,p);
@@ -114,9 +135,17 @@ export function draw(canvas,s,ui,fx={}){
    c.strokeStyle='#a56910';c.lineWidth=12;c.stroke();
    c.strokeStyle='#fff6bc';c.lineWidth=7;c.stroke();c.restore();return;
   }
-  if(dashed){c.setLineDash([10,14]);c.lineDashOffset=-(fx.flow||0)}c.strokeStyle=color;c.lineWidth=6;c.stroke();c.restore();
+  if(dashed){c.setLineDash([10,14]);c.lineDashOffset=-(fx.flow||0)}c.strokeStyle=color;c.lineWidth=6;c.stroke();
+  if(dashed){
+   const [a,b]=nodes.at(-2),[x,y]=nodes.at(-1);
+   c.translate(x,y);c.rotate(Math.atan2(y-b,x-a));c.setLineDash([]);
+   c.beginPath();c.moveTo(-12,-10);c.lineTo(3,0);c.lineTo(-12,10);
+   c.strokeStyle='#731832';c.lineWidth=10;c.stroke();
+   c.strokeStyle='#ffddba';c.lineWidth=5;c.stroke();
+  }
+  c.restore();
  }
- for(const i of board.intents)if(!ui.inspect||ui.inspect===i.id){
+ for(const i of routes){
   path([pos(s.units[i.id]),...i.route],'#ff9b88',true);
   if(i.route.length&&ui.inspect){
    const [x,y]=center(i.route.at(-1));label('도착',x,y-23,'#fff',20,'#9b3645');
@@ -128,15 +157,15 @@ export function draw(canvas,s,ui,fx={}){
   const hover=ui.stops[ui.hover]||ui.stops[ui.cursor]||ui.stops[ui.beacon];
   if(hover)path([pos(s.units[ui.id]),...hover.path],'#ffe9a7',false,true);
  }
+ for(const mark of markers)label(...mark);
  function ring(p,color,fill){
   const [x,y]=center(p);
   if(fill){c.fillStyle=fill;c.fillRect(x-44,y-44,88,88)}
   c.lineWidth=5;c.strokeStyle=color;c.beginPath();c.roundRect(x-46,y-46,92,92,12);c.stroke();
  }
+ if(ui.effect?.length)effectArea(c,ui.effect);
  if(ui.inspect&&!ui.recon)brackets(c,...center(pos(s.units[ui.inspect])),true);
  if(ui.attackTarget&&s.units[ui.attackTarget]?.hp)brackets(c,...center(pos(s.units[ui.attackTarget])),true);
- if(!ui.inspect)for(const p of ui.attackStops||[])if(!occupied.has(p))attackStopTile(c,...center(p),false);
- for(const p of ui.effect||[])ring(p,'#98faff','#25c9ff59');
  for(const p of ui.targets||[]){
   const enemy=actors.some(u=>u.enemy&&pos(u)===p);
   ring(p,enemy?'#ff8893':'#b5ffda',enemy?'#ff4d5d33':'#1ad6ad40');
@@ -160,7 +189,8 @@ export function draw(canvas,s,ui,fx={}){
  if(fx.move)actors.sort((a,b)=>Number(a.id===fx.move)-Number(b.id===fx.move));
  let identified;
  for(const u of actors){
-  const moving=fx.move===u.id, [x,y]=moving?fx.point:center(pos(u));
+  const motion=fx.partner?.move===u.id?fx.partner:fx;
+  const moving=motion.move===u.id, [x,y]=moving?motion.point:center(pos(u));
   if(x*size/100+left < -size||y*size/100+top < -size||x*size/100+left>r.width+size||y*size/100+top>r.height+size)continue;
   const overlap=fx.move&&!moving?Math.max(0,1-Math.hypot(x-fx.point[0],y-fx.point[1])/94):0;
   const key=(u.enemy&&!costumedBoss(u)?'enemies/':'actors/')+u.form;
@@ -168,13 +198,11 @@ export function draw(canvas,s,ui,fx={}){
   c.save();c.translate(x,y);
 
   c.globalAlpha=1-overlap*.78;
-  if(moving)drawFooting(c,fx.stride,u.enemy);
-  if(!moving||fx.stride.moving<1){
+  if(moving)drawFooting(c,motion.stride,u.enemy);
+  if(!moving||motion.stride.moving<1){
    c.save();
-   if(moving)c.globalAlpha*=1-fx.stride.moving;
-   c.lineWidth=4;c.strokeStyle=u.enemy?'#ff8284':'#92fcfb';
-   c.beginPath();c.ellipse(0,27,43,14,0,0,7);c.stroke();
-   c.fillStyle='#09172caf';c.beginPath();c.ellipse(0,28,39,12,0,0,7);c.fill();c.restore();
+   if(moving)c.globalAlpha*=1-motion.stride.moving;
+   footing(c,u.enemy,ui.id===u.id||ui.attackTarget===u.id);c.restore();
   }
   if(u.id==='eclipse'){
    c.shadowColor='#bd6aff';c.shadowBlur=22;c.strokeStyle='#f1c0ff';c.lineWidth=2;
@@ -195,9 +223,19 @@ export function draw(canvas,s,ui,fx={}){
   if(fx.down&&fx.hurt===u.id)c.globalAlpha*=reaction(fx.t,true).alpha;
   const casting=fx.cast===u.id;
   const clip=casting?fx.special?'special':'attack':fx.hurt===u.id?fx.down?'fall':'hit':fx.guard===u.id||evading?'guard':moving?'walk':'idle';
-  const direction=casting?fx.dir:moving?fx.stride.dir:u.facing;
-  const progress=clip==='idle'?((fx.flow||0)/100+u.x*.37)%1:moving?fx.stride.phase%2/2:casting?fx.castT??fx.t:fx.t;
-  const played=victory?perform(c,u.form,0,'happy',fx.t,0,36,128):animated(c,u,direction,clip,u.enemy&&fx.hurt===u.id?reaction(progress,fx.down).pose:progress,0,36,128);
+  const atRest=clip==='idle'&&!victory;
+  const pose=atRest?restPose(u,fx.flow,ui.id===u.id):null;
+  // 대기할 때는 동료의 얼굴이 보이도록 한다. 이동과 공격, 도착 미리보기 중에는 실제 방향을 쓴다.
+  const direction=casting?fx.dir:moving?motion.stride.dir:atRest&&!u.enemy&&!(ui.preview&&ui.id===u.id)?0:u.facing;
+  const progress=pose?pose.progress:moving?motion.stride.phase%2/2:casting?fx.castT??fx.t:fx.t;
+  c.save();
+  if(pose){
+   placeBody(c,pose);
+   if(u.enemy&&direction===1&&pose.clip==='idle')c.scale(-1,1);
+  }else if(moving)placeBody(c,advancePose(motion.stride));
+  else if(casting&&fx.a&&fx.b)placeBody(c,strikePose(fx.a,fx.b,progress));
+  const played=victory?perform(c,u.form,0,'happy',fx.t,0,36,128):animated(c,u,direction,pose?.clip||clip,u.enemy&&fx.hurt===u.id?reaction(progress,fx.down).pose:progress,0,36,128);
+  c.restore();
   if(!played){
   if(fx.cast===u.id||fx.hurt===u.id||victory||evading){
    const i=Math.min(7,Math.floor((fx.cast===u.id?fx.castT??fx.t:fx.t)*8));
@@ -217,9 +255,9 @@ export function draw(canvas,s,ui,fx={}){
     else label(u.name,0,0);
    }
   }else if(img){
-   const dir=moving?fx.stride.dir:u.facing;
+   const dir=moving?motion.stride.dir:u.facing;
    if(moving){
-    drawWalker(c,img,u,fx.stride);
+    drawWalker(c,img,u,motion.stride);
    }else if(u.enemy){
     const strip=motionRow(u,16+dir);
     c.drawImage(strip,0,0,128,128,-65,-75,130,130);
@@ -234,19 +272,19 @@ export function draw(canvas,s,ui,fx={}){
   if(!moving&&u.enemy&&(ui.inspect?ui.inspect===u.id:pos(u)===(ui.hover||ui.cursor)))identified={u,x,y};
   const badge=marker(s,pos(u));
   if(badge&&!moving)label(badge[0],x,y-45,'#fff6db',20,badge[1]);
-  if(moving&&fx.stride.moving===1)continue;
+  if(moving&&motion.stride.moving===1)continue;
   c.save();
-  c.globalAlpha=moving?1-fx.stride.moving:Math.max(0,1-overlap*2);
-  c.fillStyle='#0d1931';c.fillRect(x-38,y+33,76,12);
-  c.fillStyle=u.enemy?'#ff8f89':'#85efc7';c.fillRect(x-35,y+36,70*u.hp/u.maxHp,6);
+  c.globalAlpha=moving?1-motion.stride.moving:Math.max(0,1-overlap*2);
+  drawVitality(c,u,x,y,size,ui.projection?.units[u.id]);
   if(s.objective.holder===u.id)label('열쇠',x-23,y-28,'#ffd785',20);
   if(u.role==='boss'||u.id==='eclipse'||u.id===ui.attackTarget||u.enemy&&ui.targets?.includes(pos(u)))label(u.hp,x+25,y+20,'#ffebe5',22,'#892941');
   if(u.acted)label('✓',x+31,y+18,'#bcfbea');
+  if(ui.pins?.ids.has(u.id)&&!moving)label('◆',x-33,y+17,'#f4d4ff',20,'#542876');
   if(u.bound||u.shield||u.guard||u.aura)label(u.bound?'묶임':u.shield?'막 '+u.shield:u.guard?'방어':'가호',x,y-35,'#fff',19);
   c.restore();
  }
  // 얼굴 중앙과 오른쪽 위험 표식을 비우고, 세로 대열에서는 초상을 안쪽으로 줄인다.
- if(!ui.inspect)for(const p of ui.attackStops||[])if(occupied.has(p))attackStopTile(c,...center(p),true);
+ if(!ui.inspect)for(const p of ui.attackStops||[])attackStopTile(c,...center(p),ui.preview?.p===p,ui.positions?.find(o=>o.p===p));
  if(!fx.move&&!fx.cast&&!fx.text&&board.prep?.retarget===1){
   for(const i of board.intents){
    if(!i.retargeted||ui.inspect&&ui.inspect!==i.id)continue;
@@ -273,7 +311,7 @@ export function draw(canvas,s,ui,fx={}){
   label(u.name,x,top+y*size/100<size*.67+12?y+65:y-67,'#fff5d8',Math.max(22,Math.min(33,1250/size)),'#57203af5');
  }
  if(!fx.move&&!fx.cast&&!fx.hurt&&!fx.victory&&!fx.pulse)for(const u of actors){
-  if(u.enemy||u.hp<=0||size<36&&u.id!==ui.id)continue;
+  if(u.enemy||u.hp<=0||u.id!==ui.id||!ui.preview||u.facing!==3)continue;
   const face=imageFor('badges/'+u.form),plate=face||imageFor('portraits/'+u.form);
   if(!plate)continue;
   const [x,y]=center(pos(u)),above=coord(u.x,u.y-1);
@@ -408,17 +446,37 @@ export function draw(canvas,s,ui,fx={}){
 }
 export {center};
 
+const miniTerrain={'#':'#a68869','~':'#2c7f9f',g:'#b78953',x:'#2c7f9f',b:'#ffdea7',v:'#ffdea7',m:'#59af9d',f:'#456548',w:'#426d7c',h:'#6b7659',r:'#526d53'};
 function mini(s,r,fx){
  const m=document.getElementById('mini'),z=20;
  if(!m)return;
  if(m.width!==s.width*z||m.height!==s.height*z){m.width=s.width*z;m.height=s.height*z}
- const c=m.getContext('2d');c.fillStyle='#214747';c.fillRect(0,0,m.width,m.height);
- for(const p of Object.keys(s.board)){const {x,y}=xy(p);c.fillStyle=tile(s,p)==='#'?'#846e54':tile(s,p)==='~'?'#276c99':'#385f5e';c.fillRect(x*z,y*z,z-1,z-1)}
- c.fillStyle='#12233777';c.fillRect(0,0,m.width,m.height);
- for(const u of units(s)){
-  c.fillStyle=u.enemy?'#ff6362':'#73faff';if(fx.move===u.id)c.fillRect((fx.point[0]/100-.5)*z,(fx.point[1]/100-.5)*z,z,z);
-  else c.fillRect(u.x*z,u.y*z,z,z);
+ const c=m.getContext('2d');c.fillStyle='#243c4b';c.fillRect(0,0,m.width,m.height);
+ for(const p of Object.keys(s.board)){
+  const {x,y}=xy(p);
+  c.fillStyle=miniTerrain[tile(s,p)]||'#304e58';
+  c.fillRect(x*z,y*z,z-1,z-1);
  }
- c.lineWidth=3;c.strokeStyle='#fff5c6';
- c.strokeRect(-cam.left*z/cam.size,-cam.top*z/cam.size,r.width*z/cam.size,r.height*z/cam.size);
+ const left=Math.max(0,-cam.left*z/cam.size),top=Math.max(0,-cam.top*z/cam.size);
+ const width=Math.min(m.width,r.width*z/cam.size),height=Math.min(m.height,r.height*z/cam.size);
+ c.beginPath();c.rect(0,0,m.width,m.height);c.rect(left,top,width,height);
+ c.fillStyle='#08183268';c.fill('evenodd');
+ const o=s.operation,goal=s.objective.ground||(o?.carrier?o.exit:o?.kind!=='boss'?o?.site:null);
+ if(goal){
+  const {x,y}=xy(goal);
+  c.save();c.translate((x+.5)*z,(y+.5)*z);c.rotate(Math.PI/4);
+  c.fillStyle='#ffce63';c.fillRect(-10,-10,20,20);
+  c.strokeStyle='#fff2b0';c.lineWidth=3;c.strokeRect(-10,-10,20,20);c.restore();
+ }
+ for(const u of units(s)){
+  const motion=fx.partner?.move===u.id?fx.partner:fx;
+  const [x,y]=motion.move===u.id?motion.point:center(pos(u));
+  c.save();c.translate(x*z/100,y*z/100);
+  c.beginPath();
+  if(u.enemy){c.moveTo(-11,9);c.lineTo(0,-12);c.lineTo(11,9);c.closePath()}
+  else c.arc(0,0,10,0,Math.PI*2);
+  c.strokeStyle='#102233';c.lineWidth=5;c.stroke();
+  c.fillStyle=u.enemy?'#ff7177':'#8cf7ff';c.fill();c.restore();
+ }
+ c.lineWidth=3;c.strokeStyle='#fff5c6';c.strokeRect(left+1.5,top+1.5,width-3,height-3);
 }
