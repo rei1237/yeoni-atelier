@@ -35,3 +35,13 @@ export function duoDefense(b){
  const used=Object.values(b.costUses).reduce((sum,n)=>sum+n,0);
  return b.phase==='result'&&b.won&&!b.metrics.leaks&&used===2&&b.costUses.neo===1&&b.costUses.luna===1;
 }
+
+// 첫 지도에선 두 사람으로도 도전할 수 있다. 이후에는 실제로 돌파한 길과 지휘 사용을 기준으로 잡는다.
+export function nextDefenseGoal(b){
+ if(!b.won||b.phase!=='result')return '';
+ if(duoDefense(b))return '✦ 별과 달의 파수꾼　영냥이와 루나 둘이서 한 명도 놓치지 않았어요.';
+ const leaks=b.metrics.leaks;
+ if(leaks)return leaks===1?'다음 도전 · 마지막 한 명까지 막아 보세요.':'다음 도전 · 돌파를 '+(leaks-1)+'명 이하로 줄여 보세요.';
+ if(b.level<=5)return '다음 도전 · 영냥이와 루나만 한 번씩 배치해 돌파 없이 이겨 보세요.';
+ return b.orderWave?'다음 도전 · 종과 보급을 아끼고 돌파 없이 이겨 보세요.':'✦ 고요한 배달길　종과 보급 없이 한 명도 놓치지 않았어요.';
+}

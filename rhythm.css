@@ -5,10 +5,11 @@
 .rh-stage .rh-warm button[data-warm]{touch-action:none;user-select:none;height:54px;padding:3px;font:700 22px/1 var(--body,sans-serif);color:#fffbea;background:#293956;border:1px solid #7c8ba0}
 .rh-stage .rh-warm button.next{background:#ffe29a;border:2px solid #fff9df;color:#30243d}
 .rh-stage .rh-warm button.held{color:#032a32;background:#81ecdf}
-.rh-stage .rh-warm button[data-warm="2"].held{background:linear-gradient(#81ecdf 0 0) no-repeat left bottom/100% 100%,#ffe29a;animation:rh-hold .55s linear}
+.rh-stage .rh-warm>b{display:block;text-align:center;margin:0 auto 9px;color:#ffe29a;font-size:13px;word-break:keep-all}
+.rh-stage .rh-warm button[data-warm].long{background:linear-gradient(#81ecdf 0 0) no-repeat left bottom/100% 100%,#ffe29a;animation:rh-hold var(--warm-hold) linear}
 @keyframes rh-hold{from{background-size:100% 0%}}
 .rh-stage .rh-warm button[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.rh-stage .rh-warm button[data-warm="2"].held{animation-timing-function:steps(1,end)}}
+@media(prefers-reduced-motion:reduce){.rh-stage .rh-warm button[data-warm].long{animation-timing-function:steps(1,end)}}
 /* 달빛 무대. 입력 영역은 무대 조명 아래의 고정된 네 레인에 둔다. */
 .rh-stage{--rh-cream:#fff3da;--rh-ink:#f8f2e9;--rh-panel:#202336;--rh-brass:#eacb8e;box-sizing:border-box;color:var(--rh-ink);background:#151827;max-width:100vw;min-height:100%;padding:clamp(12px,3vw,30px);font-family:"Yeoni UI","Malgun Gothic",sans-serif;overflow-x:hidden}
 .rh-stage *{box-sizing:border-box}
@@ -55,4 +56,6 @@
 
 .rh-session .rh-time{display:flex;justify-content:space-between;gap:5px;font-variant-numeric:tabular-nums}
 .rh-result .rh-timing{color:#ffe6ac;line-height:1.5;word-break:keep-all}
+.rh-stage .rh-village{line-height:1.65;word-break:keep-all;padding:9px 12px;border-left:2px solid #d4b47c;background:#101d3059;border-radius:0 8px 8px 0}
+.rh-stage .rh-village b{color:#ffe3a6}
 @media(max-width:480px){.rh-session .rh-time{font-size:12px}}

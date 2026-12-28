@@ -10,6 +10,13 @@ import {imageFor} from './assets.js';
 const SIZE=80, origin={x:22,y:35}, width=604,height=542;
 const pos=p=>({x:origin.x+(p.x+.5)*SIZE,y:origin.y+(p.y+.5)*SIZE});
 const facingByDir={north:'up',east:'right',south:'down',west:'left'};
+// 고지의 정면뿐 아니라 양옆도 사거리다. 발사 후 탄이 사라진 순간에는 같은 칸에서 시작한 피격 효과를 본다.
+export function attackFacing(b,u){
+ const target=b.shots.find(s=>s.source===u.uid&&s.start===u.attackAt)?.to||
+  b.effects.findLast(f=>f.turn>=u.attackAt&&f.from?.x===u.x&&f.from.y===u.y&&['moon','bolt','feather','slash'].includes(f.kind))?.at;
+ if(!target||target.x===u.x)return facingByDir[u.dir];
+ return target.x<u.x?'left':'right';
+}
 const styles={cafe:['#f2dcac','#9d785a','#d3b68d'],forest:['#e2d6ad','#695f51','#bcab88'],garden:['#85a6ae','#1a3641','#d1b272']};
 const color={beat:'#ffe48c',feather:'#bc83ff',moon:'#e7ceff',heal:'#a5ffd1',guard:'#9eccff',hit:'#ffa4a2',bolt:'#ffe2a0',acid:'#c4f774',bell:'#b4f4ed',shock:'#ffc87b',warn:'#ff7c6c',leak:'#ff796b',overflow:'#ffbc78',place:'#f8e8b6',slash:'#e4daf6'};
 export function mountField(canvas,expedition=false){
@@ -118,8 +125,9 @@ export function mountField(canvas,expedition=false){
       const age=moment-u.attackAt,magic=moment-u.castAt,hit=moment-u.hitAt;
       const clip=!b.settings.intensity?'idle':magic<6?'special':age<4?'attack':hit<3?'hit':'idle';
       const t=clip==='special'?magic/6:clip==='attack'?age/4:clip==='hit'?hit/3:(moment+u.uid*5)%26/26;
-      if(!perform(g,PIECES[u.id].actor,compass[facing],clip,t,p.x,p.y,84))
-        drawActor(g,PIECES[u.id].actor,{x:p.x,y:p.y,size:75,state:'idle',facing,t:moment*100,flash});
+      const pose=clip==='attack'||clip==='special'&&age<6?attackFacing(b,u):facing;
+      if(!perform(g,PIECES[u.id].actor,compass[pose],clip,t,p.x,p.y,84))
+        drawActor(g,PIECES[u.id].actor,{x:p.x,y:p.y,size:75,state:'idle',facing:pose,t:moment*100,flash});
       const [dx,dy]=DIRECTIONS[u.dir];
       g.save();g.translate(p.x,p.y-24);g.rotate(Math.atan2(dy,dx));
       g.strokeStyle='#25414c';g.lineWidth=2;g.fillStyle='#fff3a1';g.beginPath();
@@ -150,8 +158,10 @@ export function mountField(canvas,expedition=false){
     }
     if(e.hp<e.maxHp||e.elite||spec.boss)paintGauge(g,e,p.x-20,p.y+4,40,8,moment*100,true,!b.settings.intensity);
     if((e.index>1||e.windup>b.turn)&&(e.elite||e.windup>b.turn||spec.reach||e.id==='splitter')){
-      g.textAlign='center';g.font='bold 11px sans-serif';g.fillStyle='#372d3e';g.fillRect(p.x-15,p.y-size*.85-9,30,14);
-      g.fillStyle='#fff1c1';g.fillText(e.windup>b.turn?'돌진':e.elite?'정예':spec.reach?'사격':'분열',p.x,p.y-size*.85+2);g.textAlign='left';
+      const top=Math.max(3,p.y-size*.85-16);
+      g.textAlign='center';g.font='bold 18px AtelierSans,sans-serif';g.fillStyle=e.windup>b.turn?'#a1263c':'#302032';
+      g.beginPath();g.roundRect(p.x-23,top,46,24,7);g.fill();g.strokeStyle='#f9d595';g.lineWidth=1;g.stroke();
+      g.fillStyle='#fff4d1';g.fillText(e.windup>b.turn?'돌진':e.elite?'정예':spec.reach?'사격':'분열',p.x,top+18);g.textAlign='left';
     }
   }
   let readyFor='';

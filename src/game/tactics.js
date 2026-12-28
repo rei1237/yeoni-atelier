@@ -1,4 +1,5 @@
 import {nextId} from './state.js';
+import {claimVillageBonus} from './village-bonus.js';
 import {hunterUnlocked} from './hunt-cast.js';
 import {nextRandom} from '../core/rng.js';
 import {invasion,CLOCK,DIRECTIONS,ENEMIES,MAPS,PIECES,MAX_RANK,stats,isHero,distance,terrain,scheduleFor,upgradeCost,rewardBase,firstBonus} from '../data/tactics.js';
@@ -215,8 +216,10 @@ function settle(state,b){
   if(b.phase!=='result')return no('전투가 끝난 뒤 정산해요.');
   const progress=state.defenseProgress,pay=b.won&&!b.practice;
   const base=pay?rewardBase(b.level):0,first=pay&&!progress.clears[b.level]?firstBonus(b.level):0;
-  const merit=Math.floor(base*.15*b.gate/6),gold=base+first+merit;
+  const village=pay?claimVillageBonus(state,'defense',b):null;
+  const merit=Math.floor(base*.15*b.gate/6),gold=base+first+merit+(village?.amount||0);
   const receipt={sessionId:state.activity.id,runId:b.runId,level:b.level,map:b.map,won:b.won,practice:b.practice,base,first,merit,gold,gate:b.gate,turn:b.turn,metrics:{...b.metrics}};
+  if(village)receipt.village=village;
   if(pay){progress.clears[b.level]=true;progress.highest=Math.max(progress.highest,b.level);state.gold+=gold;}
   if(!b.practice)state.ledger.rewards[key]=receipt;
   b.receipt=receipt;return {ok:true,receipt};

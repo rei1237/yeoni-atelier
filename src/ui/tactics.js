@@ -10,12 +10,13 @@ import {activityVolume} from './audio.js';
 import {CLOCK,invasion,threat,dispatchLine,MAPS,PIECES,DIRECTIONS,terrain,stats,upgradeCost,MAX_RANK,firstBonus,rewardBase,scheduleFor,isHero} from '../data/tactics.js';
 import {canDeploy,deployCost} from '../game/tactics.js';
 import {mountField} from '../render/tactics-view.js';
-import {scoutHighGround,routeCounts,duoDefense} from './defense-plan.js';
+import {scoutHighGround,routeCounts,nextDefenseGoal} from './defense-plan.js';
 import {morph} from './dom.js';
 import {lifeMeter} from './life-meter.js';
+import {villagePreview,villageBreakdown} from './village-bonus.js';
 const tileName={entry:'출현구',exit:'보호 목표',rock:'장식 지형',high:'고지',road:'길'};
 const dirName={north:'위',east:'오른쪽',south:'아래',west:'왼쪽'};
-const btn=(op,label,attrs='')=>`<button type="button" data-tac="${op}" ${attrs}>${label}</button>`;
+const btn=(op,label,attrs='')=>`<button type="button" data-tac="${op}" data-key="${op}" ${attrs}>${label}</button>`;
 const option=(id,name,selected)=>`<option value="${id}" ${selected?'selected':''}>${name}</option>`;
 const art=id=>{
   const p=PIECES[id];
@@ -108,7 +109,8 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     const {sender,request}=delivery(level);
     const again=state.defenseProgress?.clears?.[level];
     const extra=routeGuests(level)-routeGuests(state.defenseProgress?.highest||0);
-    const pay=practice?'연습 · 보상 없음':`승리 ${rewardBase(level)}G${again?'':' · 첫 승리 +'+firstBonus(level)+'G'}<br><small>남은 HP에 따라 최대 15% 추가${extra>0?'<br>처음 길을 열면 매 영업에 소개 손님 +'+extra+'팀':''}</small>`;
+    const bonus=practice?'':villagePreview(state,'defense',level);
+    const pay=practice?'연습 · 보상 없음':`승리 ${rewardBase(level)}G${again?'':' · 첫 승리 +'+firstBonus(level)+'G'}<br><small>남은 HP에 따라 최대 15% 추가${extra>0?'<br>처음 길을 열면 매 영업에 소개 손님 +'+extra+'팀':''}</small>${bonus?'<br>'+bonus:''}`;
     return `<h3>방어 의뢰 선택</h3>${state.meta.devData&&new URLSearchParams(globalThis.location?.search).get('dev')==='1'?expedition?expeditionLink():expeditionLink('title',true):''}<div class="tc-selects"><label>전장<select data-tac="map">${Object.entries(MAPS).map(([k,v])=>option(k,v.name,k===map)).join('')}</select></label><label>방어 레벨<select data-tac="level">${Array.from({length:max},(_,i)=>option(i+1,'Lv. '+(i+1),level===i+1)).join('')}</select></label></div><div class="tc-post"><b>${sender} · ${again?'추가 배달':'부탁'}</b><p>${again?'지난번 배달을 받은 분들이 또 주문하셨어요. 이번에도 수레가 지나갈 때까지 길을 지켜 주세요.':request}</p></div><p>${MAPS[map].subtitle}</p>${practice?'':'<p class="trail-trial">빈틈없는 배달 · 돌파 없이 승리해 레벨별 도장을 모으세요.</p>'}${defenders(state,{practice,lobby:true})}<p class="tc-pay">${pay}</p><section class="tc-opponents"><div role="group" aria-label="출현 순서 · 적을 선택해 공격 확인">${foes.map(({id,name})=>`<button type="button" data-foe="${id}" aria-label="${name}" title="${name}"><canvas width="120" height="120"></canvas></button>`).join('')}</div><p class="tc-counter" aria-live="polite"></p></section>${state.meta.devData?`<label class="tc-check"><input type="checkbox" data-tac="practice" ${practice?'checked':''}> 개발 전투실 · 전체 편성 · 무보상</label>`:''}${btn('prepare','편성·배치하기','class="tc-primary"')}`;
   }
   function settings(b){
@@ -152,7 +154,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
     const message=b.won?(again?'이번에도 무사히 도착했어요. 돌아가는 길에 빈 상자도 챙겨 갈게요.':reply):'짐은 잠시 맡겨 두고 다들 돌아왔어요. 다음에는 어느 쪽 길을 먼저 살필까요?';
     const count=routeGuests(b.level);
     const letter=b.practice?'':`<div class="tc-post"><b>${sender} · 답장</b><p>${message}</p>${r.first&&count>routeGuests(b.level-1)?'<strong>이제 배달길에서 매 영업 '+count+'팀을 소개해 줘요.</strong>':''}</div>`;
-    return `<h3>${b.won?'방어 성공':'기지 방어 실패'}</h3>${b.won&&!b.practice&&!b.metrics.leaks?'<p class="trail-trial">빈틈없는 배달 ✓ 돌파 없이 방어 성공</p>':''}${letter}<p>처치 ${b.metrics.kills} · 돌파 허용 ${b.metrics.leaks} · 남은 기지 HP ${b.gate}/6</p>${report?'<p>'+report+'</p>':''}<p class="tc-pay">${r.gold||0}G<br><small>기본 ${r.base||0} · 첫 클리어 ${r.first||0} · 성적 ${r.merit||0}</small></p><p>${b.practice?'개발 전투실 기록':`개방한 최고 레벨 ${Math.min(20,(state.defenseProgress.highest||0)+1)}`}</p><div class="tc-row">${btn('retry','같은 의뢰 재도전','class="tc-primary"')}${btn('lobby','의뢰 선택')}${btn('exit','카페 복귀')}</div>`;
+    return `<h3>${b.won?'방어 성공':'기지 방어 실패'}</h3>${b.won&&!b.practice&&!b.metrics.leaks?'<p class="trail-trial">빈틈없는 배달 ✓ 돌파 없이 방어 성공</p>':''}${letter}<p>처치 ${b.metrics.kills} · 돌파 허용 ${b.metrics.leaks} · 남은 기지 HP ${b.gate}/6</p>${report?'<p>'+report+'</p>':''}<p class="tc-pay">${(r.gold||0).toLocaleString()}G<br><small>기본 ${r.base||0} · 첫 클리어 ${r.first||0} · 성적 ${r.merit||0}</small>${r.village?'<br>'+villageBreakdown(r.village):''}</p><p>${b.practice?'개발 전투실 기록':`개방한 최고 레벨 ${Math.min(20,(state.defenseProgress.highest||0)+1)}`}</p><div class="tc-row">${btn('retry','같은 의뢰 재도전','class="tc-primary"')}${btn('lobby','의뢰 선택')}${btn('exit','카페 복귀')}</div>`;
   }
   const routeName=(map,lane)=>map==='garden'?(lane?'아래쪽':'위쪽'):(lane?'오른쪽':'왼쪽');
   function incoming(b){
@@ -231,6 +233,10 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
   function render(){
     if(disposed)return;
     const b=state.activity?.battle,model=showLobby||!b?previewFor():b;
+    if(unitId&&!b?.units.some(u=>u.uid===unitId)){
+      unitId=null;selection=null;
+      notice='빈자리에 배치할 동료를 고르세요.';
+    }
     draw(b);
     const key=signature(b);if(!dirty&&key===lastKey)return;dirty=false;lastKey=key;
     const focus=focusKey(document.activeElement),scroll=panel.scrollTop,deckLeft=q('.tc-deck')?.scrollLeft||0;
@@ -243,7 +249,10 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       grid.dataset.map=model.map;grid.dataset.active=String(!!current);
       grid.innerHTML=Array.from({length:42},(_,i)=>{const x=i%7,y=Math.floor(i/7),t=terrain(model.map,x,y);return btn('tile','',`data-x="${x}" data-y="${y}" aria-label="${x+1}열 ${y+1}행 ${tileName[t]}" ${!current||t==='rock'?'disabled':''}`);}).join('');
     }
-    panel.innerHTML=confirmLeave?`<h3>방어전을 중단할까요?</h3><p>이번 전투의 승리 보상은 지급되지 않아요.</p>${btn('leave','중단하고 카페 복귀')}${btn('stay','전장에 머물기')}`:options?settings(b):!current?lobby():b.phase==='result'?result(b):train?upgrades(b):controls(b);
+    const body=confirmLeave?`<h3>방어전을 중단할까요?</h3><p>이번 전투의 승리 보상은 지급되지 않아요.</p>${btn('leave','중단하고 카페 복귀')}${btn('stay','전장에 머물기')}`:options?settings(b):!current?lobby():b.phase==='result'?result(b):train?upgrades(b):controls(b);
+    // DP와 남은 시간 갱신이 누르고 있는 버튼을 교체하면 손을 뗄 때 클릭이 사라진다.
+    if(current&&b.phase==='fighting'&&!confirmLeave&&!options)morph(panel,body);
+    else{morph(panel,'');panel.innerHTML=body}
     if(!current&&!options&&!confirmLeave){
       if(lesson)panel.innerHTML=lessonCard();
       else panel.querySelector('.tc-selects').insertAdjacentHTML('beforebegin',
@@ -260,8 +269,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
           panel.querySelector('.tc-dir').insertAdjacentHTML('afterend','<p class="tc-tip">공격 범위　'+line+'</p>');
         }
       }else if(b.phase==='result'&&b.won){
-        const line=duoDefense(b)?'✦ 별과 달의 파수꾼　영냥이와 루나 둘이서 한 명도 놓치지 않았어요.':
-          '다음 도전 · 영냥이와 루나만 한 번씩 배치해 돌파 없이 이겨 보세요.';
+        const line=nextDefenseGoal(b);
         panel.querySelector('h3').insertAdjacentHTML('afterend','<p class="trail-trial">'+line+'</p>');
       }
     }
@@ -298,7 +306,8 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       case 'prepare':case 'retry':prepare();break;
       case 'lobby':showLobby=true;level=Math.min(20,(state.defenseProgress.highest||0)+1);break;
       case 'tile':{const x=+el.dataset.x,y=+el.dataset.y,hit=b?.units.find(v=>v.x===x&&v.y===y);unitId=hit?.uid||null;selection={x,y};
-        if(!hit){const check=canDeploy(b,piece,x,y);notice=check.ok?'공격할 방향을 고른 뒤 배치를 확정하세요.':check.reason;}
+        if(hit)piece=hit.id;
+        else{const check=canDeploy(b,piece,x,y);notice=check.ok?'공격할 방향을 고른 뒤 배치를 확정하세요.':check.reason;}
         break;}
       case 'hero':case 'piece':piece=el.dataset.id;unitId=null;selection=null;
         if(op==='piece'){
@@ -345,7 +354,7 @@ export function mountDefense(root,{state,send,exit,expedition=false}){
       case 'stay':dismissExit();break;
     }
     dirty=true;render();
-    if(op==='tile'||op==='piece'&&unitId)q('.tc-detail')?.scrollIntoView({block:'nearest'});
+    if(op==='tile'||op==='suggest'||op==='piece'&&unitId)q('.tc-detail')?.scrollIntoView({block:'nearest'});
     if((op==='piece'&&!unitId)||['prepare','cancel','retry','launch','lobby'].includes(op))panel.scrollTop=0;
     if(op==='lesson')q('[data-tac="lesson"]')?.focus({preventScroll:true});
   }

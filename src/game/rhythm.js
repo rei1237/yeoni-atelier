@@ -5,6 +5,7 @@ import {quartetReady} from '../data/quartet.js';
 import {bandSong} from '../data/album.js';
 import {concertCheck,holdConcert} from './fans.js';
 import {nextId} from './state.js';
+import {claimVillageBonus} from './village-bonus.js';
 
 export const WINDOWS = Object.freeze({Perfect:45,Great:90,Good:140});
 const POINTS = Object.freeze({Perfect:100,Great:75,Good:40,Miss:0});
@@ -130,18 +131,20 @@ export function rhythmCommand(state,cmd){
       sessionId:act.id,performanceSessionId:run.id,songId:run.songId,difficulty:run.difficulty,version:run.version,monthly:false};
     delete act.run;return {ok:true,receipt:act.receipt};
   }
-  let gold;
+  let gold,village;
   if(act.monthly){
     const concert=holdConcert(state);if(!concert.ok)return concert;
     gold=concert.gold;
   }else{
-    gold=Math.round(90+result.score/100000*9);
+    village=claimVillageBonus(state,'performance',result);
+    gold=Math.round(90+result.score/100000*9)+(village?.amount||0);
     state.gold+=gold;
   }
   const records=state.performanceRecords??={};
   const key=chart.key+'@'+chart.version,previous=records[key];
   const record=!previous||result.score>previous.score;
   const summary={...result,encore:encoreRecord(state,key,result),gold,record,bestScore:record?result.score:previous.score,performanceSessionId:run.id,sessionId:act.id,songId:run.songId,difficulty:run.difficulty,version:run.version,monthly:!!act.monthly};
+  if(village)summary.village=village;
   if(record)records[key]={score:result.score,maxCombo:result.maxCombo,accuracy:result.accuracy};
   state.ledger.rewards['performance:'+run.id]=summary;
   if(result.score>0)recommend(state,'stage');

@@ -5,6 +5,7 @@ import {activityVolume,cafeSound} from './audio.js';
 import {PERFORMANCE_TRACKS,DIFFICULTIES,chartFor} from '../data/rhythm-charts.js';
 import {mountReview} from './recital-review.js';
 import {mountWarmup} from './rhythm-warmup.js';
+import {villagePreview,villageBreakdown} from './village-bonus.js';
 import {createPlay,advancePlay,applyInput,WINDOWS,summarizePlay} from '../game/rhythm.js';
 import {audibleTime,inputTime,timingReport} from './rhythm-clock.js';
 import {stageField} from './rhythm-field.js';
@@ -110,7 +111,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
       timer=setTimeout(stopPreview,12000);
     }catch{error();}
   }
-  function selectionTools(){
+  function selectionTools(chart){
     const cover=$('.rh-cover');
     cover.removeAttribute('role');cover.removeAttribute('aria-label');
     cover.innerHTML='<b>'+(bpm()?bpm()+' BPM':albums[track.album])+'</b><div>'+button('preview','미리 듣기')+button('guide','연주 방법')+'</div>';
@@ -120,7 +121,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
       '<p>연이　짧은 음은 아래 판정선에 닿을 때 한 번, 꼬리가 있는 음은 끝까지 눌러 줘!</p>'+
       '<p>왼쪽부터 D · F · J · K 또는 네 칸을 눌러요. 오차가 '+WINDOWS.Perfect+'ms 안이면 Perfect, '+WINDOWS.Great+'ms 안이면 Great, '+WINDOWS.Good+'ms 안이면 Good이에요.</p>'+
       '<p>'+(original(track.id)?'원곡의 박자와 강약에 맞춰 음표가 내려와요. 두 줄이 함께 빛나면 두 손으로 눌러요.':quartet()?'네오가 네 박자를 짚어 주면 첫 음이 도착해요. 네 사람의 솔로가 끝나면 합주가 시작돼요.':rhythmSteps[2])+'</p>'+button('guide','선곡으로')+'</section>');
-    warm=mountWarmup($('.visit-lesson'));
+    warm=mountWarmup($('.visit-lesson'),chart,difficulty,DIFFICULTIES[difficulty]);
   }
   function heading(){
     host.classList.toggle('rh-quartet',quartet());
@@ -151,10 +152,12 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     const practice=quartet()&&!quartetReady(state);
     if(quartet())host.innerHTML=heading()+quartetSelector({track,chart,ready,practice,difficulty,duration:ready?timeLabel(duration()):'',last,settings:settingsHtml(options),button});
     else host.innerHTML=heading()+'<div class="rh-selector"><div class="rh-cover" role="img" aria-label="달빛 음악실 일러스트"></div><div class="rh-program">'+(expedition?expeditionLink():'')+'<h3>'+(expedition?'맨 뒷줄까지 들려줄 곡':'오늘의 곡')+'</h3><div class="rh-tracklist">'+PERFORMANCE_TRACKS.map((s,i)=>'<button type="button" data-song="'+s.id+'" aria-pressed="'+(s===track)+'"><small>0'+(i+1)+'</small><span><b>'+s.name+'</b><em>'+s.artistName+'</em></span></button>').join('')+'</div><h3>난이도</h3><div class="rh-difficulties">'+Object.entries(DIFFICULTIES).map(([id,name])=>'<button type="button" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'">'+name+'</button>').join('')+'</div><p class="rh-meta">'+timeLabel(chart.end)+' 무대 편곡 · '+chart.notes.length+'노트 · '+(last?'최고 '+last.score.toLocaleString():'첫 도전')+'</p>'+settingsHtml(options)+button('start','연주 준비하기','rh-primary')+'<p class="rh-message" role="status"></p></div></div>';
-    selectionTools();
+    selectionTools(chart);
     if(quartet())$('.rh-cover').insertAdjacentHTML('afterbegin','<strong class="qt-title">DEST1NOVA</strong>'+groupPoster()+
       '<p class="qt-story">'+(original(track.id)?'원곡의 박자에 맞춰 네 사람의 조명이 바뀌어요.':'마감 종이 울리면, 장부 속 빚을 한 줄씩 지워 가는 우리 카페의 노래.')+'</p>');
     if(!ready)return;
+    const bonus=!practice&&!monthly&&villagePreview(state,'performance');
+    if(bonus)$('.rh-meta').insertAdjacentHTML('afterend','<p class="rh-meta rh-village">'+bonus+'</p>');
     const record=state.encores?.[chart.key+'@'+chart.version];
     $('.rh-cover>div').insertAdjacentHTML('beforeend',button('echo','합주 연습'));
     if(practice)return;
@@ -240,6 +243,7 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
   }
   function interrupted(why){
     stopPreview();
+    if(phase==='select')warm?.cancel();
     if(!['playing','countdown','starting','loading'].includes(phase))return;
     const wasPlaying=phase==='playing';
     if(wasPlaying)record('break',-1,Math.max(0,audibleTime(media,performance.now(),media===localMedia?context:null)-options.input));
@@ -322,6 +326,10 @@ export function mountPerformance(root,{state,send,exit,monthly=false,expedition=
     track=songById(receipt.songId)||track;difficulty=receipt.difficulty;
     if(quartet())host.innerHTML=heading()+quartetResult(receipt,button);
     else host.innerHTML=heading()+'<div class="rh-result"><div class="rh-rank">'+receipt.rank+'</div><h3>'+(receipt.record?'개인 최고 기록':'연주 완료')+'</h3><strong>'+receipt.score.toLocaleString()+'점</strong><p>'+DIFFICULTIES[difficulty]+' · 정확도 '+receipt.accuracy.toFixed(2)+'% · 최대 '+receipt.maxCombo+' 콤보</p><dl>'+Object.entries(receipt.counts).map(([j,n])=>'<div><dt>'+j+'</dt><dd>'+n+'</dd></div>').join('')+'</dl><p>공연 수입 +'+receipt.gold.toLocaleString()+'G · 최고 '+receipt.bestScore.toLocaleString()+'점</p>'+(receipt.score>0?'<p>“여기서 차도 팔아요?” 관객들이 다음 영업에 두 팀을 소개해 줬어요.</p>':'')+'<p>'+(receipt.missedBars.length?'다시 연습할 마디 · '+receipt.missedBars.join(' · '):'모든 노트를 연주했어요.')+'</p><div>'+(monthly?'':button('again','다시 연주','rh-primary')+button('select','다른 곡 선택'))+button('exit','카페로 돌아가기')+'</div></div>';
+    if(receipt.village){
+      const income=$('.rh-result .qt-quote')?.nextElementSibling||$('.rh-result dl').nextElementSibling;
+      income.insertAdjacentHTML('afterend','<p class="rh-meta rh-village">'+villageBreakdown(receipt.village)+'</p>');
+    }
     if(receipt.encore){
       const {marks,newMarks,bestCombo}=receipt.encore;
       $('.rh-result>strong').insertAdjacentHTML('afterend',ribbons(marks)+'<p>최고 '+bestCombo+' 콤보 · 새 도장 '+newMarks.filter(Boolean).length+'개</p>');

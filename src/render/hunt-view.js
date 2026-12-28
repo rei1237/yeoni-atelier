@@ -1,11 +1,12 @@
 import {fallsFor,fallDuration} from '../game/hunt-falls.js';
-import {warnDuration} from '../game/enemy-behaviors.js';
+import {warnDuration,dashDuration,dashSpeed,HUNTER_RADIUS,ENEMY_SHOT_MS,traceVolley} from '../game/enemy-behaviors.js';
 import {beginMoon,paintMoon,endPose,catPose,enemyPose} from './moon-actor.js';
 import {counterWindow} from '../game/hunt-boss.js';
 import {compass,huntForm} from './stride-art.js';
 import {drawMoonCat,drawMoonEnemy} from './hunt-classic.js';
 import {perform} from './lantern-art.js';
-import {drawTrail} from './trail-view.js';
+import {drawTrail,trailWarning} from './trail-view.js';
+import {trailOffer,retryGuard} from '../game/hunt-trails.js';
 import {drawKfp} from './kfp-view.js';
 import {KFP_PLAYER} from '../data/kfp-player.js';
 import {enemyVisualSize,drawSaju,drawZoneDetails,drawImpact,drawMoonWave} from './hunt-visuals.js';
@@ -242,12 +243,16 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
       perform(ctx,huntForm(f.type,def),compass[f.facing]??0,'fall',k,f.x,f.y+size*.3,size);
     ctx.restore();
   }
+  // 화면 밖에서 겨눈 탄도 사냥꾼까지 날아온다. 시야 밖 적을 생략하기 전에 발밑에 예고선을 긋는다.
+  for(let i=0;i<world.enemies.count;i++){
+    const e=world.enemies.items[i];
+    if(!ENEMIES[e.type].boss)drawEnemyWarning(ctx,e,ENEMIES[e.type],now);
+  }
   // 적
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
     const def = ENEMIES[e.type];
     if(e.x<camX-120||e.x>camX+vw+120||e.y<camY-120||e.y>camY+vh+120)continue;
-    if (!def.boss) drawEnemyWarning(ctx,e,def,now);
     if (def.boss && e.taskPhase === 'warn') drawBossCue(ctx,e,def);
     const hit = e.hitAt > 0 && now - e.hitAt < 90;
     const visualSize=enemyVisualSize(def,scale);ctx.save();
@@ -369,15 +374,20 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   drawHuntCompass(ctx,world,hs,w,h,scale);
   // 보스 체력(화면 아래쪽, 위쪽 알림·대사와 겹치지 않게): 이름·남은 체력·페이즈 눈금. 화면 밖이면 가장자리 화살표로 방향을 알린다
   const bi = findBoss(world);
-  const cue=bi<0&&h>=215&&!state.paused?chaseCue(hs,state.lastHunt,p.moving):'';
+  const warning=trailWarning(hs,p);
+  const offer=trailOffer(hs),help=offer?retryGuard(state,hs.hunterId,hs.depth):0;
+  const cue=!state.paused&&h>=175?(warning?.label||(help?'갈림길에서 휴식 · 피해 −'+Math.round(help*100)+'%':
+    bi<0&&h>=215?chaseCue(hs,state.lastHunt,p.moving):'')):'';
   if(cue){
     ctx.save();
     ctx.font='700 14px AtelierSans,system-ui,sans-serif';ctx.textAlign='center';
-    const width=Math.min(w-16,ctx.measureText(cue).width+32);
-    roundPanel(ctx,(w-width)/2,h-46,width,32,14);
-    ctx.fillStyle='#141b34e8';ctx.fill();
+    const gutter=bi>=0?58:14;
+    const space=offer&&w<=690?w-118:w;
+    const width=Math.min(space-16,ctx.measureText(cue).width+32),y=h-32-gutter;
+    roundPanel(ctx,(space-width)/2,y,width,32,14);
+    ctx.fillStyle=warning?(warning.danger?'#872139f2':'#085044f2'):'#141b34e8';ctx.fill();
     ctx.strokeStyle=WARD.gold;ctx.lineWidth=1;ctx.stroke();
-    ctx.fillStyle='#fff3cc';ctx.fillText(cue,w/2,h-25,width-16);
+    ctx.fillStyle='#fff3cc';ctx.fillText(cue,space/2,y+21,width-16);
     ctx.restore();
   }
   if (bi >= 0) {
@@ -411,13 +421,13 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     const b = world.banner;
     const blink = b.warn && !opts.reducedMotion && Math.floor(t / 250) % 2;
     ctx.font = '800 15px system-ui, sans-serif'; ctx.textAlign = 'center';
-    const tw = ctx.measureText(b.label).width + 48, bx = w / 2 - tw / 2;
+    const tw = Math.min(w-12,ctx.measureText(b.label).width+48), bx = w / 2 - tw / 2;
     roundPanel(ctx, bx, 12, tw, 32, 16);
     ctx.fillStyle = b.warn ? (blink ? 'rgba(150,28,58,0.92)' : 'rgba(104,20,44,0.92)') : 'rgba(20,26,51,0.9)'; ctx.fill();
     ctx.strokeStyle = b.warn ? (blink ? '#F3C2CF' : 'rgba(231,163,181,0.75)') : 'rgba(217,178,106,0.85)'; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.fillStyle = b.warn ? WARD.rose : WARD.gold;
     for (const sx of [bx + 15, bx + tw - 15]) { ctx.save(); ctx.translate(sx, 28); ctx.rotate(Math.PI / 2); petal(ctx, 4.5); ctx.restore(); }
-    ctx.fillStyle = b.warn ? '#FFE0E6' : '#F6E3B4'; ctx.fillText(b.label, w / 2, 33);
+    ctx.fillStyle = b.warn ? '#FFE0E6' : '#F6E3B4'; ctx.fillText(b.label, w / 2, 33,tw-46);
   }
 
   // 조이스틱(화면 좌표)
@@ -448,7 +458,29 @@ function star(ctx, x, y, r, color) {
   ctx.closePath(); ctx.fill(); ctx.stroke();
 }
 
-function drawEnemyWarning(ctx,e,def,now){if(!['warning','fuse'].includes(e.rolePhase))return;ctx.save();ctx.strokeStyle='#ffc995';ctx.fillStyle='#e66b452b';ctx.lineWidth=2;if(e.warningR){ctx.beginPath();ctx.arc(e.x,e.y,e.warningR,0,Math.PI*2);ctx.fill();ctx.stroke();const q=Math.max(0,Math.min(1,1-(e.roleUntil-now)/warnDuration(def.role,e.patternTier)));ctx.strokeStyle='#ffe8be';ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x,e.y,e.warningR,-Math.PI/2,-Math.PI/2+q*Math.PI*2);ctx.stroke();}else{ctx.setLineDash([8,7]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+e.aimX*(def.role==='dash'?110:230),e.y+e.aimY*(def.role==='dash'?110:230));ctx.stroke();ctx.setLineDash([]);}ctx.restore();}
+export function drawEnemyWarning(ctx,e,def,now){
+ if(e.rolePhase!=='warning'&&e.rolePhase!=='fuse')return;
+ const q=Math.max(0,Math.min(1,1-(e.roleUntil-now)/warnDuration(def.role,e.patternTier)));
+ ctx.save();
+ ctx.strokeStyle='#ffc995';ctx.fillStyle='#e66b452b';ctx.lineWidth=2;
+ if(e.warningR){
+  const r=e.warningR+HUNTER_RADIUS;
+  ctx.beginPath();ctx.arc(e.x,e.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#ffe8be';ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(e.x,e.y,r,-Math.PI/2,-Math.PI/2+q*Math.PI*2);ctx.stroke();
+ }else{
+  // 발사 직전에는 점선을 밝게 표시한다.
+  ctx.beginPath();
+  const ray=(dx,dy)=>{ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+dx,e.y+dy)};
+  if(def.role==='dash'){
+   const range=dashSpeed(e.patternTier)*dashDuration(e.patternTier)/1000;
+   ray(e.aimX*range,e.aimY*range);
+  }else traceVolley(e,def,(vx,vy)=>ray(vx*ENEMY_SHOT_MS/1000,vy*ENEMY_SHOT_MS/1000));
+  ctx.strokeStyle='#84204470';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle=q>.75?'#fff0cd':'#ffbc91';ctx.lineWidth=2;ctx.setLineDash([9,7]);ctx.stroke();
+ }
+ ctx.restore();
+}
 
 // 원본 petal-cannon.js의 꽃잎 고리 연출을 현재 렌더 시계에 맞춘다. 게임 난수를 쓰지 않는다.
 function drawPetalWave(ctx,wave,now,reduced){

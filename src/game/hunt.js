@@ -1,7 +1,7 @@
 import {training} from './hunt-training.js';
 import {recommend} from './referrals.js';
 import {catCafeUnlocked} from './cat-cafe-rules.js';
-import {stepTrail,claimTrailReward,trailDef} from './hunt-trails.js';
+import {stepTrail,claimTrailReward,trailDef,retryGuard} from './hunt-trails.js';
 import {normalizeKfp,kfpOptions,kfpEvolutions,kfpDescribe,applyKfpOption,kfpPlayerStats,fuseKfp} from './kfp-loadout.js';
 import {stepKfp} from './kfp-combat.js';
 import {hunterUnlocked,hunterPerson} from './hunt-cast.js';
@@ -653,7 +653,10 @@ function subStep(state, dt, input) {
   stepShots(state, w, t, m, dt);
   const aura = hs.weapons.find(x => x.id === 'aura');
   w.guard = aura ? Math.min(.6, weaponStats(aura, m).guard) : 0;
-  if(hs.trail?.choice==='rest'&&hs.gear?.practice)w.guard+=(1-w.guard)*.035*hs.gear.practice;
+  if(hs.trail?.choice==='rest'){
+    if(hs.gear?.practice)w.guard+=(1-w.guard)*.035*hs.gear.practice;
+    w.guard+=(1-w.guard)*retryGuard(state,hs.hunterId,hs.depth);
+  }
   stepEnemyBehaviors(state, w, t, dt);
   for (let i = w.enemies.count - 1; i >= 0; i--) {
     const e = w.enemies.items[i];

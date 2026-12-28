@@ -58,6 +58,12 @@ body .tc-room.lantern .tc-letter button{margin:4px;color:#513225}
 }
 @media(max-width:660px) and (orientation:portrait){
  body .tc-room.lantern .tc-front{padding:4px}
+ body .tc-room.lantern .tc-status:has(.skirmish-life){
+  display:grid;grid-template-columns:minmax(54px,1fr) auto auto auto;
+  gap:0 10px;align-items:center;line-height:1.45;min-height:50px;
+ }
+ body .tc-room.lantern .tc-status b:first-child:has(.skirmish-life){grid-row:1/3;min-width:0;margin-right:5px}
+ body .tc-room.lantern .tc-status:has(.skirmish-life) small{grid-column:2/-1}
  body .tc-room.lantern .tc-board{max-width:min(100%,45svh)}
  body .tc-room.lantern .tc-status small{margin:0;font-size:12px}
  body .tc-room.lantern .tc-card{min-height:57px;padding:2px 0}
