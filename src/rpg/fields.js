@@ -88,8 +88,10 @@ export function buildField(id,prep){
  }else{
  if(nightBoss)add('eclipse','eclipse',at(0,-2),'boss');
  else if(id!=='hill'&&id!=='marsh')add('bell','bell',at(0,-1),'sentry');
- add('left',id==='hill'?'bat':'left',at(-2,1),'rush');
- add('right',id==='river'?'rabbit':id==='hill'?'bat':'right',at(3,1),'rush');
+ // 모의전은 연이가 제자리에서 만자천홍으로 세 적을 노릴 수 있도록 모은다.
+ const practice=id==='garden'&&prep.practice===1&&!prep.requestOwner;
+ add('left',id==='hill'?'bat':'left',at(practice?0:-2,1),'rush');
+ add('right',id==='river'?'rabbit':id==='hill'?'bat':'right',at(practice?2:3,1),'rush');
  add('bat','bat',at(-4,-2),'flank');
  add('hand','hand',at(2,-3),'guard');
  }

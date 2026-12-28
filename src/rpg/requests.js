@@ -80,8 +80,8 @@ export function request(id){
 }
 export const money=n=>n.toLocaleString('ko-KR')+'G';
 let cachedRaw,cachedData;
-export function cafeBoard(s,store){
- let data;try{
+function readBoard(store){
+ try{
   const raw=store.getItem(expeditionKey);
   if(cachedRaw!==raw){
    const parsed=JSON.parse(raw);
@@ -91,8 +91,15 @@ export function cafeBoard(s,store){
    }
    cachedData=parsed;cachedRaw=raw;
   }
-  data=cachedData;
+  return cachedData;
  }catch{return}
+}
+export function cafeCareer(store){
+ const career=readBoard(store)?.career;
+ return career?.wins?career:{wins:{}};
+}
+export function cafeBoard(s,store){
+ const data=readBoard(store);
  const wins=data?.career?.wins||{};
  const id=data?.resume||nextBattle(wins)||fieldOrder.find(k=>!s.ledger.rewards[receiptKey(k)]);
  const q=request(id);if(!q)return;
@@ -104,6 +111,7 @@ export function eligible(s,id,wins){
   !s.interior?.draft&&episode(id)&&trained(s,zoneOf(id))&&!fieldLock(s,wins,id)&&canVisit(id,wins)&&!s.ledger.rewards[receiptKey(id)];
 }
 export function verifiedReward(s,proof){
+ if(proof?.prep?.practice===1)return;
  // 기존 승리의 미정산 영수증은 유지하고 새 출전은 사건을 본 카페에서만 정산한다.
  if(proof?.prep?.growth===1&&!defenseOpen(s))return;
  if(!s?.meta?.devData||!s.meta.createdAt||s.mode!=='prep'||s.activity||s.paused||s.interior?.draft||

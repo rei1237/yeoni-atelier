@@ -5,9 +5,10 @@ import {jobOf} from './crew.js';
 import {randInt} from '../core/rng.js';
 import {units,allies,pos,dist,damage,reach,vacant,direction} from './board.js';
 import {support} from './bonds.js';
+import {secretActions,releaseSecret} from './secret-art.js';
 export const ultimate=(unit,action)=>unit.id==='luna'?({attack:'월광심판',pull:'은월의 인도'}[action]||unit.finisher):unit.finisher;
 import {activity} from './growth.js';
-export const names={...techniqueNames,...tactics,scout:'정찰',attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',wait:'대기',return:'귀환'};
+export const names={...techniqueNames,...tactics,scout:'정찰',attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',swap:'자리 교대',secret:'필살기',wait:'대기',return:'귀환'};
 const clamp=(min,max,n)=>Math.min(max,Math.max(min,n));
 const near=(u,v)=>dist(pos(u),pos(v))===1;
 function closest(s,u,filter=()=>true){
@@ -34,7 +35,7 @@ const lines={
 export function actions(s,u){
  const list=[],job=jobOf(u.id);
  function add(action,v=null,to=null,base=0){
-  const chance=['wait','pass'].includes(action)?null:odds(s,u,v,base,action==='heal');
+  const chance=['wait','pass','swap'].includes(action)?null:odds(s,u,v,base,action==='heal');
   list.push({action,target:v?.id??null,to,chance});
  }
  add('wait');
@@ -59,14 +60,16 @@ export function actions(s,u){
     if(v.hp<v.maxHp)add('heal',v,null,5+Math.floor((u.level-1)/2)+(u.level>=3&&!u.usedHeal?2:0));
     if(d===2)for(const to of vacant(s,pos(v)))if(dist(pos(u),to)===1)add('pull',v,to);
    }
+   if(s.field&&d===1&&!v.acted)add('swap',v);
   }
  }
+ if(s.prep?.secret===1)list.push(...secretActions(s,u));
  return list;
 }
 export function perform(s,u,a,events,arrive,roll){
  const {action,target,chance,to}=a,v=s.units[target],id=u.id;
  let rank=0,base=0,kill=false,link=false;
- if(chance){
+ if(chance&&action!=='secret'){
   const r=randInt(s.rng,0,9999);s.rng.count++;
   rank=grade(chance,roll?roll():r);
   if(rank===1){u.miss=0;u.rest=s.round+1}
@@ -75,7 +78,8 @@ export function perform(s,u,a,events,arrive,roll){
  const look=v?pos(v):to;
  if(look&&look!==pos(u))u.facing=direction(pos(u),look);
  const special=rank===1;
- events.push({kind:'action',id,action,target,to,chance,rank,line:special?(techniqueNames[action]|| (jobOf(id)===id?lines[id][action]:u.finisher+'!')):''});
+ const line=a.secret?.line||(special?(techniqueNames[action]|| (jobOf(id)===id?lines[id][action]:u.finisher+'!')):'');
+ events.push({kind:'action',id,action,target,to,chance,rank,line,...(a.secret?{secret:a.secret}:{})});
  function heal(w,n){
   const amount=Math.min(w.maxHp-w.hp,n);
   w.hp+=amount;
@@ -83,6 +87,7 @@ export function perform(s,u,a,events,arrive,roll){
  }
  const learned=!!techniqueNames[action];
  switch(learned?'technique':action){
+  case 'secret':kill=releaseSecret(s,u,a,events);base=12;break;
   case 'technique':
   case 'aim':case 'smash':case 'break':case 'attack':case 'cut':{
    const amount=Math.min(v.hp,chance.amount[rank]);
@@ -105,6 +110,13 @@ export function perform(s,u,a,events,arrive,roll){
   }
   case 'scout':scout(s,events);u.guard=true;break;
   case 'wait':u.guard=true;break;
+  case 'swap':{
+   // 행동은 제안한 동료만 소비한다. 두 사람의 거점·열쇠·귀환 판정은 이동과 같다.
+   const a=pos(u),b=pos(v);
+   arrive(s,u,[b],events,false);
+   arrive(s,v,[a],events,false);
+   return;
+  }
   case 'pass':
    activity(s,u,0,false,events);
    s.objective.holder=v.id;s.objective.trail.push(v.name+' '+pos(v));

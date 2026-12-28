@@ -4,6 +4,8 @@ import {heroes} from './fields.js';
 import {invitations,extraHeroes,canDeploy} from './crew.js';
 import {pairs,ranks} from './bonds.js';
 import {recipes} from '../data/field-meals.js';
+import {recordStars} from './stars.js';
+import {recordTrial} from './companion-trials.js';
 // TEMP · 개발 카페 장부는 읽기만 한다. 정산 실적의 최고치와 사용한 광석만 보관한다.
 export const crafts={
  ...Object.fromEntries(extraHeroes.map(id=>[id,invitations[id].gear])),
@@ -17,7 +19,7 @@ export const tracks=[
  ['농장 연구','농장 수확','도시락 효력 %',25],
  ['전투 훈련','사냥 처치','공격',2],
  ['방어 훈련','방어전 승리','방어',2],
- ['공연 사기','공연 완료','필살 %p',5]
+ ['공연 사기','공연 완료','회심 %p',5]
 ];
 export const threshold=(i,n)=>Math.ceil(n*(n+1)/2*[.5,2,5,1,1][i]);
 export const levels=points=>tracks.map((t,i)=>{
@@ -31,7 +33,7 @@ export const equipment=gear=>{
  return {atk:[3,6,10].filter(v=>a>=v).length,skill:a,def:[3,6,10].filter(v=>b>=v).length,hp:b,
   luck:c,crit:[3,6,10].filter(v=>c>=v).length*2};
 };
-export const blessings=['花 · 전원 최대 HP +2','月 · 필살 +3%p','星 · 첫 턴 이동 +1'];
+export const blessings=['花 · 전원 최대 HP +2','月 · 회심 +3%p','星 · 첫 턴 이동 +1'];
 export const newCareer=()=>({points:[0,0,0,0,0],ore:0,spent:0,visits:0,gear:Object.fromEntries(heroes.map(k=>[k,[0,0,0]])),wins:{},ranks:{},blessing:null,recipes:[]});
 const nat=n=>Number.isSafeInteger(n)&&n>0?n:0;
 export function progress(base,c){
@@ -68,8 +70,10 @@ export function progress(base,c){
   if(p.blessing?.day>=c.day||![0,1,2].includes(c.choice))return base;
   p.blessing={day:c.day,choice:c.choice};
  }else if(c.type==='win'){
-  if(c.state.result!=='win'||!c.state.field)return base;
+  if(c.state.result!=='win'||!c.state.field||c.state.prep?.practice)return base;
   p.wins[c.state.field]=Math.max(p.wins[c.state.field]||0,c.state.difficulty+1);
+  recordStars(p,c.state);
+  recordTrial(p,c.state);
  }else return base;
  return p;
 }

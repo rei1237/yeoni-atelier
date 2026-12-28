@@ -66,7 +66,7 @@ function flanks(s,point){
    move:shield?2:3,range:role==='flank'?2:1,hp,maxHp:hp,def:shield?2:0,atk:4+s.difficulty+(s.difficulty===2?1:0)};
  }
 }
-const fallen=s=>Object.values(s.units).filter(v=>v.enemy&&!v.hp).length;
+export const fallen=s=>Object.values(s.units).filter(v=>v.enemy&&!v.hp).length;
 export function prepareOperation(s){
  const kind=assignment(s.field),n=episode(s.field).number;
  const cx=s.width/2-1,cy=s.height/2-1;

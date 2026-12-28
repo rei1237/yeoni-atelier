@@ -1,5 +1,6 @@
 import {dist,reach,pos,tile,units} from './board.js';
 import {jobOf} from './crew.js';
+import {secretCells,secretRadius} from './secret-art.js';
 
 // TEMP · 직군마다 2레벨 단일 기술과 5레벨 범위 기술. 새 출전에서만 사용한다.
 const jobs={
@@ -15,11 +16,13 @@ export const areaSkill=k=>!!techniqueNames[k]&&k.endsWith('5');
 export const skillLevel=k=>areaSkill(k)?5:2;
 export const describeSkill=k=>areaSkill(k)?'상하좌우 적에게 절반 피해 · 다음 턴 기술 휴식':'공격 피해 +2 · 다음 턴 기술 휴식';
 export function radius(s,u,k){
+ if(k==='secret')return s.prep?.secret===1?secretRadius(u):0;
  if(techniqueNames[k])return reach(s,u);
- return ({bind:3,bridge:3,heal:2,pull:2,cut:1,break:1,pass:1,scout:3,attack:reach(s,u),aim:reach(s,u),smash:reach(s,u)})[k]??0;
+ return ({bind:3,bridge:3,heal:2,pull:2,cut:1,break:1,pass:1,swap:1,scout:3,attack:reach(s,u),aim:reach(s,u),smash:reach(s,u)})[k]??0;
 }
-export function effectCells(s,k,p){
+export function effectCells(s,k,p,u){
  if(!p)return [];
+ if(k==='secret')return secretCells(s,p,u);
  return areaSkill(k)?Object.keys(s.board).filter(q=>dist(p,q)<=1):[p];
 }
 export function splash(s,k,target){
@@ -33,7 +36,7 @@ export function skillRange(s,u,k){
   const d=dist(pos(u),p);
   if(k==='bridge'){if(p===s.bridge&&!s.boardChanges.bridge&&d<=n)cells[p]=true;continue}
   if(k==='scout'){if(p===s.operation?.hide&&d<=n)cells[p]=true;continue}
-  if((techniqueNames[k]||['attack','aim','smash'].includes(k))&&d>=2&&tile(s,p)==='f')continue;
+  if((techniqueNames[k]||['attack','aim','smash','secret'].includes(k))&&d>=2&&tile(s,p)==='f')continue;
   if(k==='pull'?d===2:d<=n&&(d||k==='heal'))cells[p]=true;
  }
  return cells;

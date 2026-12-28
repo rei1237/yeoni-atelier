@@ -91,9 +91,10 @@ function enemyPhase(s,events){
  nextWaves(s,events);
  s.phase='player';plan(s);events.push({kind:'round',round:s.round,tide:s.clear?null:tide(s.round)});
 }
-export function arrive(s,u,path,events){
+export function arrive(s,u,path,events,showMove=true){
  if(path.length){
-  events.push({kind:'move',id:u.id,path});u.facing=direction(path.at(-2)||pos(u),path.at(-1));Object.assign(u,xy(path.at(-1)));
+  if(showMove)events.push({kind:'move',id:u.id,path});
+  u.facing=direction(path.at(-2)||pos(u),path.at(-1));Object.assign(u,xy(path.at(-1)));
   if(s.objective.holder===u.id)s.objective.trail.push(...path);
  }
  onSite(s,u,events);
@@ -217,9 +218,10 @@ export function replay(data,roll){
 export function project(preview,id,a){
  const s=structuredClone(preview.state),u=s.units[id];
  const events=[];
+ u.acted=true;
  perform(s,u,a,events,arrive,()=>9999);
- refresh(s);
  if(s.operation)checkIncidents(s,events);
+ refresh(s);
  if(s.clear&&outcome(s,[])==='win'||s.objective.holder&&pos(s.units[s.objective.holder])==='D8')s.intents=[];
  return s;
 }
