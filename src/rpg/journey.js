@@ -148,6 +148,7 @@ function title(){
    <nav class="cafe-books" aria-label="게임 메뉴">
     ${link(ready?'map':'guide',ready?'objects/fire_lantern':'objects/lotus_pot',ready?'원정 지도':'게임 안내')}
     ${link('practice','skills/crescent','모의전')}
+    ${link('moon','skills/tarot','월정서약')}
     ${link('album','ui/debt_ledger','업적 앨범')}
     ${cafe||phase==='arrival'||ready?link('log','objects/harvest_basket','이야기 수첩'):''}
     ${link('settings','objects/record_player','환경 설정')}
@@ -344,6 +345,7 @@ function prep(){
  root.querySelector('.deploy-rules').insertAdjacentHTML('afterend','<div class="briefing">'+guideCard('prep')+'<div class="small-talk"></div></div>');
  const client=request(locationId);
  root.querySelector('.sortie-heading h2').innerHTML=button('mission',portrait(client.face)+field[1]+' 〉','read-request');
+ if(s.oath)root.querySelector('.tactic-note').insertAdjacentHTML('afterbegin','<span class="charm-line">월정서약 · 매 턴 카드 3장으로 보스와 대결</span>　');
  if(charm)root.querySelector('.tactic-note').insertAdjacentHTML('afterbegin','<span class="charm-line">부적 · '+charm.label+'</span>　');
  if(tab==='lineup')waiting=standby(root,s,crew.team,slot,memberName,button,pref.reduce);
  const roster=root.querySelector('.roster');
@@ -471,6 +473,7 @@ function act(op){
  }
  case 'title':title();break;
  case 'guide':welcomeGuide();break;
+ case 'moon':leave(path('river')+'&practice=moon');break;
  case 'practice':leave(path('garden')+'&practice=1');break;
  case 'album':case 'postcards':case 'trials':{
   const book=keepsakes(cafeState,data.career);

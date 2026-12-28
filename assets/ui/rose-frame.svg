@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 26 26" shape-rendering="crispEdges">
+ <defs>
+  <g id="side">
+   <path fill="#452839" d="M0 0h26v2H0z"/>
+   <path fill="#ecc283" d="M0 1h26v1H0z"/>
+   <path fill="#935338" d="M0 2h26v1H0z"/>
+   <path fill="#b88452" d="M5 5h16v.5H5z"/>
+   <path fill="#5c3041" d="M3 1h3v1h1v1h1v3H7v1H6v1H3V7H2V6H1V3h1V2h1z"/>
+   <path fill="#ecc389" d="M3 2h3v1h1v3H6v1H3V6H2V3h1z"/>
+   <path fill="#aa4959" d="M4 2h1v1h1v1h1v1H6v1H5v1H4V6H3V5H2V4h1V3h1z"/>
+   <path fill="#fff0b2" d="M4 4h1v1H4z"/>
+   <path fill="#935338" d="M8 4h2v1H8zM4 8h1v2H4z"/>
+  </g>
+ </defs>
+ <use href="#side"/><use href="#side" transform="rotate(90 13 13)"/><use href="#side" transform="rotate(180 13 13)"/><use href="#side" transform="rotate(270 13 13)"/>
+</svg>

@@ -9,6 +9,7 @@ import {HUNT,tile,spawnUnits,parseBoard,ECLIPSE,GARDEN,LAB,pos,at,xy,reachable,a
 import {plan,refresh,targets,strike} from './intents.js';
 import {initGrowth,settle,activity,strengthen} from './growth.js';
 import {tactics,attackStyle} from './raiders.js';
+import {openOath,playOath} from './oath.js';
 import {actions,perform} from './actions.js';
 
 export const rulesVersion=3,mapId='LAB-01';
@@ -41,6 +42,7 @@ export function expedition(field,prep={},seed=613,profile=null,revision=0){
  if(prep.operation===1){
   prepareOperation(s);
   for(const u of Object.values(s.units))strengthen(s,u);
+  openOath(s);
  }
  plan(s);return s;
 }
@@ -119,6 +121,8 @@ function apply(s,c,events,roll){
    activity(s,u,0,false,events);
    if(win)finish(s,'win',events);
   }
+ }else if(c.type==='oath'){
+  if(!playOath(s,c.picks,events))return false;
  }else if(c.type==='pack'||c.type==='eat'){
   if(!provision(s,c,events))return false;
  }else if(c.type==='end'){
@@ -169,7 +173,7 @@ function activeCommands(s){
  return stack;
 }
 export function canRewind(s){
- return s.rewinds<5&&!['win','quit'].includes(s.result)&&['turn','end','link','eat'].includes(activeCommands(s).at(-1)?.type);
+ return s.rewinds<5&&!['win','quit'].includes(s.result)&&['turn','end','link','eat','oath'].includes(activeCommands(s).at(-1)?.type);
 }
 // 소모 횟수와 revision은 보존하고 유효한 결정만 같은 시드로 다시 적용한다.
 function rewind(state,cmd,roll){

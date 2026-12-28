@@ -135,3 +135,9 @@ Code Destiny 로컬 원본의 공개 프로필·라이트노벨 이미지·운�
 ## 2026-12-14 창가 카페와 장면 음악
 
 승인받은 카페 방향에 맞춰 제작한 배경과 직접 작성한 금선 테두리는 통합판 전용이다. 버튼 효과음 네 개의 CC0 원문은 assets/audio/interface/License.txt에 보존했다. 외부 스트리밍 여섯 곡의 날짜와 확인 범위는 [장면 음악 기록](rpg/SOUNDTRACK.md)에 남겼다.
+
+### 월정서약 · 연이의 아틀리에 원정
+
+- 사용자가 통합을 요청한 로컬 카드 RPG 자료를 확인했다. 실행기 D:/Development/card-rpg-launcher/launch.ps1이 지정하는 작업본은 D:/Development/codedestiny-worktrees/card-rpg-lobby-20261122-093405 이며 해당 게임의 표기는 「운명의 연대기」다. 「월정서약」은 이번 전투 이름으로 사용했다.
+- 같은 작업본 public/images/card-rpg/ 아래 yeon, neo, ln, yun, moka, pje의 -moonlit-card.webp 6장을 art/oath/에 파일명 접미사만 빼고 복사했다. 순서대로 연이, 영냥이, 루나, 윤달, 모카, 서한비다. lotus-court.webp와 battle/command-jewels.webp는 같은 폴더에 원본 그대로 사용한다. 다른 동료는 아틀리에 초상화를 사용한다.
+- app/games/kkulkkul-card-rpg 의 catalog.ts, CommandOrder.tsx, battle.ts에서 캐릭터와 손패·순서 연계 기획을 확인했다. 전장 거리, 첫 장 약점, 달빛과 보호막 판정 및 화면은 아틀리에에서 새로 구현했다. 타 프로젝트 코드·계정·거래·소환·저장 파일은 반입하지 않았다. 원본 작업본은 읽기 전용으로 사용했다.

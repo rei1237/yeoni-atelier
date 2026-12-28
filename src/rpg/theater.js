@@ -1,3 +1,4 @@
+import {chainCutIn} from './oath-view.js';
 import {techniqueNames} from './techniques.js';
 import {stageClash,growthCard,secretCutIn} from './duel.js';
 import {passive} from './growth.js';
@@ -29,7 +30,10 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   if(e.kind==='action'&&e.secret)cue('charge');
   else if(!['move','hit','miss'].includes(e.kind))battleCue(e);
   hint((enemy?'적 행동 중 · ':'')+report(e).replaceAll(/<[^>]*>/g,' '));
-  if(e.kind==='arrival'){
+  if(e.kind==='oath'){
+   const combo=chainCutIn(flash,e);cue('charge');
+   try{await play(e.burst?1060:780,t=>combo.frame(t))}finally{combo.close()}
+  }else if(e.kind==='arrival'){
    view.units[e.id]=structuredClone(e.unit);
    await play(670,t=>({p:e.p,text:e.id==='lurker'?'복병 등장':'증원 도착',guard:e.id,t}));
   }else if(e.kind==='incident'){

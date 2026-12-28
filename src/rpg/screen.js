@@ -16,6 +16,8 @@ import {vitality} from './vitals.js';
 import {trialReport} from './album-view.js';
 import {trialState} from './companion-trials.js';
 import {combatForecast} from './forecast.js';
+import {dealOath} from './oath.js';
+import {showOath} from './oath-view.js';
 import {secretArt} from './secret-art.js';
 import {isPractice,practiceBattle} from './practice.js';
 import {attackable,attackPlan,secretTargets} from './attack-plan.js';
@@ -65,10 +67,10 @@ const forecastStyle=battleStyle.cloneNode();
 forecastStyle.href=new URL('./forecast.css',import.meta.url);
 document.head.append(forecastStyle);
 const query=new URLSearchParams(location.search),practice=isPractice(query);
-const mode=query.get('stage'),title=practice?'꽃등 모의전':fields[mode][1];
+const mode=query.get('stage'),moonPractice=practice&&mode==='river',title=moonPractice?'서약 모의전':practice?'꽃등 모의전':fields[mode][1];
 const $=id=>document.getElementById(id),lab=$('lab'),world=practice?'lab.html?dev=1&stage=title':'lab.html?dev=1&stage=world&at='+mode;
 lab.className='battle';lab.dataset.field=mode;document.title=title+' · 연이의 아틀리에';
-lab.innerHTML=`<header><div class="field-name"><a href="${world}" aria-label="${practice?'타이틀로':'원정 지도'}">${glyph('map')}</a><h1>${title}</h1></div><div class="mission"><strong id="turn"></strong><div id="clock"></div></div><div id="ground" hidden></div><div id="time"></div><button data-op="menu" aria-label="전장 메뉴">${glyph('menu')}</button></header>
+lab.innerHTML=`<header><div class="field-name"><a href="${world}" aria-label="${practice?'타이틀로':'원정 지도'}">${glyph('map')}</a><h1>${title}</h1></div><div class="mission"><strong id="turn"></strong><div id="clock"></div></div><div id="ground" hidden></div><button id="mooncards" data-op="oath" title="월정서약 (M)" hidden>월정서약</button><div id="time"></div><button data-op="menu" aria-label="전장 메뉴">${glyph('menu')}</button></header>
 <figure><aside id="cellInfo" aria-live="polite" hidden style="position:absolute;z-index:10;pointer-events:none;max-width:min(235px,70%);font:600 13px/1.55 sans-serif;color:white;padding:9px 13px;border:1px solid #efc988;border-radius:10px;box-shadow:0 4px 14px #00152245;word-break:keep-all"></aside><canvas id="board" tabindex="0" aria-label="전장"></canvas>
 <div class="lens folded"><button id="lensToggle" data-op="lens" aria-label="축소도와 확대 도구" aria-expanded="false">${glyph('map')}</button><canvas id="mini" aria-label="전장 축소도"></canvas><div><button data-op="out" aria-label="축소">${glyph('out')}</button><button data-op="center" aria-label="아군 중심">${glyph('center')}</button><button data-op="in" aria-label="확대">${glyph('in')}</button></div></div>
 <button id="dispatch" data-op="briefing" hidden></button><div id="fieldOrders" role="group" aria-label="전장 행동"></div><div id="notice" role="status"></div><div id="flash"></div></figure>
@@ -79,7 +81,7 @@ let lastOrders='';
 const positionMenu=()=>positionOrders(floating,canvas,cam,s,ui);
 $('hint').textContent=fields[mode][0]+'의 지형과 동료를 불러오고 있어요.';
 try{if(!practice)sync()}catch(e){$('notice').textContent=e.message}
-let s=practice?practiceBattle():current(mode),view=s,busy=false,skip=false,ui={};
+let s=practice?practiceBattle(moonPractice):current(mode),view=s,busy=false,skip=false,ui={};
 let priorStars=null;
 for(const unit of Object.values(s.units)){
  const form=raidForm(unit);
@@ -232,6 +234,10 @@ function render(){
  view=s;
  const u=s.units[ui.id],pv=ui.preview,art=u&&secretArt(pv?.state||s,pv?.state.units[u.id]||u);
 
+ const oath=$('mooncards');
+ oath.hidden=!s.oath||!!s.result||!s.units[s.oath.target].hp;
+ oath.disabled=!dealOath(s)||!!pv;
+ oath.textContent=s.oath?.round===s.round?'서약 완료':'월정서약';
  $('turn').textContent=s.round+' 턴';
  $('clock').textContent=missionText(s)+'　·　적 '+units(s).filter(w=>w.enemy).length;
  $('dispatch').hidden=!s.operation||!!s.result;
@@ -280,7 +286,7 @@ function render(){
   const effect=terrainEffects(s,s.history.at(-1)?.events||[]).map(row=>row[1]).join(' · ');
   const summary=enemyReport(s);
   const comment=summary&&!effect&&lastClaim(s);
-  hint=practice&&!s.commandLog.length?'<b>연이를 선택하고 필살기를 눌러 보세요.</b><br>모의전은 카페와 원정 기록에 남지 않아요.':ui.note||(last?.kind==='rewind'?report(last):summary?'<b>'+summary+'</b>'+(comment||'<br>'+(effect||'동료를 누르고 행동을 정하세요.')):effect||'<b>동료를 선택하세요</b><br>'+(s.prep.retarget?'동료를 고르면 이동할 칸과 적의 조준 범위가 보여요.':'붉은 표식은 이번 턴에 공격받는 칸이에요.'));
+  hint=moonPractice&&!s.commandLog.length?'<b>월정서약 · 모의전</b><br>수문을 열고 카드 세 장을 연계해 청토끼를 이기세요.':practice&&!s.commandLog.length?'<b>연이를 선택하고 필살기를 눌러 보세요.</b><br>모의전은 카페와 원정 기록에 남지 않아요.':ui.note||(last?.kind==='rewind'?report(last):summary?'<b>'+summary+'</b>'+(comment||'<br>'+(effect||'동료를 누르고 행동을 정하세요.')):effect||'<b>동료를 선택하세요</b><br>'+(s.prep.retarget?'동료를 고르면 이동할 칸과 적의 조준 범위가 보여요.':'붉은 표식은 이번 턴에 공격받는 칸이에요.'));
   opts=(s.operation&&sightings(s).length?btn('recon','작전 퀴즈','plain'):btn('guide','안내','plain'))+(!practice&&(!s.commandLog.length||s.packed)?btn('meal',s.ate?'사용함':s.packed?'먹기':'도시락',s.packed?'accent':'',s.ate):'')+btn('forecast','위험 보기')+btn('end','턴 종료','primary');
  }else if(u.acted){
   hint=u.name+' · 행동 완료 · Lv.'+u.level+' · EXP '+u.xp+'<br>'+u.finisher+' · '+forecast(s,pos(u),u);
@@ -523,6 +529,7 @@ function tap(p){
 function report(e){
  const w=s.units[e.id],target=s.units[e.target]?.name||'';
  switch(e.kind){
+  case 'oath':return (e.burst?'달꽃만개':'월정서약')+' · 피해 '+e.amount+' · 전원 보호 +'+e.shield;
   case 'incident':return narrative(s,e.text);
   case 'arrival':return w.name+' 등장';
   case 'talk':return '<b>'+w.name+'</b>　'+e.a+'<br><b>'+s.units[e.other].name+'</b>　'+e.b;
@@ -676,6 +683,7 @@ function handle(op){
  if(op==='skip'){skip=true;return}
  if(busy)return;
  const [k,arg]=op.split(':');
+ if(k==='oath'&&!ui.preview)return showOath(s,send,pref.reduce);
  if(k==='briefing')return pop(briefing(s)+trialReport(s,true)+(practice?'<p>모의전에서는 보상과 기록이 남지 않아요.</p>':starPanel(data.career,mode)),btn('close','돌아가기','primary'));
  if(k==='reload')return location.reload();
  if(k==='lens'){
@@ -869,6 +877,7 @@ document.addEventListener('keydown',e=>{
  if(document.querySelector('.scouting-book[open]'))return;
  if(walking&&e.key==='Escape'){walking=false;return}
  if(lab.inert||modal.open||busy||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==='KeyM'&&!e.repeat&&!$('mooncards').disabled){e.preventDefault();handle('oath');return}
  if(e.key.toLowerCase()==='i'&&e.target===canvas&&ui.cursor){showCell(ui.cursor);return}
  if(e.key==='Escape'){back();render();canvas.focus();return}
  const delta={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key.toLowerCase()];
@@ -906,6 +915,7 @@ function resumeAfterIntro(){
 }
 resetUI();render();home();render();
 if(s.result)result();
+else if(moonPractice)handle('oath');
 else if(!practice&&!s.commandLog.length){
  const seen=key+'.intro.'+mode;
  if(localStorage.getItem(seen)!=='1')encounterIntro(mode,()=>{

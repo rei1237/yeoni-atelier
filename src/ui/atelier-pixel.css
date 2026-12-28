@@ -1,0 +1,132 @@
+/* 시스템 창에만 도트 테두리와 표제 서체를 쓴다. 본문과 원화는 고해상도를 유지한다.
+   기존 카페·원정 스킨의 중요 선언보다 먼저 등록한다. */
+@font-face{font-family:AtelierPixel;src:url(../../assets/fonts/YeoniPixel-Subset.woff2) format('woff2');font-display:swap}
+:root{
+ --pixel:AtelierPixel,AtelierRound,sans-serif;
+ --rose-frame:url(../../assets/ui/rose-frame.svg) 22 / 22px / 0 stretch;
+ --ink-edge:#5a3540;--honey:#d79e62;
+ --tea-paper:linear-gradient(90deg,#e5b6771a 1px,transparent 1px) 0 0/22px 22px,
+  linear-gradient(#e5b6771a 1px,transparent 1px) 0 0/22px 22px,#fff6e2;
+ --box-foil:inset 0 0 0 1px #fff2c5c2,inset 0 -4px #48152b30,0 2px #4e253a45;
+ --cut:polygon(0 5px,3px 5px,3px 2px,6px 2px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 2px,calc(100% - 3px) 2px,calc(100% - 3px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 3px) calc(100% - 5px),calc(100% - 3px) calc(100% - 2px),calc(100% - 6px) calc(100% - 2px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 2px),3px calc(100% - 2px),3px calc(100% - 5px),0 calc(100% - 5px));
+}
+@layer atelierWindows{
+ /* 장부, 정산, 농장, 가구, 원정과 활동 창 */
+ :is(#lab dialog,dialog.scouting-book,#sheet-wrap #sheet,#overlay .settle-screen,#overlay .confirm,.cafe-drawer,.game-room-dialog,.island-postcard,#overlay .dialog.ending){
+  border:3px solid var(--ink-edge)!important;border-image:var(--rose-frame)!important;
+  border-radius:0!important;box-shadow:0 0 0 2px #34172b,0 6px #3c1f32a6,0 16px 50px #21132366!important;
+  scrollbar-width:thin;scrollbar-color:#9a6053 #eed9b8
+ }
+ :is(#sheet-wrap #sheet,#lab dialog,.cafe-drawer,.settle-screen,.game-room-dialog,.decor-screen,.island-postcard,.tc-panel,.rh-program,.rh-settings,.hunt-prep,.farm-tools,.visit-order,.cafe-commandbar,.host-prep,.cafe-status-main,.cafe-status-details,.day-book,#lab .orders,#lab header,#lab .lineup,#lab nav,#lab .scale,.cafe-books,#lab .lens)
+ :is(button:not(.fortune-card,.plot-sign),a.expedition-link,.nb-icon,.book-leaf,.crop-card,.farm-weather,.rota-core,.farm-tools,.farm-playfield,.staffing-list,.tea-scene,.resident-quest){
+  border-radius:2px!important
+ }
+ :is(#app,#lab,.cafe-drawer,#sheet-wrap #sheet,#activity-screen,#overlay) :is(h2,h3,.cafe-clock b,.cafe-drawer>header b,.ledger-tools button,.cafe-open span,.cafe-actions button span,.ledger .notebook-link b,.settle-actions button,.primary,.farm-action-dock button,.mission strong,.field-name h1,.cafe-books span,.serve-first,#opts button,#party b){
+  font-family:var(--pixel)!important;font-weight:500!important;letter-spacing:0!important
+ }
+ #lab #party button img,#lab #party .vita,#lab .battle .life,#lab .formation img,#lab .formation .vita,#lab .orders .vita i{border-radius:0!important}
+ #lab :is(.formation,.orders,#wings) .vita{box-shadow:0 0 0 1px #1a1020!important}
+ :is(#sheet-wrap #sheet,#app .cafe-drawer,.house-desk,.house-letter,#overlay .settle-screen,.decor-screen,#lab dialog,#lab header,#lab .lineup,#activity-screen .tc-panel,#activity-screen .rh-program) button:not(:disabled):active{translate:0 2px}
+ :is(#lab,#sheet,#overlay,#app,#activity-screen) :is(button,a):focus-visible{outline:3px solid #f5b444!important;outline-offset:-4px!important}
+ #lab.title .cafe-welcome{background:var(--tea-paper)!important}
+ #lab.title .cafe-welcome:before{border-radius:0!important;inset:10px!important;outline:none!important;border:2px solid var(--ink-edge)!important;border-image:var(--rose-frame)!important}
+ #lab.title .cafe-welcome h1{font:500 clamp(30px,3.1vw,58px)/1.42 var(--pixel)!important;color:#832e47!important;text-shadow:0 3px #efc091!important;letter-spacing:-.055em!important}
+ #lab.title .cafe-edition{font:500 16px var(--pixel)!important}
+ #lab.title .cafe-books{width:min(100%,420px);display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px!important}
+ #lab.title .cafe-books:has([data-op=log]){grid-template-columns:repeat(3,1fr)}
+ #lab.title .cafe-books button{max-width:none!important;gap:3px!important;padding:4px!important;border:1px solid #d5ab7c!important;box-shadow:inset 0 0 0 2px #fff5df,0 2px #955f4a66!important;background:#f7e5c5!important;color:#462737!important}
+ #lab.title .cafe-books button[data-op=moon]{background:#3c2545!important;color:#ffe0a0!important;box-shadow:inset 0 0 0 2px #653859,0 2px #482743!important}
+ #lab.title .cafe-books button img{height:39px;width:44px;object-fit:contain}
+ #lab.title .cafe-books span{font-size:14px}
+ :is(#lab.title .serve-first,#panel .house-desk .cafe-open,.settle-actions button,#lab #opts [data-op=end],#lab #mooncards){
+  background:linear-gradient(#bb5167 0 6%,#9b3758 6% 86%,#802742 86%)!important;
+  color:#fff8dd!important;border-radius:0!important;border:2px solid #5e263c!important;
+  box-shadow:var(--box-foil)!important;clip-path:var(--cut)!important
+ }
+ #lab.title .serve-first{font-size:21px!important;letter-spacing:.02em!important}
+ #lab.battle header #mooncards:not([hidden]){border-color:#eeb66f!important;font-family:var(--pixel)!important}
+ #lab.battle header #mooncards:disabled{opacity:.64!important}
+ #lab.battle .orders #opts button{border-radius:1px!important}
+ #lab.battle .orders #party button{background:#233145!important;border:1px solid #ad8559!important;box-shadow:inset 0 0 0 2px #142138!important}
+ #lab.battle .orders #party button:is(.captain,.on){background:#214a4b!important;border-color:#f1c87c!important;box-shadow:inset 0 0 0 2px #154146,inset 0 0 0 3px #ecc48688!important}
+ #lab.battle .orders #party button :is(b,small,em){color:#ffefd7!important}
+ #lab.battle .orders #party button b{font-size:16px!important}
+ #lab.battle .orders #party button .life{height:10px!important}
+ #moonbook .moon-inlay{border:2px solid #d4a265;border-image:var(--rose-frame)}
+ #moonbook header h2{border:0!important;padding:0!important}
+ #moonbook .moon-card{border-radius:0}
+ #moonbook :is(.moon-kind,[data-go]){font-family:var(--pixel);font-weight:500}
+ #moonbook .moon-card .moon-kind b{font-weight:500}
+ #sheet-wrap #sheet:has(.fortune-table)>h2{background:#3a2638!important;border-radius:0!important;color:#ffe3ab!important;padding:8px 12px!important}
+ #sheet-wrap #sheet :is(.fortune-table,.fortune-tarot,.fortune-section,.fortune-say){border-radius:2px!important}
+ #sheet-wrap #sheet:has(.visit-sheet,.ledger,.fortune-tarot){background-color:#fff7e5!important}
+ #sheet-wrap #sheet .ledger nav{border-radius:0!important;background:#aa7749!important}
+ #sheet-wrap #sheet :is(.visit-sheet,.ledger,.rota,.cook-sheet)>h2,#app .cafe-drawer>header{
+  color:#ffe3ab!important;background:#3a2638!important;border-radius:0!important;
+  border-bottom:3px double #ebbf7c!important;padding-inline:17px!important
+ }
+ #sheet-wrap #sheet :is(.visit-sheet,.ledger,.rota,.cook-sheet)>h2{padding-block:10px!important}
+ #sheet-wrap #sheet :is(h2,h3)>button.close,#app .cafe-drawer>header button{background:#fff1d2!important;color:#603045!important;border-radius:0!important}
+ #app .cafe-drawer>header b{color:#ffe7b0!important}
+ #app .cafe-drawer{background:var(--tea-paper)!important}
+ #app .cafe-drawer-body{padding:16px}
+ #app .cafe-drawer .ledger-tools{gap:10px}
+ #app .cafe-drawer .ledger-tools button{
+  min-height:clamp(48px,8vh,64px);border:1px solid #b98456!important;background:#ffefd7!important;
+  box-shadow:var(--box-foil)!important;font-size:16px!important;color:#492238!important
+ }
+ #app .cafe-drawer .ledger-tools button[data-sheet=fortune]{color:#ffe2ae!important;background:#453255!important}
+ #app .cafe-drawer:has([data-cafe-tab=menu]){height:fit-content!important;bottom:auto!important}
+ #app .house-desk .visit-stops,#app #panel .house-desk .activity-board{border-radius:1px!important}
+ #panel .house-desk .activity-board button,#panel .house-desk .host-prep button,#panel .house-letter .day-book button:not(.promise-line,.crew-strip){box-shadow:var(--box-foil)!important;border:1px solid #bd885a!important}
+ #panel .house-desk .activity-board button{background:#f9ead1!important;color:#4f2f3b!important}
+ #panel .house-letter .day-book button.promise-line{background:#215854!important;color:#fff1ca!important;box-shadow:var(--box-foil)!important}
+ #panel .house-letter .day-book .resident-quest{box-shadow:0 2px #d8b78a!important;border:1px solid #b88b5d!important;border-left:5px solid #3b665d!important}
+ #panel .house-letter .day-book .resident-quest a{border-radius:0!important}
+ #panel .house-letter .day-book h2{font-size:clamp(19px,1.8vw,27px)!important}
+ #app .cafe-actions button span{font-size:14px!important}
+ @media(min-width:1001px) and (max-height:800px){
+  #app #panel:has(.creditor-alert) .resident-quest .request-speech{display:none}
+ }
+ #overlay .dialog.ending :is(.ending-art,button),.settle-screen :is(.settle-head,.closing-slip,.settle-art){border-radius:1px!important}
+ #overlay .dialog.ending button.primary{clip-path:var(--cut)!important}
+ @media(min-width:1001px) and (max-height:820px){
+  #app #panel .house-letter .day-book{padding:8px 2px!important}
+  #app #panel .house-letter .resident-quest{padding-block:6px!important;margin-top:6px!important}
+  #app #panel .house-letter .resident-quest .request-speech{margin-block:2px 5px!important;font-size:14px!important}
+  #app #panel .house-letter .day-book>header{padding-bottom:3px!important}
+ }
+ @media(min-width:1001px) and (max-height:735px){
+  #app #panel .house-letter .resident-quest .request-speech{display:none}
+  #app #panel .house-desk .cafe-opening button.cafe-open{min-height:46px!important}
+  #app #panel .house-desk .activity-board button{min-height:44px!important;flex-direction:row!important;gap:5px!important}
+  #app #panel .house-desk .activity-board button img{width:26px!important}
+  #app #panel .house-desk{padding-block:4px!important;gap:4px!important}
+  #app #panel .house-letter .day-book>header{padding:0!important}
+  #app #panel .house-letter .resident-quest .terms{font-size:12px}
+ }
+ @media(min-width:1001px) and (min-height:591px){
+  #app #panel:has(.house-desk){background:var(--tea-paper)!important;border-left:4px double #814c35!important}
+  #app #panel :is(.house-desk,.house-letter){background:transparent!important}
+  #app #panel .house-letter{padding-inline:13px!important}
+  #app #panel .house-letter .day-book>header{border-bottom:3px double #c09366;padding-bottom:6px}
+  #app .cafe-commandbar .cafe-actions{background:#362737!important;border-top:3px double #e9b77b!important;padding-block:3px!important}
+  #app .cafe-commandbar .cafe-actions button{background:transparent!important;color:#ffefd5!important;box-shadow:none!important;border:1px solid transparent!important}
+  #app .cafe-commandbar .cafe-actions button:is(.selected,:hover){background:#634151!important;border-color:#dfa664!important}
+  #app .cafe-commandbar .cafe-actions button svg{color:#f9d395!important}
+  body[data-cafe-focus=true] #app #topbar{border-bottom:3px double #ab784d!important;background:#fff1d9!important}
+ }
+ @media(max-width:520px){
+  #lab.title .cafe-books{grid-template-columns:repeat(3,1fr)}
+  #lab.title .cafe-welcome h1{font-size:clamp(25px,7vw,33px)!important}
+  #lab.title .cafe-books span,#app .cafe-actions button span{font-size:12px!important}
+  #lab.battle .orders #party button b{font-size:13px!important}
+  #lab.battle header:has(#mooncards:not([hidden])) .field-name{flex:1;min-width:0;overflow:hidden;padding:0;gap:0}
+  #lab.battle header:has(#mooncards:not([hidden])) .field-name h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lab.battle header:has(#mooncards:not([hidden])){gap:3px}
+  #lab.battle header #mooncards:not([hidden]){padding-inline:3px;min-width:60px;font-size:13px!important}
+ }
+ @media(hover:hover){
+  :is(.house-desk,.day-book,.cafe-books,.ledger-tools,#lab dialog,.visit-sheet,#lab #opts,.cafe-drawer) button:enabled:hover{outline:2px solid #cf8537!important;outline-offset:-3px!important;filter:brightness(1.045)!important}
+ }
+}

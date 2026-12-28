@@ -424,6 +424,18 @@ export function openingLines(mode,career,letter=null,cafe=null,battle=null){
   opening[2]=yeoni('영냥아, 어제 빵 큰 쪽은 나한테 주고 넌 아침도 거를 생각이었어?','smile');
   opening[3]=luna('그럼 내가 하나 더 구울게. 둘 다 큰 쪽으로 먹게!','smile');
  }
+ if(battle?.oath){
+  if(mode==='river')opening.push(
+   yeoni('손님들이 찻잔 밑에 남긴 카드잖아. 강 건너서 같이 차 마시자고 약속했던 날에!'),
+   cat('월정서약이다. 빛나는 문양을 맨 앞에 놓고 세 장을 이어라.'),
+   yeoni('먼저 열쇠부터 챙길게. 수문을 열어야 마지막 한 장이 닿으니까.','smile'));
+  if(mode==='hunt')opening.push(
+   guard('저 아이들은 네가 뛰어드는 동안 누가 지키지?','shadow'),
+   yeoni('이번엔 달물을 앞에 놓을 거야. 셋이 나란히 건너야 하거든.'));
+  if(mode==='eclipse')opening.push(
+   luna('연이 언니, 찻잔 밑에 새겨 둔 꽃잎이 여섯 개 다 빛나면 어떻게 돼?'),
+   yeoni('우리가 약속한 아침이 피어나. 봉인이 풀리면 달꽃만개로 깨우자!','smile'));
+ }
  // 현장 인사와 출전한 동료의 대답을 구분한다.
  const o=battle?.operation;
  if(o&&battle.field===mode){
