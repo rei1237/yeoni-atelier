@@ -250,6 +250,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
   const tags = [];
   const bodies=[];
   const serviceDishes=[];
+  const still=opts.reducedMotion||editing||state.paused||state.mode==='settlement';
   for(const a of actors){
     const p=P(a.x,a.y),blend=a.seatBlend,seatSize=a.narrowSeat?1.55:2.2;
     const actorSize=Math.min(1.58,Math.sqrt(X/T))*(blend==null?(a.seated?seatSize:1.8):1.8+(seatSize-1.8)*blend)*ACTOR_SCALE;
@@ -262,9 +263,12 @@ export function drawCafe(ctx, state, v, opts = {}) {
     }
     const worker=a.worker||(state.mode==='prep'?(a.key==='neo_cat_cafe'?'neo':a.key):null);
     const age=worker&&opts.response?.id===worker?performance.now()-opts.response.at:Infinity;
-    const bounce=!opts.reducedMotion&&age<320?Math.sin(Math.PI*age/320)*T*.14:0;
+    const bounce=!still&&age<320?Math.sin(Math.PI*age/320)*T*.14:0;
     if(worker&&opts.actorHits)opts.actorHits.push({id:worker,x:p.x,y:foot-T*actorSize*.44,width:T*actorSize*.61,height:T*actorSize*.84});
-    pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>a.key==='yeoni'&&counter(ctx,atlas('hostess'),a.o,t,age,p.x,foot-bounce,T*actorSize,opts.reducedMotion||editing||state.paused)||drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot-bounce,size:T*actorSize,idleMotion:!a.seated&&!editing&&!state.paused,reducedMotion:opts.reducedMotion,t})});
+    pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>{
+      if(a.key==='yeoni'&&counter(ctx,atlas('hostess'),a.o,t,age,p.x,foot-bounce,T*actorSize,still))return;
+      drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot-bounce,size:T*actorSize,idleMotion:!a.seated&&!still,reducedMotion:opts.reducedMotion,t:still?0:t});
+    }});
     const h=T*actorSize*(a.seated?.77:.88),w=T*actorSize*.49;
     bodies.push({x:p.x,y:foot-h,w,h});
     if(a.o.name)tags.push({text:a.o.name,x:p.x,y:frontDesk&&worker==='yeoni'&&a.y>12?P(0,desk.y+desk.h).y+1:foot+4,up:foot-h-26,bodyW:w,color:a.o.tagColor});

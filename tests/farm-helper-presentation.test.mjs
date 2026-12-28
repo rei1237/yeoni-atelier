@@ -6,7 +6,40 @@ import {CROPS} from '../src/data/farm.js';
 import {unlockAutomation} from './helpers.mjs';
 import {queueFarmMotion,currentFarmMotion,farmMotionStep} from '../src/ui/farm-motion.js';
 import {serialize,deserialize} from '../src/core/save.js';
-import {neoFarmRow} from '../src/ui/farm.js';
+import {farmActorPose,farmSheet,neoFarmRow} from '../src/ui/farm.js';
+
+test('통로에 서서 물을 주거나 돌볼 때 도구가 해당 밭 쪽을 향한다',()=>{
+ for(const kind of ['water','tend']){
+  assert.equal(farmActorPose({kind,index:0},940,false).flipX,true);
+  assert.equal(farmActorPose({kind,index:1},940,false).flipX,false);
+  assert.equal(farmActorPose({kind,index:2},940,true).flipX,false);
+ }
+});
+
+test('화면 폭을 바꾸면 연이는 같은 통로에 있고 실제로 이동한 만큼만 걸음을 옮긴다',()=>{
+ const ui={farmPosition:{x:224,y:80}};
+ farmMotionStep(ui,null,0,{x:224,y:80},224);
+ const resized=farmMotionStep(ui,null,60,{x:130,y:80},130);
+ assert.equal(resized.distance,0);
+ assert.equal(resized.walking,false);
+ assert.deepEqual(ui.farmPosition,{x:130,y:80});
+ const walk=farmMotionStep(ui,null,160,{x:130,y:220},130);
+ assert.equal(walk.walking,true);
+ assert.ok(Math.abs(walk.distance-14)<.001);
+ const still=farmMotionStep(ui,null,260,{x:130,y:220},130,true);
+ assert.equal(still.walking,false);
+ assert.equal(still.distance,walk.distance);
+});
+
+test('수확할 밭 번호와 동작을 분명히 표시하고, 다음 밭보다 먼저 현재 작업을 제시한다',()=>{
+ const s=createGame({edition:'five'});
+ for(const i of [0,1])s.farm.plots[i]={id:'ripe-'+i,cropId:'wheat',growth:CROPS.wheat.turns,careTurns:0};
+ const html=farmSheet(s,{farmPlot:1,expeditionVisit:'home'});
+ assert.match(html,/1번 · 수확 가능/);
+ assert.match(html,/aria-label="2번 밭 수확 · 농장 행동력 1"/);
+ assert.ok(html.indexOf('data-action="farm.harvest"')<html.indexOf('farm-next'));
+ assert.equal((html.match(/class="farm-action-dock"/g)||[]).length,1);
+});
 test('영냥이 자동 농장 작업은 실제 성공 이벤트 순서로 재생하며 복원 후 중복 지급하지 않는다',()=>{
  const s=createGame();s.huntUnlocked=true;s.gold=1000;unlockAutomation(s,['farm']);
  s.farm.plots[0]={id:'ripe-test',cropId:'wheat',growth:CROPS.wheat.turns,careTurns:0};

@@ -37,14 +37,13 @@ import {loadAssetImages} from '../render/assets.js';
 import {command,preview,project} from './battle.js';
 import {pos,xy,coord,at,reachable,allies,units,tile,cost,vacant,reach} from './board.js';
 import {fieldReply,replyAt,clearReply} from '../ui/reactions.js';
-import {request,money,receiptKey,portrait} from './requests.js';
-import {SAVE_KEYS} from '../core/save.js';
+import {request,money,requestPayout,portrait} from './requests.js';
 import {raider,weakness,attackStyle,tactics} from './raiders.js';
 import {names,ultimate} from './actions.js';
 import {statNames,passive,growthReceipt} from './growth.js';
 import {cam,focus,art,cell,draw,center} from './paint.js';
 import {animate} from './theater.js';
-import {save,current,key,pref,sync,data,lockFor} from './save4.js';
+import {save,current,key,pref,sync,data,lockFor,readCafe} from './save4.js';
 import {nextBattle,routeNo} from './road.js';
 import {fields,difficulties} from './fields.js';
 import {gestures} from './gestures.js';
@@ -560,12 +559,12 @@ function result(){
  if(practice)return pop('<h2>모의전 · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2><p>'+s.round+'턴　'+(reason||'')+'</p><p>모의전 결과는 원정 기록에 남지 않아요. 다른 배치와 필살기도 시험해 보세요.</p>',
   (canRewind(s)?btn('rewind','되감기'):'')+btn('retry','다시 도전','primary')+'<a href="'+world+'">타이틀로</a>');
  const dest=won&&nextBattle(data.career.wins),lock=dest&&lockFor(dest);
- let paid=false;
- try{paid=JSON.parse(localStorage.getItem(SAVE_KEYS.dev))?.ledger?.rewards?.[receiptKey(mode)]}catch{}
+ const payout=requestPayout(readCafe(),s);
+ const notice=({detached:'출전한 카페에서만 사례금과 보급을 받을 수 있어요.',waiting:'카페가 영업 준비 상태일 때 의뢰 보상을 받을 수 있어요.',paid:'이 의뢰의 사례금과 보급은 이미 받았어요.'})[payout]||'';
  const client=request(mode);
- const pay=won&&s.prep.requestOwner&&!paid?'<span class="resident-line">'+portrait(client.face)+'<span><b>'+client.client+' · 의뢰 성공</b>'+client.thanks+'</span></span>'+
-  '<span class="request-pay">귀환 시 +'+money(client.gold)+' · '+routeSeal(zoneOf(mode)).name+' 1개 · 보급 상자 1개</span>':'';
- const reward=lock?routeNo(dest)+'전 출전 조건 · '+lock:pay?'':group.some(id=>growthReceipt(s,id).fresh)?'동료의 성장을 저장했어요.':'첫 승리 보상 수령 완료';
+ const pay=payout==='ready'?'<span class="resident-line">'+portrait(client.face)+'<span><b>'+client.client+' · 의뢰 성공</b>'+client.thanks+'</span></span>'+
+  '<span class="request-pay">귀환 시 +'+money(client.gold)+' · '+routeSeal(zoneOf(mode)).name+' 1개 · 보급 상자 1개</span>':notice?'<span>'+notice+'</span>':'';
+ const reward=lock?routeNo(dest)+'전 출전 조건 · '+lock:pay?'':group.some(id=>growthReceipt(s,id).fresh)?'동료의 성장을 저장했어요.':'첫 승리의 성장은 이미 반영됐어요.';
  const next=canRewind(s)?'직전의 한 수를 되돌리거나 같은 배치로 다시 도전할 수 있어요.':'부대를 다시 꾸리려면 원정 지도로 돌아가세요.';
  pop('<div class="outcome '+(won?'victory':'retreat')+'">'+glyph(won?'flag':'moon')+'<h2>'+title+' · '+(won?'승리':s.result==='quit'?'철수':'패배')+'</h2></div>'+
  '<p class="epilogue"><b>'+difficulties[s.difficulty]+' · '+s.round+'턴</b>　'+(reason?reason+' ':'')+encounterEnding(mode,s.result,data.career,next,currentLetter(localStorage))+'</p>'+trialReport(s)+

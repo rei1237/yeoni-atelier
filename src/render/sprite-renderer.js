@@ -25,9 +25,19 @@ export function bambiPlacePose(o){
 export function cafeIdlePose(key, o) {
   if (!o.idleMotion || o.reducedMotion || !['idle','host','cook','serve','clean'].includes(o.state || 'idle')) return null;
   if(o.state==='clean')return {scaleX:1,scaleY:.94+Math.sin((o.t||0)/140)*.008,angle:o.facing==='right'?.04:o.facing==='left'?-.04:0};
-  const seed=Array.from(key).reduce((n,c)=>n+c.charCodeAt(0),0)+(o.x||0)*.37+(o.y||0)*.19;
+  const seed=Array.from(key.split('@')[0]).reduce((n,c)=>n+c.charCodeAt(0),0);
   const phase=(o.t||0)/1000, breath=Math.sin(phase*(1.65+(seed%7)*.06)+seed);
   return {scaleX:1-breath*.006,scaleY:1+breath*.022,angle:Math.sin(phase*.85+seed*.7)*.014};
+}
+
+// 대기 시트의 세 번째 칸은 눈을 감는 순간이다. 인물마다 박자를 달리하고
+// 눈 감은 자세를 한 프레임 주기 내내 유지하지 않도록 짧게 보여 준다.
+const idleCycles={neo:[4300,900],luna:[3460,2070],luna_sis:[3770,420],yeoni:[4100,1500]};
+export function cafeIdleFrame(key,t){
+  const cycle=idleCycles[key];
+  if(!cycle)return;
+  const [duration,offset]=cycle,phase=(t+offset)%duration;
+  return phase<150?2:phase<700?3:phase>duration-650?1:0;
 }
 
 const trayShift={
@@ -67,7 +77,11 @@ export function drawActor(ctx, key, o) {
   const gesture=key==='yeoni'&&o.gesture;
   if(gesture && o.facing==='down' && imageFor('yeoni_idle')){key='yeoni_idle';o={...o,state:gesture.kind,facing:'down',animationFrame:Math.min(3,Math.floor(gesture.age/260)),idleMotion:false,outfitId:null};}
   // 쟁반·천을 든 동안에는 손 위치가 정해진 기본 시트를 쓴다(대기 전용 시트는 손에 다른 물건이 있다).
-  else if((!o.facing||o.facing==='down')&&(o.state||'idle')==='idle'&&!o.outfitId&&!o.carry&&!o.cleaning&&imageFor(key+'_idle')){key=key+'_idle';o={...o,idleMotion:false};}
+  else if((!o.facing||o.facing==='down')&&(o.state||'idle')==='idle'&&!o.outfitId&&!o.carry&&!o.cleaning&&imageFor(key+'_idle')){
+    const frame=o.reducedMotion?0:o.idleMotion?cafeIdleFrame(key,o.t||0):undefined;
+    key=key+'_idle';
+    o={...o,animationFrame:o.animationFrame??frame,idleMotion:!!o.idleMotion&&frame!=null};
+  }
   const dressed = o.outfitId ? `${key}@${o.outfitId}` : key;
   key = imageFor(dressed) ? dressed : key.split('@')[0];
   const def = actorDef(key) || ASSETS.actors.customer;

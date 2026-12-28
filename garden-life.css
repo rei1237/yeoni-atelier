@@ -82,7 +82,15 @@ body[data-mode] #sheet .farm-tools .seed-shelf:not(.expanded) img{width:42px;hei
  #sheet .life-tabs button:nth-child(2){flex:1.25}
 }
 
-#sheet-wrap #sheet .farm-cell.ripe:not(.selected) .plot-sign small{color:#62361d}
+body[data-mode] #sheet-wrap #sheet .farm-playfield .farm-board .farm-cell.ripe:not(.selected) .plot-sign small{color:#62361d}
+body.expedition-visit #sheet-wrap #sheet .visit-farm .farm-cell .plot-sign small{font-size:12px;line-height:1.35}
+body.expedition-visit #sheet-wrap #sheet .visit-farm .farm-action-dock{border:0;margin:0;background:transparent}
+body.expedition-visit #sheet-wrap #sheet .visit-farm .farm-action-dock p{margin:0 0 6px;color:#673f30;font-size:13px;line-height:1.4}
+@media(max-width:799px){
+ body.expedition-visit #sheet-wrap #sheet .visit-farm .farm-tools:has(.harvest-sample) .farm-action-dock{padding:4px 0 8px}
+ body.expedition-visit #sheet-wrap #sheet .visit-farm .farm-tools .farm-action-dock button{min-height:46px;gap:4px;flex-direction:row;padding:5px}
+ body.expedition-visit #sheet-wrap #sheet .visit-farm .farm-tools .farm-action-dock img{flex:none;width:24px;height:24px}
+}
 
 /* 일러스트 가장자리를 작은 주문표에서도 부드럽게 축소한다. */
 img[src*="/illustrated/pantry/"]{image-rendering:auto!important;object-fit:contain}

@@ -110,6 +110,17 @@ export function eligible(s,id,wins){
  return defenseOpen(s)&&!!s?.meta?.devData&&s.meta.createdAt&&s.mode==='prep'&&!s.activity&&!s.paused&&
   !s.interior?.draft&&episode(id)&&trained(s,zoneOf(id))&&!fieldLock(s,wins,id)&&canVisit(id,wins)&&!s.ledger.rewards[receiptKey(id)];
 }
+// 승리창은 현재 열린 카페와 출전 당시의 의뢰인을 대조한다. 정산은 귀환 시 기록을 재생해 별도로 검증한다.
+export function requestPayout(s,battle){
+ const prep=battle?.prep;
+ if(battle?.result!=='win'||prep?.practice===1)return '';
+ if(prep?.requestOwner&&(!s?.meta?.devData||s.meta.createdAt!==prep.requestOwner))return 'detached';
+ if(s?.ledger?.rewards?.[receiptKey(battle.field)])return 'paid';
+ if(!prep?.requestOwner||prep.raid!==1)return '';
+ if(s.mode!=='prep'||s.activity||s.paused||s.interior?.draft||
+   (prep.growth===1&&!defenseOpen(s))||(prep.moonRank!=null&&!trained(s,zoneOf(battle.field))))return 'waiting';
+ return 'ready';
+}
 export function verifiedReward(s,proof){
  if(proof?.prep?.practice===1)return;
  // 기존 승리의 미정산 영수증은 유지하고 새 출전은 사건을 본 카페에서만 정산한다.

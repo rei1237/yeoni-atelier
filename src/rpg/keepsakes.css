@@ -105,12 +105,13 @@
   #lab .star-panel { padding: 6px 10px; }
 }
 
-/* 승리 삽화 옆의 다섯 행을 한 장부로 스크롤한다. 성장 내역을 펼쳐도 다른 행을 덮지 않는다. */
+/* 인연 임무가 한 행을 더 차지해도 삽화가 하단 버튼까지 이어진다. */
 #lab.battle #modal[open]:has(.victory ~ .star-panel) {
   grid-template-rows: repeat(5, max-content);
   height: fit-content;
   overflow-y: auto;
 }
+#lab.battle #modal[open]:has(.victory ~ .trial-note) { grid-template-rows: repeat(6, max-content); }
 #lab.battle #modal .victory ~ .star-panel {
   grid-column: 2;
   margin: 10px 16px;
@@ -148,6 +149,7 @@
   #lab.battle #modal .victory h2 strong { font-size: 1.7em; margin-bottom: 4px; }
   #lab.battle #modal .victory h2 strong::before, #lab.battle #modal .victory h2 strong::after { content: none; }
   #lab.battle #modal .victory ~ :is(.epilogue,.growth-list,.prize,footer) { width: 100%; flex: none; }
+  #lab.battle #modal:has(.request-pay) .victory ~ :is(.star-panel,.growth-list,footer) { order: 1; }
   #lab.battle #modal .victory ~ .star-panel { margin: 8px 10px; padding: 7px 10px; }
   #lab.battle #modal .victory ~ .growth-list .growth { min-height: clamp(48px,7vh,64px); }
 }

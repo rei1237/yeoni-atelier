@@ -12,9 +12,12 @@ export function currentFarmMotion(ui,now){
 export function farmMotionStep(ui,motion,now,target,aisle,reduced=false){
  const dt=Math.min(100,Math.max(0,now-(ui.farmMoveAt??now)));ui.farmMoveAt=now;
  ui.farmPosition??={x:aisle,y:24};
- if(ui.farmTravel?.motion!==motion||ui.farmTravel?.target.x!==target.x||ui.farmTravel?.target.y!==target.y){
+ // 회전·창 크기 변경은 보행으로 세지 않고 같은 통로로 옮긴다.
+ const resize=aisle-(ui.farmTravel?.aisle??aisle);
+ if(resize)ui.farmPosition.x+=resize;
+ if(resize||ui.farmTravel?.motion!==motion||ui.farmTravel?.target.x!==target.x||ui.farmTravel?.target.y!==target.y){
   const atTarget=Math.hypot(target.x-ui.farmPosition.x,target.y-ui.farmPosition.y)<.1;
-  ui.farmTravel={motion,target:{...target},points:atTarget?[]:[{x:aisle,y:ui.farmPosition.y},{x:aisle,y:target.y},{...target}]};
+  ui.farmTravel={motion,aisle,target:{...target},points:atTarget?[]:[{x:aisle,y:ui.farmPosition.y},{x:aisle,y:target.y},{...target}]};
  }
  const points=ui.farmTravel.points;
  let remaining=dt*.14,facing='down';
@@ -25,9 +28,10 @@ export function farmMotionStep(ui,motion,now,target,aisle,reduced=false){
   facing=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'up':'down';
   if(remaining<=0)break;
   const step=Math.min(d,remaining);ui.farmPosition.x+=dx/d*step;ui.farmPosition.y+=dy/d*step;remaining-=step;
+  ui.farmWalkDistance=(ui.farmWalkDistance||0)+step;
   if(step===d)points.shift();
  }
  const walking=points.length>0;
  if(motion&&!walking&&motion.startedAt==null)motion.startedAt=now;
- return {walking,facing,age:motion?.startedAt!=null?now-motion.startedAt:0};
+ return {walking,facing,distance:ui.farmWalkDistance||0,age:motion?.startedAt!=null?now-motion.startedAt:0};
 }

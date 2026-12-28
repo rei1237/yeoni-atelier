@@ -81,10 +81,14 @@ export function act(c,img,id,dir,clip,t,x,y,size){
 }
 export function counter(c,img,o,t,age,x,y,size,still){
  if(!img||o.outfitId||o.accents?.length||o.carry||o.servicePose||o.cooking||o.closing||o.cleaning||!['idle','react'].includes(o.state))return false;
- const g=o.gesture,phase=t%16000;
+ const g=o.gesture,phase=t%16000,beat=phase%4200;
  if(!g&&o.facing!=='down')return false;
  const k=still?0:age<1000?pick(gestures.welcome,age/1000):
   gestures[g?.kind]?pick(gestures[g.kind],g.age/1040):
-  phase>13900?pick([20,21,22,22,22,23,24],(phase-13900)/2100):phase%4200<145?2:phase%4200<850?4:0;
- return pose(c,img,'hostess',k,false,x,y,size*.95);
+  phase>13900?pick([20,21,22,22,22,23,24],(phase-13900)/2100):beat<145?2:beat<850?4:beat>3500?3:0;
+ // 손님에게 응대하는 동작은 원래 속도로, 기다리는 동안에는 발을 붙인 채 호흡한다.
+ if(still||age<1000||g)return pose(c,img,'hostess',k,false,x,y,size*.95);
+ c.save();c.translate(x,y);c.rotate(Math.sin(t/1200)*.012);c.scale(1,1+Math.sin(t/560)*.02);
+ pose(c,img,'hostess',k,false,0,0,size*.95);
+ c.restore();return true;
 }
