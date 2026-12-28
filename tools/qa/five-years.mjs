@@ -16,6 +16,7 @@ const p=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'r
 const errors=[],note=(...a)=>appendFileSync(dir+'/play.log',a.join(' ')+'\n');
 p.setDefaultTimeout(15000);
 p.on('console',m=>{if(m.text().startsWith('장면'))note(m.text())});
+p.on('response',r=>{if(r.status()>=400&&r.request().resourceType()==='image')errors.push('이미지 '+r.status()+' '+r.url())});
 p.on('pageerror',e=>{errors.push(e.message);note('페이지 오류',e.stack)});
 await p.route('**/*',r=>{
  const u=new URL(r.request().url());
@@ -32,6 +33,7 @@ const read=async()=>p.evaluate(()=>{const b=window.__yeoni,s=b?.state,u=b?.ui;
 async function setup(){
  await p.evaluate(async()=>{
  const [{dispatch,tick},{prepare,service,hunt},{recruitView},{bondQuestion},{pendingStory},{BONDS}]=await Promise.all(['/src/game/engine.js','/tools/qa/menu-days.mjs','/src/game/economy.js','/src/data/bond-dialogues.js','/src/game/calendar.js','/src/data/bonds.js'].map(f=>import(f)));
+ const {riverProjects}=await import('/src/game/riverside.js');
  const s=window.__yeoni.state,cmd=(type,args={})=>dispatch(s,{type,...args});
  window.trip={pending:()=>pendingStory(s),available:()=>recruitView(s).find(v=>v.status==='available'&&!v.devOnly)?.id,
  prep(){
@@ -41,6 +43,10 @@ async function setup(){
     cmd('yun.quest');hunt(s);cmd('yun.quest');
   }
   prepare(s,'all',true);
+  if(!globalThis.skipRiver)for(const {id} of riverProjects(s)){
+   const {level,canBuy}=riverProjects(s).find(p=>p.id===id);
+   if(canBuy&&!cmd('river.restore',{id,level,confirmed:true}).ok)throw Error('복원 확인 '+id);
+  }
   const ids=Object.keys(BONDS).filter(id=>!BONDS[id].requiresRecruit||s.roster[id]);
   for(let i=0;i<ids.length&&s.ap.left>0;i++){
     const id=i===0&&(s.affinity.neo||0)<120?'neo':ids[(n+i)%ids.length],q=bondQuestion(s,id);
@@ -54,7 +60,7 @@ async function setup(){
    service(s,s.day<10?8:6,s.day%3===0);
    if(s.shift.elapsedMs!==600000)throw Error('영업 시간');
    const r=s.lastSettlement;
-   return {day:s.day,elapsed:s.shift.elapsedMs,gold:s.gold,debt:s.debt,served:r.servedCount,sales:r.sales,paid:r.creditor?.paid||0,fees:r.hostFees,interest:r.interest?.due||0,stage:s.hunter.maxStage,farm:s.farm.harvests,crew:Object.keys(s.roster),stories:Object.keys(s.ledger.story).length,stamps:Object.keys(s.calendar.postmarks||{}).length};
+   return {river:riverProjects(s).map(p=>p.rank),day:s.day,elapsed:s.shift.elapsedMs,gold:s.gold,debt:s.debt,served:r.servedCount,sales:r.sales,paid:r.creditor?.paid||0,fees:r.hostFees,interest:r.interest?.due||0,stage:s.hunter.maxStage,farm:s.farm.harvests,crew:Object.keys(s.roster),stories:Object.keys(s.ledger.story).length,stamps:Object.keys(s.calendar.postmarks||{}).length};
  }};
  });
 }
@@ -116,6 +122,7 @@ try{
  }
  await p.waitForFunction(()=>window.__yeoni?.state&&!document.querySelector('#boot-screen'),null,{timeout:60000});
  await setup();
+ if(process.argv.includes('--skip-river'))await p.evaluate(()=>{globalThis.skipRiver=true});
  const first=await p.evaluate(()=>window.__yeoni.state.calendar);
  assert.equal(first.edition,'five');assert.equal(first.totalTurns,180);
  let prepared=0;
@@ -139,6 +146,12 @@ try{
     if(await stamp.count()){
      await stamp.click();await p.locator('.postmark-book').waitFor();await shot('post-'+d);await advance();
     }
+   }
+   if(d===4&&step==='ready'){
+    await click('[data-action="cafe.drawer"][data-tab="menu"]:visible');
+    await click('[data-sheet="fortune"]:visible');await click('[data-action="fortune.flip"]:visible');
+    await click('[data-action="fortune.charm"]:visible');await shot('fortune');
+    assert.ok(await p.evaluate(()=>!!window.__yeoni.state.fortuneCharm));await advance();
    }
    if(prepared!==d){note('준비',...await p.evaluate(()=>window.trip.prep()));prepared=d}
    step=await advance();
@@ -165,7 +178,7 @@ try{
     for(let a=0;a<65;a++){
      const out=await p.evaluate(async()=>{
       const {state:s}=window.__yeoni;
-      if(s.stats.served>0)return 'served';
+      if(s.stats.served>0&&window.__yeoni.ui.sheet?.kind!=='craft')return 'served';
       const options=[...document.querySelectorAll('button:not(:disabled)')].filter(b=>b.offsetWidth&&!b.closest('[hidden],[inert]'));
       const pick=id=>options.find(b=>b.dataset.action===id);
       const b=pick('guide.next')||pick('craft.serve')||pick('craft.single')||pick('craft.mix')||pick('craft.heat')||pick('counter.respond')||pick('tray.tap')||pick('serve')||pick('order.quick')||options.find(e=>e.matches('.cafe-todo button:not(.todo-more)')&&e.dataset.action!=='craft.cancel');
@@ -173,7 +186,7 @@ try{
       if(!window.__yeoni.ui.sheet||window.__yeoni.ui.sheet.kind==='craft')(await import('/src/game/engine.js')).tick(s,1500);
       return '대기';
      });
-     if(out!=='대기')note('첫 주문',out);if(out==='craft.serve')await shot('serve-action');
+     if(out!=='대기')note('첫 주문',out);if(out==='craft.serve'){await shot('serve-action');await p.waitForFunction(()=>window.__yeoni.ui.sheet?.kind!=='craft');}
      if(out==='served'){await shot('first-order');break}
      await p.waitForTimeout(110);
     }
