@@ -1,6 +1,7 @@
 import {recommend} from './referrals.js';
 import {gainYeoni} from './yeoni-growth.js';
 import { CROPS, FARM, farmLevel, farmSeason, farmWeather, maxFarmEnergy, orderCrop } from '../data/farm.js';
+import {riverBonus} from './riverside.js';
 export function farmEnergyCheck(state,cost=1){return state.farm.energy>=cost?{ok:true}:{ok:false,reason:`농장 행동력이 부족해요 (${state.farm.energy}/${maxFarmEnergy(state.farm)}) · 영업을 마치면 다시 채워져요`};}
 export function spendFarmEnergy(state,cost=1){state.farm.energy-=cost;}
 import { emit, nextId } from './state.js';
@@ -52,11 +53,14 @@ export function careAll(state) {
   for(const [i,kind] of tasks){if(care(state,i,kind).ok)gainYeoni(state,'farm');}
   spendFarmEnergy(state,tasks.length);return {ok:true,count:tasks.length};
 }
+export function harvestQty(state,p,extraCare=0){
+ return CROPS[p.cropId].yield+Math.min(3,(p.careTurns||0)+extraCare)+Math.floor((farmLevel(state.farm)-1)/FARM.levelYieldEvery)+riverBonus(state,'canal');
+}
 export function farmForecast(state,p,weather=farmWeather(state.farm,state.day,state.calendar?.turnsPerMonth || 3)){
  const c=CROPS[p.cropId],wet=p.wateredDay===state.day||weather==='rain',tended=p.caredDay===state.day;
  const harsh=['dry','frost'].includes(weather)&&!state.farm.greenhouse;
  const growth=(harsh&&!tended?.1:.25)+(wet?.75:0)+(tended?1:0);
- return {growth,remaining:Math.max(0,Math.ceil((c.turns-p.growth)/growth)),qty:c.yield+Math.min(3,(p.careTurns||0)+(tended?1:0))+Math.floor((farmLevel(state.farm)-1)/FARM.levelYieldEvery)};
+ return {growth,remaining:Math.max(0,Math.ceil((c.turns-p.growth)/growth)),qty:harvestQty(state,p,tended&&p.growth<c.turns?1:0)};
 }
 // 결산을 닫을 때 직전 순의 날씨와 돌보기로 성장한다. 누락한 순·오프라인 시간은 소급 지급하지 않는다.
 export function advanceFarm(state) {
@@ -81,7 +85,7 @@ export function harvest(state, index, cropInstanceId, by='연이') {
   const key = `farm:${p.id}`;
   if (state.ledger.rewards[key]) return fail('이미 수확한 작물이에요');
   const level = farmLevel(f);
-  const qty = crop.yield + Math.min(3,p.careTurns||0) + Math.floor((level - 1) / FARM.levelYieldEvery);
+  const qty = harvestQty(state,p);
   state.ledger.rewards[key] = { ingredient: crop.ingredient, qty, xp: crop.xp };
   state.stock[crop.ingredient] = (state.stock[crop.ingredient] || 0) + qty;
   if (crop.recipe) state.learned[crop.recipe] = true;

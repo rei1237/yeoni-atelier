@@ -1,3 +1,4 @@
+import {charmDay,charmToday} from './fortune-charm.js';
 import {quarterly} from './term.js';
 import {openSupply} from './route-gifts.js';
 import {gainYeoni,yeoniProgress,YEONI_GROWTH} from './yeoni-growth.js';
@@ -64,6 +65,7 @@ export function startShift(state) {
   delete state.wordOfMouth;
   state.shift = {
     referrals:guests, openingGold:state.gold,
+    ...(charmToday(state,charmDay())?.bright?{luckyService:true}:{}),
     id: `shift-${state.day}`, day: state.day, elapsedMs: 0, durationMs: RULES.SHIFT_MS, nominationMs: RULES.NOMINATION_MS,
     nextSpawnAt: TEMP.SPAWN_FIRST_MS, scriptIndex: firstHostShift || state.stats.shiftsCompleted === 0 ? 0 : FIRST_SHIFT_SCRIPT.length,
     sales: 0, hostFees: 0, ingredientCost: 0, baseTips: 0, feverTips: 0, stageTips: 0, stages: 0, servedCount: 0, lostOrders: 0, wasted: 0,

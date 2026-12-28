@@ -19,6 +19,7 @@ import {beginGiftCook,stepGiftCook,cancelGiftCook,giftFood} from './food-gifts.j
 import {workshopQuestAction} from './workshop-quests.js';
 import {groundCommand,buyRemodel,applyRemodel} from './grounds.js';
 import {buyBranch,switchBranch} from './branches.js';
+import {restoreRiver} from './riverside.js';
 import {acceptYunQuest} from './yun-quest.js';
 import * as finance from './finance.js';
 // 엔진 진입점. 화면(UI)·자동 운영·테스트는 모두 dispatch(명령)와 tick(활성 시간 진행)만 쓴다.
@@ -105,6 +106,7 @@ function execute(state, cmd) {
       state.tutorials??={};state.tutorials[cmd.id]=true;return {ok:true};
     case 'branch.buy': return buyBranch(state,Number(cmd.id),cmd.confirmed===true);
     case 'branch.switch': return switchBranch(state,Number(cmd.id));
+    case 'river.restore': return restoreRiver(state,cmd);
     case 'neo.cafeForm':return setCafeCat(state,cmd.on);
     case 'shift.start': {
       const watch=cmd.gardenWatch===true&&state.meta?.devData?watchPlan(state):null;

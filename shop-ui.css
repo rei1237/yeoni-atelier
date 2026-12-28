@@ -15,3 +15,37 @@
 #sheet button.installment{width:100%;min-height:48px;line-height:1.4;word-break:keep-all}
 /* 결산·상환 장부의 금액과 제목 위로 짧은 잡담이 겹치지 않게 한다. */
 body:has(.settle-screen, .debt-ledger-art) #toasts .toast.gag{display:none}
+
+/* 강 건너 마을 공사 장부 */
+#sheet .river-link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;width:100%;margin-block:7px}
+#sheet .river-link img{width:32px;height:32px;object-fit:contain}
+#sheet .river-plans{display:grid;gap:12px;line-height:1.5;word-break:keep-all;font-variant-numeric:tabular-nums}
+#sheet .river-plans p{margin:0}
+#sheet .river-funds{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;padding:8px 12px;color:#fff7da;background:#22474b;box-shadow:inset 0 0 0 2px #183538,inset 0 0 0 3px #dfbf84}
+#sheet .river-funds b{font-size:18px;color:#ffe3a3}
+#sheet .river-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+#sheet .river-project{display:flex;flex-direction:column;gap:6px;padding:12px;background:#fff9ec;color:#483035;border:2px solid #b38660;box-shadow:inset 0 0 0 3px #f7e2c4,0 3px #84564420}
+#sheet .river-project header{display:flex;gap:10px;align-items:center}
+#sheet .river-project h3{margin:0;font-size:16px;color:#483035}
+#sheet .river-project header span{display:grid;place-items:center;flex:none;width:54px;height:54px;border:1px solid #c79865;background:#f9edd5}
+#sheet .river-project img{width:50px;height:50px;object-fit:contain}
+#sheet .river-project p{font-size:13px;color:#54403c}
+#sheet .river-project p b{color:#185654}
+#sheet .river-rank{display:flex;gap:4px;align-items:center}
+#sheet .river-rank i{width:10px;height:10px;background:#e5cfb5;box-shadow:inset 0 0 0 1px #bb966c}
+#sheet .river-rank i.lit{background:#308981;box-shadow:inset 0 0 0 1px #1d5f5c}
+#sheet .river-rank b{margin-left:3px;font-size:12px}
+#sheet .river-project button,#sheet .river-project strong{min-height:44px;margin-top:auto;line-height:1.4;font-size:14px}
+#sheet .river-project strong{display:grid;place-items:center;color:#185654;background:#dbead8}
+#sheet .river-project button[aria-disabled=true]{color:#6f5147;background:#f2e5d3;opacity:1}
+#sheet .river-plans summary{cursor:pointer;min-height:40px;line-height:1.5;padding:8px}
+@media(min-width:780px){
+ #sheet-wrap:has(.river-plans){justify-content:center}
+ #sheet-wrap #sheet:has(.river-plans){width:min(920px,96vw);max-width:none;align-self:center}
+ #sheet .river-rows{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sheet .river-project{padding:15px;gap:10px}
+ #sheet .river-project p:first-of-type{min-height:3em;padding-block:6px 0;border-top:1px dashed #d1b796}
+ #sheet .river-project h3{font-size:18px}
+ #sheet .river-project header span{width:62px;height:62px}
+ #sheet .river-project img{width:58px;height:58px}
+}

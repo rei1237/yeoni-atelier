@@ -7,6 +7,7 @@ import { STAFF_CREW } from '../data/companions.js';
 import { emit, personName } from './state.js';
 import { townCheck } from './town.js';
 import {catCafeActive} from './cat-cafe-rules.js';
+import {riverBonus} from './riverside.js';
 
 export const STRESS_MAX = 100;
 export const stressOf = (state, id = 'neo') => state.stress?.[id] || 0;
@@ -19,7 +20,7 @@ export const stressCrew = state => [...new Set(['neo', ...STAFF_CREW, ...Object.
 export function changeStress(state, key, id = 'neo') {
   if (!stressCrew(state).includes(id)) return 0;
   const fx = bondFx(state), raw = TEMP.NEO_STRESS[key];
-  const delta = raw > 0 ? raw * (1 - fx.stressResist) : raw * (1 + fx.stressRecover);
+  const delta = raw > 0 ? raw * (1 - fx.stressResist) : raw * (1 + fx.stressRecover) - (key==='settle'?riverBonus(state,'inn'):0);
   const before = stressOf(state, id);
   const value = Math.max(0, Math.min(STRESS_MAX, Math.round((before + delta) * 10) / 10));
   state.stress = { ...state.stress, [id]: value };

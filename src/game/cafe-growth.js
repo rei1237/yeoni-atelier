@@ -45,7 +45,8 @@ export function menuScale(state){
 export function menuPrice(state,menu){
  const scale=menuScale(state);
  // 고가 메뉴의 기본가를 넘는 차액은 완만하게 키워 희귀 차 한 잔에 매출·팁이 쏠리지 않게 한다.
- const premium=quarterly(state)?Math.max(0,menu.price-TEMP.WEEKLY_MENU.basePrice):0;
+ const curve=longStory(state)?TEMP.FIVE_YEAR_MENU:TEMP.WEEKLY_MENU;
+ const premium=quarterly(state)?Math.max(0,menu.price-curve.basePrice):0;
  return Math.min(Number.MAX_SAFE_INTEGER,Math.round((menu.price-premium)*scale+premium*Math.sqrt(scale)));
 }
 

@@ -33,16 +33,16 @@ export function fortunePlay(state,{dateKey,card,birth},open,invalid){
  if(!chosen&&!open)return '<p class="fortune-invite">한 장을 뒤집으면 오늘의 출전 부적 효과를 볼 수 있어요.</p>';
  const effect=chosen||charmFor(card.index);
  const ready=preparing(state),gate=routeAccess(state);
- const hint=chosen?'오늘 새로 시작하는 전투에 적용돼요. 생일을 바꿔도 부적은 그대로예요.':
+ const hint=chosen?(effect.bright?'오늘 새로 시작하는 영업과 전투에 적용돼요.':'오늘 새로 시작하는 전투에 적용돼요.')+' 생일을 바꿔도 부적은 그대로예요.':
   invalid?'생년월일을 확인하거나 비운 뒤 부적을 정해 주세요.':
   !ready?'영업 준비 화면에서 수첩을 다시 열어 부적을 정해 주세요.':
-  '하루 한 번 정하면 오늘 새로 출전할 때마다 적용돼요.'+(!birth?' 생일로 보려면 아래에 먼저 입력해 주세요.':'');
+  '하루에 한 번만 부적을 정할 수 있어요.'+(!birth?' 생일로 보려면 아래에 먼저 입력해 주세요.':'');
  let action='';
  if(ready&&chosen&&gate.open)action=btn({action:'sheet.open',args:{sheet:'requests'},label:'주민 방어 의뢰 보기'});
- if(ready&&!chosen&&!invalid)action=btn({action:'fortune.charm',label:'오늘의 출전 부적으로 쓰기'});
+ if(ready&&!chosen&&!invalid)action=btn({action:'fortune.charm',label:'오늘의 부적 달기'});
  return `<div class="fortune-charm${chosen?' bound':''}">
   <div role="status"><strong>${chosen?'출전 부적 등록 완료':'이 카드의 출전 효과'}</strong>
-   <span>${effect.bright?'길운 · ':''}${esc(effect.label)}</span><p>${hint}</p></div>
+   <span>${effect.bright?'길운 · ':''}${esc(effect.label)}</span>${effect.bright?'<span>카페 음식 대기 +8초 · 월정서약 시작 달빛 +2</span>':''}<p>${hint}</p></div>
   ${!gate.open?`<p class="fortune-lock">첫 출전 조건 · ${esc(gate.hint)}</p>`:''}${action}
  </div>${chosen?farewell(state):''}`;
 }

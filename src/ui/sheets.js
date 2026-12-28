@@ -1,4 +1,5 @@
 import {replyFor} from '../story/riverside.js';
+import {riverLink,riverSheet} from './riverside.js';
 import {careerMonthStory} from '../story/career.js';
 import {currentLetter,stampCount,stampLabel} from '../game/postmarks.js';
 import {longStory,quarterly} from '../game/term.js';
@@ -126,6 +127,7 @@ export function sheetHtml(state, ui) {
     case 'quests': return questSheet(state);
     case 'more': return moreSheet(state, ui);
     case 'debt': return debtSheet(state);
+    case 'riverside': return head('강마을 복원')+riverSheet(state);
     case 'companions': return companionSheet(state,ui);
     case 'invitations': return ui.expeditionVisit?head('동료 초대장')+invitationBook(state,s.joined,companionPortrait):'';
     case 'rankup': return rankUpSheet(state, ui.sheet.up);
@@ -563,10 +565,10 @@ function debtSheet(state) {
   const terms=longStory(state)&&ms?'<p class="small">분기 말에는 이자를 낸 뒤 목표액까지 자동으로 갚아요. '+(ms.share===1?'마지막 날에는 남은 골드를 모두 상환에 써요.':'재료비 '+won(TEMP.KEEP_FOR_INGREDIENTS_HINT)+'를 남기고 미달분은 이월해요. 이자는 이번 분기 몫까지만 계산해요.')+'</p>':weekly?ms?'<p class="small">분기 말에 이자를 낸 뒤 목표까지 남은 금액을 자동 상환해요. 잔액이 부족하면 가게를 내줘야 해요.</p>':'':creditorCard(state);
   const can = state.mode !== 'shift';
   const amounts = [[1000, '1,000G'], [5000, '5,000G'], [Math.min(state.gold, state.debt), '가진 만큼 전액']];
-  return `${head('💳 빚 상환')}<div class="debt-ledger-art" aria-hidden="true"></div>
+  return `${head('상환 장부')}<div class="debt-ledger-art" aria-hidden="true"></div>
     <div class="card kv"><span>남은 빚</span><b>${won(state.debt)}</b><span>갚은 총액</span><b>${won(state.repaidTotal)}</b><span>보유 골드</span><b>${won(state.gold)}</b>
       ${schedule}</div>
-    ${ms||ds?.need ? bar(progress) : ''}
+    ${ms||ds?.need ? bar(progress) : ''}${riverLink(state)}
     ${interestCard(state)}${terms}
     <p class="small muted">💡 다음 영업 재료비로 ${won(TEMP.KEEP_FOR_INGREDIENTS_HINT)} 정도는 남겨 두는 것을 권장합니다.</p>
     ${can ? '' : '<p class="small warn">상환은 영업 전이나 마감 후에 할 수 있습니다.</p>'}
@@ -617,7 +619,8 @@ function companionSheet(state,ui) {
     const def = personDef(state, r.id);
     if(r.id === 'seohanbi' && !state.roster.seohanbi) {
       const quest = hiddenGuestQuest(state);if(!quest.revealed)continue;
-      rows.push(`<article class="hidden-guest"><div class="mystery-silhouette" aria-label="정체를 알 수 없는 손님">?</div><h3>??? · 붉은 봉인의 손님</h3><p>달그늘 깊은 곳에서 붉은 눈의 그림자가 네오를 지켜보고 있어요. 네오로 단계를 깊이 클리어할수록 단서가 이어져요.</p><ul>${quest.steps.map((step,i)=>`<li>${step.done?'✓':i===quest.next?'◇':'·'} ${esc(step.done||i===quest.next?step.text:'아직 읽히지 않는 문장')}</li>`).join('')}</ul>${btn({action:'recruit.event',args:{id:r.id},disabled:!quest.ready || state.mode!=='prep',cls:'primary',label:quest.ready?'봉인된 초대장 열기':'단서를 더 모으기'})}</article>`);
+      const inviteReady=r.status==='available';
+      rows.push(`<article class="hidden-guest"><div class="mystery-silhouette" aria-label="정체를 알 수 없는 손님">?</div><h3>??? · 붉은 봉인의 손님</h3><p>달그늘 깊은 곳에서 붉은 눈의 그림자가 네오를 지켜보고 있어요. 네오로 단계를 깊이 클리어할수록 단서가 이어져요.</p><ul>${quest.steps.map((step,i)=>`<li>${step.done?'✓':i===quest.next?'◇':'·'} ${esc(step.done||i===quest.next?step.text:'아직 읽히지 않는 문장')}</li>`).join('')}</ul>${btn({action:'recruit.event',args:{id:r.id},disabled:!inviteReady || state.mode!=='prep',cls:'primary',label:inviteReady?'봉인된 초대장 열기':quest.ready?r.lock:'단서를 더 모으기'})}</article>`);
       continue;
     }
     const tag = r.devOnly ? '<span class="tag dev">DEV 임시</span> ' : '';
@@ -631,6 +634,7 @@ function companionSheet(state,ui) {
       right = btn({ action: 'recruit.event', args: { id: r.id }, cls: 'primary', disabled: state.mode !== 'prep', title: state.mode === 'prep' ? '만남 이벤트 보기' : '영업 준비 중에만 진행할 수 있습니다', label: '만남 이벤트 보기' });
     } else {
       sub = r.id==='yun'?'윤달의 공방 거래 → 영냥이의 보스 토벌 부탁':r.id==='museong'?'영냥이 성장 Lv.8 이상, 사냥에서 90초 생존하면 만남':r.condition.debtFree ? `빚 완납 + 보유금 ${won(r.condition.wealth)} · 담당 접대 수입 +35%` : r.condition.month ? `운영 ${r.condition.year || 1}년차 ${r.condition.month}월부터 만남 · 놓치면 ${TEMP.CALENDAR.RECRUIT_RETRY_MONTHS}개월 뒤 다시 찾아와요${r.condition.neoAffinity ? ` · 네오 인연 ${r.condition.neoAffinity} 필요` : ''}` : `조건: 정규 영업 ${Math.min(state.stats.shiftsCompleted, r.condition.shiftsCompleted)}/${r.condition.shiftsCompleted}회 · 상환 ${Math.min(state.stats.repayCount, r.condition.repaidAtLeast)}/${r.condition.repaidAtLeast}회`;
+      if(r.condition.chapter!=null||r.condition.afterEnding)sub=r.lock;
       right = '<span class="small muted">🔒 잠김</span>';
     }
     const stats = def?.stats ? STAT_KEYS.map(k => `${STAT_LABELS[k]} ${def.stats[k]}`).join(' · ') : '';
@@ -831,6 +835,7 @@ function visitNotebook(state){
   <h2>${inkIcon('book')}카페 수첩<small>${esc(dateLabel(state,state.day))}</small>${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2>
   ${btn({action:'sheet.open',args:{sheet:'memories'},label:inkIcon('book')+' 업적 앨범 · 인연 임무'})}
   ${longStory(state)&&state.mode==='prep'?btn({action:'sheet.open',args:{sheet:'postmarks'},label:inkIcon('flower')+' 계절 편지 · 지난 이야기'}):''}
+  ${riverLink(state)}
   ${outings(state)}<nav aria-label="수첩 차례">${index}</nav>
   <details><summary>동료들의 자동 서빙과 조리</summary>
    ${['hall','hall_neo','kitchen'].map(id=>automationRow(state,id)).join('')}

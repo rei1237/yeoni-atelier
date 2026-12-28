@@ -897,7 +897,7 @@ export function spawnCustomer(state, spec) {
 
 // 계산은 도착 순서대로 한 명씩. 줄의 위치만 바꾸고 손님을 순간 이동시키지 않는다.
 // 음식 대기 한도: 루나 언니 인연과 연이 성장의 인내를 더한다.
-export const foodPatienceMs=state=>TEMP.FOOD_PATIENCE_MS*(1+bondFx(state).patience+yeoniEffects(state).patience+(state.shift?.merchants ? 0.25:0));
+export const foodPatienceMs=state=>TEMP.FOOD_PATIENCE_MS*(1+bondFx(state).patience+yeoniEffects(state).patience+(state.shift?.merchants ? 0.25:0))+(state.shift?.luckyService?8000:0);
 export function checkoutQueue(state){
  return Object.values(state.customers).filter(c=>c.state==='checkout').sort((a,b)=>(a.checkoutJoinedAt??0)-(b.checkoutJoinedAt??0)||a.id.localeCompare(b.id,undefined,{numeric:true}));
 }

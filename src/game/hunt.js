@@ -1,4 +1,5 @@
 import {training} from './hunt-training.js';
+import {riverBonus} from './riverside.js';
 import {recommend} from './referrals.js';
 import {catCafeUnlocked} from './cat-cafe-rules.js';
 import {stepTrail,claimTrailReward,trailDef,retryGuard} from './hunt-trails.js';
@@ -86,7 +87,7 @@ export function startHunt(state, depth = 1, hunterId = 'neo') {
   // 장비 + 네오 친밀도 능력(시작 HP·무기 피해·보스 월정석)
   const fx = bondFx(state);
   const gear = gearBonus(state.gear?.equipped);
-  gear.hp += fx.huntHp;
+  gear.hp += fx.huntHp+riverBonus(state,'beacon');
   gear.dmg += fx.huntDmg;
   gear.bossMoon = fx.bossMoon;
   if (hunterId === 'neo') { const practice=training(state); gear.practice=practice.level; gear.hp+=practice.hp; gear.dmg+=practice.dmg; const hike = neoHikeBonus(state); gear.hp += hike.huntHp; gear.dmg += hike.huntDmg; } // 이자율 인상을 버틴 만큼
@@ -311,6 +312,7 @@ export function spawnEnemy(state, w, type, x, y) {
   Object.assign(e, {
     kfpBleed:0,kfpBleedUntil:0,kfpBleedAt:0,kfpSlow:0,kfpSlowUntil:0,kfpStunUntil:0,kfpStunImmune:0,
     rolePhase:'approach',roleUntil:0,nextAttack:hs.elapsedMs+1500,aimX:0,aimY:1,motionX:0,motionY:0,warningR:0,facing:'down',faceX:null,
+    storyBrute:type==='rabbit_brute'&&hs.depth<30,
     uid: ++w.uidSeq, type, hp: Math.round(def.hp * hs.scale.hp * (def.boss ? hs.scale.boss : 1)), speed: def.speed * (def.boss ? 1 : randRange(state.rng, 0.85, 1.15) * (1 + Math.min(5,Math.floor((hs.depth-1)/5))*.035)), patternTier:Math.min(5,Math.floor((hs.depth-1)/5)),
     kx: 0, ky: 0, hitAt: 0, orbitAt: 0, cresAt: 0, vx: 0, vy: 0, life: 0, phase: nextRandom(state.rng) * 6.28,
     x, y,
@@ -613,7 +615,7 @@ function subStep(state, dt, input) {
   hs.elapsedMs += dt; hs.stageMs += dt;
   const t = hs.elapsedMs;
   const m = mods(hs);
-  if(!state.roster.museong && hs.careerLevel>=8 && t>=90000 && !state.museongEncounter){state.museongEncounter=true;w.banner={label:'안개 너머, 무성의 노래가 들려온다',warn:false,until:t+4000};emit('huntEvent',{kind:'encounter',label:'사냥을 마치고 무성의 이야기를 확인하세요',warn:false});}
+  if(!state.roster.museong && hs.careerLevel>=8 && t>=90000 && !state.museongEncounter){state.museongEncounter=true;w.banner={label:'안개 너머, 무성의 노래가 들려온다',warn:false,until:t+4000};emit('huntEvent',{kind:'encounter',label:'무성의 노래를 기억했어요. 수첩의 초대장을 확인해 주세요.',warn:false});}
 
   // 이동
   const len = Math.hypot(input.x, input.y);
