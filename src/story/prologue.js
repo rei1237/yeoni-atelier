@@ -1,3 +1,4 @@
+import {fiveYears} from '../game/term.js';
 import { TEMP } from '../config/balance.temp.js';
 import { RECRUITABLE } from '../data/companions.js';
 // 게임 오리지널 외전. 원작 정체와 결말을 새 사실로 확정하지 않는다.
@@ -9,7 +10,7 @@ export const SPEAKERS = Object.freeze({
  rab:{name:'청토끼',portrait:'cheongtokki'},moka:{name:'모카',portrait:'moka'},
  shadow_tiger:{name:'???',portrait:'seohanbi_tiger'}, // 본편 30단계 전 검은 호랑이: 이름 비노출
 });
-export const PROLOGUE = Object.freeze([
+export const prologueFor = ({totalTurns,turnsPerMonth}=fiveYears())=>Object.freeze([
   {
     "chapter": [
       "PROLOGUE",
@@ -460,4 +461,6 @@ export const PROLOGUE = Object.freeze([
     "s": "yeoni",
     "t": "어서 오세요. 연이의 아틀리에입니다."
   }
-].map(b=>b.debtNotice?{...b,t:`인수 빚 ${(TEMP.INITIAL_DEBT/100000000).toLocaleString('ko-KR')}억 골드 · 현실의 약 10억 원에 해당하는 규모라는 외전 설정입니다.`}:b.campaignNotice?{...b,t:`앞으로 ${TEMP.CALENDAR.TOTAL_TURNS/TEMP.CALENDAR.TURNS_PER_MONTH}개월 동안 카페를 운영합니다. 영업의 매출과 지출을 살피며 동료들과 빚을 갚아 가세요.`}:b));
+].map(b=>b.debtNotice?{...b,t:`인수 빚 ${(TEMP.INITIAL_DEBT/100000000).toLocaleString('ko-KR')}억 골드 · 현실의 약 10억 원에 해당하는 규모라는 외전 설정입니다.`}:b.campaignNotice?{...b,t:`앞으로 ${totalTurns/turnsPerMonth}개월 동안 카페를 운영합니다. 영업의 매출과 지출을 살피며 동료들과 빚을 갚아 가세요.`}:b));
+// 기존 주간판 대본과 5년판의 초대 장면을 구분한다.
+export const PROLOGUE=prologueFor({totalTurns:TEMP.CALENDAR.TOTAL_TURNS,turnsPerMonth:TEMP.CALENDAR.TURNS_PER_MONTH});

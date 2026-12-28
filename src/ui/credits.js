@@ -29,7 +29,7 @@ export function creditsScreen(state, endingTitle = '') {
       <h3>출연</h3>${castNames(state).map(n => `<p>${esc(n)}</p>`).join('')}
       <h3>음악</h3><p class="small">music.code-destiny.com 스트리밍</p>${music}
       <h3>제작</h3><p>원작 세계관 · 꿀꿀 운세(code-destiny)</p><p>게임 · 연이의 아틀리에(게임 오리지널 외전)</p>
-      <h3 class="credits-thanks">함께 계산해 주셔서 고마워요</h3><p>다시 시작하려면 아래 「다시 시작」을 눌러 주세요.</p>
+      <h3 class="credits-thanks">마지막 잔까지 함께해 주셔서 고마워요.</h3><p>건너뛰기를 누르면 결말 화면으로 돌아가요.</p>
     </div></div>
     <div class="credits-actions">${btn({ action: 'credits.close', label: '건너뛰기' })}${btn({ action: 'game.new', cls: 'primary', label: '🌱 다시 시작' })}</div>
   </div>`;

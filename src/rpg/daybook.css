@@ -69,3 +69,14 @@ body.expedition-visit #hits button.visit-pin:not(.visit-entrance) span{transform
 .request-book .bounty p{display:flex;justify-content:space-between;margin:0 0 6px}
 .request-book .bounty b{color:#84421b}
 @media(min-height:700px){body.expedition-visit #sheet-wrap #sheet:has(.request-book){margin-block:auto}}
+
+/* 영업 준비의 짧은 패널에서는 의뢰인 옆에서 바로 출발한다. */
+@media(min-width:1001px) and (min-height:651px) and (max-height:860px){
+ #app #panel .house-letter .day-book{padding:12px}
+ #app #panel .day-book .commission.resident-quest{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:9px 10px}
+ #app #panel .day-book .resident-quest .sender{grid-area:1 / 1;min-width:0}
+ #app #panel .day-book .resident-quest .sender h3{font-size:18px;margin:1px 0 0}
+ #app #panel .day-book .resident-quest a{grid-area:1 / 2;min-height:44px;padding:0 10px;width:auto;margin:0;font-size:14px}
+ #app #panel .day-book .resident-quest :is(.request-speech,.terms){grid-column:1/-1;margin:2px 0;line-height:1.45}
+ #app #panel .day-book .postmark-link{padding:6px 12px;min-height:50px;gap:1px;margin:5px 0}
+}

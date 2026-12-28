@@ -130,12 +130,13 @@ body[data-editing=true] #topbar button{min-height:44px;min-width:44px}
 /* 청토끼 카드는 값이 길어 항목명 위·값 아래 한 칸으로 쌓는다 */
 .creditor-card{grid-template-columns:1fr;gap:2px}.creditor-card>b{margin-bottom:6px}.creditor-card>b:last-child{margin-bottom:0}
 /* 6-1 결말 크레딧: 전체 화면, 아래→위 */
-.credits{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#1d1626;color:#f5ead8}
+.credits{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:linear-gradient(#1d1626db,#2a1521d9,#1d1626f5),url('assets/illustrated/backgrounds/ending_close.webp') center/cover;color:#fff5e7}
 .credits-view{flex:1;overflow:hidden;position:relative}
-.credits-roll{position:absolute;left:0;right:0;top:100%;padding:0 16px 48px;text-align:center;animation:credits-roll var(--roll-s,60s) linear forwards}
+.credits-roll{position:absolute;left:0;right:0;top:34%;padding:0 16px;text-align:center;word-break:keep-all;animation:credits-roll var(--roll-s,60s) linear forwards}
 .credits-roll h2{margin:0 0 6px;font-size:24px;letter-spacing:.04em}.credits-roll h3{margin:36px 0 10px;font-size:15px;color:#d9b98a}.credits-roll h4{margin:18px 0 6px;font-size:13px;color:#e9cfa8}
 .credits-roll p{margin:4px 0;font-size:13px;line-height:1.5}.credits-ending{color:#d9b98a}.credits-thanks{margin-top:56px}
 .credits-actions{display:flex;gap:8px;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#140f1b}
 .credits-actions button{min-height:44px;min-width:120px}
-@keyframes credits-roll{to{transform:translateY(calc(-100% - 100dvh))}}
-@media (prefers-reduced-motion:reduce){.credits-view{overflow:auto}.credits-roll{position:static;animation:none;padding-top:32px}}
+/* 마지막 인사와 조작 방법은 스크롤이 끝난 뒤에도 남긴다. */
+@keyframes credits-roll{to{transform:translateY(calc(-100% + min(220px,44dvh)))}}
+@media (prefers-reduced-motion:reduce){.credits-view{overflow:auto}.credits-roll{position:static;animation:none;padding-block:32px}}

@@ -1,9 +1,9 @@
+import {currentLetter} from '../game/postmarks.js';
+import {longStory,quarterly} from '../game/term.js';
 import {lifeMeter} from './life-meter.js';
 import {guestBook,todayNote} from './promise-book.js';
 import {shortIngredients} from '../game/delivery.js';
 import {referralPreview} from '../game/referrals.js';
-import {available as defends} from '../game/tactics.js';
-import {PIECES,isHero} from '../data/tactics.js';
 import {activityBoard} from './cafe-activity-board.js';
 import {visitSpots,requestCard} from './visit-home.js';
 import {defenseHud} from './cafe-defense.js';
@@ -145,7 +145,7 @@ export function panelHtml(state, ui) {
 function cafeTopbar(state,ui){
  const icon=inkIcon;
  const shift=state.mode==='shift',cp=cafeProgress(state),yp=yeoniProgress(state);
- return `<div class="cafe-status-main"><span class="cafe-seal" aria-hidden="true">${ui.expeditionVisit?'<i class="keeper"></i>':icon('cup')}</span><div class="cafe-clock"><b>${shift?fmtTime(remainingShift(state)):esc(shortDate(state))}</b><small>${activeBranch(state)}호점 · ${shift?(state.paused?'잠시 쉬는 중':'카페 영업 중'):'영업 준비'}</small></div><span class="cafe-gold">${won(state.gold)}</span>${btn({action:'play.cycle',label:(ui.playSpeed||1)+'배',title:'영업 속도'})}${shift?btn({action:'pause',label:state.paused?'계속':'멈춤'}):btn({action:'decor.open',label:'꾸미기'})}${ui.expeditionVisit?btn({action:'cafe.drawer',args:{tab:'menu'},cls:'ledger-menu',title:'수첩과 설정',label:icon('more')}):''}</div><nav class="cafe-status-details" aria-label="카페 주요 정보">${btn({action:'cafe.drawer',args:{tab:'crew'},title:'인기도',label:`<small><span class="status-symbol status-popularity">${icon('heart')}</span><span class="status-label">인기도</span></small><b>${popularity(state).toFixed(1)}</b>`})}${btn({action:'cafe.drawer',args:{tab:'crew'},title:'분위기',label:`<small><span class="status-symbol status-atmosphere">${icon('leaf')}</span><span class="status-label">분위기</span></small><b>${atmosphere(state)}</b>`})}${btn({action:'cafe.drawer',args:{tab:'crew'},title:state.hostbar.open?'카페 성장 · 네오 스트레스 '+Math.round(stressOf(state))+'/100':'카페 성장',label:`<small><span class="status-symbol status-cafe">${icon('cup')}</span><span class="status-label">카페</span></small><b>Lv.${cp.level}</b>`})}${btn({action:shift?'cafe.drawer':'yeoni.kitchen',args:{tab:'crew'},title:'연이 성장',label:`<small><span class="status-symbol status-yeoni">${icon('flower')}</span><span class="status-label">연이</span></small><b>Lv.${yp.level}</b>`})}${btn({action:shift?'cafe.drawer':'yeoni.kitchen',args:{tab:'crew'},title:'행동력',label:`<small><span class="status-symbol status-energy">${icon('energy')}</span><span class="status-label">행동력</span></small><b>${state.ap.left}/${maxActionPoints(state)}</b>`})}</nav>`;
+ return `<div class="cafe-status-main"><span class="cafe-seal" aria-hidden="true">${ui.expeditionVisit?'<i class="keeper"></i>':icon('cup')}</span><div class="cafe-clock"><b>${shift?fmtTime(remainingShift(state)):esc(shortDate(state))}</b><small>${longStory(state)&&!isEnded(state)?1+Math.floor((state.day-1)/(12*state.calendar.turnsPerMonth))+'년차 · ':''}${activeBranch(state)}호점 · ${shift?(state.paused?'잠시 쉬는 중':'카페 영업 중'):'영업 준비'}</small></div><span class="cafe-gold">${won(state.gold)}</span>${btn({action:'play.cycle',label:(ui.playSpeed||1)+'배',title:'영업 속도'})}${shift?btn({action:'pause',label:state.paused?'계속':'멈춤'}):btn({action:'decor.open',label:'꾸미기'})}${ui.expeditionVisit?btn({action:'cafe.drawer',args:{tab:'menu'},cls:'ledger-menu',title:'수첩과 설정',label:icon('more')}):''}</div><nav class="cafe-status-details" aria-label="카페 주요 정보">${btn({action:'cafe.drawer',args:{tab:'crew'},title:'인기도',label:`<small><span class="status-symbol status-popularity">${icon('heart')}</span><span class="status-label">인기도</span></small><b>${popularity(state).toFixed(1)}</b>`})}${btn({action:'cafe.drawer',args:{tab:'crew'},title:'분위기',label:`<small><span class="status-symbol status-atmosphere">${icon('leaf')}</span><span class="status-label">분위기</span></small><b>${atmosphere(state)}</b>`})}${btn({action:'cafe.drawer',args:{tab:'crew'},title:state.hostbar.open?'카페 성장 · 네오 스트레스 '+Math.round(stressOf(state))+'/100':'카페 성장',label:`<small><span class="status-symbol status-cafe">${icon('cup')}</span><span class="status-label">카페</span></small><b>Lv.${cp.level}</b>`})}${btn({action:shift?'cafe.drawer':'yeoni.kitchen',args:{tab:'crew'},title:'연이 성장',label:`<small><span class="status-symbol status-yeoni">${icon('flower')}</span><span class="status-label">연이</span></small><b>Lv.${yp.level}</b>`})}${btn({action:shift?'cafe.drawer':'yeoni.kitchen',args:{tab:'crew'},title:'행동력',label:`<small><span class="status-symbol status-energy">${icon('energy')}</span><span class="status-label">행동력</span></small><b>${state.ap.left}/${maxActionPoints(state)}</b>`})}</nav>`;
 }
 function hostServiceControls(state){
  const chk=feverCheck(state),active=state.fever.activeUntil!=null;
@@ -172,9 +172,9 @@ function concertButton(state){
 // 청토끼 통첩 중이면 영업 화면 위에 남은 금액·순을 띄운다(누르면 상환 창)
 function creditorAlert(state){
  const view=creditorView(state),u=view?.ultimatum,ms=view?.milestone;
- if(state.mode==='prep'&&state.calendar?.turnsPerMonth===4&&ms?.need){
+ if(state.mode==='prep'&&quarterly(state)&&ms?.need){
   const left=(ms.monthIdx+1)*state.calendar.turnsPerMonth-state.day+1;
-  if(left<=4)return btn({action:'sheet.open',args:{sheet:'debt'},cls:'creditor-alert',
+  if(left<=state.calendar.turnsPerMonth)return btn({action:'sheet.open',args:{sheet:'debt'},cls:'creditor-alert',
    label:(left===1?'오늘 이자 차감 전':'기한까지 '+left+'순')+' · '+won(ms.need)+(state.gold>=ms.need+TEMP.KEEP_FOR_INGREDIENTS_HINT?' 상환 가능 ›':' 더 갚기 ›')});
  }
  return u?btn({action:'sheet.open',args:{sheet:'debt'},cls:'creditor-alert',label:`청토끼 통첩 · ${won(u.need)} 더 갚기 · ${u.turnsLeft}순 남음`}):'';}
@@ -213,7 +213,7 @@ function cafePanel(state,ui){
    break;
   }
   case 'prepare':
-   content = guestBook(state)+`${referralPreview(state)?'<p>'+referralPreview(state,true)+'</p>':''}<p>의자 ${capacity.seats}석 · 루나는 홀, 루나 언니는 주방을 맡아요.</p>${concertButton(state)}${btn({action:'decor.open',label:'카페 꾸미기'})}${state.interior.checkoutLayout!=='entrance-left'?btn({action:'interior.checkoutPreview',label:'입구 계산대 미리보기'}):''}${btn({action:'sheet.open',args:{sheet:'shop'},label:'모카에게 재료 사기'})}${btn({action:'sheet.open',args:{sheet:'branches'},label:'지점 관리'})}`;
+   content = postmarkLink(state)+guestBook(state)+`${referralPreview(state)?'<p>'+referralPreview(state,true)+'</p>':''}<p>의자 ${capacity.seats}석 · 루나는 홀, 루나 언니는 주방을 맡아요.</p>${concertButton(state)}${btn({action:'decor.open',label:'카페 꾸미기'})}${state.interior.checkoutLayout!=='entrance-left'?btn({action:'interior.checkoutPreview',label:'입구 계산대 미리보기'}):''}${btn({action:'sheet.open',args:{sheet:'shop'},label:'모카에게 재료 사기'})}${btn({action:'sheet.open',args:{sheet:'branches'},label:'지점 관리'})}`;
    break;
   case 'menu':
    content = navRow([['town','재성의 섬'],['shop','재료'],['companions','동료'],['manage','수첩']]);
@@ -223,6 +223,7 @@ function cafePanel(state,ui){
  if(ui.expeditionVisit&&selected==='menu'){
   content='<div class="ledger-tools">'+[
    ['sheet.open','book','카페 수첩',{sheet:'manage'}],
+   ...(longStory(state)&&!shift?[['sheet.open','flower','계절 편지',{sheet:'postmarks'}]]:[]),
    ['sheet.open','music','음악과 소리',{sheet:'audio'}],
    ['sheet.open','orders','마을 활동',{sheet:'outings'}],
    ['game.save','flower','저장하기'],['game.title','home','저장하고 타이틀로']
@@ -235,19 +236,24 @@ function cafePanel(state,ui){
 }
 
 // 넓은 화면에서 영업 중에는 실제 대기 주문, 준비 때는 현재 해금된 활동을 안내한다.
+function postmarkLink(s){
+ const p=currentLetter(s);
+ if(!p)return '';
+ return btn({action:'sheet.open',args:{sheet:'postmarks'},cls:'postmark-link',label:'<b>'+p.when+' · '+p.name+'</b><small>'+(p.route?'답장 준비 완료':p.label+' '+p.side+'/'+p.goal+' 또는 서빙 '+p.served+'/'+p.target)+'　〉</small>'});
+}
 function counterLetter(s,shift,pending,ready,seats){
  const open=s.stats.shiftsCompleted>0;
  const note=shift?(ready?'루나　다 됐어! 식기 전에 가져다주자.':pending?'루나 언니　주문표를 볼게요. 어느 테이블부터 할까요?':'연이　계산은 내가 할게. 우리 오늘도 잘해 보자!'):
   !open?'루나 언니가 빵을 굽고 루나가 홀을 맡아요. 연이와 함께 첫 손님을 맞아 보세요.':
   s.huntUnlocked?'영냥이　오늘 장사는 어땠나? 사냥터에서 모은 월정석도 빚을 갚는 데 쓸 수 있다.':'루나　언니, 다음 공연에는 뒷자리까지 손님을 채워 보자!';
  const total=Object.values(s.customers).length;
- const ids=Object.keys(PIECES).filter(id=>isHero(id)&&defends(s,id));
+ const ids=['neo','luna','luna_sis',...Object.keys(s.roster).filter(id=>id!=='neo')];
  const crew=btn({action:'sheet.open',args:{sheet:'companions'},cls:'day-crew',
-  label:'<span class="day-faces">'+ids.slice(0,4).map(id=>'<img alt="" src="assets/illustrated/portraits/'+({neo:'neo_cat',yeoni:'yeoni_pig'}[id]||id)+'.webp">').join('')+'</span><b>동료 '+ids.length+'명</b><span>동료와 인연 〉</span>'});
+  label:'<span class="day-faces">'+ids.slice(0,4).map(id=>'<img alt="" src="assets/illustrated/portraits/'+({neo:'neo_cat',bambi:'bambi_v2'}[id]||id)+'.webp">').join('')+'</span><b>동료 '+ids.length+'명</b><span>동료와 인연 〉</span>'});
  const debt=btn({action:'sheet.open',args:{sheet:'debt'},cls:'cafe-balance',label:'<span>남은 인수 빚</span><b>'+won(s.debt)+'</b><i aria-hidden="true">〉</i>'});
  return '<aside class="house-letter"><div class="window-seat" aria-hidden="true"></div>'+
   '<div class="day-book"><header><h2>'+(shift?'영업 중':'오늘의 영업')+'</h2><small>'+seats+'석　·　'+s.stats.shiftsCompleted+'회 영업 완료</small></header>'+
-  '<p>'+note+'</p>'+debt+
+  (!shift&&open&&longStory(s)&&!s.calendar.ended?postmarkLink(s):'<p>'+note+'</p>')+debt+
   (!open?'':shift?todayNote(s)?'<p class="promise-line">'+todayNote(s)+'</p>':'':btn({action:'cafe.drawer',args:{tab:'prepare'},cls:'promise-line',label:todayNote(s)||'오늘의 약속 고르기　〉'}))+
   (shift?'<div class="order-tally"><div>손님<b>'+total+'명</b></div><div>대기 주문<b>'+pending+'건</b></div><div>픽업<b>'+ready+'개</b></div></div>':crew+requestCard(s))+
   '</div></aside>';

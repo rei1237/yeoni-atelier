@@ -12,7 +12,8 @@ export function settleRequests(s,dispatch){
 }
 import {playNovel,novelActive} from '../ui/novel.js';
 import {imageFor,loadAssetImages} from '../render/assets.js';
-import {PROLOGUE} from '../story/prologue.js';
+import {prologueFor} from '../story/prologue.js';
+const PROLOGUE=prologueFor();
 import {scoreScene,cue} from '../audio/score.js';
 import {expeditionKey as key,readMark,writeMark,nextScene,windowText,bread,seatedPayment} from './bookmark.js';
 

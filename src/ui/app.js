@@ -91,8 +91,9 @@ import {hunterUnlocked,hunterName} from '../game/hunt-cast.js';
 import { HANBI_STORIES } from '../story/hanbi.js';
 import { RATE_STORIES, creditorStory } from '../story/creditor.js';
 import { VISIT_STORIES } from '../story/visits.js';
-import { PROLOGUE } from '../story/prologue.js';
-import { MONTH_STORIES, ENDINGS } from '../story/months.js';
+import { prologueFor } from '../story/prologue.js';
+import {fiveYearEnding} from '../story/riverside.js';
+import { ENDINGS } from '../story/months.js';
 import { seasonStory } from '../story/seasons.js';
 import { careerMonthStory, castBondStory } from '../story/career.js';
 import { BOND_STORIES } from '../story/bonds.js';
@@ -318,7 +319,7 @@ async function startNew(arriving=false, expected=null) {
   if(state || novelActive() || !await ownSlot() || state || ui.huntLoading)return;
   if(arriving&&slot.snapshot()!=null){slot.release();return ACTIONS['game.continue']();}
   if(!confirmedSlot(expected))return;
-  state = LOCAL_ROOM?createLocalRoom(LOCAL_ROOM):HOST_DEMO?createHostDemo():createGame({ dev: DEV, seed: (Date.now() % 2147483647) | 0 });
+  state = LOCAL_ROOM?createLocalRoom(LOCAL_ROOM):HOST_DEMO?createHostDemo():createGame({ edition:'five', dev: DEV, seed: (Date.now() % 2147483647) | 0 });
   ui.worldAt='atelier';
   recordWallClock(state, Date.now());
   ui.sheet = null; ui.selectedSlot = null; ui.recruitEvent = null; ui.ending = null; ui.credits = false;
@@ -329,7 +330,7 @@ async function startNew(arriving=false, expected=null) {
   const started=state;
   const finishPrologue=()=>{if(state!==started)return;run({type:'story.seen',id:'prologue'},{keepQuiet:true});toast('새 게임 · 토끼 자매와 첫 영업을 준비해요','good',3200);if(ui.expeditionVisit)openExpeditionVisit();};
   if(arriving&&letter?.attach(state)){finishPrologue();return;}
-  playNovel(PROLOGUE, { onEnd:finishPrologue, onCancel:finishPrologue });
+  playNovel(prologueFor(state.calendar), { onEnd:finishPrologue, onCancel:finishPrologue });
 }
 
 function openLocalRoom(autoEnter=true){
@@ -363,7 +364,7 @@ function goTitle(external=false) {
 
 // 달 이야기·결말: id → 박자
 function storyBeats(id) {
-  if (id.startsWith('ending:')) return ENDINGS[id.slice(7)]?.beats || null;
+  if (id.startsWith('ending:')) return fiveYearEnding(state,ENDINGS[id.slice(7)]?.beats) || null;
   if (id.startsWith('bond:')) { const [, who, k] = id.split(':'); return BOND_STORIES[who]?.[Number(k) - 1] || castBondStory(who,Number(k)); }
   if (id.startsWith('branch:')) return branchStory(Number(id.slice(7)));
   if (id.startsWith('ev:')) return EVENT_STORIES[id] || null;
@@ -644,7 +645,16 @@ const ACTIONS = {
   'game.title': () => {
     if(goTitle(!!ui.expeditionVisit)&&ui.expeditionVisit)location.replace('/lab.html?dev=1&stage=title');
   },
-  'game.prologue': () => {if(!state&&!novelActive())playNovel(PROLOGUE, { onEnd: () => render(true) });},
+  'game.prologue': () => {if(!state&&!novelActive())playNovel(prologueFor(), { onEnd: () => render(true) });},
+  'postmarks.read': d => {
+    const month=Number(d.month);
+    if(!state||state.mode!=='prep'||state.activity||novelActive()||ui.sheet?.kind!=='postmarks'||!Number.isInteger(month)||!state.ledger.story['m'+month])return;
+    const beats=careerMonthStory(month,state);
+    if(!beats)return;
+    const previous=ui.sheet,scroll=el.sheet.scrollTop;
+    const back=()=>{ui.sheet=previous;render(true);el.sheet.scrollTop=scroll;};
+    playNovel(beats,{onEnd:back,onCancel:back});
+  },
   'story.replay': () => { ui.ending = null; replayStory(); },
   'credits.open': () => { ui.credits = true; },
   'credits.close': () => { ui.credits = false; },

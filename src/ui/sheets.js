@@ -1,3 +1,7 @@
+import {replyFor} from '../story/riverside.js';
+import {careerMonthStory} from '../story/career.js';
+import {currentLetter,stampCount,stampLabel} from '../game/postmarks.js';
+import {longStory,quarterly} from '../game/term.js';
 import {relicAt} from '../game/route-gifts.js';
 import {defenseHint,defenseOpen} from '../game/interference.js';
 import {defenders} from './defenders.js';
@@ -118,6 +122,7 @@ export function sheetHtml(state, ui) {
     case 'delivery':return deliverySheet(state,ui);
     case 'shop': return state.mode==='shift'?deliverySheet(state,ui):shopSheet(state);
     case 'town': return townSheet(state, s.tab, ui);
+    case 'postmarks': return head('계절 편지')+serviceBanner('quests','','강 건너 우편함','석 달에 한 통, 마을에 소식을 전해요.')+postmarkBook(state);
     case 'quests': return questSheet(state);
     case 'more': return moreSheet(state, ui);
     case 'debt': return debtSheet(state);
@@ -285,9 +290,9 @@ function kitchenSheet(state, ui) {
   }).join('');
   const found = MENU_ORDER.filter(id => menuUnlocked(state,id)).length;
   const recipeJump=btn({action:'recipe.jump',cls:'recipe-jump',label:'레시피 노트　'+found+'/'+MENU_ORDER.length+'　·　연이 Lv.'+progress.level+'　›'});
-  const notebook=`<div class="recipe-progress"><h3>레시피 노트 · 판매 가능 ${found}/${MENU_ORDER.length}</h3><b>연이 Lv.${progress.level}${progress.next?" · 다음 레벨까지 "+(progress.next-progress.xp)+" EXP":""}</b><p>마감 전 전달 1건당 1 EXP · 영업마다 최대 ${YEONI_GROWTH.shiftCap} EXP<br>${state.calendar?.turnsPerMonth===4?"단골 실적은 하루 "+YEONI_GROWTH.shiftCap+"점까지 판매가에 반영돼요. 전달 1건은 1점"+(state.hostbar.open?", 지명 접대 완료는 "+TEMP.WEEKLY_MENU.hostService+"점":"")+"이에요.<br>":""}직접 요리와 농장 일, 동료와의 대화로도 성장해요.</p></div>`;
+  const notebook=`<div class="recipe-progress"><h3>레시피 노트 · 판매 가능 ${found}/${MENU_ORDER.length}</h3><b>연이 Lv.${progress.level}${progress.next?" · 다음 레벨까지 "+(progress.next-progress.xp)+" EXP":""}</b><p>마감 전 전달 1건당 1 EXP · 영업마다 최대 ${YEONI_GROWTH.shiftCap} EXP<br>${quarterly(state)?"단골 실적은 하루 "+YEONI_GROWTH.shiftCap+"점까지 판매가에 반영돼요. 전달 1건은 1점"+(state.hostbar.open?", 지명 접대 완료는 "+TEMP.WEEKLY_MENU.hostService+"점":"")+"이에요.<br>":""}직접 요리와 농장 일, 동료와의 대화로도 성장해요.</p></div>`;
   const autoLine = automationRow(state, 'hall') + automationRow(state, 'hall_neo') + automationRow(state, 'kitchen') + automationRow(state, 'museong_kitchen');
-  if (state.mode !== 'shift') return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · ${state.calendar?.turnsPerMonth===4?'카페 레벨과 단골 실적에 따라 판매가가 올라요.':'레벨에 맞춰 메뉴 판매가가 올라가요.'}</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','재료를 고르면 제가 맛있게 준비할게요.')}${recipeJump}${autoLine}${comboBench(state, ui)}${notebook}<div class="list recipe-list">${menus}</div>`;
+  if (state.mode !== 'shift') return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · ${quarterly(state)?'카페 레벨과 단골 실적에 따라 판매가가 올라요.':'레벨에 맞춰 메뉴 판매가가 올라가요.'}</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','재료를 고르면 제가 맛있게 준비할게요.')}${recipeJump}${autoLine}${comboBench(state, ui)}${notebook}<div class="list recipe-list">${menus}</div>`;
   return `${head('주방 · 루나 언니')}<p class="small">설비당 동시 ${capacity.stationSlots}건${capacity.stationSlots===1?' · 같은 손님 2건은 병렬':''} · 설비별 대기 ${capacity.queueSlots}건 · 픽업 ${capacity.traySlots}칸</p><p class="small">카페 Lv.${cafeProgress(state).level} · 레벨에 맞춰 메뉴 판매가가 올라가요.</p>${serviceBanner('kitchen','LUNA’S KITCHEN','따끈한 한 잔, 한 접시','포장 주문은 더 빠르게 준비해요.')}${recipeJump}${autoLine}${comboBench(state, ui)}${stations}${notebook}<div class="list recipe-list">${menus}</div>`;
 }
 
@@ -417,8 +422,8 @@ function interestCard(state) {
   const m = monthOfDay(state.day, state.calendar?.turnsPerMonth || 3), next = isEnded(state) ? null : nextHike(state, m);
   const pct = r => `${Math.round(r * 100)}%`;
   const when = next ? `${1 + Math.floor(next.monthIdx / 12)}년차 ${monthName(next.monthIdx)} → ${pct(next.rate)}` : '더 오르지 않아요';
-  const basis=state.calendar?.turnsPerMonth===4&&!isEnded(state)
-    ? '<span>이자 계산 기준</span><b>이번 분기 남은 상환액 '+won(interestPrincipal(state,m))+'</b>' : '';
+  const basis=quarterly(state)&&!isEnded(state)
+    ? '<span>이자 계산 기준</span><b>'+(longStory(state)?'이번 분기 이자 대상 ':'이번 분기 남은 상환액 ')+won(interestPrincipal(state,m))+'</b>' : '';
   return `<section class="card kv interest-card" aria-label="인수 빚 이자율">${basis}<span>인수 빚 월 이자</span><b>${pct(interestRate(state, m))}</b><span>이번 달 말 예상</span><b>${won(isEnded(state)?0:interestDue(state, m))}</b><span>다음 인상</span><b>${esc(when)}</b></section>`;
 }
 
@@ -426,11 +431,11 @@ function interestCard(state) {
 function creditorCard(state) {
   const v = creditorView(state);
   if (!v) return '';
-  const weekly=state.calendar?.turnsPerMonth===4;
+  const weekly=quarterly(state);
   const when = m => `${1 + Math.floor(m / 12)}년차 ${monthName(m)} ${weekly?'말':'하순'}`;
   const head = v.ultimatum
     ? `<span>청토끼 통첩</span><b class="bad">${won(v.ultimatum.need)} 더 갚기 · ${v.ultimatum.turnsLeft}순 남음</b>`
-    : weekly ? '<span>분기 상환</span><b>기한에 부족하면 가게를 내줘요</b>' : `<span>청토끼 경고</span><b${v.warnings ? ' class="warn"' : ''}>${v.warnings ? `${v.warnings}회 · 다음 하순엔 붙은 이자보다 더 갚아 주세요` : '없음'}</b>`;
+    : longStory(state) ? '<span>분기 상환</span><b>미달분은 다음 분기로 이월돼요</b>' : weekly ? '<span>분기 상환</span><b>기한에 부족하면 가게를 내줘요</b>' : `<span>청토끼 경고</span><b${v.warnings ? ' class="warn"' : ''}>${v.warnings ? `${v.warnings}회 · 다음 하순엔 붙은 이자보다 더 갚아 주세요` : '없음'}</b>`;
   const ms = v.milestone ? `<span>다음 약속</span><b>${esc(when(v.milestone.monthIdx))}까지 누적 상환 ${Number((v.milestone.share * 100).toFixed(2))}% · ${v.milestone.need ? `${won(v.milestone.need)} 남음` : '달성'}</b>${weekly?'<span>기한 상환</span><b>분기 말 이자를 낸 뒤 남은 목표액을 자동 상환해요. 미리 갚으면 그만큼 이자가 줄어요.</b>':''}` : '';
   return `<section class="card kv creditor-card" aria-label="청토끼 약속과 통첩">${head}${ms}</section>`;
 }
@@ -486,6 +491,29 @@ function rewardText(r) {
   return out.join(' + ') || '없음';
 }
 
+function letterPages(s){
+  const groups=[];
+  for(let year=4;year>=0;year--){
+    const rows=[];
+    for(let i=year*12;i<year*12+12;i++){
+      if(!s.ledger.story['m'+i])continue;
+      const scene=careerMonthStory(i,s);
+      if(scene)rows.push(btn({action:'postmarks.read',args:{month:i},label:monthName(i)+'　'+esc(scene[0].chapter[1])}));
+    }
+    if(rows.length)groups.push('<details><summary>'+(year+1)+'년차 · '+rows.length+'편</summary>'+rows.join('')+'</details>');
+  }
+  return groups.length?'<section class="letter-pages"><h3>달마다 한 장면</h3><p>지나온 달의 이야기를 다시 읽어요.</p>'+groups.join('')+'</section>':'';
+}
+function postmarkBook(s){
+  if(!longStory(s))return '';
+  const p=currentLetter(s),book=Object.values(s.calendar.postmarks||{}),sent=stampCount(s);
+  const bar=(label,v,n)=>'<div><span>'+esc(label)+'</span><b>'+v+' / '+n+'</b></div><progress aria-label="'+esc(label)+'" value="'+Math.min(v,n)+'" max="'+n+'"></progress>';
+  return '<section class="postmark-book"><small>강 건너 편지　·　'+sent+'통 발송</small>'+
+    (p?'<h3>'+p.when+'　'+p.name+'</h3><p>'+(p.route?'답장을 썼어요. 계절 마지막 마감에 부칠게요.':'이번 계절에 둘 중 하나를 채워요. 오늘을 포함해 영업 '+p.left+'회가 남았어요.')+'</p>'+
+    bar(p.label,p.side,p.goal)+bar('카페 서빙',p.served,p.target):'')+
+    '<p>보낸 편지가 마지막 장면에 남아요. 여러 마을 일을 도우면 특별한 답장이 올지도 몰라요.</p>'+
+    (book.length?'<details><summary>지나온 계절 '+book.length+'개</summary>'+Object.entries(s.calendar.postmarks).reverse().map(([i,b])=>'<p><b>'+esc(b.when)+' · '+esc(b.name)+'</b><br>'+esc(stampLabel(b.route))+(b.route?'<br>“'+esc(replyFor(s,Number(i)))+'”':'')+'</p>').join('')+'</details>':'')+'</section>'+letterPages(s);
+}
 function questSheet(state) {
   const rows = questView(state).map(q => {
     const right = q.claimed ? '<span class="small ok">✅ 완료</span>'
@@ -509,6 +537,7 @@ function moreSheet(state, ui) {
       ${btn({ action: 'sheet.open', args: { sheet: 'debt' }, label: `💳 빚 상환 (남은 빚 ${won(state.debt)})` })}
       ${btn({ action: 'sheet.open', args: { sheet: 'companions' }, label: '👥 동료' })}
       ${btn({ action: 'sheet.open', args: { sheet: 'outfits' }, label: '👗 의상' })}
+      ${longStory(state)&&!inShift?btn({action:'sheet.open',args:{sheet:'postmarks'},label:'계절 편지 · 지난 이야기'}):''}
       ${btn({ action: 'story.replay', disabled: inShift, label: isEnded(state) ? '📖 결말 다시 보기' : '📖 이번 달 이야기 다시 보기' })}
       ${btn({ action: 'game.save', label: '💾 지금 저장' })}
       ${btn({ action: 'game.title', label: '🏠 저장하고 타이틀로' })}
@@ -518,11 +547,11 @@ function moreSheet(state, ui) {
 
 // ── 부채
 export function installment(state){
- const need=state.calendar?.turnsPerMonth===4?creditorView(state)?.milestone?.need:0;
+ const need=quarterly(state)?creditorView(state)?.milestone?.need:0;
  return Math.max(0,Math.min(need||0,state.debt,state.gold-TEMP.KEEP_FOR_INGREDIENTS_HINT));
 }
 function debtSheet(state) {
-  const weekly=state.calendar?.turnsPerMonth===4;
+  const weekly=quarterly(state);
   const ms=weekly?creditorView(state)?.milestone:null;
   const part=installment(state),need=ms?.need||0;
   const ds=weekly?null:debtStage(state);
@@ -531,7 +560,7 @@ function debtSheet(state) {
   const schedule=ms
     ? '<span>'+esc(monthName(ms.monthIdx))+' 말까지 누적 목표</span><b>'+won(ms.target)+(need?'':' · 달성')+'</b>'
     : ds?'<span>상환 단계</span><b>'+esc(ds.label)+(ds.need?' '+won(ds.paid)+' / '+won(ds.need):'')+'</b>':'';
-  const terms=weekly?ms?'<p class="small">분기 말에 이자를 낸 뒤 목표까지 남은 금액을 자동 상환해요. 잔액이 부족하면 가게를 내줘야 해요.</p>':'':creditorCard(state);
+  const terms=longStory(state)&&ms?'<p class="small">분기 말에는 이자를 낸 뒤 목표액까지 자동으로 갚아요. '+(ms.share===1?'마지막 날에는 남은 골드를 모두 상환에 써요.':'재료비 '+won(TEMP.KEEP_FOR_INGREDIENTS_HINT)+'를 남기고 미달분은 이월해요. 이자는 이번 분기 몫까지만 계산해요.')+'</p>':weekly?ms?'<p class="small">분기 말에 이자를 낸 뒤 목표까지 남은 금액을 자동 상환해요. 잔액이 부족하면 가게를 내줘야 해요.</p>':'':creditorCard(state);
   const can = state.mode !== 'shift';
   const amounts = [[1000, '1,000G'], [5000, '5,000G'], [Math.min(state.gold, state.debt), '가진 만큼 전액']];
   return `${head('💳 빚 상환')}<div class="debt-ledger-art" aria-hidden="true"></div>
@@ -679,19 +708,26 @@ function pausedDialog(state) {
 const BOND_NAMES = { neo: '네오', luna: '루나', luna_sis: '루나 언니', moka: '모카' };
 const ENDING_HINT = {
   grand: '빚도 갚고, 모두와 깊은 인연을 맺었습니다. 최고의 결말이에요!',
-  clear: `빚을 다 갚았습니다. 동료 친밀도 합계가 ${TEMP.CALENDAR.ENDING_BOND_BEST} 이상이면 또 다른 결말이 기다려요(임시 기준).`,
+  clear: `빚을 모두 갚았어요. 동료 친밀도 합계가 ${TEMP.CALENDAR.ENDING_BOND_BEST} 이상이면 또 다른 결말이 기다려요.`,
   close: '빚을 60% 넘게 갚았습니다. 남은 빚을 모두 갚으면 다른 결말이 열려요.',
   extend: '빚이 많이 남았습니다. 가게 확장·사냥·동료 친밀도로 다음 회차를 노려 보세요.',
   bad: '청토끼 통첩 기한을 넘겨 가게를 내줬습니다. 다음에는 약속 달마다 누적 상환을 채우고, 하순마다 붙는 이자보다 더 갚아 보세요.',
 };
 function endingDialog(state, id) {
   const e = ENDINGS[id];
-  const bonds = Object.entries(state.affinity || {}).map(([k, v]) => `${BONDS[k] ? bondName(state,k) : BOND_NAMES[k] || k} ${v}`).join(' · ');
-  const endingHint=id==='bad'&&state.calendar?.turnsPerMonth===4?'분기 상환 기한까지 약속을 채우지 못해 가게를 내줬습니다. 다음에는 분기 목표와 남은 빚을 살피며 차근차근 갚아 보세요.':ENDING_HINT[id] || '';
-  return `<div class="dialog ending" role="dialog" aria-modal="true" aria-labelledby="ending-title"><h2 id="ending-title">${esc(e.title)}</h2><img class="ending-art" src="${esc(responsiveAssetPath(id==='bad'?'assets/illustrated/backgrounds/ending_bad_cast.webp':ASSETS.backgrounds['ending_'+id].path))}" alt="${esc(e.title)}의 마지막 풍경" width="960" height="640"><p class="small muted">꿀꿀 운세 외전 · 게임 오리지널 결말</p>
-    <div class="kv"><span>마지막 결산 남은 빚</span><b>${won(state.calendar.endedDebt ?? state.debt)}</b><span>갚은 총액</span><b>${won(state.repaidTotal)}</b><span>동료 친밀도</span><b>${esc(bonds)}</b></div>
-    <p class="small">${esc(endingHint)}</p><p>함께한 영업 ${state.stats.shiftsCompleted||0}회 · 사냥 보스 ${state.stats.huntBosses||0}마리 · 농장 수확 ${state.farm?.harvests||0}회</p>
-    <div class="stack">${btn({ action: 'ending.close', cls: 'primary', label: id === 'bad' ? '자유 플레이 시작하기' : '☕ 후일담 영업 계속하기' })}${btn({ action: 'credits.open', label: '🎬 크레딧 보기' })}${btn({ action: 'story.replay', label: '📖 결말 다시 보기' })}${btn({ action: 'game.title', label: '저장하고 메인으로' })}</div></div>`;
+  const bonds = Object.entries(state.affinity || {}).map(([k, v]) =>
+    `<span>${esc(BONDS[k] ? bondName(state,k) : BOND_NAMES[k] || k)} ${esc(v)}</span>`).join('');
+  const endingHint=id==='bad'&&quarterly(state)?'분기 상환 기한까지 약속을 채우지 못해 가게를 내줬습니다. 다음에는 분기 목표와 남은 빚을 살피며 차근차근 갚아 보세요.':ENDING_HINT[id] || '';
+  const art = id === 'bad' ? 'assets/illustrated/backgrounds/ending_bad_cast.webp' : ASSETS.backgrounds['ending_'+id].path;
+  return `<div class="dialog ending" role="dialog" aria-modal="true" aria-labelledby="ending-title">
+    <img class="ending-art" src="${esc(responsiveAssetPath(art))}" alt="${esc(e.title)}의 마지막 풍경" width="960" height="640">
+    <section class="ending-page">
+      <small>꿀꿀 운세 외전 · 게임 오리지널 결말</small>
+      <h2 id="ending-title">${esc(e.title)}</h2><p>${esc(endingHint)}</p>
+      <div class="kv"><span>마지막 결산 남은 빚</span><b>${won(state.calendar.endedDebt ?? state.debt)}</b><span>갚은 총액</span><b>${won(state.repaidTotal)}</b><span>동료 친밀도</span><b class="ending-bonds">${bonds}</b></div>
+      <p class="ending-stats"><span>영업 ${state.stats.shiftsCompleted||0}회</span><span>사냥 보스 ${state.stats.huntBosses||0}마리</span><span>농장 수확 ${state.farm?.harvests||0}회</span>${longStory(state)?'<span>계절 편지 '+stampCount(state)+'통</span>':''}</p>
+      <div class="ending-actions">${btn({ action: 'ending.close', cls: 'primary', label: id === 'bad' ? '자유 플레이 시작하기' : '☕ 후일담 영업 계속하기' })}${btn({ action: 'credits.open', label: '크레딧 보기' })}${btn({ action: 'story.replay', label: '결말 다시 보기' })}${btn({ action: 'game.title', label: '저장하고 메인으로' })}</div>
+    </section></div>`;
 }
 
 // 사냥 대화상자 제목 위 장식(초승달·꽃잎·금 가는 선). 이미지 에셋 없이 인라인 SVG
@@ -794,6 +830,7 @@ function visitNotebook(state){
  return `<article class="visit-sheet ledger" data-key="manage">
   <h2>${inkIcon('book')}카페 수첩<small>${esc(dateLabel(state,state.day))}</small>${btn({action:'sheet.close',cls:'close ghost',label:'✕',title:'닫기'})}</h2>
   ${btn({action:'sheet.open',args:{sheet:'memories'},label:inkIcon('book')+' 업적 앨범 · 인연 임무'})}
+  ${longStory(state)&&state.mode==='prep'?btn({action:'sheet.open',args:{sheet:'postmarks'},label:inkIcon('flower')+' 계절 편지 · 지난 이야기'}):''}
   ${outings(state)}<nav aria-label="수첩 차례">${index}</nav>
   <details><summary>동료들의 자동 서빙과 조리</summary>
    ${['hall','hall_neo','kitchen'].map(id=>automationRow(state,id)).join('')}
