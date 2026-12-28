@@ -1,4 +1,5 @@
 import {YEONI_GROWTH} from '../data/yeoni-level.js';
+import {longStory,quarterly} from './term.js';
 import {TEMP} from '../config/balance.temp.js';
 import {popularity} from './reputation.js';
 import {FURNITURE} from '../data/layout.js';
@@ -22,7 +23,7 @@ export function menuWeight(state,visit,m,level){
  return simple?Math.max(1,10-grade*3):Math.max(1,grade*(m.price/80));
 }
 
-export const priceScale=state=>Math.pow(state.calendar?.turnsPerMonth===4?TEMP.WEEKLY_MENU.growth:TEMP.CAFE_PRICE_GROWTH,Math.min(25,cafeProgress(state).level)-1);
+export const priceScale=state=>longStory(state)?menuScale(state):Math.pow(quarterly(state)?TEMP.WEEKLY_MENU.growth:TEMP.CAFE_PRICE_GROWTH,Math.min(25,cafeProgress(state).level)-1);
 // 60초를 채워 지명료를 받은 접대도 단골 실적에 포함한다. 연이 경험치는 음식 전달만 센다.
 export function serviceCredit(delivered,hostings=[]){
  const completed=hostings.filter(h=>h.hostFee>0).length;
@@ -34,17 +35,17 @@ export function regularService(state){
   (sum,s)=>sum+serviceCredit(s.growth?.delivered??s.servedCount??0,s.hostings),0);
 }
 export function menuScale(state){
- if(state.calendar?.turnsPerMonth!==4)return priceScale(state);
+ if(!quarterly(state))return priceScale(state);
  const level=Math.min(25,cafeProgress(state).level);
- const {growth,softLevel,lateStep,loyaltyScale,loyaltyPower}=TEMP.WEEKLY_MENU;
+ const {growth,softLevel,lateStep,loyaltyScale,loyaltyPower}=longStory(state)?TEMP.FIVE_YEAR_MENU:TEMP.WEEKLY_MENU;
  const tier=growth**(Math.min(level,softLevel)-1)*(1+Math.max(0,level-softLevel)*lateStep);
- const progress=Math.min(1,regularService(state)/(TEMP.CALENDAR.TOTAL_TURNS*YEONI_GROWTH.shiftCap));
+ const progress=Math.min(1,regularService(state)/((state.calendar.totalTurns||TEMP.CALENDAR.TOTAL_TURNS)*YEONI_GROWTH.shiftCap));
  return tier+loyaltyScale*progress**loyaltyPower;
 }
 export function menuPrice(state,menu){
  const scale=menuScale(state);
  // 고가 메뉴의 기본가를 넘는 차액은 완만하게 키워 희귀 차 한 잔에 매출·팁이 쏠리지 않게 한다.
- const premium=state.calendar?.turnsPerMonth===4?Math.max(0,menu.price-TEMP.WEEKLY_MENU.basePrice):0;
+ const premium=quarterly(state)?Math.max(0,menu.price-TEMP.WEEKLY_MENU.basePrice):0;
  return Math.min(Number.MAX_SAFE_INTEGER,Math.round((menu.price-premium)*scale+premium*Math.sqrt(scale)));
 }
 

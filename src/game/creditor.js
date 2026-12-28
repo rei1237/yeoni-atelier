@@ -1,5 +1,6 @@
 // 청토끼 금융(게임 오리지널): 이자율 인상 일정과 인상 때마다 자라는 네오. 수치는 TEMP.CALENDAR(임시).
 // 옛 180순 저장은 인상 없이 끝까지 기본 이자율을 쓴다(소급 벌칙 금지).
+import {longStory, quarterly, careerShares} from './term.js';
 import { TEMP } from '../config/balance.temp.js';
 import { bondFx } from '../data/bonds.js';
 import { emit } from './state.js';
@@ -7,7 +8,7 @@ import { emit } from './state.js';
 const C = TEMP.CALENDAR;
 const STAT_KEYS = ['empathy', 'talk', 'fun', 'looks'];
 export const monthOfDay = (day, turns = C.TURNS_PER_MONTH) => Math.floor(Math.max(0, day - 1) / turns);
-export const isLegacyTerm = state => (state?.calendar?.totalTurns || C.TOTAL_TURNS) === C.LEGACY_TOTAL_TURNS;
+export const isLegacyTerm = state => !longStory(state) && (state?.calendar?.totalTurns || C.TOTAL_TURNS) === C.LEGACY_TOTAL_TURNS;
 export const rateHikes = state => isLegacyTerm(state) ? [] : C.RATE_HIKES;
 
 // 그 달 하순에 걷는 인수 빚 이자율
@@ -25,9 +26,15 @@ function quarterBalance(state,ms){
   return Math.min(state.debt,Math.max(0,milestoneTarget(state,ms)-state.repaidTotal));
 }
 export function interestPrincipal(state,monthIdx=monthOfDay(state.day,state.calendar?.turnsPerMonth||3)){
-  if(state.calendar?.turnsPerMonth!==4)return state.debt;
-  const ms=quarterMilestones.find(x=>x.monthIdx>=monthIdx);
-  return ms?quarterBalance(state,ms):0;
+  if(!quarterly(state))return state.debt;
+  const ms=milestonesFor(state).find(x=>x.monthIdx>=monthIdx);
+  if(!ms)return 0;
+  const balance=quarterBalance(state,ms);
+  if(!longStory(state))return balance;
+  // 지난 분기의 미달분은 다음 목표에 합쳐 갚되, 이자에는 새로 도래한 분량만 반영한다.
+  const q=Math.floor(monthIdx/3);
+  const quota=Math.round((careerShares[q]-(careerShares[q-1]||0))*10000);
+  return Math.min(balance,Math.ceil(principal(state)*quota/10000));
 }
 
 // 이번 달 하순 이자(루나의 검산 등 인연 감면 포함, 올림)
@@ -70,12 +77,13 @@ export function withHikeStats(state, base) {
 const principal = state => state.startingDebt || TEMP.INITIAL_DEBT;
 const QUARTER_SHARES = [0.002,0.01,0.025,0.05,0.10,0.20,0.40,1];
 const quarterMilestones = QUARTER_SHARES.map((share,i)=>({monthIdx:i*3+2,share}));
-const milestonesFor = state => state.calendar?.turnsPerMonth === 4 ? quarterMilestones : C.MILESTONES;
+const longMilestones = careerShares.map((share,i)=>({monthIdx:i*3+2,share}));
+const milestonesFor = state => longStory(state) ? longMilestones : state.calendar?.turnsPerMonth === 4 ? quarterMilestones : C.MILESTONES;
 const lastMonth = state => Math.ceil((state.calendar?.totalTurns || C.TOTAL_TURNS) / (state.calendar?.turnsPerMonth || 3)) - 1;
 export const milestoneAt = monthIdx => C.MILESTONES.find(x => x.monthIdx === monthIdx) || null;
-export const milestoneTarget = (state, ms) => state.calendar?.turnsPerMonth===4 && ms.share===1
+export const milestoneTarget = (state, ms) => quarterly(state) && ms.share===1
   ? state.repaidTotal+state.debt
-  : Math.ceil(principal(state)*ms.share);
+  : longStory(state)?Math.ceil(principal(state)*Math.round(ms.share*10000)/10000):Math.ceil(principal(state)*ms.share);
 const milestoneMet = (state, ms) => quarterBalance(state,ms)===0;
 const ultimatumMet = (state, u) => state.debt <= 0 || state.repaidTotal >= u.target;
 // 약속을 지킨 다음 달 이자는 한 번 깎아 준다
@@ -87,10 +95,10 @@ export function checkCreditor(state, monthIdx, rec) {
   const key = `m${monthIdx}`;
   if (book[key]) return book[key];
   const cr = state.creditor ??= { warnings: 0, ultimatum: null, lastRepaid: state.repaidTotal, lastCheck: null };
-  if (state.calendar?.turnsPerMonth === 4) {
+  if (quarterly(state)) {
     if (monthIdx % 3 === 1) {
       const ms=milestonesFor(state).find(x=>x.monthIdx===monthIdx+1);
-      if(ms && state.debt>0){
+      if(ms && state.debt>0 && !longStory(state)){
         const out={month:monthIdx,milestone:milestoneMet(state,ms),quarter:true,need:quarterBalance(state,ms),dueMonth:ms.monthIdx,scene:`warn:${monthIdx}`};
         book[key]=out;emit('creditorNotice',{monthIdx,need:out.need});return out;
       }
@@ -100,12 +108,13 @@ export function checkCreditor(state, monthIdx, rec) {
     if(!ms)return null;
     const target=milestoneTarget(state,ms);
     // 결산에서 확보한 골드도 기한에 사용할 수 있도록 부족분만 자동 상환한다.
-    const paid=Math.min(quarterBalance(state,ms),Math.max(0,state.gold));
+    const reserve=longStory(state)&&ms.share<1?TEMP.KEEP_FOR_INGREDIENTS_HINT:0;
+    const paid=Math.min(quarterBalance(state,ms),Math.max(0,state.gold-reserve));
     if(paid){state.gold-=paid;state.debt-=paid;state.repaidTotal+=paid;state.stats.repayCount++;(state.ledger.repay||={})[`quarter:${monthIdx}`]=paid;emit('repaid',{amount:paid,debt:state.debt});}
     const met=milestoneMet(state,ms);
     const out={month:monthIdx,milestone:met,target,paid,shortfall:Math.max(0,target-state.repaidTotal),scene:null};
     book[key]=out;cr.lastRepaid=state.repaidTotal;cr.lastCheck=monthIdx;
-    if(!met){out.bad=true;endBad(state);} else emit('milestoneMet',{monthIdx,share:ms.share,cut:0});
+    if(!met){if(!longStory(state)){out.bad=true;endBad(state);}} else emit('milestoneMet',{monthIdx,share:ms.share,cut:0});
     return out;
   }
   // 그달 원금 상환이 빚에 붙은 미납 이자를 메우지 못했으면 모자란 달이다

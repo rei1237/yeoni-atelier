@@ -1,3 +1,4 @@
+import {quarterly} from './term.js';
 import {openSupply} from './route-gifts.js';
 import {gainYeoni,yeoniProgress,YEONI_GROWTH} from './yeoni-growth.js';
 import {regularService,serviceCredit} from './cafe-growth.js';
@@ -166,7 +167,7 @@ export function closeShift(state) {
     settlement.creditor = checkCreditor(state, calendarOf(sh.day, state.calendar?.turnsPerMonth || 3).monthIdx, settlement.interest);
     settlement.gold = state.gold; settlement.debt = state.debt;
     const earn=Math.min(delivered,YEONI_GROWTH.shiftCap);
-    if(state.calendar?.turnsPerMonth===4)state.stats.regularService=regularService(state)+serviceCredit(delivered,sh.hostings);
+    if(quarterly(state))state.stats.regularService=regularService(state)+serviceCredit(delivered,sh.hostings);
     state.ledger.settlements[sh.id] = settlement;
     state.stats.shiftsCompleted += 1;
     workShift(state);

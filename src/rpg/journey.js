@@ -4,8 +4,8 @@ import {missionStats,deployment,scouting} from './scouting.js';
 import {districts as regions,moonClass,routeSeal} from '../game/route-gifts.js';
 import {routes} from './access.js';
 import {objectiveTip} from './operation.js';
-import {MONTHLY_CAST} from '../data/monthly-cast.js';
-import {DEST1NOVA_CAST} from '../data/dest1nova-cast.js';
+import {recruitView} from '../game/economy.js';
+import {esc} from '../ui/dom.js';
 import {availableHeroes,invitations,badgeId,jobOf} from './crew.js';
 import {secretArt} from './secret-art.js';
 import {standby} from './standby.js';
@@ -134,7 +134,7 @@ function title(){
  const introduction=corrupt?'저장한 카페를 읽지 못했어요.<br>저장 메뉴에서 기록을 확인해 주세요.':
   cafe?dateLabel(cafeState)+' · '+(status||'카페')+'<br>영업 '+(Number(cafeState.stats?.shiftsCompleted)||0)+'회　·　추억 엽서 '+book.count+' / '+book.cards.length:
   phase==='arrival'?'문을 열기 전에 가게를 둘러볼까요?<br>첫 손님을 맞을 준비가 끝나면 영업을 시작해요.':
-  '토끼 자매에게 남은 건 낡은 카페와 빚.<br>첫 잔을 내고, 동료들과 마을을 지켜 주세요.';
+  '다섯 해 동안 토끼 자매와 카페를 꾸려요.<br>첫 잔을 내고, 동료들과 마을을 지켜 주세요.';
  const link=(op,pic,text)=>button(op,img('illustrated/'+pic,'book-emblem')+'<span>'+text+'</span>');
  page('title',`
   <picture class="cafe-illustration"><source media="(max-aspect-ratio: 4/5)" srcset="assets/illustrated/backgrounds/title.webp"><img src="assets/illustrated/backgrounds/title-landscape-hd.webp" alt="꽃이 핀 테라스에서 손님을 맞는 연이와 동료들" fetchpriority="high"></picture>
@@ -292,16 +292,15 @@ function squadSlots(s){
 const roleOf=k=>({yeoni:'원거리',luna:'지원',neo:'기동',yun:'전열'})[jobOf(k)];
 function recruitList(){
  const career=data.career,roster=availableHeroes(career);
+ const rows=cafeState?.recruitment&&cafeState.ledger?.story&&cafeState.stats&&cafeState.roster?recruitView(cafeState):[];
  const contacts=Object.entries({yun:{name:'윤달'},...invitations}).map(([id,guest])=>{
   const joined=roster.includes(id),secret=id==='seohanbi'&&!joined;
-  const c=[...MONTHLY_CAST,...DEST1NOVA_CAST].find(v=>v.id===id);
-  const condition=c?.condition;
-  const status=joined?'합류 완료':secret?'달그늘에서 만난 손님의 이야기':id==='luna_sis'?'토끼 자매의 개업':id==='museong'||id==='yun'?c.meetEvent.title:
-   condition?.month+'월 만남'+(condition?.neoAffinity?' · 네오 인연 '+condition.neoAffinity:'');
+  const c=rows.find(v=>v.id===id);
+  const status=joined?'합류 완료':c?.status==='available'?'카페에서 초대장 열기':c?.lock?esc(c.lock):'카페에서 합류 기록 확인';
   const swap=joined&&!crew.team.includes(id)?button('swap:'+id,'교대'):'';
   return '<li>'+(secret?'<i>?</i>':badge(id))+'<div><b>'+(secret?'검은 호랑이':guest.name+' · '+roleOf(id))+'</b><small>'+status+'</small></div>'+swap+'</li>';
  });
- pop('원정 동료',button('book','동료 수첩')+'<p>이야기에서 영입한 동료가 함께해요. 교대하면 '+(slot+1)+'번 '+memberName(crew.team[slot])+' 자리에 들어와요.</p><ul class="contacts">'+contacts.join('')+'</ul>');
+ pop('원정 동료',button('book','동료 수첩')+'<p>카페에서 만남 이야기를 마치면 원정에 합류해요. 지금 교대하면 '+(slot+1)+'번 '+memberName(crew.team[slot])+' 자리에 들어와요.</p><ul class="contacts">'+contacts.join('')+'</ul>');
 }
 function prep(){
  const activeOp=root.contains(document.activeElement)?document.activeElement.dataset.op:null;

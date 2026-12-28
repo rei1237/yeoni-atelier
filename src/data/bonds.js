@@ -102,7 +102,7 @@ export const bondRank = (state, id) => Math.min(MAX_RANK, state.bondRank?.[id] |
 // 다음 랭크 문턱을 채웠다: 다음 대화에서 랭크 업(인연이 깊어질 것 같다)
 export const bondReady = (state, id) => bondRank(state, id) < MAX_RANK && (state.affinity?.[id] || 0) >= TEMP.BONDS.RANKS[bondRank(state, id)];
 // 기존 호출부 호환: 월별 대기 제한은 더 이상 없다.
-export const bondMonth = state => Math.floor(((state.day || 1) - 1) / TEMP.CALENDAR.TURNS_PER_MONTH);
+export const bondMonth = state => Math.floor(((state.day || 1) - 1) / (state.calendar?.turnsPerMonth || 3));
 export const rankWaits = () => false;
 // 해방된 능력 수(0~4)
 export const perkTier = (state, id) => TEMP.BONDS.PERK_RANKS.filter(r => r <= bondRank(state, id)).length;

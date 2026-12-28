@@ -1,3 +1,4 @@
+import {fiveYears} from './term.js';
 // 게임 상태의 생성과 공용 도우미. 상태는 JSON 으로 그대로 저장할 수 있는 평범한 객체다.
 
 import { RULES } from '../config/rules.js';
@@ -13,7 +14,7 @@ import { withHikeStats } from './creditor.js';
 
 export const SAVE_VERSION = 4;
 
-export function createGame({ dev = false, seed = 20261025 } = {}) {
+export function createGame({ dev = false, seed = 20261025, edition } = {}) {
   const learned = {};
   for (const m of Object.values(MENUS)) if (m.learned&&menuLevel(m.id)===1) learned[m.id] = true;
   const equipped = {};
@@ -66,7 +67,7 @@ export function createGame({ dev = false, seed = 20261025 } = {}) {
     quests: { claimed: {} },
     stats: { served: 0, servedSpecial: 0, shiftsCompleted: 0, repayCount: 0, nightDewObtained: 0, recruited: 0, huntsCompleted: 0, moonstonesObtained: 0, moonstonesExchanged: 0, expansions: 0, areasOpened: 0 },
     ledger: { sales: {}, tips: {}, patronTips: {}, settlements: {}, rewards: {}, consumes: {}, repay: {}, interest: {}, creditor: {}, story: {}, achievements: {} },
-    calendar: { ended: false, endingId: null, endedDebt: null, totalTurns: TEMP.CALENDAR.TOTAL_TURNS, turnsPerMonth: 4 }, // 달력(game/calendar.js): day 로 달·순을 계산한다
+    calendar: { ended: false, endingId: null, endedDebt: null, ...(edition==='five'?fiveYears():{totalTurns:TEMP.CALENDAR.TOTAL_TURNS, turnsPerMonth:4}) }, // 달력(game/calendar.js): day 로 달·순을 계산한다
     ap: { left: TEMP.CALENDAR.AP_PER_TURN, talked: {}, gifted: {}, shopped: false, delegated: {}, sheltered: {}, neoTask: null }, // 이번 순 행동력
     affinity: { neo: 0, luna: 0, luna_sis: 0, moka: 0 }, // 친밀도(game/bonds.js)
     bondRank: {}, // 인연 랭크 0~10(대화로 오른다)
@@ -90,7 +91,7 @@ export function emptyStations() {
 
 // 영입 후보: 공식 목록 + (개발 데이터 모드일 때만) 개발용 임시 동료
 export function recruitables(state) {
-  return state.meta.devData ? [...RECRUITABLE, ...DEV_RECRUITABLE] : [...RECRUITABLE];
+  return state.meta.devData && state.calendar?.edition!=='five' ? [...RECRUITABLE, ...DEV_RECRUITABLE] : [...RECRUITABLE];
 }
 
 export function personDef(state, id) {

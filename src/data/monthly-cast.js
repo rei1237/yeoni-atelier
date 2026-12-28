@@ -8,7 +8,7 @@ export const MONTHLY_CAST = Object.freeze([
   { id: 'moka', name: '모카', color: '#ba8051', month: 6, stats: { empathy: 4, talk: 7, fun: 10, looks: 5 },
     gender: 'female', species: 'otter', profile: '식상의 섬에서 온 여성 수달 요리사. 퉁명한 별점 평가와 몰래 연습한 랩, 한번 편이 되면 끝까지 챙기는 의리가 있다.',
     specialty: '재미 중심 손님',
-    meetEvent: { title: '6월 · 메뉴판 뒤의 비트', lines: ['모카: 접시 소리가 박자를 다 망치잖아. 별 하나.', '연이: 그럼 네가 박자를 잡아 주면 되겠네?', '모카: 내가 왜 접대까지… 야, 마이크는 어디 있어?', '연이: (거절 대사 별 하나. 출근 의지 별 다섯.)'] },
+    meetEvent: { title: '메뉴판 뒤의 비트', lines: ['모카: 접시 소리가 박자를 다 망치잖아. 별 하나.', '연이: 그럼 네가 박자를 잡아 주면 되겠네?', '모카: 내가 왜 접대까지… 야, 마이크는 어디 있어?', '연이: (거절 대사 별 하나. 출근 의지 별 다섯.)'] },
     followup: { title: '마감 뒤 앙코르', lines: ['모카: 오늘 손님이 웃은 건 랩 때문이 아니라 네 계산 실수 때문이야.', '연이: 합계는 맞았거든. 앙코르 해 달라는 쪽지나 읽어 봐.', '모카: …내일 한 곡 더 준비한다. 별점은 그때 받아.'] }, reward: { items: { sugar: 8 } } },
   { id: 'seohanbi', name: '서한비', gender:'female', hidden:true, color: '#962c40', month: 9, stats: { empathy: 18, talk: 20, fun: 14, looks: 24 },
     profile: '검은 머리와 붉은 눈, 차분한 말 속에 강한 존재감을 지닌 여성. 가게에서는 마음의 빈틈을 읽고, 사냥터에서는 검은 호랑이로 변신한다.',

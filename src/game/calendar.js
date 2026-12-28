@@ -1,6 +1,8 @@
 import {interferenceReady} from './interference.js';
 import {yeoniEffects} from './yeoni-growth.js';
 import {pendingBranchStory} from './branches.js';
+import {dispatchLetter,postLetter} from './postmarks.js';
+import {longStory} from './term.js';
 // 달력: 정규 영업 1회 = 한 순(상순·중순·하순). 3순이 한 달, 3월에서 시작해 정해진 달까지 간다(프린세스 메이커식 월 단위 진행).
 // 하순 영업을 마치면 청토끼 금융 이자가 나간다. 마지막 순을 마치면 결말이 정해지고, 그 뒤로는 후일담(자유 영업)이다.
 // 순 수·시작 달·이자율·행동력은 모두 임시값(TEMP.CALENDAR). 달·이자·결말은 게임 오리지널 설정이다.
@@ -15,7 +17,7 @@ import { cafeProgress } from './cafe-growth.js';
 import { grantEventOutfits } from './outfits.js';
 import { HANBI_BEATS } from '../data/hunt-stages.js';
 import { placeLock, PLACE_NAMES, bondOpen, bondMasked } from './unlocks.js';
-import { interestDue, pendingRateStory, grantHikeGrowth, pendingCreditorStory, ultimatumUnmet } from './creditor.js';
+import { creditorView, interestDue, pendingRateStory, grantHikeGrowth, pendingCreditorStory, ultimatumUnmet } from './creditor.js';
 
 const C = TEMP.CALENDAR;
 // 계절 소품은 2년 24달치(src/story/seasons.js 편 수와 같다 · tests/seasons.test.mjs)
@@ -33,7 +35,7 @@ export function calendarOf(day, turns = C.TURNS_PER_MONTH) {
   return { turn: i, monthIdx, part: i % turns, month: (m0 % 12) + 1, year: 1 + Math.floor(m0 / 12) };
 }
 
-// 운영 기간은 저장마다 기록한다(새 게임 2년 72순, 옛 저장은 180순일 수 있다)
+// 운영 기간은 저장마다 기록한다(예전 저장은 72순·96주·180순을 그대로 유지한다)
 export const totalTurns = state => state?.calendar?.totalTurns || C.TOTAL_TURNS;
 export const totalMonths = state => Math.ceil(totalTurns(state) / turnsPerMonth(state));
 export const turnsLeft = state => Math.max(0, totalTurns(state) - (state.day - 1));
@@ -94,6 +96,7 @@ export function decideEnding(state) {
 
 // 결산을 닫고 다음 순으로 넘어갈 때(shift.closeSettlement 에서 부른다)
 export function advanceTurn(state) {
+  postLetter(state);
   advanceFarm(state);
   const fx = bondFx(state);
   state.ap = { left: maxActionPoints(state), talked: {}, gifted: {}, shopped: false, delegated: {}, sheltered: {}, neoTask: null };
@@ -114,10 +117,16 @@ import {pendingBloomStory} from './hunt-cast.js';
 
 export function pendingStory(state) {
   if (state.mode !== 'prep') return null;
-  // 후일담: 결말을 본 뒤에도 인연 이야기는 이어진다
-  // 배드 엔딩(가게를 내줌)에는 후일담이 없다
-  if (isEnded(state)) return state.calendar.endingId && !state.ledger.story[`ending:${state.calendar.endingId}`] ? `ending:${state.calendar.endingId}` : state.calendar.endingId === 'bad' ? null : pendingHanbiStory(state) || pendingBloomStory(state) || pendingBondStory(state) || pendingBranchStory(state);
+  if (isEnded(state)) {
+    const {endingId,freePlay}=state.calendar;
+    if (endingId && !state.ledger.story[`ending:${endingId}`]) return `ending:${endingId}`;
+    // 가게를 내준 뒤에도 자유 플레이를 선택하면 사냥·영입·인연 이야기를 이어 간다.
+    if (endingId === 'bad' && !freePlay) return null;
+    return pendingHanbiStory(state) || pendingBloomStory(state) || pendingBondStory(state) || pendingBranchStory(state);
+  }
   const c = calendarOf(state.day, turnsPerMonth(state));
+  // 5월 개업을 읽지 않고 넘어간 기록은 초대장과 호스트 카페가 계속 잠기지 않도록 먼저 보완한다.
+  if (longStory(state) && c.monthIdx > 2 && !state.hostbar?.open && !state.ledger.story.m2) return 'm2';
   const id = `m${c.monthIdx}`;
   if (!state.ledger.story[id]) return id;
   const rate = pendingRateStory(state); // 청토끼 이자율 인상은 그달 이야기 바로 다음
@@ -165,6 +174,8 @@ export function markStory(state, id) {
   if (state.mode !== 'prep' || pendingStory(state) !== id) return { ok: false, reason: '지금 볼 수 있는 이야기가 아닙니다' };
   const farmLocked = id === 'm1' && !!placeLock(state, 'farm');
   state.ledger.story[id] = true;
+  if(id.startsWith('m'))dispatchLetter(state,Number(id.slice(1)));
+  if(id==='m0'&&longStory(state))state.calendar.openingTerms={amount:creditorView(state)?.milestone?.need||0,due:interestDue(state)};
   if (farmLocked) emit('placeUnlocked', { id: 'farm', name: PLACE_NAMES.farm });
   if (id === 'm2') {
     state.hostbar = { open: true, openedDay: state.day };
