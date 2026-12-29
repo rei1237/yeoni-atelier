@@ -1,6 +1,6 @@
 import {allies,damage,dist,pos,tile,units} from './board.js';
 import {jobOf} from './crew.js';
-import {limitHit} from './oath-phases.js';
+import {limitHit,fieldHit} from './oath-phases.js';
 
 // 원정 외전의 필살기. 영입 동료도 자기 이름과 대사를 쓰고 효과는 직군을 따른다.
 const arts={
@@ -47,12 +47,12 @@ export function secretActions(s,u){
  if(!art||art.reason)return [];
  return units(s).filter(v=>canTarget(s,u,v,art.range)).map(v=>{
   const base=damage(s,u,v);
-  const amount=limitHit(s,v,{yeoni:base*2,neo:base*3,luna:base+4,yun:base+5}[art.job]);
+  const amount=fieldHit(s,v,{yeoni:base*2,neo:base*3,luna:base+4,yun:base+5}[art.job]);
   const hits=[{id:v.id,amount:Math.min(v.hp,amount)}],heals=[],shields=[];
   if(art.job==='yeoni'){
    for(const w of units(s)){
     if(w.enemy&&w!==v&&dist(pos(w),pos(v))<=2){
-     const splash=limitHit(s,w,base);
+     const splash=fieldHit(s,w,base);
      if(splash)hits.push({id:w.id,amount:Math.min(w.hp,splash)});
     }
    }

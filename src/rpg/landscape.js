@@ -56,7 +56,7 @@ export function gardenEdges(c,s,margin=338){
 let last,layer;
 export function landscape(s,cellSize=100,illustrated=false,focus=false){
  const scale=cellSize>118?Math.min(2,Math.sqrt(820/(s.width*s.height))):1;
- const key=[!illustrated&&s.field==='garden'&&!!atlas('../salon/avenue'),!!atlas('tiles'),illustrated,focus,scale,s.field,s.width,s.height,s.boardChanges.bridge,s.boardChanges.gate].join();
+ const key=[!illustrated&&s.field==='garden'&&!!atlas('../salon/avenue'),!!atlas('tiles'),illustrated,focus,scale,s.field,s.width,s.height,s.boardChanges.bridge,s.boardChanges.gate,s.boardChanges.oathBridge,s.operation?.bypass].join();
  if(key===last)return layer;
  last=key;
  const region=district(s.field);

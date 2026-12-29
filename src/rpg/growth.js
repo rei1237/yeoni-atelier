@@ -17,6 +17,18 @@ export function initGrowth(s){
 }
 // TEMP · 첫 기술을 배운 뒤에는 전장 진도에 맞춰 성장한다. 뒤늦게 출전한 동료는 원래 경험치를 받는다.
 export const fieldLevel=n=>Math.min(30,1+Math.floor((n-1)*.57));
+// TEMP · 실제 레벨과 분리해 경험치·전직·저장에는 임시 수치를 쓰지 않는다.
+export const combatLevel=u=>Math.max(u.level,u.training?.level||0);
+export function trainMobile(s){
+ const {moonRank,relay}=s.prep;
+ if(![0,1,2].includes(moonRank))return;
+ for(const u of allies(s)){
+  if(relay===1?jobOf(u.id)!=='neo':u.id!=='neo')continue;
+  // 종전 편성은 견습부터 영냥이만 공격 +2였다. 새 편성은 전직할 때마다 한 단계씩 올린다.
+  u.atk+=relay===1?moonRank:2;
+  u.range=1+moonRank;
+ }
+}
 function paced(s,u){
  return s.prep?.pace===1&&u.level>=Math.max(5,fieldLevel(s.operation.n));
 }
@@ -51,7 +63,7 @@ export function gain(s,u,xp,events){
  if(u.level===30)u.xp=0;
 }
 export function activity(s,u,base,kill,events){
- if(s.objective.holder===u.id&&!s.ledger['hour/'+u.id]){
+ if((s.objective.holder===u.id||s.prep?.relay===1&&s.operation?.carrier===u.id)&&!s.ledger['hour/'+u.id]){
   s.ledger['hour/'+u.id]=true;base=Math.max(18,base);
  }
  const prev=u.roundXP[s.round]||0;
@@ -90,6 +102,18 @@ export function growthReceipt(s,id){
 // TEMP · 장 번호를 저장된 전장 ID에서 재구성한다. 증원도 같은 표를 쓴다.
 export function strengthen(s,u){
  if(!u.enemy){
+  // TEMP · 권장 레벨보다 세 단계 낮은 선까지 직군별 평균 성장분을 빌려준다.
+  // statGains와 영구 특성을 건드리지 않아 이미 배운 능력이나 승리 보상과 섞이지 않는다.
+  if(s.prep.relay===1&&!s.prep.practice){
+   const level=fieldLevel(s.operation.n)-3,gap=level-u.level;
+   if(gap>0){
+    const rates=actors[jobOf(u.id)][11];
+    u.training={level};
+    stats.forEach((key,i)=>u[key]+=Math.floor(gap*rates[i]/100)*(i?1:2));
+    u.hp=u.maxHp;
+   }
+   return;
+  }
   // TEMP · 세 번째 지역부터 뒤늦게 합류하거나 쉬었던 동료의 전투 수치를 보완한다.
   // 이전 편성의 마지막 네 전투도 당시의 훈련과 동일한 수치로 재생한다.
   if(s.prep.court===1&&s.operation.n>=(s.prep.deck?.version===1?25:49)&&!s.prep.practice){

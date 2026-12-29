@@ -1,8 +1,9 @@
 // 월정서약은 새로 출전한 전장의 지휘관을 상대한다. 손패를 보는 동안 전장 난수와 행동은 그대로 둔다.
+import {eclipseGuard} from './oath-phases.js';
 import {blockade} from './operation.js';
 import {cardFor,deckBonus} from './oath-deck.js';
 import {weave,pattern,readArts,performArts} from './oath-patterns.js';
-import {allies,pos,dist} from './board.js';
+import {allies,coord,pos,dist} from './board.js';
 import {activity} from './growth.js';
 import {jobOf} from './crew.js';
 import {charmEffect} from '../game/fortune-charm.js';
@@ -43,6 +44,13 @@ export function openOath(s){
   }
  }
  s.oath={target:targets[0],...(court?{targets}:{}),round:0,light:charmEffect(s.prep.charm)?.bright?2:0};
+ if(s.prep.pairedSeal===1&&s.operation.blockade&&s.difficulty===2&&[40,43,46,49].includes(s.operation.n)&&
+    targets.length===2&&targets[0]!==targets[1])s.operation.pairedSeal=true;
+ // TEMP · 마지막 구출전은 봉쇄 해제가 실제 퇴로까지 바꾼다.
+ if(s.prep.oathBridge===1&&s.operation.pairedSeal&&s.operation.n===49&&s.prep.front===1&&!s.prep.practice){
+  const p=coord(s.width/2-5,s.height/2-1);
+  if(s.board[p]==='~')s.operation.oathBridge=p;
+ }
 }
 export function oathTargets(s){
  if(!s.oath)return [];
@@ -120,10 +128,17 @@ export function playOath(s,picks,events,target){
   events.push({kind:'shield',id:u.id,target:v.id,p:pos(v),amount:v.shield});
  }
  if(chain.artist)performArts(s,chain,events);
+ if(chain.countered&&boss.id==='hand'&&eclipseGuard(s)){
+  s.operation.guardBroken=true;
+  events.push({kind:'incident',text:'방패대장 호위 해제 · 흑월의 결계는 별도로 풀어 주세요.',p:pos(boss)});
+ }
  if(chain.countered&&blockade(s)==='closed'){
   const answers=s.operation.answers;
-  answers[boss.id]=(answers[boss.id]||0)+1;
-  const text=blockade(s)==='open'?'귀환로 개방 · '+s.operation.exit+' 귀환':boss.name+' 대응 1/2 · 같은 지휘관에게 한 번 더';
+  const paired=s.operation.pairedSeal,repeat=paired&&answers[boss.id];
+  answers[boss.id]=paired?1:(answers[boss.id]||0)+1;
+  const next=paired&&s.oath.targets.find(id=>!answers[id]);
+  const text=blockade(s)==='open'?'귀환로 개방 · '+s.operation.exit+' 귀환':next?
+   (repeat?'이미 대응':'대응 1/2')+' · '+s.units[next].name+'에게 대응하세요.':boss.name+' 대응 1/2 · 같은 지휘관에게 한 번 더';
   events.push({kind:'incident',text,p:pos(boss)});
  }
  if(amount&&!boss.commander)activity(s,u,4,!boss.hp,events);

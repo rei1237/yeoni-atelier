@@ -1,5 +1,6 @@
 import {routeAccess,fieldLock} from './access.js';
 import {moonClass} from '../game/route-gifts.js';
+import {mobileLevel} from './crew.js';
 import {charmDay,charmToday} from '../game/fortune-charm.js';
 import {eligible} from './requests.js';
 import {dispatch,registerLab} from '../game/engine.js';
@@ -86,7 +87,8 @@ export function make(id,prep={}){
  const owner=eligible(cafe,id,data.career.wins)?{requestOwner:cafe.meta.createdAt}:{};
  const charm=charmToday(cafe,charmDay())?{charm:cafe.fortuneCharm.id}:{};
  return expedition(id,{...loadout(data.career,today()),...prep,...charm,oath:2,court:1,deck:battleDeck(data.career),
-  raid:1,operation:1,growth:1,traits:1,pace:1,campaign:1,pincer:1,pressure:1,retarget:1,collection:1,secret:1,moonRank:moonClass(cafe,data.profile?.neo?.level).rank,...owner},613,data.profile);
+  raid:1,operation:1,growth:1,traits:1,pace:1,campaign:1,pincer:1,pressure:1,retarget:1,collection:1,secret:1,relay:1,passage:1,leafStep:1,finalStep:1,holdLine:1,pairedSeal:1,closeGuard:1,oathBridge:1,eclipseGuard:1,
+  moonRank:moonClass(cafe,mobileLevel(data.profile)).rank,...owner},613,data.profile);
 }
 export function current(id){
  if(data.run?.mapId==='EXP/'+id)return savedRun();

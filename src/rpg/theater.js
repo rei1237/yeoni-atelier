@@ -38,6 +38,11 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    view.units[e.id]=structuredClone(e.unit);
    await play(670,t=>({p:e.p,text:e.id==='lurker'?'복병 등장':'증원 도착',guard:e.id,t}));
   }else if(e.kind==='incident'){
+   if(e.oathBridge)view.boardChanges.oathBridge=e.oathBridge;
+   if(view.operation&&'carrier' in e){
+    view.operation.carrier=e.carrier;
+    if(!e.carrier)view.operation.site=e.p;
+   }
    flash.innerHTML='<b>전황</b><span>'+e.text+'</span>';await play(1250);flash.innerHTML='';
   }else if(e.kind==='rewind'){
    flash.innerHTML=face(u||{id:"neo",form:"neo_cat"})+'<b>달빛 되감기</b><span>자, 한 수 전으로. · 남은 횟수 '+e.left+'</span>';
@@ -86,7 +91,10 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    }
    if(e.action==='bridge')view.boardChanges.bridge=true;
    if(e.action==='bind')v.bound=view.round;
-   if(e.action==='pass')view.objective.holder=v.id;
+   if(e.action==='pass'){
+    if(view.prep?.relay===1&&view.operation?.carrier===u.id)view.operation.carrier=v.id;
+    else view.objective.holder=v.id;
+   }
    if(e.action==='wait'){
     u.guard=true;
     await play(350,t=>({guard:u.id,p:pos(u),t,text:'방어 +2'}));

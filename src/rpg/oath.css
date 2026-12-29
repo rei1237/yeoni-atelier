@@ -40,6 +40,10 @@ body #lab.battle header #mooncards:not([hidden]){
 .moon-intent,.moon-rule,.moon-rule>b,.moon-rule>span,.moon-pips,.moon-kind,.moon-order,.moon-order button,.moon-live{display:flex;align-items:center}
 .moon-intent{gap:15px;margin-top:13px;min-height:42px;padding:6px 15px;border-block:1px solid #c29263;background:linear-gradient(90deg,#6a2742eb,#392137ed)}
 .moon-intent b{font:700 18px var(--book-title);color:#ffdf9f}
+.moon-intent strong{display:flex;align-items:center;font:700 clamp(15px,1.45vw,20px)/1.3 var(--game-round)}
+.moon-intent em,.moon-order .moon-goal b{background:#ffe09d;color:#442136;border-radius:3px;font:750 .94em/1.35 var(--game-round)}
+.moon-intent em{padding:0 .44em;white-space:nowrap;margin-right:.48em}
+.moon-intent .moon-jewel{width:1.3em;height:1.3em}
 .moon-intent span{margin-left:auto;font-size:14px;color:#ffe3c5}
 .moon-rule{justify-content:space-between;margin:0 0 16px;padding:4px 14px;background:#21162cd9;border-bottom:1px solid #cf9b68}
 .moon-rule em{font-style:normal;color:#ffd084;margin-left:9px}
@@ -82,20 +86,31 @@ body #lab.battle header #mooncards:not([hidden]){
 .moon-index:empty{display:none}
 .moon-name{font:650 14px/1.42 var(--game-text);text-shadow:0 1px 3px #200c22}
 .moon-skill{font:700 clamp(15px,1.4vw,19px)/1.52 var(--book-title);text-shadow:0 2px 3px #160a25;color:var(--peach);padding-bottom:4px}
-.moon-skill.rest{color:#dac6c9}
+.moon-skill.rest{color:#ffd29d}
 .moon-kind{justify-content:center;background:var(--book-grain),var(--band);border-top:1px solid var(--rim);font-size:17px}
 .moon-stat{color:#fff1d2;background:var(--book-grain),var(--band);padding:0 0 6px;font-size:14px}
 .moon-stat em{font-style:normal;margin-left:7px}
 #moonbook .moon-card[aria-pressed=true]{transform:translateY(-7px);border-color:#fff5c2;box-shadow:0 0 0 2px #f6ba5d,0 7px 19px #08051299}
 #moonbook .moon-card.moon-hint:after{content:"";position:absolute;top:5px;right:calc(50% - 6px);width:11px;height:11px;border:2px solid #fff6c0;background:#ac4937;box-shadow:1px 1px 2px #4e2441;rotate:45deg}
 #moonbook .moon-card:disabled{filter:brightness(.61) saturate(.62)}
+#moonbook .moon-card.moon-compare .moon-index{background:#b5f4de;color:#253e46}
+#moonbook .moon-card.moon-compare:has(.moon-index:empty){filter:brightness(.74) saturate(.64)}
 .moon-live{margin:10px 0;gap:2%;min-height:59px}
 .moon-order{gap:6px;flex:0 0 44%}
 #moonbook .moon-order button{flex:1;gap:4px;justify-content:center;padding:3px;min-height:44px;font-size:15px;border:1px solid #bf9668;color:#fff0ce;background:#472944}
 #moonbook .moon-order button[aria-pressed=true]{background:#854054;border-color:#ffe085}
+#moonbook .moon-order:has([aria-pressed=true]) button:enabled:hover{border-color:#b5f4de}
 #moonbook .moon-order button:disabled{border-style:dashed;background:#251a30;color:#dfc7ac}
 .moon-order b{font:600 14px var(--pixel);color:#ebc385}
 .moon-order i{width:24px;height:24px;margin:0}
+#moonbook .moon-order button.moon-goal{border-color:#ffda8c;color:#fff4d8}
+.moon-order .moon-goal b{flex:none;min-width:1.35em}
+#moonbook .moon-order button.moon-miss{border-color:#ff9e91}
+.moon-order .moon-miss b{background:#ffad99}
+@media(min-width:971px){
+ .moon-order .moon-miss b{padding-inline:.3em}
+ .moon-order .moon-miss b:after{content:" ×"}
+}
 .moon-read{flex:1;display:grid;gap:2px;color:var(--peach)}
 .moon-read strong{color:#b1ebd6;font-size:17px}
 .moon-read.warn strong{color:#ffb59e}
@@ -103,6 +118,7 @@ body #lab.battle header #mooncards:not([hidden]){
 #moonbook footer{display:flex;justify-content:center;gap:10px}
 #moonbook footer button{padding:8px 24px;min-height:46px;border:1px solid var(--line);background:#382538;box-shadow:var(--book-gilt);font:700 17px var(--game-round)}
 #moonbook [data-go]{min-width:260px;background:var(--book-wine);border-color:#ffd79a}
+#moonbook [data-go]:disabled{background:#463144;color:#d6c1bb;border-color:#947879}
 #moonbook.bloom [data-go]:enabled{background:var(--book-grain),#f3c676;color:#4e1d3a}
 #moonbook footer :disabled{background:#403246;box-shadow:none;color:#ded0c4;border-color:#91746a}
 #moonbook details{font-size:14px;color:#e8c7ac;margin:9px auto 0;max-width:670px}
@@ -205,6 +221,7 @@ body #lab.battle header #mooncards:not([hidden]){
  .moon-stat{font-size:10px}
  .moon-stat em{margin-left:2px}
  #moonbook .moon-order button b{display:none}
+ #moonbook .moon-order .moon-goal b{display:block}
  #moonbook .moon-foe{grid-template-columns:24px minmax(0,1fr)}
  .moon-rule{font-size:13px}
 }
@@ -221,6 +238,7 @@ body #lab.battle header #mooncards:not([hidden]){
  #moonbook .moon-foe strong,#moonbook .moon-foe span{font-size:13px}
  #moonbook .moon-meter{height:6px;margin-block:1px}
  #moonbook .moon-intent{min-height:24px;padding:2px 6px;margin:0}
+ #moonbook .moon-intent strong{font-size:14px}
  .moon-intent b,.moon-intent span{font-size:12px}
  #moonbook .moon-rule{margin:0 0 5px;padding:0 5px}
  #moonbook .moon-rule small{font-size:11px}

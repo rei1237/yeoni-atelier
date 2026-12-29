@@ -1,15 +1,62 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {expedition,record,step} from '../src/rpg/battle.js';
+import {expedition,record,replay,step} from '../src/rpg/battle.js';
 import {xy} from '../src/rpg/board.js';
 import {campaignIds} from '../src/rpg/fields.js';
 import {starterDeck} from '../src/rpg/oath-deck.js';
-import {dealOath} from '../src/rpg/oath.js';
+import {dealOath,playOath} from '../src/rpg/oath.js';
 import {openingLines} from '../src/rpg/field-story.js';
-import {blockade,onFall,onSite,outcome,missionText,objectiveTip} from '../src/rpg/operation.js';
+import {blockade,onFall,onSite,outcome,missionText,objectiveTip,sealPreview} from '../src/rpg/operation.js';
 
 const prep={deck:starterDeck(),oath:2,court:1,operation:1,front:1,raid:1,retarget:1};
 const stage=(n,overrides={})=>expedition(campaignIds[n-1],{...prep,...overrides});
+
+test('확장 고난도 네 전장에서만 각 지휘관에게 한 번씩 대응하며 저장 판본을 보존한다',()=>{
+ const paired={difficulty:2,pairedSeal:1};
+ for(const n of [40,43,46,49]){
+  const s=stage(n,paired);
+  assert.equal(s.operation.pairedSeal,true);
+  assert.equal(replay(record(s)).operation.pairedSeal,true);
+  assert.equal(new Set(s.oath.targets).size,2);
+  assert.match(objectiveTip(s),/한 번씩/);
+  const [a,b]=s.oath.targets;
+  assert.equal(sealPreview(s,a),'봉쇄 해제 1/2');
+  s.operation.answers[a]=1;
+  assert.match(sealPreview(s,a),/봉쇄 유지/);
+  assert.equal(sealPreview(s,b),'귀환로 개방');
+  for(const id of [a,b]){
+   const copy=structuredClone(s);
+   copy.units[id].hp=0;
+   assert.equal(blockade(copy),'open');
+  }
+  const old=replay(record(stage(n,{difficulty:2})));
+  old.operation.answers[a]=old.operation.answers[b]=1;
+  assert.equal(blockade(old),'closed');
+  old.operation.answers[a]=2;
+  assert.equal(blockade(old),'open');
+  for(const opts of [{difficulty:0},{difficulty:1},{front:0},{practice:1},{court:0},{deck:null}]){
+   assert.equal(stage(n,{...paired,...opts}).operation.pairedSeal,undefined);
+  }
+ }
+ for(const n of [20,22,24,28,30,34,35,37,38,41,47,50]){
+  const s=stage(n,paired);
+  assert.equal(s.operation.pairedSeal,undefined);
+  assert.match(objectiveTip(s),/같은 지휘관/);
+ }
+});
+
+test('40전 수송대장에게 다시 대응해도 진척은 유지되고 다른 지휘관에게 대응해야 열린다',()=>{
+ const s=stage(40,{difficulty:2,pairedSeal:1}),[first,other]=s.oath.targets;
+ for(const previous of [first,other]){
+  const copy=structuredClone(s),events=[];
+  copy.operation.answers[previous]=1;
+  // 40전 수송대장의 겹짐에 홍련 두 장으로 대응한다.
+  assert.ok(playOath(copy,[2,3,0],events,first));
+  assert.equal(copy.operation.answers[first],1);
+  assert.equal(blockade(copy),previous===first?'closed':'open');
+  assert.match(events.find(e=>e.kind==='incident').text,previous===first?/이미 대응/:/귀환로 개방/);
+ }
+});
 
 test('첫 봉쇄 구출·수송에 출전한 영냥이만 귀환 방법을 말하고 저장 명령은 바뀌지 않는다',()=>{
  for(const n of [20,22,24]){

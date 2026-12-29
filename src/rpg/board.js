@@ -26,7 +26,7 @@ export const units= s=>Object.values(s.units).filter(u=>u.hp>0);
 export const allies=s=>units(s).filter(u=>!u.enemy);
 export const at=(s,p)=>units(s).find(u=>pos(u)===p);
 export const tide=r=>r<2||r>5?null:r%2?'F5':'B5';
-export const tile=(s,p)=>s.boardChanges.bridge&&p===(s.field?s.bridge:'D5')?'v':s.boardChanges.gate&&p===s.gate?'b':s.board[p];
+export const tile=(s,p)=>p&&(p===s.boardChanges.oathBridge||s.boardChanges.bridge&&p===(s.field?s.bridge:'D5'))?'v':s.boardChanges.gate&&p===s.gate?'b':s.board[p];
 export function cost(s,p){
  const t=tile(s,p);
  if(!t||t==='#'||t==='~'||t==='x'||t==='g')return Infinity;
@@ -85,7 +85,11 @@ export function damage(s,u,v,from=pos(u),to=pos(v)){
  if(tile(s,to)==='f'&&dist(from,to)>=2)return 0;
  const close=dist(from,to)===1;
  let bonus=0;
- if(s.operation?.exposed&&u.enemy&&v.id===s.operation.carrier&&!allies(s).some(a=>a.id!==v.id&&dist(pos(a),to)<=2))bonus+=s.operation.exposed;
+ if(s.operation?.exposed&&u.enemy&&v.id===s.operation.carrier){
+  const nearest=Math.min(...allies(s).filter(a=>a.id!==v.id).map(a=>dist(pos(a),to)));
+  if(nearest>2)bonus+=s.operation.exposed;
+  else if(nearest===1&&s.operation.cover)bonus-=s.operation.cover;
+ }
  if(u.commander&&phaseInfo(s,u)?.number===2){
   if(u.commander==='rush'&&close)bonus+=2;
   if(u.commander==='porter'&&!v.guard)bonus+=2;

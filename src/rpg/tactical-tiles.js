@@ -25,7 +25,22 @@ export function rangeTile(c,x,y,edges,fill='#ffc7584d',edgeColor='#ffd585'){
  }
  c.stroke();c.restore();
 }
-export function stepTile(c,x,y,edges,small){
+// 공격 예고나 임무명이 중앙을 쓰면 이동 표식만 위쪽 모서리로 옮긴다.
+export function stepMarker(ui,p,occupied,danger,objective){
+ if(ui.inspect||!ui.stops?.[p]||occupied||ui.attackStops?.has(p))return null;
+ if(!danger&&!objective&&ui.beacon!==p)return 'center';
+ return ui.pins?.cells[p]?'right':'left';
+}
+export function stepCorner(c,x,y,side,small){
+ c.save();c.translate(x,y);
+ if(side==='right')c.scale(-1,1);
+ const end=small?-6:-12;
+ c.beginPath();c.moveTo(-41,-37);c.lineTo(-37,-41);c.lineTo(end,-41);c.lineTo(-41,end);c.closePath();
+ c.lineJoin='round';c.fillStyle='#29ecd5';c.fill();
+ c.strokeStyle='#063445';c.lineWidth=7;c.stroke();
+ c.strokeStyle='#d8fff7';c.lineWidth=2.7;c.stroke();c.restore();
+}
+export function stepTile(c,x,y,edges,small,center=true){
  c.save();c.translate(x,y);
  c.fillStyle='#075daa96';c.fillRect(-50,-50,100,100);
  c.strokeStyle='#b8f8ffb8';c.lineWidth=1.8;c.strokeRect(-49,-49,98,98);
@@ -36,6 +51,7 @@ export function stepTile(c,x,y,edges,small){
  }
  c.strokeStyle='#104779cd';c.lineWidth=6;c.stroke();
  c.strokeStyle='#abf4ff';c.lineWidth=3.4;c.stroke();
+ if(!center){c.restore();return}
  c.fillStyle='#ecfffa';c.beginPath();
  if(small)c.arc(0,0,5,0,7);
  else for(const sign of [-1,1]){

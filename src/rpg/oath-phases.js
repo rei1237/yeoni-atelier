@@ -37,7 +37,27 @@ export function phaseInfo(s,boss){
  return {number,total,name,rule,range,next,threshold,locked};
 }
 
+// TEMP · 새 고난도 최종전에서만 2단계부터 방패대장의 호위가 붙는다.
+export function eclipseGuard(s,includeFirst=false){
+ return s.prep?.eclipseGuard===1&&s.field==='eclipse'&&s.difficulty===2&&!s.prep.practice&&
+  s.prep.court===1&&s.prep.oath===2&&s.operation?.n===52&&!s.operation.guardBroken&&
+  s.units.hand?.commander==='guard'&&s.units.hand.hp>0&&phaseInfo(s,s.units.eclipse)?.number>=(includeFirst?1:2);
+}
+// 서약 피해에는 관여하지 않는다. 회심·기술 배율까지 계산한 뒤 대상별로 한 번만 줄인다.
+export const guardDamage=(amount,guarded)=>guarded?Math.ceil(amount/2):amount;
+export const fieldHit=(s,v,amount)=>limitHit(s,v,guardDamage(amount,v.id==='eclipse'&&eclipseGuard(s)));
+
 // 대응 전에는 경계 바로 앞에서, 성공해도 다음 경계에서 멈춘다. 수문과 봉인 조건은 끝까지 지킨다.
+export function wardHint(s,v){
+ const phase=phaseInfo(s,v);
+ if(!phase||v.commander||limitHit(s,v,1))return '';
+ if(phase.locked&&s.round===s.limit&&s.oath.round===s.round)
+  return '마지막 턴의 서약을 이미 썼어요. 이대로는 결계를 풀 수 없어요.';
+ if(v.hp===1&&s.field==='river'&&!s.boardChanges.gate)return '수문을 열어야 마무리할 수 있어요.';
+ if(v.hp===1&&s.field==='eclipse'&&!s.operation.unsealed)return '봉인을 먼저 풀어 주세요.';
+ return (s.oath.round===s.round?'다음 턴 ':'')+'월정서약에서 이 보스의 예고에 맞춰 주세요.';
+}
+
 export function limitHit(s,v,amount,answered=false){
  if(!v||v.commander)return amount;
  const phase=phaseInfo(s,v);

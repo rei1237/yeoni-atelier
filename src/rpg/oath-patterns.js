@@ -4,11 +4,13 @@ import {randInt} from '../core/rng.js';
 import {allies,pos,dist} from './board.js';
 import {phaseInfo,limitHit} from './oath-phases.js';
 
+export const yunWard=close=>close?5:2;
+export const commanderShield=total=>Math.ceil(total/2);
 export const oathArts={
  yeoni:{name:'꽃등 합창',text:'서로 다른 동료 한 명당 피해 +2'},
  neo:{name:'월영 간파',text:'첫 장이 약점이면 피해 +7'},
  luna:{name:'은방울 한 잔',text:'HP 비율이 가장 낮은 동료 회복 10'},
- yun:{name:'비취 성벽',text:'윤달이 보스와 3칸 이내면 전원 보호 +5, 멀면 +2'},
+ yun:{name:'비취 성벽',text:`윤달이 표적과 3칸 이내면 전원 보호 +${yunWard(true)}, 멀면 +${yunWard(false)}`},
  luna_sis:{name:'백합 다과회',text:'전원 HP 회복 4'},
  moka:{name:'물길 급행',text:'아직 행동하지 않은 동료 이동 +2'},
  solv:{name:'쌍성 박자',text:'같은 문양이 두 장 이상이면 피해 +6'},
@@ -18,6 +20,18 @@ export const oathArts={
  raven:{name:'까마귀 일식',text:'이번 턴 보스의 전장 공격 취소'},
  seohanbi:{name:'흑호 추격',text:'보스 HP가 절반 이하면 피해 +9, 아니면 +2'}
 };
+// 기존 전투는 당시의 전원 이동·전장 전체 봉쇄를 그대로 재생한다.
+const relay=s=>s.prep?.relay===1&&s.difficulty===2&&!s.prep.practice;
+// 이미 시작한 고난도 원정에는 출전 당시의 모카 이동 규칙이 남는다.
+export const usesLeafStep=s=>relay(s)&&s.prep.leafStep===1;
+const leafMoka={...oathArts.moka,text:'미행동 동료 이동 +1 · 잎새 발걸음과 함께라면 총 +2'};
+const marchBonus=countered=>countered?2:1;
+const bindRange=countered=>countered?3:1;
+const relayArts={
+ moka:{...oathArts.moka,text:`미행동 동료 이동 +${marchBonus(true)} · 대응 실패 시 +${marchBonus(false)}`},
+ museong:{...oathArts.museong,text:`표적 주변 ${bindRange(true)}칸 내 호위병 이동 봉쇄 · 대응 실패 시 ${bindRange(false)}칸`}
+};
+export const oathArt=(s,id)=>id==='moka'&&usesLeafStep(s)?leafMoka:relay(s)&&relayArts[id]||oathArts[id];
 const positions=['첫째','둘째','셋째'];
 // 손패 전용 시드. 이동·전투 판정이나 창을 다시 여는 횟수가 손패를 바꾸지 않는다.
 export function weave(s,team,cycle){
@@ -105,30 +119,43 @@ export function readArts(s,deal,cards,base){
  const predicted=!!memory&&(echo.order===memory.order||echo.signs===memory.signs);
  const countered=!predicted&&response(pattern,cards);
  const channel=cards[1],artist=channel.id;
- const art=deal.rest===artist?null:oathArts[artist];
+ const art=deal.rest===artist?null:oathArt(s,artist);
+ const people=new Set(cards.map(c=>c.id)).size;
+ const coordinated=usesLeafStep(s)&&!!art&&countered&&people===3;
+ const last=cards[2],leafStep=coordinated&&last.kind==='leaf';
+ // 잎새는 전원, 홍련·달물은 마지막 장의 동료만 한 칸 더 이동한다.
+ const finalStep=coordinated&&!leafStep&&s.prep.finalStep===1&&!s.units[last.id].acted?last.id:null;
  let {hit,shield,light}=base;
  const heals=[];
  const heal=(u,n)=>{
   const amount=Math.min(n,u.maxHp-u.hp);
   if(amount)heals.push({target:u.id,amount});
  };
- let reach=false,march=false,bind=false,silence=false;
+ let reach=false,march=Number(leafStep),bind=false,silence=false;
+ const boundTargets=[];
  if(art)switch(artist){
-  case 'yeoni':hit+=2*new Set(cards.map(c=>c.id)).size;break;
+  case 'yeoni':hit+=2*people;break;
   case 'neo':if(base.broken)hit+=7;break;
   case 'luna':heal([...team].sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0],10);break;
-  case 'yun':shield+=channel.close?5:2;break;
+  case 'yun':shield+=yunWard(channel.close);break;
   case 'luna_sis':team.forEach(u=>heal(u,4));break;
-  case 'moka':march=true;break;
+  case 'moka':march+=usesLeafStep(s)?1:marchBonus(!relay(s)||countered);break;
   case 'solv':if(!base.rainbow)hit+=6;break;
   case 'bambi':light+=2;break;
   case 'lune':reach=true;if(!distant)hit+=3;break;
-  case 'museong':bind=true;break;
+  case 'museong':{
+   bind=true;
+   const radius=relay(s)?bindRange(countered):Infinity;
+   for(const u of Object.values(s.units))if(u.enemy&&u.hp&&u.role!=='boss'&&u.id!==boss.id&&dist(pos(u),pos(boss))<=radius)
+    boundTargets.push(u.id);
+   break;
+  }
   case 'raven':silence=s.intents.some(i=>i.id===boss.id);break;
   case 'seohanbi':hit+=boss.hp*2<=boss.maxHp?9:2;break;
  }
+ const artHit=hit-base.hit,artLight=light-base.light;
  if(pattern.rank){
-  shield=Math.ceil(shield/2);
+  shield=commanderShield(shield);
   if(countered&&pattern.rank==='porter')shield+=pattern.stage===2?4:2;
   if(countered&&pattern.rank==='bell')light+=2;
   if(countered&&(pattern.rank==='bat'||pattern.rank==='bell'&&pattern.stage===2))silence=true;
@@ -151,7 +178,7 @@ export function readArts(s,deal,cards,base){
   // 낙인은 마지막 HP를 가져가지 않는다. 이어질 적의 공격은 그대로 받는다.
   recoil={target,absorbed,amount:Math.min(hp-1,pattern.claw-absorbed)};
  }
- return {art,artist,echo,predicted,countered,burst,light:light%6,shield,amount,after,heals,recoil,march,bind,silence,
+ return {art,artist,artHit,artLight,reach,echo,predicted,countered,burst,light:light%6,shield,amount,after,heals,recoil,march,leafStep,...(finalStep?{finalStep}:{}),bind,boundTargets,silence,
   ...(phase&&!boss.commander?{answeredPhase:phase.number}:{})};
 }
 export function performArts(s,chain,events){
@@ -163,10 +190,12 @@ export function performArts(s,chain,events){
   const u=s.units[target];
   u.hp+=amount;events.push({kind:'heal',id,target,p:pos(u),amount});
  }
- if(march)for(const u of allies(s))if(!u.acted){
-  u.move+=2;u.extraMove=(u.extraMove||0)+2;
+ if(march||chain.finalStep)for(const u of allies(s))if(!u.acted){
+  const bonus=march+Number(chain.finalStep===u.id);
+  if(!bonus)continue;
+  u.move+=bonus;u.extraMove=(u.extraMove||0)+bonus;
  }
- if(bind)for(const u of Object.values(s.units))if(u.enemy&&u.hp&&u.role!=='boss'&&u.id!==chain.target)u.bound=s.round;
+ if(bind)for(const target of chain.boundTargets)s.units[target].bound=s.round;
  if(silence)s.intents=s.intents.filter(i=>i.id!==chain.target);
  if(recoil){
   const v=s.units[recoil.target];

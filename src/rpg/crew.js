@@ -12,6 +12,8 @@ export const invitations={
 };
 export const extraHeroes=Object.keys(invitations);
 export const jobOf=id=>Object.hasOwn(invitations,id)?invitations[id].job:id;
+// 사냥 전직은 기동대에서 가장 높은 영구 레벨로 판정한다. 합동 훈련은 포함하지 않는다.
+export const mobileLevel=profile=>Math.max(1,...[...pioneers,...extraHeroes].filter(id=>jobOf(id)==='neo').map(id=>profile?.[id]?.level||1));
 export const canDeploy=(prep,id)=>pioneers.includes(id)?id!=='yun'||!prep.storyCrew||!!prep.recruits?.includes(id):
  extraHeroes.includes(id)&&Array.isArray(prep.recruits)&&prep.recruits.includes(id);
 export const availableHeroes=career=>[...pioneers,...extraHeroes].filter(id=>canDeploy(career,id));

@@ -1,4 +1,5 @@
 // 카페 방어전에서 불러온 편성만 적용한다. 원정 v4의 이전 명령에는 이 표식이 없다.
+import {guardDamage} from './oath-phases.js';
 const kinds={
  signal:{name:'피리 청토끼',trait:'피리 신호',weak:'aim'},
  lurker:{name:'매복 청토끼',trait:'가벼운 위장',weak:'aim'},
@@ -35,6 +36,7 @@ export function weakness(u){
 export function attackStyle(base,target,style){
  if(!base||base.action!=='attack'||!raider(target)||!Object.hasOwn(tactics,style))return;
  const raw=base.chance.base??base.chance.amount[0];
- const amount=Math.min(base.chance.cap??Infinity,Math.max(1,raw+(raider(target).weak===style?2:-1)));
+ const hit=Math.max(1,raw+(raider(target).weak===style?2:-1));
+ const amount=Math.min(base.chance.cap??Infinity,guardDamage(hit,base.chance.guarded));
  return {...base,action:style,chance:{F:0,N:100,amount:[amount,amount]}};
 }

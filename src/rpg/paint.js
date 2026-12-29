@@ -33,7 +33,7 @@ export function cell(canvas,x,y){
  return coord(Math.floor((x-r.left-cam.left)/cam.size),Math.floor((y-r.top-cam.top)/cam.size));
 }
 const center=p=>[(xy(p).x+.5)*100,(xy(p).y+.5)*100];
-import {boundary,stepTile,threatTile,brackets,rangeTile,forecastLayer,fallbackTile,attackStopTile,effectArea} from './tactical-tiles.js';
+import {boundary,stepTile,stepMarker,stepCorner,threatTile,brackets,rangeTile,forecastLayer,fallbackTile,attackStopTile,effectArea} from './tactical-tiles.js';
 import {pinnedTile} from './range-pins.js';
 import {landscape as terrain,meadow,gardenEdges} from './landscape.js';
 // 이동할 때에는 같은 위치에 발밑 효과가 그려지므로 정지 발판만 서서히 지운다.
@@ -97,30 +97,34 @@ export function draw(canvas,s,ui,fx={}){
  const {danger,fallback,routes,detailed}=forecastLayer(board,ui);
  const aimed=Object.fromEntries([...danger].map(p=>[p,true]));
  const retarget=Object.fromEntries([...fallback].map(p=>[p,true]));
- const markers=[];
+ const markers=[],stepCorners=[];
  for(const p of Object.keys(s.board)){
   const [x,y]=center(p);
   if(x*size/100+left < -size||y*size/100+top < -size||x*size/100+left>r.width+size||y*size/100+top>r.height+size)continue;
-  if(tile(s,p)==='#')continue;
+  const t=tile(s,p);
+  if(t==='#')continue;
   if(ui.zones?.now[p])rangeTile(c,x,y,boundary(ui.zones.now,p),'#cf492e70','#ffb090');
   if(ui.zones?.later[p])rangeTile(c,x,y,boundary(ui.zones.later,p),'#6134b792','#edcaff');
   if(ui.extra?.[p])rangeTile(c,x,y,boundary(ui.extra,p));
   else if(!ui.extra&&ui.range?.[p])rangeTile(c,x,y,boundary(ui.range,p));
-  if(!ui.inspect&&ui.stops?.[p]&&!occupied.has(p)&&!ui.attackStops?.has(p))stepTile(c,x,y,boundary(ui.stops,p),size<35);
+  const mark=marker(s,p);
+  const step=stepMarker(ui,p,occupied.has(p),danger.has(p)||fallback.has(p),mark||p===s.objective.ground||t==='b'&&cost(s,p)===3);
+  if(step){
+   stepTile(c,x,y,boundary(ui.stops,p),size<35,step==='center');
+   if(step!=='center')stepCorners.push([x,y,step]);
+  }
   if(fallback.has(p))fallbackTile(c,x,y,boundary(retarget,p));
   if(danger.has(p)){
    threatTile(c,x,y,occupied.has(p),fx.flow||0,boundary(aimed,p),detailed);
   }
   const pin=ui.pins?.cells[p];
   if(pin)pinnedTile(c,x,y,pin,danger.has(p)||fallback.has(p)||!!ui.zones?.now[p]||!!ui.zones?.later[p]);
-  const mark=marker(s,p);
   if(mark){
    c.save();c.strokeStyle='#ffedaa';c.lineWidth=4;c.fillStyle=mark[1]+'55';
    c.beginPath();c.roundRect(x-46,y-46,92,92,13);c.fill();c.stroke();c.restore();
    if(!occupied.has(p))markers.push([mark[0],x,y,'#fff7df',23,mark[1]]);
   }
   if(!occupied.has(p)){
-   const t=tile(s,p);
    if(t==='x')label('덩굴',x,y,'#fff3cc',22);
    if(t==='b'&&cost(s,p)===3)label('밀물 3',x,y,'#c1fcff',22);
    if(t==='g')label('수문',x,y,'#ffdfa4',24);
@@ -299,11 +303,13 @@ export function draw(canvas,s,ui,fx={}){
   c.globalAlpha=moving?1-motion.stride.moving:Math.max(0,1-overlap*2);
   drawVitality(c,u,x,y,size,ui.projection?.units[u.id]);
   if(s.objective.holder===u.id)label('열쇠',x-23,y-28,'#ffd785',20);
+  const escort=board.operation?.carrier===u.id;
+  if(escort)label(board.operation.kind==='cargo'?'짐':'호위',x-25,y+16,'#fff1c2',20,'#13504c');
   if(u.commander||u.role==='boss'||u.id==='eclipse'||u.id===ui.attackTarget||u.enemy&&ui.targets?.includes(pos(u))){
    label(u.hp,x+(u.commander?13:25),y+18,u.commander?'#fff0bc':'#ffebe5',22,u.commander?'#5e2334':'#892941',false,u.commander);
   }
   if(u.acted)label('✓',x+31,y+18,'#bcfbea');
-  if(ui.pins?.ids.has(u.id)&&!moving)label('◆',x-33,y+17,'#f4d4ff',20,'#542876');
+  if(ui.pins?.ids.has(u.id)&&!moving)label('◆',x-33,y+(escort?-13:17),'#f4d4ff',20,'#542876');
   if(u.bound||u.shield||u.guard||u.aura)label(u.bound?'묶임':u.shield?'막 '+u.shield:u.guard?'방어':'가호',x,y-35,'#fff',19);
   c.restore();
  }
@@ -339,9 +345,9 @@ export function draw(canvas,s,ui,fx={}){
   const face=imageFor('badges/'+u.form),plate=face||imageFor('portraits/'+u.form);
   if(!plate)continue;
   const [x,y]=center(pos(u)),above=coord(u.x,u.y-1);
-  const crowded=y*size/100+top<size||occupied.has(above)||ui.beacon===above||ui.preview?.p===above||s.objective.holder===u.id;
+  const carrying=s.objective.holder===u.id||board.operation?.carrier===u.id;
+  const crowded=y*size/100+top<size||occupied.has(above)||ui.beacon===above||ui.preview?.p===above||carrying;
   const active=ui.id===u.id;
-  const carrying=s.objective.holder===u.id;
   if(carrying&&danger.has(pos(u)))continue;
   const R=crowded?16:active?23:20;
   c.save();c.translate(x+(carrying?38:-38),y-(crowded?31:48));
@@ -456,6 +462,8 @@ export function draw(canvas,s,ui,fx={}){
    c.beginPath();c.moveTo(-16,-16);c.lineTo(16,16);c.stroke();c.restore();
   }
  }
+ // 경로와 조준점, 귀환·봉쇄 표지, 포인터를 모두 그린 뒤에도 도달 여부가 보이게 한다.
+ for(const [x,y,side] of stepCorners)stepCorner(c,x,y,side,size<35);
  if(fx.enemyStrike&&fx.text){
   const [x,y]=center(fx.p),font=Math.max(26,Math.min(48,1550/size));
   const line=font*1.45;

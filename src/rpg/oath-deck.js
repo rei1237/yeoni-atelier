@@ -20,7 +20,7 @@ const cards=[
  card('current','tide','moka','물길 배달',6,'전원이 표적과 4칸 이상이면',c=>c.deal.distant,l=>shield(2+l)),
  card('beat','flame','solv','두 번의 박자',10,'끝 장도 홍련이면',c=>c.last.kind==='flame',l=>damage(3+l)),
  card('reed','leaf','yun','갈대 휘파람',14,'끝 장이 홍련이면',c=>c.last.kind==='flame',l=>damage(3+l)),
- card('mist','tide','luna_sis','물안개 찻상',18,'세 장으로 달빛 6을 채우면',c=>c.base.light>=6,l=>damage(4+l)),
+ card('mist','tide','luna_sis','물안개 찻상',18,'고유 기술 발동 전 달빛이 6 이상이면',c=>c.base.light>=6,l=>damage(4+l)),
  card('ribbon','flame','lune','불꽃 리본',21,'전원이 표적과 4칸 이상이면',c=>c.deal.distant,l=>damage(4+l)),
  card('lamp','leaf','museong','갱도의 등불',25,'첫 동료의 HP가 줄었다면',c=>c.hero.hp<c.hero.maxHp,l=>({damage:2+l,shield:1})),
  card('rest','tide','raven','쉼표의 장막',28,'같은 동료가 두 장 이상이면',c=>c.people<3,l=>shield(2+l)),
@@ -64,8 +64,11 @@ export function deckBook(career){
   const spent=refund(level);
   ink-=spent;
   const cost=costs[level]||0;
-  const nextBonus=cost?effectText(c.effect(level+1)):'';
-  return {...details(c,level),owned,cost,refund:spent,nextBonus,next:cost?c.when+' '+nextBonus:''};
+  const after=cost?c.effect(level+1):null;
+  const nextBonus=after?effectText(after):'';
+  const ward=c.effect(level).shield;
+  const shieldUpgrade=ward&&after?.shield>ward?{from:ward,to:after.shield}:null;
+  return {...details(c,level),owned,cost,refund:spent,nextBonus,next:cost?c.when+' '+nextBonus:'',shieldUpgrade};
  });
  const slots=kinds.map((kind,i)=>rows.find(c=>c.owned&&c.kind===kind&&c.id===saved?.slots?.[i])?.id||starters[i]);
  return {cards:rows,slots,earned,ink};

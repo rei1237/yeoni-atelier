@@ -54,6 +54,14 @@ export function buildField(id,prep){
  const f=terrain(id,prep.front===1&&prep.operation===1),{width,height,board,setup}=f;
  const area=areaOf(id),at=(dx,dy)=>coord(width/2-1+dx,height/2-1+dy);
  const difficulty=[0,1,2].includes(prep.difficulty)?prep.difficulty:0;
+ // 징검다리 의뢰의 샛다리. 본교에서 전투가 길어지면 바깥쪽으로 돌아가 인계할 수 있다.
+ if(prep.passage===1&&prep.front===1&&prep.operation===1&&id.startsWith('road')){
+  const n=episode(id).number,side=n%2?1:-1;
+  if(n>=13&&board[at(0,0)]==='~'){
+   board[at(-6*side,0)]='b';
+   for(const dy of [-1,1])board[at(-6*side,dy)]='.';
+  }
+ }
  const crew=prep.team||(['hunt','mine'].includes(id)&&canDeploy(prep,'yun')?['neo','yun','luna']:['neo','yeoni','luna']);
  const starts=prep.starts||[setup[1],setup[0],setup[2]];
  if(!Array.isArray(crew)||crew.length!==3||new Set(crew).size!==3||crew.some(k=>!canDeploy(prep,k))||
