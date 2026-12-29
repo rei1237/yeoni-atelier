@@ -51,9 +51,37 @@ export const trials=[
   '달이 기울기 전에 찻잔을 돌려드리고 싶군요. 오늘은 제가 앞서겠습니다.',
   '손님으로 마실 때와는 향이 다르네요. 다음에는 제가 잔을 고르겠습니다.',secret)
 ];
+// 초대보다 먼저 의뢰를 지나쳐도, 나중에 한 번 더 같은 동료의 임무를 만난다.
+// 첫 의뢰와 다시 만난 전장은 한 사람의 목표·최단 기록을 공유한다.
+function reunion(id,n,title,opening,closing){
+ const {goal,check}=trials.find(t=>t.id===id);
+ return trial(n,id,title,goal,opening,closing,check);
+}
+const reunions=[
+ reunion('yun',8,'바람을 붙드는 나사',
+  '바람개비 축이 헐거워졌네. 내가 바람을 막을 테니 지도를 걷어 주게.',
+  '나사가 하나 남았네. 빵집 문에 달아 두었으니, 이번 겨울은 덜 삐걱거릴 걸세.'),
+ reunion('solv',14,'수레바퀴의 박자',
+  '손잡이를 잡아. 제일 뒤에서 발을 구르면 그때 다 같이 밀자.',
+  '수레가 덜컹거릴 때마다 우리가 같이 웃었어. 이런 박자로 춤춰 본 건 처음이야.'),
+ reunion('bambi',29,'우물이 답한 노래',
+  '우물에 대고 첫 소절을 불러 볼래? 내가 그 아래에 화음을 포갤게.',
+  '마지막 음이 세 번 울렸어. 내 목소리, 네 목소리, 그리고 무사히 돌아온 분의 목소리.'),
+ reunion('lune',34,'세 갈래의 무대',
+  '어느 길에 서든 불빛 하나는 보이게 할게. 천천히 돌아와.',
+  '세 갈래 길에 같은 색 리본을 달았어. 길이 달라도 끝에는 우리 가게가 있잖아.'),
+ reunion('seohanbi',43,'교대의 약속',
+  '문을 맡긴 뒤에도 뒤돌아보는 마음을 압니다. 모두 무사한 걸 보여 드리지요.',
+  '파수꾼이 장갑을 벗었습니다. 따뜻한 잔을 두 손 가득 쥘 수 있게 되셨군요.'),
+ reunion('raven',49,'마지막 줄에 쓴 이름',
+  '꺼지지 않는 저 불빛, 혼자 남은 사람의 신호다. 마감을 도우러 가자.',
+  '마지막 줄은 지우지 않았다. 퇴근표에 우리 이름을 나란히 적었어.')
+];
+export function trialSites(t){return [t,...reunions.filter(r=>r.id===t.id)]}
+const byField=new Map([...trials,...reunions].map(t=>[t.field,t]));
 const requiresAll=new Set(['lune','museong','seohanbi']);
 const requiresKill=new Set(['neo','raven']);
-export function trialFor(field){return trials.find(t=>t.field===field)}
+export function trialFor(field){return byField.get(field)}
 export function trialState(s){
  if(!s?.prep?.secret||s.prep.practice)return null;
  const t=trialFor(s.field),hero=t&&s.units[t.id];
@@ -67,7 +95,11 @@ export function recordTrial(p,s){
  const state=trialState(s);
  if(!state?.earned||!canDeploy(p,state.t.id))return;
  const id=state.t.id,best=p.trials?.[id];
- (p.trials??={})[id]=best?Math.min(best,s.round):s.round;
+ if(best&&best<=s.round)return;
+ (p.trials??={})[id]=s.round;
+ // 옛 저장에는 첫 의뢰 편지만 있다. 두 번째 편지가 기록을 바꿀 때만 출처가 필요하다.
+ if(reunions.includes(state.t))(p.trialLetters??={})[id]=state.t.field;
+ else if(p.trialLetters)delete p.trialLetters[id];
 }
 export function trialTeam(team,field,p){
  const t=trialFor(field);

@@ -40,13 +40,15 @@ export function progress(base,c){
  const p=structuredClone(base);
  // 기존 원정은 윤달을 유지한다. 그림자 손님을 포함한 신규 동료는 만남 완료 명단만 읽는다.
  if(c.type==='story'){
+  // 달그늘의 마지막 대화는 정체만 밝힌다. 초대가 끝날 때까지 출전 명단에는 올리지 않는다.
+  if(c.cafe?.meta?.devData&&c.cafe.ledger?.story?.['hanbi:100'])p.gatekeeperKnown=true;
   for(const id of ['yun',...extraHeroes]){
    if(canDeploy(p,id))continue;
    if(!STAFF_CREW.includes(id)&&!(c.cafe?.meta?.devData&&c.cafe.roster?.[id]?.usableFrom<=c.cafe.day))continue;
    (p.recruits??=[]).push(id);
    p.gear[id]??=[0,0,0];
   }
-  if(p.recruits?.length===base.recruits?.length)return base;
+  if(p.recruits?.length===base.recruits?.length&&p.gatekeeperKnown===base.gatekeeperKnown)return base;
  }else if(c.type==='sync'){
   const a=c.cafe;
   if(!a?.meta?.devData)return base;

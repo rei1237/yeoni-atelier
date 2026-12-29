@@ -1,4 +1,4 @@
-import {trialFor,trials,trialTitle,heroName,heroFace,trialState} from './companion-trials.js';
+import {trialFor,trials,trialSites,trialTitle,heroName,heroFace,trialState} from './companion-trials.js';
 import {canDeploy} from './crew.js';
 import {fieldLock} from './access.js';
 import {honorsBook} from './achievements.js';
@@ -21,16 +21,21 @@ function medals(s,p,book){
 }
 function trialsPage(s,p){
  const rows=trials.map(t=>{
-  const joined=canDeploy(p,t.id),best=p.trials?.[t.id];
-  const lock=fieldLock(s,p.wins,t.field),ready=joined&&!lock;
-  const label=joined?heroName(t.id):'아직 만나지 않은 동료';
-  const text=best?t.closing:!joined?'카페에서 만남 이야기를 마치고 합류하면 열려요.':lock||t.opening;
-  return {order:best?2:ready?0:1,html:'<article class="trial-card"><header>'+(joined?portrait(t.id):'<i>?</i>')+
-   '<div><small>'+label+(best?' · 최단 '+best+'턴':'')+'</small><h3>'+(joined?t.title:'봉인된 편지')+'</h3></div></header>'+
-   '<p>'+text+'</p>'+(ready?'<b>'+t.goal+' · 생존 승리</b>'+url(t.field,trialTitle(t)):'<small>'+t.n+'전</small>')+'</article>'};
+  const joined=canDeploy(p,t.id),best=p.trials?.[t.id],sites=trialSites(t);
+  const available=joined?sites.filter(site=>!fieldLock(s,p.wins,site.field)):[];
+  const next=available.find(site=>!p.wins[site.field])||available[0];
+  const letter=sites.find(site=>site.field===p.trialLetters?.[t.id])||t;
+  const featured=best?letter:next||t;
+  const label=joined?heroName(t.id):'초대를 기다리는 동료';
+  const text=!joined?'카페에서 초대장을 열면 함께 출전할 수 있어요.':
+   best?letter.closing:next?next.opening:fieldLock(s,p.wins,t.field);
+  const links=available.map(site=>url(site.field,trialTitle(site))).join('');
+  return {order:best?2:next?0:1,html:'<article class="trial-card"><header>'+(joined?portrait(t.id):'<i>?</i>')+
+   '<div><small>'+label+(best?' · 최단 '+best+'턴':'')+'</small><h3>'+(joined?featured.title:'봉인된 편지')+'</h3></div></header>'+
+   '<p>'+text+'</p>'+(next?'<b>'+t.goal+' · 생존 승리</b>'+links:'<small>'+sites.map(site=>site.n+'전').join(' · ')+'</small>')+'</article>'};
  });
  return block('인연 임무　'+rows.filter(x=>x.order===2).length+' / '+trials.length,
-  '해당 동료를 데려가 임무를 이루고 그 동료가 살아서 승리하면 귀환 편지가 열려요. 지나온 전장에도 다시 도전할 수 있어요.')+
+  '동료와 목표를 이루고 함께 살아 돌아오면 편지가 열려요. 전장이 둘이면 한 곳만 마쳐도 돼요. 가장 빠른 승리의 편지를 간직해요.')+
   '<div class="medal-grid">'+rows.sort((a,b)=>a.order-b.order).map(r=>r.html).join('')+'</div>';
 }
 export function albumView(s,p,book,tab,button){

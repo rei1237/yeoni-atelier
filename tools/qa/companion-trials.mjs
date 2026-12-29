@@ -1,7 +1,7 @@
-// node tools/qa/companion-trials.mjs · 인연 임무 12개를 실제 전투 명령으로 달성한다.
+// node tools/qa/companion-trials.mjs · 인연 임무 12개와 재회 6곳을 실제 전투 명령으로 달성한다.
 import assert from 'node:assert/strict';
 import {choose} from '../expedition.mjs';
-import {trials,trialFor,trialState,trialTeam} from '../../src/rpg/companion-trials.js';
+import {trials,trialSites,trialFor,trialState,trialTeam} from '../../src/rpg/companion-trials.js';
 import {newCareer,progress,loadout} from '../../src/rpg/career.js';
 import {moonClass} from '../../src/game/route-gifts.js';
 import {fieldOrder} from '../../src/rpg/episodes.js';
@@ -98,15 +98,20 @@ assert.equal(practice.result,'win');
 assert.equal(trialState(practice),null);
 assert.equal(progress(career,{type:'win',state:practice}),career);
 
-for(const field of fieldOrder.slice(0,Math.max(...trials.map(t=>t.n)))){
+const sites=trials.flatMap(trialSites);
+for(const field of fieldOrder.slice(0,Math.max(...sites.map(t=>t.n)))){
  const t=trialFor(field);
- const start=expedition(field,prep(field),613,profile);
+ // 이미 편지를 받은 재회 전장에서는 같은 동료를 직접 편성해 최단 기록을 비교한다.
+ const setup=prep(field),best=t&&career.trials?.[t.id];
+ if(best)setup.team=trialTeam(crew,field,{...career,trials:{}});
+ const start=expedition(field,setup,613,profile);
  const s=run(start,t);
  assert.equal(s.result,'win',field);
  const updated=progress(career,{type:'win',state:s});
  if(t){
   assert.ok(trialState(s).earned,t.id);
-  assert.equal(updated.trials[t.id],s.round);
+  assert.equal(updated.trials[t.id],Math.min(best??s.round,s.round));
+  if(best&&s.round<best)assert.equal(updated.trialLetters[t.id],field);
   assert.deepEqual(progress(updated,{type:'win',state:s}),updated);
   assert.deepEqual(trialTeam(crew,field,updated),crew);
  }
