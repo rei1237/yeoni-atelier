@@ -1,3 +1,4 @@
+import {titleFont,readingFont} from '../render/canvas-font.js';
 import {STAGE_LYRICS} from '../data/stage-lyrics.js';
 import {DEFAULT_STAGE_SONG,lyricPages,stageComment} from '../data/stage-show.js';
 import {audioStatus} from './audio.js';
@@ -59,12 +60,12 @@ export function drawTerrace(s,ui,now,reduced=false){
  canvas.dataset.motion=motion.state;canvas.dataset.frame=String(motion.frame);canvas.dataset.song=songId;canvas.dataset.audioTime=String(audio.time);
  ctx.drawImage(terraceScenery(level,imageFor('buildings/cafe_original')),0,0);
  if(ids.length)drawStageLights(ctx,elapsed,reduced);
- if(!ids.length){ctx.fillStyle='#fff1d8';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText(level?'DEST1NOVA · 야외 무대':'공연 테라스 예정지',320,225);ctx.font='18px sans-serif';ctx.fillText(level?'노래와 춤을 준비하고 있어요':'기존 정원 옆으로 넓혀요',320,260);}
+ if(!ids.length){ctx.fillStyle='#fff1d8';ctx.font=titleFont(26);ctx.textAlign='center';ctx.fillText(level?'DEST1NOVA · 야외 무대':'공연 테라스 예정지',320,225);ctx.font=readingFont(18,600);ctx.fillText(level?'노래와 춤을 준비하고 있어요':'기존 정원 옆으로 넓혀요',320,260);}
  const positions=outdoorStagePositions(ids);
  for(const [id,p]of Object.entries(positions)){
   const x=p.x*w,y=p.y*h,size=126;
   drawActor(ctx,id+'_stage',{x,y,size,state:motion.state,animationFrame:motion.frame,t:elapsed,facing:'down',reducedMotion:reduced});
-  ctx.fillStyle='#fff4db';ctx.beginPath();ctx.roundRect(x-42,y+8,84,27,8);ctx.fill();ctx.fillStyle='#43323b';ctx.font='bold 19px sans-serif';ctx.textAlign='center';ctx.fillText(personName(s,id),x,y+28);
+  ctx.fillStyle='#fff4db';ctx.beginPath();ctx.roundRect(x-42,y+8,84,27,8);ctx.fill();ctx.fillStyle='#43323b';ctx.font=readingFont(19);ctx.textAlign='center';ctx.fillText(personName(s,id),x,y+28,74);
  }
  // 관객의 응원봉과 리듬을 만드는 객석 실루엣.
  for(let i=0;i<Math.min(15,terraceSeats(s));i++){const x=44+i*39,color=['#ffd77c','#f0a7d4','#8ed8ff'][i%3],pulse=reduced?0:Math.sin(elapsed/180+i*1.8);if(ids.length){const halo=ctx.createRadialGradient(x+12,405,1,x+12,405,23);halo.addColorStop(0,color+'88');halo.addColorStop(1,color+'00');ctx.fillStyle=halo;ctx.fillRect(x-10,381,44,48);ctx.fillStyle='#efd3bb';ctx.beginPath();ctx.arc(x+12,421+pulse*2,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(33,35,48,.8)';ctx.beginPath();ctx.ellipse(x+12,431+pulse*2,9,7,0,Math.PI,Math.PI*2);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x+12,414+pulse*2);ctx.lineTo(x+12+(i%2?3:-3),395+pulse*2);ctx.stroke();ctx.fillStyle='#fff4ce';ctx.beginPath();ctx.arc(x+12+(i%2?3:-3),395+pulse*2,2,0,Math.PI*2);ctx.fill();}ctx.fillStyle='rgba(9,20,25,.25)';ctx.beginPath();ctx.ellipse(x+12,465,16,4,0,0,7);ctx.fill();ctx.fillStyle='#a38c72';ctx.fillRect(x+2,446,3,17);ctx.fillRect(x+19,446,3,17);ctx.fillStyle=i%2?'#b7a08c':'#899e91';ctx.beginPath();ctx.roundRect(x,433,24,17,5);ctx.fill();ctx.fillStyle='#d1bd9b';ctx.fillRect(x,451,24,3);}

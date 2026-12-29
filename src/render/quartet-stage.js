@@ -1,3 +1,4 @@
+import {readingFont,numberFont} from './canvas-font.js';
 import {DEST1NOVA_MEMBERS} from '../data/dest1nova-profiles.js';
 import {QUARTET_TRACK} from '../data/quartet.js';
 import {colors,tau,box,star,line,glow,beatAt,geometry,roadBackdrop,drawNotes,responses} from './quartet-road.js';
@@ -129,16 +130,19 @@ function judgement(c,g,play,reduce){
  const label=hit.judge.toUpperCase();
  const value=miss?'DFJK'[hit.lane]:'×'+play.combo;
  c.save();c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
- c.font='900 '+font+'px AtelierRound,sans-serif';
- const labelW=c.measureText(label).width+font,valueW=Math.max(2.2*font,c.measureText(value).width+font);
+ c.font=readingFont(font);
+ const labelW=c.measureText(label).width+font;
+ const valueFont=miss?readingFont(font):numberFont(font);
+ c.font=valueFont;
+ const valueW=Math.max(2.2*font,c.measureText(value).width+font);
  const left=-(labelW+valueW)/2;
  c.translate(w/2,top-font*.88);c.scale(1+jump*.06,1+jump*.06);
  c.globalAlpha=reduce?1:Math.min(1,(460-age)/90);
  box(c,left,-font*.76,-2*left,font*1.52,font*.76,'#20112ff5');
  c.strokeStyle=paint;c.lineWidth=1.5;c.stroke();
  box(c,left+labelW,-font*.7,valueW,font*1.4,font*.7,paint);
- c.fillStyle=paint;c.fillText(label,left+labelW/2,1);
- c.fillStyle='#311e40';c.fillText(value,left+labelW+valueW/2,1);
+ c.font=readingFont(font);c.fillStyle=paint;c.fillText(label,left+labelW/2,1);
+ c.font=valueFont;c.fillStyle='#311e40';c.fillText(value,left+labelW+valueW/2,1);
  for(const d of [-1,1]){
   c.fillStyle=paint;star(c,d*(font*.63-left),0,font*.43);
   line(c,d*(font*1.2-left),0,d*(font*1.9-left),0,paint,2);

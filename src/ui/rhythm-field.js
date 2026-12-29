@@ -1,3 +1,4 @@
+import {titleFont,readingFont} from '../render/canvas-font.js';
 import {RHYTHM_GRID} from '../data/rhythm-grid.js';
 import {atlas} from '../render/lantern-art.js';
 import {strideArt} from '../render/stride-art.js';
@@ -102,7 +103,7 @@ export function stageField(canvas,expedition=false){
     c.restore();
     if(play.last&&play.time-play.last.at<360){
       c.save();
-      c.font='bold '+Math.round(Math.min(30,w*.079))+'px AtelierMyeong,serif';
+      c.font=titleFont(Math.round(Math.min(30,w*.079)));
       c.textAlign='center';c.fillStyle=play.last.judge==='Miss'?'#ffabb1':'#beffed';
       c.strokeStyle='#19132a';c.lineWidth=4;
       const y=top+(judge-top)*.25;
@@ -111,7 +112,7 @@ export function stageField(canvas,expedition=false){
       const tip=play.last.judge==='Perfect'?(play.combo>=5&&play.combo%5===0?play.combo+' 콤보!':''):
         offset==null?'놓친 키　'+'DFJK'[play.last.lane]:(offset<0?'빨라요':'늦어요')+'  '+Math.abs(offset)+' ms';
       if(tip){
-        c.font='bold '+Math.round(Math.min(18,w*.05))+'px sans-serif';
+        c.font=readingFont(Math.round(Math.min(18,w*.05)));
         c.fillStyle='#ffebaa';c.strokeText(tip,w/2,y+24);c.fillText(tip,w/2,y+24);
       }
       c.restore();

@@ -1,3 +1,4 @@
+import {readingFont} from './canvas-font.js';
 import {serviceSheet,serviceFrame} from './service-sheets.js';
 import {staffMotion} from './staff-motion.js';
 import {cookingSockets,yeoniCookSheet} from './cooking-pose.js';
@@ -214,7 +215,7 @@ function roundRect(ctx, x, y, w, h, r) {
 
 export function nameTag(ctx, text, x, y, size, color = '#3b2f2f') {
   const fs = Math.max(12, Math.min(14, Math.round(size * 0.2)));
-  ctx.font = `600 ${fs}px "Yeoni UI", sans-serif`;
+  ctx.font = readingFont(fs,650);
   const w = ctx.measureText(text).width + 16;
   ctx.fillStyle = '#fffaf3f5'; ctx.strokeStyle='#aa9273'; ctx.lineWidth=.75;
   roundRect(ctx, x - w / 2, y, w, fs + 8, 3);
@@ -258,7 +259,7 @@ function drawFallback(ctx, def, st, o) {
   }
   if (st === 'cook') steam(ctx, x + s * 0.2, y - s * 0.95, s, t);
   if (st === 'host') hostMark(ctx, x + s * 0.32, y - s * 1.0, s, t);
-  if (st === 'react') { ctx.fillStyle = '#e8574a'; ctx.font = `800 ${Math.round(s * 0.34)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('!', x + s * 0.3, y - s * 0.95); }
+  if (st === 'react') { ctx.fillStyle = '#e8574a'; ctx.font = readingFont(Math.round(s * 0.34)); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('!', x + s * 0.3, y - s * 0.95); }
   if (st === 'attack') { ctx.strokeStyle = 'rgba(255,240,150,0.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - s * 0.4, s * 0.5, -0.6, 0.6); ctx.stroke(); }
   if (o.name) nameTag(ctx, o.name, o.x, o.y + 3 + (o.nameOffsetY || 0), s, o.tagColor);
 }
@@ -436,7 +437,7 @@ function steam(ctx, x, y, s, t) {
 function hostMark(ctx, x, y, s, t) {
   const k = 1 + Math.sin(t * 4) * 0.1;
   ctx.fillStyle = '#e86b8a';
-  ctx.font = `700 ${Math.round(s * 0.3 * k)}px system-ui`;
+  ctx.font = readingFont(Math.round(s * 0.3 * k));
   ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   ctx.fillText('♥', x, y);
 }

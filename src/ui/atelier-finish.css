@@ -1,0 +1,79 @@
+/* 같은 종이 장부에 낮의 기록과 밤의 원정을 인쇄한다.
+   작은 메뉴와 수치는 고딕, 창 제목만 명조. 문양·모서리와 키캡에는 도트의 단차를 남긴다. */
+@font-face{font-family:AtelierMyeong;src:url(../../assets/fonts/AtelierMyeong.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{
+ --book-title:AtelierMyeong,"Batang","AppleMyungjo",var(--game-text);
+ --book-grain:url(../../assets/ui/silk.svg) 0 0/150px 150px;
+ --book-paper:var(--book-grain),linear-gradient(105deg,#eed5b055,transparent 11% 91%,#cea16c24),#fff7e7;
+ --book-lacquer:var(--book-grain),linear-gradient(117deg,#204b4b,#163538 72%,#192f35);
+ --book-wine:var(--book-grain),linear-gradient(170deg,#ad4863,#87304c 80%);
+ --book-gilt:inset 0 0 0 1px #61333890,inset 0 0 0 2px #ffe2a48f,0 2px 2px #4d222829;
+ --tea-paper:var(--book-paper);
+ --game-ink:#3f2c31;--game-jam:#8b304c;--game-tea:#1c504c;
+}
+body{font-kerning:normal;font-variant-numeric:tabular-nums;letter-spacing:-.012em}
+body #novel .nv-box{background:var(--book-grain),linear-gradient(118deg,#141c30fc,#302134fa);border-radius:5px;border:1px solid #f1c58b}
+body #novel .nv-box:before{border-radius:2px}
+body #novel .nv-name{font-family:var(--book-title);font-weight:700;border-radius:3px}
+body #novel .nv-text{font-weight:510;letter-spacing:.003em}
+body #lab{--milk-paper:var(--book-paper);--tea-leaf:var(--book-lacquer);--display:var(--book-title)}
+/* atelierWindows 우선순위를 유지해 뒤늦게 여는 외출 창도 같은 재질을 쓴다. */
+@layer atelierWindows{
+ body :is(#app,#lab,#overlay,#activity-screen,#sheet-wrap #sheet,.cafe-drawer) :is(button,a,input,select,summary){
+  font-family:var(--game-round)!important;font-variant-numeric:tabular-nums
+ }
+ body :is(#app,#lab,#overlay,#activity-screen,#sheet-wrap #sheet,.cafe-drawer) :is(#app .ledger-tools button,.ledger-tools button,.cafe-actions button span,.ledger .notebook-link b,.settle-actions button,.primary,.farm-action-dock button,.mission strong,.cafe-books span,.serve-first,#opts button,#party b){
+  font-family:var(--game-round)!important;font-weight:720!important;letter-spacing:-.01em!important
+ }
+ body :is(#app,#lab,#overlay,#activity-screen,#sheet-wrap #sheet,.cafe-drawer) :is(#lab h2,h2,h3,.cafe-drawer>header b,.cafe-clock b,.cafe-open span,.field-name h1),
+ body #lab.title .cafe-welcome h1,body #lab.title .cafe-edition{
+  font-family:var(--book-title)!important;font-weight:700!important;letter-spacing:.005em!important;text-shadow:none!important
+ }
+ body #lab.title .cafe-welcome h1{color:#733344!important;letter-spacing:-.032em!important}
+ body #lab.title .cafe-books button{background:var(--book-paper)!important;border:1px solid #ac8459!important;box-shadow:var(--book-gilt)!important}
+ body #lab.title .cafe-books button[data-op=moon]{background:var(--book-grain),#382139!important}
+ body #lab.title .cafe-welcome,body #app .cafe-drawer,body #sheet-wrap #sheet:not(.hunt-prep,.night),body #lab dialog,body #overlay .settle-screen{
+  background:var(--book-paper)!important
+ }
+ body #lab.battle header,body #lab.preparation>header,body #lab.journey>header{
+  background:var(--book-lacquer)!important;border-bottom:3px double #ddb978!important;color:#fff2d5!important
+ }
+ body #lab:is(.battle,.preparation,.journey)>header :is(h1,.mission strong,#clock){color:#fff1d4!important}
+ body #lab.battle header #mooncards:not([hidden]),body #app #panel .house-desk .cafe-opening button.cafe-open,
+ body #lab .orders #opts button:is(.primary,[data-op=confirm]),body #lab dialog footer :is(a,button).primary{
+  background:var(--book-wine)!important;color:#fff8df!important;border:1px solid #edc790!important;
+  font-family:var(--game-round)!important;box-shadow:var(--book-gilt)!important;text-shadow:0 1px #4f193291!important
+ }
+ body #lab.battle header #mooncards:not([hidden]):enabled{font-weight:780!important}
+ body #lab.battle .orders{background:var(--book-paper)!important;border-top:3px double #946640!important}
+ body #lab.battle .orders #opts button,body #lab.battle .orders #party button{border-radius:4px!important}
+ body #lab.battle .orders #party button{background:var(--book-grain),#202b40!important}
+ body #lab.battle .orders #party button:is(.captain,.on){background:var(--book-lacquer)!important}
+ body #lab.battle .orders #party button b{font-family:var(--game-text)!important;font-weight:710!important}
+ body #app #panel .house-letter .day-book h2{color:#77374b!important}
+ body #app #panel .house-letter .day-book .resident-quest{
+  background:var(--book-grain),#fffcf1!important;box-shadow:inset 0 0 0 3px #f6ebd5,0 2px 4px #6d4b2d1c!important;
+  border:1px solid #b89262!important;border-left:4px solid #8e4957!important
+ }
+ body #app #panel .house-letter .day-book button.promise-line{
+  background:var(--book-lacquer)!important;box-shadow:var(--book-gilt)!important
+ }
+ body #app #panel .house-letter .day-book button.crew-strip{background:var(--book-grain),#e7efe3!important}
+ body #app #panel .house-desk :is(.host-prep,.activity-board) button,
+ body #app #panel .house-letter .day-book button:not(.promise-line,.crew-strip){
+  background:var(--book-grain),linear-gradient(#fffdf5,#f6e7cf)!important;box-shadow:inset 0 1px #fff,0 2px 2px #5b322521!important;
+  border:1px solid #c8a577!important;color:#4d3033!important;border-radius:4px!important
+ }
+ body #app .cafe-commandbar .cafe-actions{background:var(--book-grain),#30212e!important}
+ body #app .cafe-commandbar .cafe-actions button:is(.selected,:hover){background:var(--book-grain),#583145!important}
+ @media(min-width:1001px){
+  body[data-cafe-focus=true] #app #topbar{background:var(--book-paper)!important}
+  body #app #panel .house-letter .day-book>header{border-bottom:3px double #b08a61}
+  body #app #panel .house-letter .day-book>header h2{font-size:clamp(22px,1.84vw,31px)!important}
+  body #app .cafe-clock b{font-size:clamp(18px,1.5vw,26px)!important}
+  body #app .cafe-actions button span{font-size:15px!important}
+ }
+ @media(max-width:520px){
+  body #app .cafe-actions button span{font-size:13px!important}
+ }
+}

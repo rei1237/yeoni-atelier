@@ -1,3 +1,4 @@
+import {readingFont,numberFont,labelFont} from './canvas-font.js';
 import {counter} from './ensemble.js';
 import {atlas} from './lantern-art.js';
 import {counterRun,sunRoom,floorShadow} from './hall.js';
@@ -86,14 +87,14 @@ export function placeCafeTag(tag,w,h,avoid,bounds){
 function drawNameTags(ctx,tags,size,avoid,bounds) {
   const fs=Math.max(12,Math.min(14,Math.round(size*.2))),h=fs+8;
   for(const tag of tags){
-    ctx.font=`600 ${fs}px "Yeoni UI", sans-serif`;
+    ctx.font=readingFont(fs,650);
     const rect=placeCafeTag(tag,ctx.measureText(tag.text).width+16,h,avoid,bounds);
     if(rect){nameTag(ctx,tag.text,rect.x,rect.y,size,tag.color);avoid.push(rect);}
   }
 }
 
 function label(ctx, text, x, y, size, color = '#3b2f2f', align = 'center') {
-  ctx.font = `700 ${Math.max(10, Math.round(size))}px system-ui, sans-serif`;
+  ctx.font = labelFont(Math.max(10,Math.round(size)),text);
   ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
   ctx.fillText(text, x, y);
 }
@@ -141,8 +142,8 @@ export function drawCafe(ctx, state, v, opts = {}) {
     ctx.strokeStyle=focus?'#c4567c':'#8e775b99';ctx.lineWidth=focus?2.5:1;ctx.setLineDash(focus?[8,5]:[3,5]);ctx.strokeRect(p.x+2,p.y+2,aw-4,ah-4);ctx.setLineDash([]);
     const w=Math.max(56,Math.min(aw-8,112)),cx=p.x+aw/2,cy=a.id==='salon'&&layout.id!=='legacy'?p.y+T*.5:p.y+ah/2,fs=Math.max(11,Math.min(13,T*.4));
     ctx.fillStyle='#fff9eff2';ctx.strokeStyle='#b8a385';roundRect(ctx,cx-w/2,cy-25,w,50,5);ctx.fill();ctx.stroke();
-    ctx.font=`600 ${fs}px "Yeoni UI",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#584052';ctx.fillText(a.name,cx,cy-9,w-8);
-    ctx.font='11px "Yeoni UI",sans-serif';ctx.fillStyle='#78634e';ctx.fillText('꾸미기 · 증축',cx,cy+10,w-8);ctx.restore();
+    ctx.font=readingFont(fs,650);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#584052';ctx.fillText(a.name,cx,cy-9,w-8);
+    ctx.font=readingFont(11,600);ctx.fillStyle='#78634e';ctx.fillText('꾸미기 · 증축',cx,cy+10,w-8);ctx.restore();
   }
   // 입구 매트
   const ent = P(SPOTS.entrance.x, SPOTS.entrance.y);
@@ -155,7 +156,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
   if (editing) {
     ctx.fillStyle = 'rgba(200,80,80,0.10)';
     for (const [x, y] of RESERVED) { const p = P(x, y); ctx.fillRect(p.x, p.y, X, T); }
-    for(const [i,spot]of (layout.queue||[]).entries()){const p=P(spot.x+.5,spot.y+.5);ctx.fillStyle='#6c998955';ctx.beginPath();ctx.arc(p.x,p.y,T*.24,0,Math.PI*2);ctx.fill();ctx.fillStyle='#365b4c';ctx.font=`600 ${Math.max(8,T*.32)}px sans-serif`;ctx.textAlign='center';ctx.fillText(String(i+1),p.x,p.y+T*.1);}
+    for(const [i,spot]of (layout.queue||[]).entries()){const p=P(spot.x+.5,spot.y+.5);ctx.fillStyle='#6c998955';ctx.beginPath();ctx.arc(p.x,p.y,T*.24,0,Math.PI*2);ctx.fill();ctx.fillStyle='#365b4c';ctx.font=numberFont(Math.max(9,T*.32));ctx.textAlign='center';ctx.fillText(String(i+1),p.x,p.y+T*.1);}
     ctx.strokeStyle = opts.courtyard?(opts.selectedUid?'#fff5d999':'#fff4d647'):'rgba(120,90,60,0.25)'; ctx.lineWidth = 1;
     for (let x = 0; x <= v.cols; x++) { const p = P(x, 0); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y + T * v.rows); ctx.stroke(); }
     for (let y = 0; y <= v.rows; y++) { const p = P(0, y); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + X * v.cols, p.y); ctx.stroke(); }

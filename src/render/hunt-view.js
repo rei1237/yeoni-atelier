@@ -1,3 +1,4 @@
+import {readingFont,numberFont,labelFont} from './canvas-font.js';
 import {fallsFor,fallDuration} from '../game/hunt-falls.js';
 import {warnDuration,dashDuration,dashSpeed,HUNTER_RADIUS,ENEMY_SHOT_MS,traceVolley} from '../game/enemy-behaviors.js';
 import {beginMoon,paintMoon,endPose,catPose,enemyPose} from './moon-actor.js';
@@ -352,7 +353,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   for (let i = Math.max(0,world.texts.count-16); i < world.texts.count; i++) {
     const tx = world.texts.items[i];
     ctx.globalAlpha = Math.min(1, tx.life / 250);
-    ctx.font = `800 ${tx.crit ? 17 : 12}px system-ui, sans-serif`;
+    ctx.font = labelFont(tx.crit?17:12,tx.v);
     // 근접 피해 숫자가 영냥이의 얼굴과 시전 동작을 가리지 않게 한다.
     let label=labelOffsets.get(tx);
     if(!label||label.life<tx.life||label.value!==tx.v){
@@ -380,7 +381,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     bi<0&&h>=215?chaseCue(hs,state.lastHunt,p.moving):'')):'';
   if(cue){
     ctx.save();
-    ctx.font='700 14px AtelierSans,system-ui,sans-serif';ctx.textAlign='center';
+    ctx.font=readingFont(14);ctx.textAlign='center';
     const gutter=bi>=0?58:14;
     const space=offer&&w<=690?w-118:w;
     const width=Math.min(space-16,ctx.measureText(cue).width+32),y=h-32-gutter;
@@ -398,11 +399,13 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
     ctx.fillStyle = 'rgba(20,26,51,0.92)'; ctx.fill();
     ctx.strokeStyle = 'rgba(217,178,106,0.85)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.save(); ctx.translate(bx + 3, by + 9); ctx.rotate(Math.PI); ctx.fillStyle = WARD.gold; crescent(ctx, 5.5); ctx.restore();
-    ctx.font = '800 13px system-ui, sans-serif'; ctx.fillStyle = '#F6E3B4';
-    ctx.textAlign = 'left'; if(counterWindow(hs,e))ctx.fillStyle='#83ffde';
-    ctx.fillText(counterWindow(hs,e)?'빈틈! 가까이 · 피해 3배':def.name, bx + 12, by + 14);
-    ctx.fillStyle = '#E6E9F5';
-    ctx.textAlign = 'right'; ctx.fillText(`${Math.max(0, Math.ceil(e.hp)).toLocaleString('ko-KR')} / ${e.maxHp.toLocaleString('ko-KR')}`, bx + bw, by + 14);
+    const hp=Math.max(0,Math.ceil(e.hp)).toLocaleString('ko-KR')+' / '+e.maxHp.toLocaleString('ko-KR');
+    ctx.font=numberFont(13);ctx.textAlign='right';ctx.fillStyle='#E6E9F5';
+    const hpWidth=Math.min(ctx.measureText(hp).width,bw*.5);
+    ctx.fillText(hp,bx+bw,by+14,hpWidth);
+    const opening=counterWindow(hs,e),room=bw-hpWidth-20;
+    ctx.font=readingFont(13);ctx.textAlign='left';ctx.fillStyle=opening?'#83ffde':'#F6E3B4';
+    ctx.fillText(opening?(room<127?'근접 피해 3배':'빈틈! 가까이 · 피해 3배'):def.name,bx+12,by+14,room);
     paintGauge(ctx,e,bx,by+19,bw,11,now,true,opts.reducedMotion);
     for (const ph of (def.phases || []).slice(1)) {
       ctx.save(); ctx.translate(bx + bw * ph.below, by + 24.5); ctx.rotate(Math.PI / 4);
@@ -420,7 +423,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   if (world.banner) {
     const b = world.banner;
     const blink = b.warn && !opts.reducedMotion && Math.floor(t / 250) % 2;
-    ctx.font = '800 15px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.font = readingFont(15); ctx.textAlign = 'center';
     const tw = Math.min(w-12,ctx.measureText(b.label).width+48), bx = w / 2 - tw / 2;
     roundPanel(ctx, bx, 12, tw, 32, 16);
     ctx.fillStyle = b.warn ? (blink ? 'rgba(150,28,58,0.92)' : 'rgba(104,20,44,0.92)') : 'rgba(20,26,51,0.9)'; ctx.fill();
@@ -492,5 +495,5 @@ function drawPetalWave(ctx,wave,now,reduced){
 
 const BOSS_CUES = {charge:'돌진',charge2:'연속 돌진',slam:'강타',ripple:'강타 · 파문',fault:'균열',puddle:'늪',rain:'연쇄 낙하',summon:'소환',stalk:'추격',cross:'십자 공격',crossx:'대각선 공격',fan:'부채 탄막',barrage:'원형 탄막',blink:'도약'};
 function drawBossCue(ctx,e,def){
- const label=BOSS_CUES[e.task];if(!label)return;ctx.save();ctx.font='bold 13px system-ui, sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#251423';ctx.fillStyle='#ffe5c5';const y=e.y-def.size*.65-14;ctx.strokeText(label,e.x,y);ctx.fillText(label,e.x,y);ctx.restore();
+ const label=BOSS_CUES[e.task];if(!label)return;ctx.save();ctx.font=readingFont(13);ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#251423';ctx.fillStyle='#ffe5c5';const y=e.y-def.size*.65-14;ctx.strokeText(label,e.x,y);ctx.fillText(label,e.x,y);ctx.restore();
 }

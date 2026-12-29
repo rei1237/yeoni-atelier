@@ -1,3 +1,4 @@
+import {numberFont} from '../render/canvas-font.js';
 import {units,xy,reach} from './board.js';
 import {raider,tactics} from './raiders.js';
 import {sightings,traitText} from './sighting.js';
@@ -38,8 +39,8 @@ export function deployment(canvas,s,team,focus){
   ctx.beginPath();ctx.arc(x,y,46,0,Math.PI*2);
   ctx.fillStyle=u.enemy?'#992942':'#096965';ctx.fill();
   ctx.strokeStyle=focus===u.id?'#ffdf66':'#fff9e7';ctx.lineWidth=focus===u.id?14:5;ctx.stroke();
-  ctx.font='bold 68px sans-serif';ctx.fillStyle='white';
-  ctx.fillText(1+(u.enemy?enemies.indexOf(u):team.indexOf(u.id)),x,y+3);
+  ctx.font=numberFont(68);ctx.fillStyle='white';
+  ctx.fillText(1+(u.enemy?enemies.indexOf(u):team.indexOf(u.id)),x,y+3,72);
  }
 }
 export function scouting(s,quiz=false,only){

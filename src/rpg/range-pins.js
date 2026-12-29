@@ -1,3 +1,4 @@
+import {numberFont} from '../render/canvas-font.js';
 import {threatZones} from './techniques.js';
 import {boundary} from './tactical-tiles.js';
 import {tile} from './board.js';
@@ -72,7 +73,7 @@ export function pinnedTile(c,x,y,{count,edges},warning){
  c.fillStyle='#57277e';c.fill();c.strokeStyle='#f6d9ff';c.lineWidth=2.5;c.stroke();
  if(count>1){
   c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
-  c.font='700 24px AtelierSans,sans-serif';c.fillText(count,-30,-29,27);
+  c.font=numberFont(24);c.fillText(count,-30,-29,27);
  }
  c.restore();
 }

@@ -1,3 +1,4 @@
+import {readingFont} from './canvas-font.js';
 // 플레이어가 얻을 수 있는 회복과 이미 발견한 보물만 가리킨다.
 export function huntTarget(world,hunt){
  const p=world.player,injured=hunt.hp<hunt.maxHp,urgent=hunt.hp<=hunt.maxHp*.45;
@@ -35,7 +36,7 @@ export function drawHuntCompass(c,world,hunt,w,h,scale){
   c.translate(w/2+Math.cos(angle)*r,h/2+Math.sin(angle)*r);
   c.fillStyle='#112e32ee';c.strokeStyle=color;c.lineWidth=1.5;
   c.beginPath();c.roundRect(-20,-13,40,26,10);c.fill();c.stroke();
-  c.textAlign='center';c.textBaseline='middle';c.font='bold 13px SalonText,sans-serif';
+  c.textAlign='center';c.textBaseline='middle';c.font=readingFont(13);
   c.fillStyle=color;c.fillText(kind==='fish'?'회복':kind==='chest'?'상자':'보물',0,0);
   c.rotate(angle);c.beginPath();c.moveTo(34,0);c.lineTo(23,-6);c.lineTo(23,6);c.closePath();c.fill();
  }

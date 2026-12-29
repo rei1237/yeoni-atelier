@@ -1,3 +1,4 @@
+import {readingFont} from './canvas-font.js';
 import {compass,defenseForm,defenseGesture,enemySheet} from './stride-art.js';
 import {atlas,prop,perform,shadowActor,zombie} from './lantern-art.js';
 import {threat} from '../data/tactics.js';
@@ -54,7 +55,7 @@ export function mountField(canvas,expedition=false){
     if(icon!=null&&prop(g,icon,p.x,p.y-(kind==='exit'?6:0),kind==='exit'?99:77)){
       if(kind==='entry'||kind==='exit'){
         g.save();g.fillStyle=kind==='entry'?'#8d2940':'#145d60';g.beginPath();g.roundRect(p.x-24,p.y+20,48,19,7);g.fill();
-        g.textAlign='center';g.fillStyle='white';g.font='bold 12px sans-serif';
+        g.textAlign='center';g.fillStyle='white';g.font=readingFont(12);
         g.fillText(kind==='entry'?'진입':'카페',p.x,p.y+34);g.restore();
       }
     }else if(kind!=='road'){
@@ -153,13 +154,13 @@ export function mountField(canvas,expedition=false){
       else zombie(g,e.id,e.dir,clip,t,p.x,p.y,size,img('assets/illustrated/tactics/'+spec.sheet+'.webp'));
     }
     if(stunned){
-      g.fillStyle='#ffe788';g.textAlign='center';g.font='bold 18px sans-serif';
+      g.fillStyle='#ffe788';g.textAlign='center';g.font=readingFont(18);
       g.fillText('✦',p.x,p.y-size*.88);
     }
     if(e.hp<e.maxHp||e.elite||spec.boss)paintGauge(g,e,p.x-20,p.y+4,40,8,moment*100,true,!b.settings.intensity);
     if((e.index>1||e.windup>b.turn)&&(e.elite||e.windup>b.turn||spec.reach||e.id==='splitter')){
       const top=Math.max(3,p.y-size*.85-16);
-      g.textAlign='center';g.font='bold 18px AtelierSans,sans-serif';g.fillStyle=e.windup>b.turn?'#a1263c':'#302032';
+      g.textAlign='center';g.font=readingFont(18);g.fillStyle=e.windup>b.turn?'#a1263c':'#302032';
       g.beginPath();g.roundRect(p.x-23,top,46,24,7);g.fill();g.strokeStyle='#f9d595';g.lineWidth=1;g.stroke();
       g.fillStyle='#fff4d1';g.fillText(e.windup>b.turn?'돌진':e.elite?'정예':spec.reach?'사격':'분열',p.x,top+18);g.textAlign='left';
     }

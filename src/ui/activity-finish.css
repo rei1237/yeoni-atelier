@@ -1,0 +1,187 @@
+/* 게임별 패널은 공용 종이·옻칠을 쓰되, 무대의 네 입력 레인과 밭의 이동 좌표는 유지한다. */
+@layer atelierWindows{
+ /* 텃밭의 제목과 상태판을 분리해 스크롤 정지 시 행동력이 제목에 가리지 않게 한다. */
+ body #sheet-wrap #sheet:has(.farm-header){
+  & > h2{
+   inset-block-start:0!important;margin:0 0 5px!important;padding:4px 10px!important;
+   color:#fff2d7!important;background:var(--book-lacquer)!important;
+   border-bottom:3px double #dbb675!important;border-radius:3px!important;line-height:1.4!important
+  }
+  & .farm-header{
+   background:var(--book-grain),#e7ecdc!important;border:1px solid #b7ad82!important;border-radius:3px!important;
+   color:#19433f!important;padding:6px 12px!important;font:650 clamp(14px,1.12vw,18px)/1.45 var(--game-text)!important
+  }
+  & .farm-header small{font-size:13px!important;color:#4d5941!important}
+  & .farm-header>div:last-child{text-align:right}
+  & .life-tabs button{
+   font-size:clamp(13px,1.12vw,17px)!important;line-height:1.3!important;
+   border:1px solid #b58b55!important;box-shadow:inset 0 1px #fff9e4,0 1px #cdaa78!important
+  }
+  & .life-tabs button[aria-pressed=true]{
+   background:var(--book-lacquer)!important;color:#fff3d5!important;box-shadow:var(--book-gilt)!important
+  }
+  /* 재배가 끝나면 밭의 가운데로 이동한다. 위쪽의 고정 제목과 탭을 제외한 자리에 맞춘다. */
+  @media(min-height:620px){
+   & .farm-playfield{scroll-margin-block-start:120px}
+  }
+  @media(max-height:510px) and (orientation:landscape){
+   scroll-padding-top:52px!important;
+   & .life-tabs{position:static!important}
+   & .visit-farm .soil-bed{height:68px!important}
+   & .farm-tools{padding-block:4px!important}
+   & .visit-farm .farm-board{padding:32px 14px 8px!important;gap:4px 20px!important}
+   & .visit-farm .plot-sign{padding-block:0!important;margin-top:0!important}
+  }
+  & .farm-playfield{border:1px solid #a57446!important;box-shadow:inset 0 0 0 3px #ffe4a87a!important}
+  & .farm-cell .plot-sign{
+   border-radius:4px!important;font-family:var(--game-round)!important;
+   box-shadow:inset 0 0 0 2px #ffdf991f,0 2px 4px #2e1b1f4f!important
+  }
+  & .farm-cell .plot-sign b{font-size:clamp(14px,1.12vw,18px)!important;line-height:1.25!important}
+  & .farm-cell .plot-sign small{font-size:13px!important;line-height:1.3!important}
+  & .farm-cell.selected .plot-sign{background:var(--book-wine)!important;color:#fff9eb!important}
+  & .farm-cell.selected .plot-sign small{color:#ffeabf!important}
+  & .farm-tools{
+   background:var(--book-paper)!important;border:1px solid #be925d!important;border-radius:4px!important;
+   box-shadow:inset 0 0 0 3px #fff9ec,inset 0 0 0 4px #d0ab7266!important
+  }
+  & .farm-tools h3{color:#6b3041!important;line-height:1.45!important}
+  & .farm-purse{font:700 15px/1.45 var(--game-round)!important;color:#14524b!important}
+  & :is(.farm-tools,.farm-detail,.garden-life) :is(.small,.farm-feedback,.farm-action-dock p,.crop-stamps span){
+   font:550 clamp(13px,1vw,16px)/1.5 var(--game-text)!important;color:#553c34!important
+  }
+  & .farm-tools .farm-feedback{color:#19544d!important}
+  & .farm-action-dock button{font-size:clamp(13px,1vw,16px)!important;word-break:keep-all}
+  & .farm-action-dock button.primary:not([aria-disabled=true]){
+   background:var(--book-wine)!important;color:#fff8e9!important;box-shadow:var(--book-gilt)!important
+  }
+  @media(max-width:430px){
+   & .farm-header{padding:5px 8px!important;font-size:13px!important}
+   & .life-tabs{gap:3px!important}
+   & .life-tabs button{padding-inline:1px!important}
+   & .farm-cell .plot-sign{padding-block:3px!important}
+  }
+ }
+ /* 사냥 준비 패널 안의 훈련 제목에는 장면 상단 헤더의 절대 좌표가 적용되면 안 된다. */
+ body #sheet-wrap #sheet .moon-lodge{
+  & .moon-panel{
+   background:var(--book-paper)!important;border-radius:8px!important;
+   box-shadow:inset 0 0 0 3px #fff9e4,inset 0 0 0 4px #ba955d,0 6px 22px #160f22a6!important
+  }
+  & .moon-crown,& .moon-step,& .hunter-select,& .moon-window,& .moon-name span{border-radius:4px!important}
+  & .moon-crown{
+   background:var(--book-lacquer)!important;box-shadow:var(--book-gilt)!important;
+   color:#f5d38c!important;font:700 clamp(18px,1.7vw,26px)/1.4 var(--book-title)!important
+  }
+  & .moon-crown .hh-back{color:#ffe8ae!important}
+  & .moon-leave .hh-logo{font-family:var(--book-title)!important}
+  & .moon-window span{padding:1px 8px;background:#1d1933cc;border-left:2px solid #edc485}
+  & .moon-step{background:var(--book-grain),#1c3142!important}
+  & .moon-page{font-family:var(--game-text)!important;scrollbar-color:#a47053 #fbecd8}
+  & .moon-page h3{color:#752941!important}
+  /* 출발 전에 볼 보스와 준비 시간은 훈련 구매보다 위에 둔다. */
+  & .moon-page[data-key=depart]{
+   display:flex;flex-direction:column;
+   & > *{flex:none}
+   & > :is(h3,.moon-quote){order:-2;margin:3px 0 5px!important}
+   & > dl{
+    order:-1;grid-template-columns:auto minmax(0,1fr) auto auto!important;gap:3px 8px!important;
+    padding:7px 0!important;margin:2px 0 5px!important;font-size:clamp(13px,1.04vw,16px)
+   }
+   & > dl dd{overflow-wrap:anywhere}
+   & > dl dt:nth-of-type(even){border-left:1px solid #d2b388;padding-left:8px}
+   @media(max-width:380px){
+    & > dl{gap:3px 5px!important}
+    & > dl dt:nth-of-type(even){padding-left:4px}
+   }
+  }
+  & .moon-page :is(.trail-trial,.hunt-training){
+   padding:8px 10px!important;background:var(--book-grain),#e4ede4!important;
+   color:#174740!important;border:1px solid #a8b29c!important;border-radius:4px!important;
+   font:570 clamp(13px,1.05vw,16px)/1.45 var(--game-text)!important
+  }
+  & .moon-page .trail-trial{background:var(--book-lacquer)!important;border-color:#c18b54!important;color:#ffe5ad!important}
+  & .moon-page .hunt-training{
+   & >header{position:static!important;inset:auto!important;color:#163f39!important;align-items:center;gap:6px;flex-wrap:wrap}
+   & >p{color:#254842!important;margin:5px 0 8px!important;word-break:keep-all}
+   & button{
+    min-height:44px!important;background:var(--book-lacquer)!important;color:#fff7e6!important;
+    border:1px solid #a88756!important;font-size:clamp(13px,1vw,16px)!important
+   }
+   & button:is(:disabled,[aria-disabled=true]){
+    background:#f9f5e9!important;color:#64594b!important;border-color:#c4baa3!important;opacity:1!important
+   }
+  }
+  @media(max-width:520px){
+   & .moon-page .trail-trial{margin:3px 0!important;padding-block:5px!important}
+   & .moon-page .hunt-training{padding-block:5px!important}
+   & .moon-page .hunt-training>p{margin:2px 0 5px!important}
+   & .moon-page[data-key=depart]>dl{padding-block:4px!important}
+  }
+  & .hh-menu button.primary{
+   background:var(--book-wine)!important;color:#fff9ec!important;box-shadow:var(--book-gilt)!important;
+   border:1px solid #8b3a4d!important;border-radius:4px!important
+  }
+  & .hh-menu small{font-size:14px!important}
+ }
+ body[data-mode=hunt] #app{
+  & #topbar,& #panel{background:var(--book-lacquer)!important;color:#fff4df!important}
+  & #topbar .hunt-vitals>div>div,& #topbar .hunt-clock small,& #topbar .hunt-wallet{
+   font:650 clamp(12px,1.02vw,16px)/1.35 var(--game-text)!important;color:#ffedc1!important
+  }
+  & #panel .hunt-map-pop{border-radius:4px!important;background:var(--book-lacquer)!important}
+  @media(min-width:900px){
+   & #panel .hunt-map-pop :is(p,small){font-size:12px!important}
+  }
+  & #panel .hunt-quickslots>button>.supply-name{font-size:clamp(12px,1.02vw,15px)!important}
+  & #panel .hunt-quickslots>button[aria-disabled=true]{opacity:.91!important}
+  & #panel .hunt-goal{color:#ffedbc!important;border-radius:3px!important;font-size:13px!important}
+  @media(max-width:370px){
+   & #panel .hunt-quickslots>button{padding-inline:1px!important}
+  }
+ }
+ /* 달빛 무대. 악보와 배경은 유지하고, 목록과 난이도 선택은 같은 금박 표식으로 표시한다. */
+ body #activity-screen .rh-stage{
+  & .rh-head h2{line-height:1.28!important;color:#fff0d1!important}
+  & .rh-head span{color:#ffe2a5!important}
+  & :is(.rh-modes,.rh-head,.rh-selector,.qt-selector) :is(button,.rh-cover,.rh-settings){border-radius:4px!important}
+  & .rh-head button,& .rh-modes button,& .rh-cover button,& .rh-difficulties button,& .rh-tracklist button{
+   background:var(--book-grain),#202e43f5!important;border:1px solid #93816d!important;color:#fff5df!important
+  }
+  & .rh-modes button[aria-pressed=true],& .rh-difficulties button[aria-pressed=true],& .rh-tracklist button[aria-pressed=true]{
+   background:var(--book-paper)!important;border-color:#f1c471!important;color:#502737!important;
+   box-shadow:inset 0 0 0 2px #fff6dd,inset 0 0 0 3px #c6a476!important
+  }
+  & .rh-program{
+   border:1px solid #b28b5f!important;border-radius:4px!important;background:var(--book-grain),#111c30ed!important;
+   padding:clamp(10px,1.3vw,20px)!important;box-shadow:inset 0 0 0 3px #e6c07d1a!important;
+   font-family:var(--game-text)!important
+  }
+  & .rh-program h3{font-size:clamp(16px,1.3vw,21px)!important;color:#f8d398!important;line-height:1.4!important}
+  & .rh-program h3:first-child{margin-top:0!important}
+  & .rh-tracklist button{padding:6px 12px!important;font-size:clamp(15px,1.18vw,19px)!important}
+  & .rh-tracklist small{color:#f5d495!important;font-size:14px!important}
+  & .rh-tracklist em{font:550 13px/1.35 var(--game-text)!important;color:#e4e8ed!important}
+  & .rh-tracklist [aria-pressed=true] :is(em,small){color:#72394c!important}
+  & .rh-tracklist [aria-pressed=true]::after{content:'◆';margin-left:auto;color:#903954;font-size:12px}
+  & :is(.rh-program,.qt-selector) .rh-difficulties button{font-size:15px!important}
+  & .rh-program :is(.rh-meta,.rh-settings summary,.rh-settings label,.rh-settings p){font-size:14px!important;color:#ffefd7!important}
+  & .rh-program .rh-settings{margin-block:8px!important;background:#233c4b!important;border:1px solid #557077!important}
+  & .rh-program .rh-message:empty{display:none}
+  & .rh-program .rh-ribbons>span{font-size:13px!important}
+  & :is(.rh-program,.qt-selector) button.rh-primary{
+   background:var(--book-wine)!important;border:1px solid #e3b976!important;color:#fff9e9!important;
+   font-size:clamp(16px,1.26vw,20px)!important;box-shadow:var(--book-gilt)!important
+  }
+  & .rh-session .rh-time{font-size:13px!important}
+  @media(max-width:600px){
+   & .rh-program{padding:8px!important}
+   & .rh-tracklist button{padding-block:4px!important}
+   & .rh-program .rh-meta{margin:8px 0!important}
+   & .rh-program h3{margin:5px 0!important}
+  }
+  @media(hover:hover){
+   & :is(.rh-head,.rh-modes,.rh-selector,.qt-selector) button:enabled:hover{border-color:#ffcf87!important;filter:brightness(1.11)}
+  }
+ }
+}
