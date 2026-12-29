@@ -3,20 +3,21 @@ import {starCard} from './stars.js';
 import {starPanel} from './stars-view.js';
 import {walks,enemySheet,raidForm} from '../render/stride-art.js';
 import {allySheets} from '../render/ensemble.js';
-import {probe,relative,side,narrative} from './pointer.js';
+import {probe,relative,side,narrative,canStrikeHere} from './pointer.js';
 import {scouting} from './scouting.js';
 import {routeSeal} from '../game/route-gifts.js';
 import {zoneOf} from './access.js';
 import {sightings,traitText} from './sighting.js';
 import {onArtLoaded,animated} from './reels.js';
 import {missionText,objectiveTip} from './operation.js';
-import {guide as operationGuide,briefing} from './field-guide.js';
+import {guide as operationGuide,briefing,escortOrder,relayOrder} from './field-guide.js';
 import {exposure,compareArrival} from './exposure.js';
 import {vitality} from './vitals.js';
 import {trialReport} from './album-view.js';
 import {trialState} from './companion-trials.js';
 import {combatForecast} from './forecast.js';
 import {dealOath,oathTargets} from './oath.js';
+import {wardHint} from './oath-phases.js';
 import {starterDeck} from './oath-deck.js';
 import {oathSpoils} from './oath-book.js';
 import {showOath} from './oath-view.js';
@@ -44,13 +45,13 @@ import {fieldReply,replyAt,clearReply} from '../ui/reactions.js';
 import {request,money,requestPayout,portrait} from './requests.js';
 import {raider,weakness,attackStyle,tactics} from './raiders.js';
 import {names,ultimate} from './actions.js';
-import {statNames,passive,growthReceipt} from './growth.js';
+import {statNames,passive,growthReceipt,combatLevel} from './growth.js';
 import {cam,focus,art,cell,draw,center,aimCenter} from './paint.js';
 import {animate} from './theater.js';
 import {save,current,key,pref,sync,data,lockFor,readCafe} from './save4.js';
 import {nextBattle,routeNo} from './road.js';
 import {fields,difficulties} from './fields.js';
-import {gestures} from './gestures.js';
+import {gestures,revealAlly,singleClick,zoomCamera} from './gestures.js';
 import {terrainNames as tileName,terrainLesson,terrainEffects,explain,extraRange} from './terrain-guide.js';
 import {lesson} from './tutor.js';
 import {curtainCall} from './duel.js';
@@ -97,6 +98,9 @@ const castArt=Object.values(s.units).filter(u=>!u.enemy||costumedBoss(u)).flatMa
 await Promise.all([loadAssetImages(undefined,{keys:[...art,...castArt,'portraits/yun','expedition/neo','expedition/yeoni','expedition/luna','expedition/yun']}),...['700 18px AtelierReading','700 18px AtelierRound','700 18px AtelierMyeong'].map(font=>document.fonts.load(font,'전투').catch(()=>{}))]);
 const lessonKey=key+(practice?'.practice-guide':'.garden-guide');
 let coaching=!practice&&mode==='garden'&&!data.career.wins.garden&&s.round===1&&localStorage.getItem(lessonKey)!=='off';
+// 전술 시점에서는 선택할 때마다 전장을 움직이지 않는다. 수동 확대와 드래그는 존중한다.
+let tactical=localStorage.getItem(key+'.tactical')!=='0';
+const overview=()=>tactical&&canvas.clientHeight>=400&&(innerWidth>=1000||!coaching);
 let quiet=localStorage.getItem(key+'.stillCamera')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function stopLesson(){
  coaching=false;
@@ -135,8 +139,8 @@ function coach(){
 scoreScene(mode,s.result);
 const group=Object.keys(s.units).filter(k=>!s.units[k].enemy);
 const icons={attack:'bolt',skills:'crescent',cut:'crescent',heal:'heal',pull:'orbit',break:'paw',bridge:'aura',bind:'aura',meal:'hat',forecast:'tarot',end:'bell',stay:'paw',stats:'luck',wait:'orbit'};
-const btn=(op,label,cls='',disabled=false)=>{
- const which=op.replace('act:',''),icon=icons[which];
+const btn=(op,label,cls='',disabled=false,symbol)=>{
+ const which=symbol||op.replace('act:',''),icon=icons[which];
  return '<button data-op="'+op+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+(glyph(which==='invoke'?'secret':which)||(icon?'<img alt="" class="gem" src="assets/illustrated/skills/'+icon+'.webp">':''))+label+'</button>';
 };
 const artId=u=>u.id==='yun'?'yun':badgeId(u.form);
@@ -157,7 +161,7 @@ function pop(html,buttons){
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;
 }
-const help={scout:'발자국 확인 · 매복 해제 · 방어 +2',bridge:'중앙을 열면 끝까지 건널 수 있어요.',bind:'이동 봉쇄 · 동료가 공격하면 한 칸 연계',cut:'적의 예고를 끊고 공격해요.',pull:'루나 쪽으로 한 칸 당겨요.',wait:'다음 차례까지 방어 +2',pass:'열쇠를 넘겨요. 행동 횟수는 그대로예요.',return:'열쇠를 들고 돌아와요.'};
+const help={scout:'발자국 확인 · 매복 해제 · 방어 +2',bridge:'중앙을 열면 끝까지 건널 수 있어요.',bind:'이동 봉쇄 · 동료가 공격하면 한 칸 연계',cut:'적의 예고를 끊고 공격해요.',pull:'루나 쪽으로 한 칸 당겨요.',wait:'다음 차례까지 방어 +2',pass:'인접한 동료에게 인계해요. 받는 동료의 행동은 남아요.',return:'귀환 지점으로 돌아와요.'};
 function forecast(st,p,u){
  const {threats,loss,remaining}=exposure(st,p,u);
  return threats.length?'예고 피해 '+loss+' · HP '+remaining:'예고 밖';
@@ -192,12 +196,14 @@ function mealPanel(close){
     btn('pack:'+id,CROPS[id].name+' → '+meals[id].name+' · '+effect(id),'dish',!s.recipes.includes(id))).join(''),close+'<a href="/?dev=1&visit=farm">농장으로</a>');
  }
 }
+let fieldCenter;
 function duel(a,pv,after){
  const target=pv.state.units[a.target];
  const {wings,hint}=combatForecast(ui.id,a,pv,after,face);
  $('wings').innerHTML=wings;
  if(ui.framed!==a){
   ui.framed=a;
+  if(overview())fieldCenter??={x:cam.x,y:cam.y};
   const [x,y]=center(pv.p),[tx,ty]=center(pos(target));
   cam.x=(x+tx)/2;cam.y=(y+ty)/2;
   // 예측창으로 세로 칸 수가 줄어들 때, 두 진형이 들어가면 잘리는 쪽을 안으로 당긴다.
@@ -216,9 +222,18 @@ function invokeButton(st,u,ready){
  return btn('invoke','<span>필살기<small>'+price+'</small></span>','move-order sacred',!ready);
 }
 const basicSkills=u=>jobOf(u.id)==='yeoni'?(!s.bridge?['bind']:['bridge','bind']):jobOf(u.id)==='neo'?['cut']:jobOf(u.id)==='yun'?['break']:['heal','pull'];
-const skillList=u=>basicSkills(u).concat(s.prep.growth===1?skillsFor(u).filter(k=>u.level>=skillLevel(k)):[]);
+const skillList=u=>basicSkills(u).concat(s.prep.growth===1?skillsFor(u).filter(k=>combatLevel(u)>=skillLevel(k)):[]);
+const battleLevel=u=>(combatLevel(u)>u.level?'전장 ':'')+'Lv. '+combatLevel(u);
+const progress=u=>'Lv.'+u.level+' · EXP '+u.xp+(combatLevel(u)>u.level?' · '+battleLevel(u):'');
 const skillName=u=>['neo','yun'].includes(jobOf(u.id))?'전투 기술':'마법';
 const targetCell=a=>a.action==='pull'?a.to:a.target?pos(ui.preview.state.units[a.target]):a.to;
+function highlightEffect(){
+ const {preview:pv,effectKey:k,choice}=ui;
+ if(!pv||!k||ui.inspect)return;
+ const marked=choice||pv.actions.find(a=>a.action===k&&targetCell(a)===(ui.hover||ui.cursor));
+ ui.effect=effectCells(pv.state,k,marked&&targetCell(marked),pv.state.units[ui.id]);
+ if(marked?.action==='pull')ui.effect.push(pos(pv.state.units[marked.target]));
+}
 // 정보창은 정지 칸, 경로, 예고를 읽기만 한다.
 function readGround(p){
  const el=$('ground');
@@ -257,11 +272,11 @@ function render(){
   const head=id===lead;
   const art=secretArt(s,w);
   const lotus=art&&!art.used&&w.hp>art.cost&&!w.acted?'<i class="lotus-ready" title="'+art.name+' · HP −'+art.cost+'">'+glyph('secret')+'</i>':'';
-  return btn('unit:'+id,(head?face(w):badge(w))+'<span><b>'+w.name+(w.acted?' ✓':lotus)+'</b>'+(head?'<em>Lv. '+w.level+'</em>':'')+vitality(w)+'<small>'+(w.hp?w.hp+' / '+w.maxHp:'이탈')+'</small></span>',(head?'captain ':'')+(id===ui.id?'on':''),!w.hp||s.phase!=='player');
+  return btn('unit:'+id,(head?face(w):badge(w))+'<span><b>'+w.name+(w.acted?' ✓':lotus)+'</b>'+(head?'<em>'+battleLevel(w)+'</em>':'')+vitality(w)+'<small>'+(w.hp?w.hp+' / '+w.maxHp:'이탈')+'</small></span>',(head?'captain ':'')+(id===ui.id?'on':''),!w.hp||s.phase!=='player');
 
  }).join('');
  let hint='',opts='',cancel=btn('cancel','취소');
- ui.targets=[];ui.projection=null;ui.range=ui.zones=ui.effect=null;
+ ui.targets=[];ui.projection=null;ui.range=ui.zones=ui.effect=ui.effectKey=null;
  if(s.result){
   hint='전투 종료 · '+s.round+'라운드';opts=btn('result','결과 보기','primary')+btn('retry','재도전');
  }else if(s.pendingLink){
@@ -276,15 +291,17 @@ function render(){
   const impact=hits.map(h=>h.amount?'피해 '+(h.loss??h.amount):'회피').join(' / ');
   const wave=st.operation?.waves.find(v=>v.source===w.id&&v.status==='waiting');
   const trait=weakness(w)||(w.move?'이동 '+w.move+'칸':'고정형');
-  const rule=st.prep.traits===1?traitText(st,w):wave?wave.round+'턴 증원 신호':'';
+  const barrier=wardHint(st,w);
+  const rule=barrier||(st.prep.traits===1?traitText(st,w):wave?wave.round+'턴 증원 신호':'');
   const next=i?(i.retargeted?'재조준 · '+at(st,hits[0].p).name:narrative(st,i.reason))+' · '+(i.route.length?i.route.length+'칸 이동':'제자리')+' · '+(hits.length?impact:i.fallbackCells?.length?'사거리 안으로 들어오면 공격':'공격 없음'):'이번 턴 공격 없음';
   hint='<div class="enemy-brief"><span class="inspected">'+face(w)+'</span><div><b>'+w.name+(w.level?' Lv.'+w.level:'')+'</b>　HP '+w.hp+'/'+w.maxHp+
    '　공격 '+w.atk+' · 방어 '+w.def+' · 사거리 '+reach(st,w)+
-   vitality(w,'enemy-life')+'<b>'+trait+'</b>'+(rule?'　'+rule:'')+'<br>'+next+
+   vitality(w,'enemy-life')+'<b>'+(barrier?'결계':trait)+'</b>'+(rule?'　'+rule:'')+'<br>'+next+
    '<div class="enemy-legend"><span>제자리</span><span>이동 후 추가</span><span>이번 공격</span></div></div></div>'+claim(st,w);
   const pinned=rangePins.has(w.id);
   const pin='<button data-op="pinRange" aria-pressed="'+pinned+'">'+(pinned?'고정 해제':'사거리 고정')+'</button>';
-  opts=(ready.length?btn('target','상대하기','accent'):'')+(ready.some(a=>a.action==='attack')&&raider(w)?btn('compare','피해 비교'):'')+pin+cancel+(!ready.length&&s.prep.traits===1?btn('tale','대처법'):'')+btn('forecast','전체 예고');
+  const reposition=pv&&!canStrikeHere(ui,w.id)&&ui.reachableEnemies?.includes(pos(w));
+  opts=(ready.length?btn('target','상대하기','accent'):'')+(ready.some(a=>a.action==='attack')&&raider(w)?btn('compare','피해 비교'):'')+(reposition?btn('move','이동 다시 선택'):'')+pin+cancel+(!ready.length&&s.prep.traits===1?btn('tale','대처법'):'')+btn('forecast','전체 예고');
  }else if(!u){
   const last=s.history.at(-1)?.events.at(-1);
   const effect=terrainEffects(s,s.history.at(-1)?.events||[]).map(row=>row[1]).join(' · ');
@@ -293,14 +310,14 @@ function render(){
   hint=moonPractice&&!s.commandLog.length?'<b>월정서약 · 모의전</b><br>수문을 열고 카드 세 장을 연계해 청토끼를 이기세요.':practice&&!s.commandLog.length?'<b>연이를 선택하고 필살기를 눌러 보세요.</b><br>모의전은 카페와 원정 기록에 남지 않아요.':ui.note||(last?.kind==='rewind'?report(last):summary?'<b>'+summary+'</b>'+(comment||'<br>'+(effect||'동료를 누르고 행동을 정하세요.')):effect||'<b>동료를 선택하세요</b><br>'+(s.prep.retarget?'동료를 고르면 이동할 칸과 적의 조준 범위가 보여요.':'붉은 표식은 이번 턴에 공격받는 칸이에요.'));
   // 대화를 건너뛰거나 영냥이가 없는 부대에도 첫 행동 전에 귀환 조건을 알린다.
   if(s.operation?.blockade&&!s.commandLog.length&&!ui.note)
-   hint='<b>월정서약 · 같은 지휘관에게 2회 대응</b><br>지휘관 한 명을 쓰러뜨려도 귀환로가 열려요.';
+   hint='<b>월정서약 · '+(s.operation.pairedSeal?'두 지휘관에게 한 번씩 대응':'같은 지휘관에게 2회 대응')+'</b><br>지휘관 한 명을 쓰러뜨려도 귀환로가 열려요.';
   if(finalHand)hint='<b>마지막 턴 · 월정서약을 쓸 수 있어요</b><br>마지막 동료가 행동하기 전에 카드를 펼치세요.';
   opts=(s.operation&&sightings(s).length?btn('recon','작전 퀴즈','plain'):btn('guide','안내','plain'))+(!practice&&(!s.commandLog.length||s.packed)?btn('meal',s.ate?'사용함':s.packed?'먹기':'도시락',s.packed?'accent':'',s.ate):'')+btn('forecast','위험 보기')+btn('end','턴 종료','primary');
  }else if(u.acted){
-  hint=u.name+' · 행동 완료 · Lv.'+u.level+' · EXP '+u.xp+'<br>'+u.finisher+' · '+forecast(s,pos(u),u);
+  hint=u.name+' · 행동 완료 · '+progress(u)+'<br>'+u.finisher+' · '+forecast(s,pos(u),u);
   opts=cancel+btn('end','턴 종료');
  }else if(!pv){
-  hint='<b>'+u.name+'</b> Lv.'+u.level+' · EXP '+u.xp+' · 이동 '+u.move+' · '+(art?art.name:'회심 '+u.finisher)+'<br>'+(ui.note||'발자국을 누르거나 현재 칸에서 행동하세요.');
+  hint='<b>'+u.name+'</b> '+progress(u)+' · 이동 '+u.move+' · '+(art?art.name:'회심 '+u.finisher)+'<br>'+(ui.note||'발자국이나 청록색 모서리가 있는 칸으로 이동할 수 있어요.');
   opts=btn('stay','제자리 행동','accent')+btn('stats','능력치')+cancel;
   if(finalHand&&allies(s).filter(v=>!v.acted).length===1&&!ui.aiming)hint='<b>마지막 행동 · '+u.name+'</b><br>월정서약은 이동을 확정하기 전에 쓸 수 있어요.';
   if(practice&&u.id==='yeoni'&&!s.commandLog.length&&!ui.moving)hint='<b>필살기 · '+art.name+'</b><br>HP '+art.cost+'를 써서 여러 적을 함께 공격해요.';
@@ -314,9 +331,7 @@ function render(){
   const danger=forecast(pv.state,pv.p,v);
   const k=selected?.action||ui.action||(ui.skills?skillList(u).find(k=>choices.some(a=>a.action===k))||skillList(u)[0]:'attack');
   ui.range=skillRange(pv.state,v,k);
-  const marked=selected||choices.find(a=>a.action===k&&targetCell(a)===(ui.hover||ui.cursor));
-  ui.effect=effectCells(pv.state,k,marked&&targetCell(marked),v);
-  if(marked?.action==='pull')ui.effect.push(pos(pv.state.units[marked.target]));
+  ui.effectKey=k;highlightEffect();
   const part='이동 비용 '+pv.cost+'/'+u.move+' · '+danger;
   if(selected){
    const after=project(pv,ui.id,selected);
@@ -326,6 +341,11 @@ function render(){
    hint=detail(selected,u)+'<br><small>'+change+' · 남은 행동 '+allies(s).filter(w=>!w.acted&&w.id!==u.id).length+'</small>';
    if(selected.chance?.amount&&s.units[selected.target]?.enemy)hint=duel(selected,pv,after);
    if(selected.action==='swap')hint=swapLine(after,ui.id,selected.target);
+   if(selected.action==='pass'&&pv.state.operation?.carrier===ui.id){
+    const relay=relayOrder(after,selected.target);
+    if(relay)hint='<b>'+after.units[selected.target].name+'에게 인계 · '+relay.title+'</b><br><small>'+
+     relay.hint+(relay.win?'':' · '+u.name+' '+risk)+'</small>';
+   }
    ui.targets=[targetCell(selected)].filter(Boolean);
    const positions=ui.attackTarget&&ui.positions?.length>1?btn('positions','자리 비교 '+ui.positions.length,'stance-open'):'';
    opts=cancel+positions+btn('confirm',selected.secret?'발동 · HP −'+selected.secret.cost:names[selected.action]+' 확정','primary'+(selected.secret?' release':''));
@@ -352,10 +372,13 @@ function render(){
    }).join('')+cancel;
   }else{
    const can=k=>choices.some(a=>a.action===k);
+   const wait=!ui.skills&&pv.state.operation?.carrier===u.id&&choices.find(a=>a.action==='wait');
+   const escort=wait&&escortOrder(s,project(pv,u.id,wait),u.id);
    const msg=ui.skills?({neo:'종지기나 우두머리에 인접해 예고 취소',yun:'인접한 적의 방어 감소 · 이동 봉쇄',yeoni:!s.bridge?'세 칸 안의 적 이동 봉쇄':'중앙을 잇거나 적 이동 봉쇄',luna:'두 칸 이내 회복 · 두 칸 거리에서 당기기'})[jobOf(u.id)]:
-    can('pass')?'인접한 동료에게 전달할 수 있어요.':tileName[tile(s,pv.p)]+(support(pv.state,v)?' · 인연 '+support(pv.state,v):'');
+    can('pass')?(pv.state.operation?.carrier===u.id?(pv.state.operation.kind==='cargo'?'수송':'호위')+' 인계 가능':'열쇠 전달 가능'):tileName[tile(s,pv.p)]+(support(pv.state,v)?' · 인연 '+support(pv.state,v):'');
    ui.targets=[...new Set(choices.filter(a=>a.action===k).map(targetCell).filter(Boolean))];
    const actionButton=k=>{
+    if(k==='wait'&&escort)return btn('act:wait','<span>'+escort.label+'<small>'+escort.note+'</small></span>','move-order '+(escort.win?'primary exit-order':'guard-order'),false,escort.win?'flag':'wait');
     const resting=techniqueNames[k]&&v.skillRest>=s.round;
     const r=radius(pv.state,v,k);
     const note=resting?'재사용 대기':!can(k)?'대상 없음':k==='wait'?'방어 +2':r?r+'칸':'즉시 사용';
@@ -364,10 +387,11 @@ function render(){
    };
    if(pv.win){hint='귀환 지점에 도착했어요.';opts=cancel+btn('act:return','귀환','primary')}
    else if(ui.skills)hint='<b>'+skillName(v)+'</b> · '+msg+'<br>기술을 고르면 사거리와 대상이 표시돼요.';
+   else if(escort)hint='<b>'+escort.title+'</b><br>'+(ui.note||escort.hint);
    else hint='<b>'+part+'</b><br>'+(ui.note||msg)+' · 사거리 '+reach(pv.state,v)+'칸';
    if(!pv.win)opts=ui.skills?skillList(u).map(actionButton).join('')+cancel:
-    actionButton('attack')+invokeButton(pv.state,v,can('secret'))+btn('skills','<span>'+skillName(u)+'<small>기술 선택</small></span>','move-order skill-order')+(can('scout')?actionButton('scout'):can('pass')?actionButton('pass'):'')+
-    (can('swap')?btn('act:swap','<span>교대<small>자리 바꾸기</small></span>','move-order exchange-order'):'')+actionButton('wait')+cancel;
+    (escort?.win?actionButton('wait'):'')+actionButton('attack')+invokeButton(pv.state,v,can('secret'))+btn('skills','<span>'+skillName(u)+'<small>기술 선택</small></span>','move-order skill-order')+(can('scout')?actionButton('scout'):'')+(can('pass')?actionButton('pass'):'')+
+    (can('swap')?btn('act:swap','<span>교대<small>자리 바꾸기</small></span>','move-order exchange-order'):'')+(escort?.win?'':actionButton('wait'))+cancel;
   }
  }
  ui.pins=rangePins.overlay(ui.projection||pv?.state||s);
@@ -389,6 +413,7 @@ function render(){
  }
  coach();
  lab.classList.toggle('dueling',!!$('wings').innerHTML);
+ if(fieldCenter&&!$('wings').innerHTML){Object.assign(cam,fieldCenter);fieldCenter=null}
  const looking=ui.inspect||ui.id;
  displayProbe(ui.hover||ui.cursor);
  const cursor=ui.inspect?pos(s.units[ui.inspect]):ui.cursor||pv?.p||(ui.id&&pos(u));
@@ -408,7 +433,9 @@ function render(){
  scheduleFlow();
 }
 function select(id){
- resetUI();ui.id=id;focus(pos(s.units[id]));
+ resetUI();ui.id=id;
+ if(overview())revealAlly(cam,canvas.getBoundingClientRect(),center(pos(s.units[id])));
+ else focus(pos(s.units[id]));
  if(ui.cursor)ui.cursor=pos(s.units[id]);
  const w=s.units[id];
  if(!w.acted){
@@ -418,7 +445,7 @@ function select(id){
   ui.reachableSecrets=secretTargets(s,id,ui.stops);
  }
  cue('ally');
- if(coaching&&!w.acted){
+ if(coaching&&!w.acted&&!overview()){
   const p=lesson(s,ui).p;
   if(p){const [x,y]=center(p);cam.x=(cam.x+x)/2;cam.y=(cam.y+y)/2}
  }
@@ -481,6 +508,7 @@ function choose(k){
  if(list.length===1&&(['wait','return','scout','bridge'].includes(k)||ui.choice))execute(list[0]);
 }
 function back(){
+ clearReply();
  ui.framed=null;
  ui.hover=null;ui.note=null;
  if(ui.inspect){ui.inspect=null}
@@ -511,7 +539,7 @@ function tap(p){
  }
  if(ui.attackStops?.has(p)){selectAttack(ui.attackTarget,p);return render()}
  if(w?.enemy&&ui.id&&!s.units[ui.id].acted&&(!ui.action||ui.action==='attack')&&!ui.skills){
-  if(!selectAttack(w.id,ui.preview?.p))ui.inspect=w.id;
+  if(!canStrikeHere(ui,w.id)||!selectAttack(w.id,ui.preview?.p))ui.inspect=w.id;
   return render();
  }
  if(w?.enemy&&(!ui.action||!ui.targets.includes(p)||ui.choice)){
@@ -622,8 +650,8 @@ function panel(op){
    '<h3>본 안내</h3><p>'+(read.map(k=>tileName[k]).filter(Boolean).join(' · ')||'아직 없음')+'</p><h3>이번 전투의 회복·회피·개통</h3><p>'+(rows.map(row=>row[1]).join('<br>')||'아직 없음')+'</p>',
    close+btn('terrainOn','지형 안내 다시 보기','accent')+btn('terrainOff','건너뛰기'));
  }
- if(op==='guide')pop('<h2>전술 안내</h2><p>'+objectiveTip(s)+' 이동하기 전에 칸을 가리키면 조준한 적과 도착 후의 예상 체력을 볼 수 있어요. 연화 나루의 열쇠는 수문을 여는 데 써요. 돌다리와 덩굴길도 이용할 수 있어요.</p><p>발자국을 눌러 먼저 이동하세요. 금빛 점선은 사거리, 밝은 테두리는 대상, 하늘색은 효과가 닿는 칸이에요. 적을 누르면 이동 경로와 붉게 표시한 공격 칸이 보여요. HP는 회심 없이 적의 다음 공격까지 받은 예상치예요.</p>'+(s.prep.secret?'<p>필살기는 동료마다 전투 중 한 번, 최대 HP의 25%를 올림해 소모해요. HP가 1 이상 남아야 해요. 대상을 고른 뒤 발동을 눌러야 소모돼요.</p>':'')+'<p> 달빛 되감기는 전투마다 5회 쓸 수 있어요.</p><p>드래그로 이동하고 휠이나 두 손가락으로 확대하세요. 축소도를 누르면 해당 위치로 이동해요.</p>'+
- '<h3>공격할 자리</h3><p>동료를 고른 뒤 적을 눌러 보세요. 검 표식이 여러 개면 자리 비교에서 공격력과 동료에게 돌아갈 피해를 살필 수 있어요. 적을 다시 누르거나 확정을 누르면 공격해요.</p>'+
+ if(op==='guide')pop('<h2>전술 안내</h2><p>'+objectiveTip(s)+' 이동하기 전에 칸을 가리키면 조준한 적과 도착 후의 예상 체력을 볼 수 있어요. 연화 나루의 열쇠는 수문을 여는 데 써요. 돌다리와 덩굴길도 이용할 수 있어요.</p><p>발자국이나 청록색 모서리가 있는 칸을 눌러 이동하세요. 붉은 칸은 이동할 수 있어도 공격받을 수 있어요. 금빛 점선은 사거리, 밝은 테두리는 대상, 하늘색은 효과가 닿는 칸이에요. 적을 누르면 이동 경로와 붉게 표시한 공격 칸이 보여요. HP는 회심 없이 적의 다음 공격까지 받은 예상치예요.</p>'+(s.prep.secret?'<p>필살기는 동료마다 전투 중 한 번, 최대 HP의 25%를 올림해 소모해요. HP가 1 이상 남아야 해요. 대상을 고른 뒤 발동을 눌러야 소모돼요.</p>':'')+'<p> 달빛 되감기는 전투마다 5회 쓸 수 있어요.</p><p>드래그로 이동하고 휠이나 두 손가락으로 확대하세요. 축소도를 누르면 해당 위치로 이동해요.</p>'+
+ '<h3>공격할 자리</h3><p>동료를 고른 뒤 적을 누르면 공격할 자리를 추천해요. 직접 이동한 뒤에는 그 자리에서 닿는 적만 공격해요. 검 표식이 여러 개면 자리 비교에서 공격력과 동료에게 돌아갈 피해를 살필 수 있어요. 적을 다시 누르거나 확정을 누르면 공격해요.</p>'+
  '<h3>자리 교대</h3><p>아직 행동하지 않은 동료 옆으로 이동한 뒤 교대를 누르세요. 자리를 바꾼 동료는 새 위치에서 움직일 수 있어요. 먼저 교대를 건 쪽은 행동을 마치며 대기의 방어 보너스가 없어요.</p>'+
  '<p>적을 길게 눌러 사거리를 고정할 수 있어요. 방향키나 WASD로 이동하고 Enter나 Space로 선택하세요. Tab으로 행동을 고르고 우클릭이나 Esc로 취소할 수 있어요.</p>',close+btn('terrain','지형 수첩')+(s.result?'':btn('teach','영냥이와 연습하기','accent')));
  if(op==='forecast'){
@@ -638,7 +666,7 @@ function panel(op){
  }
  if(op==='stats')openCompanions(modal,{state:s,ids:group,selected:ui.id||group[0],battle:true,reduce:pref.reduce});
  if(op==='menu')pop('<h2>전장 메뉴</h2>'+btn('intro','대화 다시 보기')+(sightings(s).length?btn('recon','영냥이의 작전 퀴즈'):'')+btn('stats','동료 상세')+
- Object.entries({fast:'빠르게 보기',reduce:'연출 생략',stillCamera:'화면 흔들림 줄이기'}).map(([k,label])=>'<label><input type="checkbox" data-pref="'+k+'" '+((k==='stillCamera'?quiet:pref[k])?'checked':'')+'>'+label+'</label>').join('')+scoreControls()+
+ Object.entries({fast:'빠르게 보기',reduce:'연출 생략',stillCamera:'화면 흔들림 줄이기',...(innerWidth>=1000||canvas.clientHeight>=400?{tactical:'전술 시점 · 동료 선택 시 시점 유지'}:{})}).map(([k,label])=>'<label><input type="checkbox" data-pref="'+k+'" '+((k==='stillCamera'?quiet:k==='tactical'?tactical:pref[k])?'checked':'')+'>'+label+'</label>').join('')+scoreControls()+
  '<h3>전투 기록</h3>'+s.history.slice().reverse().map(h=>'<article><b>'+h.round+'라운드</b><br>'+h.events.map(report).filter(Boolean).join('<br>')+'</article>').join(''),
  close+btn('guide','전술 안내')+(s.result?btn('new','새 시드 전투'):btn('quit','전투 포기')));
 }
@@ -699,7 +727,7 @@ function handle(op){
  if(k==='reload')return location.reload();
  if(k==='lens'){
   const folded=lab.querySelector('.lens').classList.toggle('folded');
-  $('lensToggle').setAttribute('aria-expanded',String(!folded));return;
+  $('lensToggle').setAttribute('aria-expanded',String(!folded));positionMenu();return;
  }
  if(k==='terrainOn'||k==='terrainOff'){
   muted=k==='terrainOff';if(!muted){read=[];ui.seenAtSelection=[]}
@@ -714,8 +742,9 @@ function handle(op){
  if(k==='serve')return pop('<h2>'+s.units[arg].name+' · '+meals[s.packed].name+'</h2><p>'+effect(s.packed)+'</p>',btn('meal','취소')+btn('eat:'+arg,'사용하기','primary'));
  if(k==='eat')return send({type:'eat',id:arg});
  if(k==='tale'&&ui.inspect){survey(ui.inspect);return}
- if(k==='pinRange'&&ui.inspect){
-  rangePins.toggle(s,ui.inspect);cue('target');return render();
+ if(k==='pinRange'&&(arg||ui.inspect)){
+  rangePins.toggle(s,arg||ui.inspect);if(arg)modal.close();
+  cue('target');return render();
  }
  if(k==='clearRanges'){rangePins.clear();modal.close();return render()}
  if(k==='recon'){modal.close();survey();return}
@@ -755,7 +784,7 @@ function handle(op){
   return send(command(s,ui.id,ui.preview.p,a.action,a.target,a.to));
  }
  if(k==='cancel')back();
- else if(k==='move'){select(ui.id);ui.moving=true;ui.note='이동할 칸을 누르세요.'}
+ else if(k==='move'){select(ui.id);ui.moving=true;ui.note='붉은 칸도 청록색 모서리가 있으면 이동할 수 있어요.'}
  else if(k==='invoke'){
   if(ui.preview)choose('secret');
   else{ui.aiming=ui.style='secret';ui.moving=false}
@@ -770,7 +799,7 @@ function handle(op){
  else if(k==='act'){choose(arg);if(busy||!ui.preview)return}
  else if(k==='choice'){cue('target');return chooseAction(ui.preview.actions[Number(arg)])}
  else return panel(k);
- if(ui.aiming&&(k==='invoke'||k==='aimEnemy')){
+ if(ui.aiming&&(k==='invoke'||k==='aimEnemy')&&!overview()){
   const targets=ui.aiming==='secret'?ui.reachableSecrets:ui.reachableEnemies;
   [cam.x,cam.y]=aimCenter(pos(s.units[ui.id]),targets,canvas.getBoundingClientRect(),cam.size);
  }
@@ -793,7 +822,8 @@ lab.addEventListener('click',e=>{
 });
 modal.onchange=e=>{
  const k=e.target.dataset.pref;if(!k)return;
- if(k==='stillCamera')quiet=e.target.checked;else pref[k]=e.target.checked;
+ if(k==='tactical'){tactical=e.target.checked;home()}
+ else if(k==='stillCamera')quiet=e.target.checked;else pref[k]=e.target.checked;
  try{localStorage.setItem(key+'.'+k,e.target.checked?'1':'0')}catch{}
  ui.hover=null;render();
 };
@@ -817,15 +847,27 @@ function home(){
  if(innerWidth>=1000){
   const r=canvas.getBoundingClientRect();
   const xs=units(s).map(u=>u.x),ys=units(s).map(u=>u.y);
-  if(s.operation?.site){const {x,y}=xy(s.operation.site);xs.push(x);ys.push(y)}
+  for(const pin of [s.operation?.site,s.operation?.exit])if(pin){const {x,y}=xy(pin);xs.push(x);ys.push(y)}
+  // 호위 중 귀환로를 적이 막아도 하단 명령창 위에서 남쪽 우회로를 찾을 수 있게 한다.
+  if(tactical&&s.operation?.exit&&['rescue','cargo'].includes(s.operation.kind))
+   ys.push(Math.min(s.height-1,xy(s.operation.exit).y+2));
   const mid=a=>(Math.min(...a)+Math.max(...a)+1)*50;
   const span=a=>Math.max(...a)-Math.min(...a)+2;
   cam.x=mid(xs);cam.y=mid(ys);
   const base=Math.min(124,Math.max(44,r.height/10.4,r.width/17.4));
-  cam.zoom=Math.max(.44,Math.min(1,r.height/span(ys)/base,(r.width-260)/span(xs)/base));
+  cam.zoom=Math.max(32/base,Math.min(1,r.height/span(ys)/base,(r.width-260)/span(xs)/base));
  }
 }
-function zoom(f){cam.zoom=Math.min(2.3,Math.max(.44,cam.zoom*f));draw(canvas,s,ui);positionMenu()}
+function pointerAt(x,y){
+ const r=canvas.getBoundingClientRect();
+ ui.cursor=null;
+ hover(x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom?cell(canvas,x,y):null,true);
+}
+function zoom(f,x,y,wheel){
+ zoomCamera(cam,canvas.getBoundingClientRect(),f,x,y);
+ draw(canvas,s,ui);positionMenu();
+ if(wheel)pointerAt(x,y);else hover(null,true);
+}
 function inspectAt(x,y){
  const p=cell(canvas,x,y);
  if(!s.board[p])return;
@@ -834,17 +876,21 @@ function inspectAt(x,y){
 function showCell(p){
  const state=ui.preview?.state||s,w=at(state,p);
  const info=w?'<p>HP '+w.hp+' / '+w.maxHp+' · 공격 '+w.atk+' · 방어 '+w.def+'</p><p>이동 '+w.move+' · 사거리 '+reach(state,w)+' · '+(w.enemy?weakness(w)||'적군':w.acted?'행동 완료':'행동 가능')+'</p>':'';
- const ground=tileName[tile(s,p)]+' · '+(isFinite(cost(s,p))?'이동 비용 '+cost(s,p):'통행 불가');
+ const ground=tileName[tile(state,p)]+' · '+(isFinite(cost(state,p))?'이동 비용 '+cost(state,p):'통행 불가');
+ const pin=w?.enemy&&!s.result?btn('pinRange:'+w.id,rangePins.has(w.id)?'고정 해제':'사거리 고정','accent'):'';
  cue('target');
- pop('<h2>'+(w?w.name:tileName[tile(s,p)])+'</h2>'+claim(state,w)+info+'<p>'+ground+'</p><p>'+(explain(s,p,s.units[ui.id],ui.stops?.[p])||'')+'</p>',btn('close','닫기'));
+ pop('<h2>'+(w?w.name:tileName[tile(state,p)])+'</h2>'+claim(state,w)+info+'<p>'+ground+'</p><p>'+(explain(state,p,state.units[ui.id],ui.stops?.[p])||'')+'</p>',pin+btn('close','닫기'));
 }
-gestures(canvas,(dx,dy)=>{cam.x-=100*dx/cam.size;cam.y-=100*dy/cam.size;draw(canvas,s,ui);positionMenu()},zoom,
- (x,y)=>{ui.cursor=null;tap(pressedCell||cell(canvas,x,y))},()=>busy||modal.open||lab.inert?null:ui,inspectAt);
+gestures(canvas,(dx,dy)=>{
+ ui.cursor=null;hover(null);
+ cam.x-=100*dx/cam.size;cam.y-=100*dy/cam.size;draw(canvas,s,ui);positionMenu();
+},zoom,singleClick((x,y)=>{ui.cursor=null;tap(pressedCell||cell(canvas,x,y))}),
+ ()=>busy||modal.open||lab.inert?null:ui,inspectAt,pointerAt);
 canvas.addEventListener('contextmenu',e=>{
  e.preventDefault();
  if(lab.inert||modal.open||s.result||s.pendingLink)return;
  if(walking){walking=false;return}
- if(!busy){clearReply();back();render()}
+ if(!busy){back();render()}
 });
 function displayProbe(p){
  const tip=$('cellInfo');
@@ -871,13 +917,15 @@ function displayProbe(p){
  tip.style.left=Math.max(3,Math.min(canvas.clientWidth-W-3,x+gap+W<canvas.clientWidth?x+gap:x-gap-W))+'px';
  tip.style.top=Math.max(3,Math.min(canvas.clientHeight-H-3,y-H/2))+'px';
 }
-function hover(p){
+function hover(p,refresh=false){
  if(busy||modal.open||lab.inert||s.result)return;
  const target=s.board[p]?p:null;
- if(ui.hover===target)return;
- ui.hover=target;if(ui.preview||ui.inspect)return render();displayProbe(target);
+ if(ui.hover===target&&!refresh)return;
+ // 커서만 움직일 때는 전투 예측과 명령 버튼을 다시 만들지 않는다.
+ const changed=ui.hover!==target;
+ ui.hover=target;highlightEffect();displayProbe(target);
  readGround(target||ui.preview?.p||ui.cursor||ui.beacon||(ui.id&&pos(s.units[ui.id])));
- coach();draw(canvas,s,ui);
+ if(changed){coach();draw(canvas,s,ui)}
 }
 // 안내문이 접히며 모바일 캔버스 높이가 변해도 처음 누른 칸을 유지한다.
 let pressedCell;
@@ -913,9 +961,18 @@ document.addEventListener('keydown',e=>{
  }
 });
 onArtLoaded(()=>{if(!busy&&!document.hidden&&!lab.inert){draw(canvas,view,ui);uniforms()}});
-// 명령창이 접힐 때 재생 중인 첫 프레임을 정지 자세로 덮지 않는다.
+// 화면을 돌리거나 PC 창 너비를 크게 바꾼 경우만 전장을 다시 맞춘다.
+// 명령창이 접히거나 공격을 연출하는 동안은 줌을 유지한다.
+const fieldLayout=()=>innerWidth>=1000?'wide':innerHeight>innerWidth?'portrait':'compact';
+let layout=fieldLayout();
 new ResizeObserver(()=>{
- if(!busy&&!lab.inert){draw(canvas,view,ui);positionMenu()}
+ if(busy||lab.inert)return;
+ const next=fieldLayout();
+ if(layout!==next&&!s.result&&!ui.choice){
+  layout=next;fieldCenter=null;home();
+  if(innerWidth<1000&&ui.id)focus(ui.preview?.p||pos(s.units[ui.id]));
+ }
+ draw(canvas,view,ui);positionMenu();
 }).observe(canvas);
 // 대기 동작은 낮은 빈도로, 경로는 조작 중에만 그린다.
 let flowTimer=0;

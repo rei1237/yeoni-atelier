@@ -90,6 +90,15 @@ dialog.scouting-book header h2{color:#fff5dc}
 #lab #opts .move-order.skill-order{--glaze:#554276;--shine:#706292;--shade:#322843;--letter:#fff8ed;--relief:#241838}
 #lab #opts .move-order.guard-order{--glaze:#126363;--shine:#248480;--shade:#164646;--letter:#fff8ed;--relief:#132e36}
 #lab #opts button.move-order{border-image:none!important;border-radius:12px!important}
+/* 교대·전달이 추가되어도 귀환 버튼 아래에 다른 명령을 놓지 않는다. */
+@media (min-width:900px) and (min-height:560px){
+ body #lab.battle .orders #opts:has(.exit-order){
+  display:grid;grid-template-columns:1.18fr repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,auto);
+ }
+ body #lab.battle .orders #opts .exit-order{grid-row:1/3;grid-column:1;align-self:stretch}
+ body #lab.battle .orders #opts:has(.exit-order) button:last-child:nth-child(5){grid-column:span 3}
+ body #lab.battle .orders #opts:has(.exit-order) button:last-child:nth-child(6){grid-column:span 2}
+}
 #lab.journey #place.mission-card .mini-plan{flex:1}
 #lab.journey #place.mission-card .mini-plan canvas{height:min(39vh,380px)}
 @media(orientation:portrait),(max-width:700px){#lab.journey #place.mission-card .mini-plan canvas{height:112px}}

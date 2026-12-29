@@ -30,7 +30,7 @@ export function fieldOrders(s,ui,pv,skills,targets){
  }else{
   buttons=order('move','이동','flag')+order('aimEnemy','공격','attack','strike',targets.length?'':'대상 없음')+
    order('skills','기술','skills','magic')+order('act:wait','대기','wait','guard');
-  const support=['heal','pull','pass','scout'].find(can);
+  const support=['pass','heal','pull','scout'].find(can);
   if(support)buttons+=skill(support);
   if(can('swap'))buttons+=order('act:swap','교대','swap','exchange');
   if(ui.preview?can('secret'):ui.reachableSecrets?.length)buttons+=order('invoke','필살기','secret','sacred');
@@ -44,25 +44,36 @@ const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const clamp=(n,limit)=>Math.max(5,Math.min(n,limit-5));
 // 메뉴는 보드 내부에서만 이동한다. 대상을 가릴 때는 하단 명령으로 조작한다.
 export function positionOrders(box,canvas,cam,s,ui){
- if(!box.childElementCount)return;
+ const hide=()=>{box.style.visibility='hidden';box.style.left=box.style.top=''};
+ if(!box.childElementCount||!s.units[ui.id])return hide();
  const w=box.offsetWidth,h=box.offsetHeight,W=canvas.clientWidth,H=canvas.clientHeight;
  const cell=p=>{const a=xy(p);return {x:cam.left+(a.x+.5)*cam.size,y:cam.top+(a.y+.5)*cam.size}};
- const {x,y}=cell(ui.preview?.p||pos(s.units[ui.id])),gap=cam.size*.65+5;
+ const state=ui.preview?.state||s,o=state.operation,origin=ui.preview?.p||pos(s.units[ui.id]);
+ const {x,y}=cell(origin),gap=cam.size*.65+5;
+ if(x<0||y<0||x>W||y>H||w+10>W||h+10>H)return hide();
  const anchors=[[x+gap,y-h/2],[x-gap-w,y-h/2],[x-w/2,y+gap],[x-w/2,y-gap-h],
   [x+gap,y+gap],[x-gap-w,y+gap],[x+gap,y-gap-h],[x-gap-w,y-gap-h],
-  [5,y-h/2],[W-w-5,y-h/2],[x-w/2,H-h-5],[5,H-h-5],[W-w-5,H-h-5],[5,5],[W-w-5,5]];
- const point=p=>{const c=cell(p),r=cam.size*.47;return {x:c.x-r,y:c.y-r,w:r*2,h:r*2}};
- const protect=[...new Set([ui.preview?.p||pos(s.units[ui.id]),...(ui.preview?ui.targets:ui.reachableEnemies),...(ui.attackStops||[])])].map(point);
+  [5,y-h/2],[W-w-5,y-h/2],[x-w/2,H-h-5],[x-w/2,5],[5,H-h-5],[W-w-5,H-h-5],[5,5],[W-w-5,5]];
+ const point=p=>{const c=cell(p),r=cam.size*.5;return {x:c.x-r,y:c.y-r,w:r*2,h:r*2}};
+ const targets=ui.preview?ui.targets:ui.reachableEnemies;
+ const protectedCells=[origin,ui.cursor,ui.beacon,state.objective?.ground,o?.site,o?.exit,
+  o?.trap==='hidden'&&o.hide,...(targets||[]),...(ui.attackStops||[])];
+ const protect=[...new Set(protectedCells.filter(Boolean))].map(point);
+ // 캐릭터 머리와 발밑 체력계까지 보존한다. 빈자리가 없으면 하단 명령만 남긴다.
+ for(const u of units(state)){
+  const rect=point(pos(u)),head=cam.size*.4;
+  protect.push({...rect,y:rect.y-head,h:rect.h+head});
+ }
  const area=canvas.getBoundingClientRect();
  for(const el of canvas.parentElement.querySelectorAll('.lens,#dispatch:not([hidden])')){
   const rect=el.getBoundingClientRect();
   if(rect.width)protect.push({x:rect.left-area.left,y:rect.top-area.top,w:rect.width,h:rect.height});
  }
- const people=units(ui.preview?.state||s).map(v=>point(pos(v)));
- const choices=anchors.map(([x,y])=>({x:clamp(x,W-w),y:clamp(y,H-h),w,h}))
+ const choices=anchors.map(([x,y])=>({x:Math.round(clamp(x,W-w)),y:Math.round(clamp(y,H-h)),w,h}))
   .filter(a=>!protect.some(b=>overlap(a,b)));
- const covered=a=>people.filter(b=>overlap(a,b)).length;
+ const moves=Object.keys(ui.stops||{}).map(point);
+ const covered=a=>moves.filter(b=>overlap(a,b)).length;
  const best=choices.sort((a,b)=>covered(a)-covered(b))[0];
- box.style.visibility=!best||x<0||y<0||x>W||y>H||w+10>W||h+10>H?'hidden':'visible';
- if(best){box.style.left=Math.round(best.x)+'px';box.style.top=Math.round(best.y)+'px'}
+ if(!best)return hide();
+ box.style.left=best.x+'px';box.style.top=best.y+'px';box.style.visibility='visible';
 }
