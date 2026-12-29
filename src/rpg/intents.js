@@ -1,5 +1,6 @@
 import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy,coord,cost,tile,travelCost} from './board.js';
 import {canCollect,collectionTarget,strikeOrder} from './collection.js';
+import {phaseInfo} from './oath-phases.js';
 
 // 4방향 가중 거리. 강을 건너는 우회 경로도 추적하고 같은 칸은 먼저 온 적에게 양보한다.
 function distances(s,goal,u){
@@ -15,6 +16,33 @@ function distances(s,goal,u){
  }
  return costs;
 }
+// 추적 칸은 예고 시점에 고정한다. 경계를 넘어 새 공격이 시작되기 전까지 회피한 동료를 다시 쫓지 않는다.
+function phaseIntent(s,u,phase){
+ const {number,range,rule,name}=phase,from=pos(u);
+ const intent={id:u.id,path:[],phase:number,reason:name+' · '+rule};
+ let marked=[];
+ if(!u.commander&&number===2&&s.field!=='river'){
+  marked=allies(s);
+  if(s.field==='hunt'){
+   marked.sort((a,b)=>dist(from,pos(b))-dist(from,pos(a)));
+   marked=marked.slice(0,1);
+   intent.mark=marked[0]?.id;
+  }
+ }
+ const cells=Object.keys(s.board).filter(p=>{
+  const d=dist(from,p);
+  if(!d||d>range||d>=2&&tile(s,p)==='f')return false;
+  if(u.commander)return true;
+  const {x,y}=xy(p),cross=x===u.x||y===u.y;
+  if(s.field==='river')return number===1|| (number===2?d>=2:cross);
+  if(number===2)return marked.some(v=>dist(pos(v),p)<=1);
+  if(s.field==='hunt')return number===1||d!==2;
+  if(number===1)return cross;
+  return d===1||(s.round%2?cross&&d<=3:Math.abs(x-u.x)===Math.abs(y-u.y));
+ });
+ return {...intent,cells};
+}
+
 export function plan(s){
  s.intents=[];
  // TEMP · 첫 지역과 옛 원정은 그대로 둔다. 수계부터 돌격대가 길목을 막고 산맥부터 수비대도 합류한다.
@@ -23,6 +51,11 @@ export function plan(s){
  for(const id of Object.keys(s.units).filter(id=>s.units[id].enemy)){
   const u=s.units[id];
   if(!u.hp)continue;
+  const phase=phaseInfo(s,u);
+  if(phase?.range){
+   s.intents.push(phaseIntent(s,u,phase));
+   continue;
+  }
   if(id==='eclipse'){
    const enrage=u.hp<=u.maxHp/2;
    const shape=s.round%2?'cross':'hunt';
@@ -145,6 +178,14 @@ export function refresh(s){
  const occupied=s.prep?.retarget===1?new Set(Object.values(shadow.units).filter(u=>u.enemy&&u.hp).map(pos)):null;
  for(const intent of s.intents){
   const u=shadow.units[intent.id];
+  // 끊기·침묵으로 사라진 공격은 복구하지 않는다. 적 이동 전의 위치가 실제 예고와 같다.
+  if(intent.phase){
+   const phase=phaseInfo(s,s.units[intent.id]);
+   if(phase&&phase.number!==intent.phase){
+    delete intent.mark;
+    Object.assign(intent,phaseIntent(s,s.units[intent.id],phase));
+   }
+  }
   let n=0;
   if(!u.bound)for(const [j,p] of intent.path.entries()){
    const occupant=at(shadow,p);

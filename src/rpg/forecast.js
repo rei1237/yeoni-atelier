@@ -54,7 +54,9 @@ export function combatForecast(id,a,pv,after,face){
   '<div class="incoming">← 적 턴 <b>'+loss+'</b></div></div>';
  const wings=wing(actor,remaining,terrainNames[tile(st,pos(actor))],note,face,lethal,left.hp)+middle+
   wing(target,right.hp,terrainNames[tile(st,pos(target))],enemy,face);
- const info=[art?specialEffect(art,right):'',adjacent.length?'주변 '+adjacent.length+'명 · 각 −'+Math.max(1,Math.floor(damage/2)):'',
+ const splashTotal=adjacent.reduce((sum,u)=>sum+u.hp-after.units[u.id].hp,0);
+ const areaNote=st.prep?.deck?.version===1?'주변 총 피해 '+splashTotal:'주변 '+adjacent.length+'명 · 각 −'+Math.max(1,Math.floor(damage/2));
+ const info=[art?specialEffect(art,right):'',adjacent.length?areaNote:'',
   !art&&bonus?'인연 '+bonus:'',after.pendingLink?'연계 이동 가능':'',left.shield&&!art?'보호막 '+left.shield:'',
   !art&&!bonus&&!adjacent.length?'이동 비용 '+pv.cost:''].filter(Boolean);
  const hint=strikePicker(a,pv,target)+'<div class="effect-caption">'+(art?glyph('secret'):'')+info.join(' · ')+'</div>';

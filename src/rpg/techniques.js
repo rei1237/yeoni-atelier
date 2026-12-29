@@ -47,7 +47,8 @@ export function threatZones(s,u){
  const i=s.intents.find(a=>a.id===u.id),now={},later={};
  if(!i)return {now,later};
  if(!u.move){
-  for(const h of i.hits)if(!(tile(s,h.p)==='f'&&dist(pos(u),h.p)>=2))now[h.p]=true;
+  // 수문장의 파동은 아직 비어 있는 위험 칸까지 표시한다.
+  for(const p of i.phase?i.cells:i.hits.map(h=>h.p))if(!(tile(s,p)==='f'&&dist(pos(u),p)>=2))now[p]=true;
   return {now,later};
  }
  const from=pos(u),end=i.route.at(-1)||from;

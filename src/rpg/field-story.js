@@ -500,6 +500,11 @@ export function openingLines(mode,career,letter=null,cafe=null,battle=null){
   const add=(a,b)=>{if(present(a.id)&&present(b.id))opening.push(a,b)};
   const echo=echoes[o.n];
   if(echo&&canDeploy(career||{},echo.id)&&present(echo.id))opening.push(echo);
+  // 첫 봉쇄 구출과 수송에서만 출전 중인 영냥이가 귀환 방법을 짚어 준다.
+  if(o.blockade&&battle.oath&&present('neo')){
+   if(o.n===20)opening.push(cat('관객을 데려올 길이 막혔다. 지휘관 한 명을 쓰러뜨리거나 월정서약으로 같은 녀석의 예고에 두 번 대응해라.'));
+   if(o.n===22)opening.push(cat('악보가 젖기 전에 귀환로부터 열어라. 지휘관 한 명을 쓰러뜨리거나 같은 녀석에게 월정서약으로 두 번 대응하면 된다.'));
+  }
   if(mode==='garden')add(baker('루나야, 아까부터 언니 뒤로 자꾸 뭘 숨겨요?'),luna('언니가 떼고 온 딱지야. 이만큼이나 해냈다고 보여 주려고!'));
   switch(o.n){
    case 3:add(baker('루나, 눈 감아 봐요. 눈썹까지 하얘졌네.'),luna('언니도! 가만있어 봐. 이번엔 내가 털어 줄게.'));break;

@@ -1,4 +1,6 @@
 // 월정서약은 새로 출전한 전장의 지휘관을 상대한다. 손패를 보는 동안 전장 난수와 행동은 그대로 둔다.
+import {blockade} from './operation.js';
+import {cardFor,deckBonus} from './oath-deck.js';
 import {weave,pattern,readArts,performArts} from './oath-patterns.js';
 import {allies,pos,dist} from './board.js';
 import {activity} from './growth.js';
@@ -72,7 +74,7 @@ export function dealOath(s,target){
  const locked=boss.commander?'전장 공격':s.field==='river'&&!s.boardChanges.gate?'수문 개방':s.field==='eclipse'&&!s.operation.unsealed?'봉인 해제':'';
  const intent=s.intents.find(i=>i.id===boss.id);
  const distant=!hand.some(c=>c.close);
- const rules=v2?{pattern:pattern(s,team,boss,weak,cycle,signs),rest:team.length>1&&s.oath.round===turn?s.oath.rest:null}:{};
+ const rules=v2?{pattern:pattern(s,team,boss,weak,cycle,signs,hand),rest:team.length>1&&s.oath.round===turn?s.oath.rest:null}:{};
  return {...rules,targets,boss,hand,weak,light:s.oath.light,locked,distant,reason:intent?.reason||'공격 준비 중'};
 }
 export function readChain(s,picks,target){
@@ -89,7 +91,14 @@ export function readChain(s,picks,target){
  const burst=light>=6;
  const shield=count('tide')*2+Number(first==='tide')*2;
  let hit=cards.reduce((n,c)=>n+c.power,0)+(first==='flame'?2:0)+(broken?4:0)+(triple?6:0);
- if(deal.pattern)return {target:boss.id,cards,broken,triple,rainbow,...readArts(s,deal,cards,{light,shield,hit,broken,rainbow})};
+ if(deal.pattern){
+  const base={light,shield,hit,broken,rainbow};
+  const imprint=s.prep.deck?.version===1?deckBonus(s,deal,cards,base):null;
+  if(imprint){
+   base.hit+=imprint.damage;base.shield+=imprint.shield;base.light+=imprint.light;
+  }
+  return {target:boss.id,cards,broken,triple,rainbow,...(imprint?{imprint}:{}),...readArts(s,deal,cards,base)};
+ }
  if(burst)hit+=10;
  const amount=Math.min(deal.distant?Math.ceil(hit/2):hit,Math.max(0,boss.hp-Number(!!locked)));
  return {cards,broken,triple,rainbow,burst,light:light%6,shield,amount,after:boss.hp-amount};
@@ -101,7 +110,7 @@ export function playOath(s,picks,events,target){
  const u=s.units[cards[2].id],boss=s.units[chain.target||s.oath.target];
  s.oath.round=s.round;s.oath.light=light;
  const extra=chain.artist?{artist:chain.artist,art:chain.art?.name||'',countered:chain.countered,predicted:chain.predicted}:{};
- events.push({kind:'oath',id:u.id,target:boss.id,cards,amount,burst,shield,...extra});
+ events.push({kind:'oath',id:u.id,target:boss.id,cards,amount,burst,shield,...(chain.imprint?.note?{imprint:cardFor(s.prep.deck,cards[0].kind).name}:{}),...extra});
  if(amount){
   boss.hp-=amount;
   events.push({kind:'hit',id:u.id,target:boss.id,amount,p:pos(boss),oath:true});
@@ -111,6 +120,12 @@ export function playOath(s,picks,events,target){
   events.push({kind:'shield',id:u.id,target:v.id,p:pos(v),amount:v.shield});
  }
  if(chain.artist)performArts(s,chain,events);
+ if(chain.countered&&blockade(s)==='closed'){
+  const answers=s.operation.answers;
+  answers[boss.id]=(answers[boss.id]||0)+1;
+  const text=blockade(s)==='open'?'귀환로 개방 · '+s.operation.exit+' 귀환':boss.name+' 대응 1/2 · 같은 지휘관에게 한 번 더';
+  events.push({kind:'incident',text,p:pos(boss)});
+ }
  if(amount&&!boss.commander)activity(s,u,4,!boss.hp,events);
  return true;
 }

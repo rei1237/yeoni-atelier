@@ -6,6 +6,7 @@ import {randInt} from '../core/rng.js';
 import {units,allies,pos,dist,damage,reach,vacant,direction} from './board.js';
 import {support} from './bonds.js';
 import {secretActions,releaseSecret} from './secret-art.js';
+import {limitHit,phaseInfo} from './oath-phases.js';
 export const ultimate=(unit,action)=>unit.id==='luna'?({attack:'월광심판',pull:'은월의 인도'}[action]||unit.finisher):unit.finisher;
 import {activity} from './growth.js';
 export const names={...techniqueNames,...tactics,scout:'정찰',attack:'공격',break:'갑옷 깨기',bridge:'덩굴길',bind:'묶기',cut:'끊기',heal:'회복',pull:'당기기',pass:'전달',swap:'자리 교대',secret:'필살기',wait:'대기',return:'귀환'};
@@ -22,8 +23,9 @@ export function odds(s,u,v,base,heal=false){
  const bonus=clamp(3,25,3+Math.floor(u.luck/2)+Math.min(9,u.miss*3)+(bond?2:0));
  // 회심과 필살은 한 번만 판정하며 휴식 중에는 둘 다 쉬어 간다.
  const F=u.rest>=s.round?0:Math.min(75,skillRate+bonus+(u.crit||0)+(s.field&&support(s,u)>=3?3:0));
- const amount=[base,2*base].map(n=>heal?Math.min(v.maxHp-v.hp,n):n);
- return {F,N:100-F,amount:base?amount:null};
+ const cap=base&&!heal&&phaseInfo(s,v)?.total===3?limitHit(s,v,v.hp):null;
+ const amount=[base,2*base].map(n=>heal?Math.min(v.maxHp-v.hp,n):cap===null?n:Math.min(cap,n));
+ return {F,N:100-F,amount:base?amount:null,...(cap===null?{}:{cap,base})};
 }
 export const grade=({F},r)=>Number(r<100*F);
 const lines={
@@ -35,7 +37,9 @@ const lines={
 export function actions(s,u){
  const list=[],job=jobOf(u.id);
  function add(action,v=null,to=null,base=0){
-  const chance=['wait','pass','swap'].includes(action)?null:odds(s,u,v,base,action==='heal');
+  // 결계에 막혀 피해가 없어도 끊기로 예고를 지울 수 있다.
+  const chance=action==='cut'&&!base?{N:100,F:0,amount:[0,0]}:
+   ['wait','pass','swap'].includes(action)?null:odds(s,u,v,base,action==='heal');
   list.push({action,target:v?.id??null,to,chance});
  }
  add('wait');
@@ -96,7 +100,8 @@ export function perform(s,u,a,events,arrive,roll){
    if(learned){
     u.skillRest=s.round+1;
     for(const w of splash(s,action,v)){
-     const n=Math.min(w.hp,Math.max(1,Math.floor(chance.amount[rank]/2)));
+     const n=Math.min(w.hp,limitHit(s,w,Math.max(1,Math.floor(chance.amount[rank]/2))));
+     if(!n)continue;
      w.hp-=n;kill||=!w.hp;
      events.push({kind:'hit',id,target:w.id,amount:n,p:pos(w),splash:true});
     }
@@ -138,7 +143,7 @@ export function perform(s,u,a,events,arrive,roll){
    break;
   }
   case 'pull':{
-   const risk=p=>s.intents.some(i=>i.hits.some(h=>h.p===p));
+   const risk=p=>s.intents.some(i=>i.phase?i.cells.includes(p):i.hits.some(h=>h.p===p));
    if(risk(pos(v))&&!risk(to))base=16;
    arrive(s,v,[to],events);
    if(special)heal(v,3);

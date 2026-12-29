@@ -2,6 +2,7 @@
 // TEMP · 피해, 보호, 회복, 달빛 및 반격 수치.
 import {randInt} from '../core/rng.js';
 import {allies,pos,dist} from './board.js';
+import {phaseInfo,limitHit} from './oath-phases.js';
 
 export const oathArts={
  yeoni:{name:'꽃등 합창',text:'서로 다른 동료 한 명당 피해 +2'},
@@ -33,11 +34,24 @@ export function weave(s,team,cycle){
  }
  return hand;
 }
-export function pattern(s,team,boss,weak,cycle,signs){
+function shape(mirror){
+ return {mirror,rule:mirror?'첫 장과 끝 장을 같은 문양으로':'서로 다른 세 문양으로'};
+}
+function twin(lead){
+ return {twin:lead?0:1,rule:lead?'앞 두 장만 같은 문양으로':'뒤 두 장만 같은 문양으로'};
+}
+export function pattern(s,team,boss,weak,cycle,signs,hand){
  const odd=s.round%2===1;
+ const phase=phaseInfo(s,boss);
  if(boss.commander){
   const kind=cycle[(cycle.indexOf(weak)+1)%3];
-  const cues={
+  const cues=phase?.number===2?{
+   rush:{slot:0,kind:weak,rule:'첫 장에 '+signs[weak].name,effect:'이동 봉쇄'},
+   porter:{...shape(false),effect:'전원 보호 +4'},
+   guard:{...twin(false),effect:'방어력 −2'},
+   bat:{...shape(true),effect:'공격 취소'},
+   bell:{...twin(true),effect:'달빛 +2, 공격 취소'}
+  }:{
    rush:{slot:2,kind,name:'돌진',rule:'셋째 장에 '+signs[kind].name,effect:'이동 봉쇄'},
    porter:{pair:true,name:'겹짐',rule:'같은 문양 두 장 이상',effect:'전원 보호 +2'},
    guard:{mirror:true,name:'방패벽',rule:'첫 장과 끝 장을 같은 문양으로',effect:'방어력 −2'},
@@ -45,24 +59,40 @@ export function pattern(s,team,boss,weak,cycle,signs){
    bell:{slot:1,kind,name:'종소리',rule:'둘째 장에 '+signs[kind].name,effect:'달빛 +2'}
   };
   const cue=cues[boss.commander];
-  return {...cue,rank:boss.commander,effect:'성공 시 '+cue.effect+' · 마무리는 전장에서'};
+  return {...cue,...(phase?{name:phase.name,stage:phase.number}:{}),rank:boss.commander,effect:'성공 시 '+cue.effect+' · 마무리는 전장에서'};
  }
  if(s.field==='river'){
+  if(phase?.number>1)return {...shape(phase.number===2),name:phase.name,effect:'성공 시 피해 +4 · 실패 시 피해 −10'};
   const slot=s.round%3;
   const kind=slot?cycle[(cycle.indexOf(weak)+slot)%3]:weak;
   return {slot,kind,name:'장부 봉인',rule:positions[slot]+' 장에 '+signs[kind].name,effect:'성공 시 피해 +4 · 실패 시 피해 −10'};
  }
  if(s.field==='hunt'){
   const range=u=>dist(pos(boss),pos(u));
+  if(phase){
+   // 쓰러진 동료와 손패에 없는 동료는 낙인 후보에서 제외한다.
+   const eligible=team.filter(u=>!hand||hand.some(c=>c.id===u.id));
+   const track=s.intents.find(i=>i.id===boss.id&&i.phase===2)?.mark;
+   const byDistance=(a,b)=>range(a)-range(b);
+   const byHp=(a,b)=>a.hp/a.maxHp-b.hp/b.maxHp||byDistance(a,b);
+   const [mark]=eligible.sort(phase.number===1?byDistance:phase.number===3?byHp:
+    (a,b)=>Number(b.id===track)-Number(a.id===track)||range(b)-range(a));
+   const slot=[2,0,1][phase.number-1],claw=[9,12,14][phase.number-1];
+   return {slot,id:mark.id,claw,name:phase.name,rule:positions[slot]+' 장에 '+mark.name,effect:'실패 시 '+mark.name+'에게 반격 '+claw};
+  }
   const [mark]=[...team].sort((a,b)=>range(a)-range(b));
   const slot=odd?2:0,claw=boss.hp*2<=boss.maxHp?14:9;
   return {slot,id:mark.id,claw,name:'흑호의 낙인',rule:positions[slot]+' 장에 '+mark.name,effect:'실패 시 '+mark.name+'에게 반격 '+claw};
  }
- return {mirror:odd,name:odd?'보름 · 거울':'그믐 · 분광',rule:odd?'첫 장과 끝 장을 같은 문양으로':'서로 다른 세 문양으로',effect:'성공 시 달빛 +1 · 실패 시 달빛 −2, 피해 절반'};
+ return {...(phase?.number===3?twin(odd):shape(phase?phase.number===1:odd)),name:phase?.name||(odd?'보름 · 거울':'그믐 · 분광'),effect:'성공 시 달빛 +1 · 실패 시 달빛 −2, 피해 절반'};
 }
 export function response(pattern,cards){
  const {slot,kind,id,mirror}=pattern;
  if(pattern.pair)return new Set(cards.map(c=>c.kind)).size<3;
+ if(pattern.twin!==undefined){
+  const i=pattern.twin;
+  return cards[i].kind===cards[i+1].kind&&cards[i].kind!==cards[i?0:2].kind;
+ }
  if(kind)return cards[slot].kind===kind;
  if(id)return cards[slot].id===id;
  return mirror?cards[0].kind===cards[2].kind:new Set(cards.map(c=>c.kind)).size===3;
@@ -99,9 +129,9 @@ export function readArts(s,deal,cards,base){
  }
  if(pattern.rank){
   shield=Math.ceil(shield/2);
-  if(countered&&pattern.rank==='porter')shield+=2;
+  if(countered&&pattern.rank==='porter')shield+=pattern.stage===2?4:2;
   if(countered&&pattern.rank==='bell')light+=2;
-  if(countered&&pattern.rank==='bat')silence=true;
+  if(countered&&(pattern.rank==='bat'||pattern.rank==='bell'&&pattern.stage===2))silence=true;
  }else if(s.field==='eclipse')light=Math.max(0,light+(countered?1:-2));
  const burst=light>=6;
  if(burst)hit+=10;
@@ -110,7 +140,8 @@ export function readArts(s,deal,cards,base){
  if(distant&&!reach)hit=Math.ceil(hit/2);
  if(!pattern.rank&&s.field==='eclipse'&&!countered)hit=Math.ceil(hit/2);
  if(predicted)hit=0;
- const amount=Math.min(hit,Math.max(0,boss.hp-Number(!!locked)));
+ const phase=phaseInfo(s,boss);
+ const amount=Math.min(limitHit(s,boss,hit,countered),Math.max(0,boss.hp-Number(!!locked)));
  const after=boss.hp-amount;
  let recoil=null;
  if(pattern.claw&&!countered&&after){
@@ -120,7 +151,8 @@ export function readArts(s,deal,cards,base){
   // 낙인은 마지막 HP를 가져가지 않는다. 이어질 적의 공격은 그대로 받는다.
   recoil={target,absorbed,amount:Math.min(hp-1,pattern.claw-absorbed)};
  }
- return {art,artist,echo,predicted,countered,burst,light:light%6,shield,amount,after,heals,recoil,march,bind,silence};
+ return {art,artist,echo,predicted,countered,burst,light:light%6,shield,amount,after,heals,recoil,march,bind,silence,
+  ...(phase&&!boss.commander?{answeredPhase:phase.number}:{})};
 }
 export function performArts(s,chain,events){
  const {artist:id,heals,bind,march,silence,recoil}=chain;
@@ -143,5 +175,8 @@ export function performArts(s,chain,events){
  }
  s.oath.rest=chain.art?id:null;
  s.oath.echo=boss.commander?null:chain.echo;
- if(chain.countered&&!boss.commander)s.oath.broken=s.round;
+ if(chain.countered&&!boss.commander){
+  s.oath.broken=s.round;
+  if(chain.answeredPhase)s.oath.brokenPhase=chain.answeredPhase;
+ }
 }

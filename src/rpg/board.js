@@ -1,5 +1,6 @@
 // LAB-01 전용 TEMP. 행·열 좌표는 내부에서 0부터 센다.
 import {support} from './bonds.js';
+import {phaseInfo,limitHit} from './oath-phases.js';
 export const actors = {
  yeoni:['연이','yeoni_pig','D8',18,6,2,3,2,7,6,8,[75,45,35,65,45,65],'홍련개화'],
  neo:['영냥이','neo_cat','C8',15,8,1,4,1,9,9,5,[60,65,25,70,65,35],'월영참'],
@@ -79,11 +80,18 @@ export function reachable(s,u){
  return {pass,stops};
 }
 export const vacant=(s,p)=>neighbors(p).filter(q=>isFinite(cost(s,q))&&!at(s,q));
-export const reach=(s,u,p=pos(u))=>u.range+Number(u.range>=2&&tile(s,p)==='h');
+export const reach=(s,u,p=pos(u))=>phaseInfo(s,u)?.range??u.range+Number(u.range>=2&&tile(s,p)==='h');
 export function damage(s,u,v,from=pos(u),to=pos(v)){
  if(tile(s,to)==='f'&&dist(from,to)>=2)return 0;
  const close=dist(from,to)===1;
  let bonus=0;
+ if(s.operation?.exposed&&u.enemy&&v.id===s.operation.carrier&&!allies(s).some(a=>a.id!==v.id&&dist(pos(a),to)<=2))bonus+=s.operation.exposed;
+ if(u.commander&&phaseInfo(s,u)?.number===2){
+  if(u.commander==='rush'&&close)bonus+=2;
+  if(u.commander==='porter'&&!v.guard)bonus+=2;
+  if(u.commander==='bat'&&v.hp*2<=v.maxHp)bonus+=3;
+ }
+ if(v.commander==='guard'&&!close&&phaseInfo(s,v)?.number===2)bonus-=2;
  if(s.prep?.traits===1){
   if(close&&u.raid==='porter')bonus+=2;
   if(u.raid==='lurker'&&v.hp*2<=v.maxHp)bonus+=2;
@@ -92,7 +100,9 @@ export function damage(s,u,v,from=pos(u),to=pos(v)){
  }
  const base=Math.max(1,u.atk+bonus+Number(support(s,u,from)>0)+Number(support(s,u,from)>=5)-Number(support(s,v,to)>=2)-Number(support(s,v,to)>=4)+Number(tile(s,to)==='w')-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
  // TEMP · 예고에 대응하면 이번 턴 동안 수문장의 결계가 풀린다.
- const ward=s.prep?.oath===2&&!v.commander&&s.oath?.target===v.id&&s.oath.broken!==s.round;
+ const phase=phaseInfo(s,v);
+ if(phase&&!v.commander&&!limitHit(s,v,1))return 0;
+ const ward=phase?phase.locked:s.prep?.oath===2&&!v.commander&&s.oath?.target===v.id&&s.oath.broken!==s.round;
  return ward?Math.ceil(base/2):base;
 }
 export const direction=(a,b)=>Math.abs(a.slice(1)-b.slice(1))>=Math.abs(a.charCodeAt(0)-b.charCodeAt(0))?(Number(a.slice(1))<Number(b.slice(1))?0:3):(a[0]<b[0]?2:1);

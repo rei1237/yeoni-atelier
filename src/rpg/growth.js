@@ -90,8 +90,9 @@ export function growthReceipt(s,id){
 // TEMP · 장 번호를 저장된 전장 ID에서 재구성한다. 증원도 같은 표를 쓴다.
 export function strengthen(s,u){
  if(!u.enemy){
-  // TEMP · 마지막 네 전투의 합동 훈련. 전투 중에만 적용하고 성장 수치와 보상은 보존한다.
-  if(s.prep.court===1&&s.operation.n>=49){
+  // TEMP · 세 번째 지역부터 뒤늦게 합류하거나 쉬었던 동료의 전투 수치를 보완한다.
+  // 이전 편성의 마지막 네 전투도 당시의 훈련과 동일한 수치로 재생한다.
+  if(s.prep.court===1&&s.operation.n>=(s.prep.deck?.version===1?25:49)&&!s.prep.practice){
    const support=Math.max(0,Math.floor((fieldLevel(s.operation.n)-u.level-3)/3));
    if(support){
     u.mentoring=support;
@@ -115,6 +116,13 @@ export function strengthen(s,u){
   if(s.prep.campaign===1&&u.raid==='cheongtokki')u.hp=u.maxHp+=28;
   u.atk+=Math.floor(stage*.42)+extra;
   u.def+=Math.floor(stage*.19)+Math.floor(extra/2);
+  // TEMP · 초반은 신호수와 합류하는 지원병부터, 중후반에는 대열 전체에 압박을 준다.
+  if(s.prep.deck?.version===1&&!s.prep.practice&&s.operation.n>=3){
+   const n=s.operation.n;
+   u.atk+=1+Math.floor(n/7)+Number(!!u.joins);
+   if(n>=9&&u.joins)u.range=2;
+   u.hp=u.maxHp+=Math.ceil(n/6);
+  }
   return;
  }
  const tier=Math.floor((s.operation.n-1)/6);

@@ -34,6 +34,7 @@ export function weakness(u){
 // 특화 공격은 필살을 포기하고 확정 피해를 택한다. 수풀 등으로 공격 자체가 불가하면 선택지도 없다.
 export function attackStyle(base,target,style){
  if(!base||base.action!=='attack'||!raider(target)||!Object.hasOwn(tactics,style))return;
- const amount=Math.max(1,base.chance.amount[0]+(raider(target).weak===style?2:-1));
+ const raw=base.chance.base??base.chance.amount[0];
+ const amount=Math.min(base.chance.cap??Infinity,Math.max(1,raw+(raider(target).weak===style?2:-1)));
  return {...base,action:style,chance:{F:0,N:100,amount:[amount,amount]}};
 }

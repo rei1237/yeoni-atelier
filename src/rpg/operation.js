@@ -21,6 +21,13 @@ const places=['가게 앞','오븐','방앗간','시식대','교대실','마지�
 export function subject(n,kind){
  return kind==='cargo'?goods[cargo.indexOf(n)]:kind==='rescue'?guests[rescues.indexOf(n)]:places[[1,2,4,6,26,31,36,44].indexOf(n)];
 }
+// 쓰러진 지휘관도 포함한 출전 명단을 확인한다. 서로 다른 두 표적의 대응 횟수는 합치지 않는다.
+export function blockade(s){
+ const op=s.operation;
+ if(!op?.blockade)return null;
+ const targets=s.oath?.targets||[];
+ return targets.some(id=>s.units[id]?.hp===0||op.answers[id]>=2)?'open':'closed';
+}
 export function missionText(s){
  const op=s.operation;
  if(!op)return '적 전멸';
@@ -28,8 +35,10 @@ export function missionText(s){
  if(kind==='boss')return s.field==='river'?'수문 열기 · 청토끼 격파':s.field==='hunt'?'검은 호랑이의 시험':'봉인 해제 · 흑월 격파';
  if(op.turns)return (thing==='오븐'?'제과점 입구':thing)+' 방어 · '+Math.min(s.round,op.turns)+'/'+op.turns+'턴 · 격파 '+fallen(s)+'/'+op.required;
  if(kind==='defend')return (thing==='오븐'?'제과점 입구':thing)+' 방어 · '+Math.min(s.round,4)+'/4턴'+(!Object.values(s.units).some(u=>u.enemy&&!u.hp)?' · 1명 격파 필요':'');
- if(carrier)return s.units[carrier].name+' → 귀환 지점';
- return thing+(kind==='rescue'?' 구출':' 수송');
+ const goal=carrier?s.units[carrier].name+' → 귀환 지점':thing+(kind==='rescue'?' 구출':' 수송');
+ const route=blockade(s);
+ if(route==='closed')return goal+' · 지휘관 격파 또는 서약 대응 '+Math.max(0,...Object.values(op.answers))+'/2';
+ return goal+(route==='open'?' · 귀환로 개방':'');
 }
 export function objectiveTip(s){
  const op=s.operation;
@@ -41,7 +50,14 @@ export function objectiveTip(s){
   if(s.field==='hunt')return '검은 호랑이를 이겨 봉인을 함께 지킬 힘을 증명하세요.';
   return (op.unsealed?'봉인 해제 완료':'봉인 칸에 도착해 봉인 해제')+' · 흑월을 물리치세요.';
  }
- return (op.carrier?op.thing+' 동행 중':op.thing+(op.kind==='rescue'?' 구출':' 확보'))+' → 귀환 지점으로 이동. 호위 중 적이 전멸해도 성공합니다.';
+ const route=blockade(s);
+ const progress=(s.oath?.targets||[]).map(id=>s.units[id].name+' '+(op.answers?.[id]||0)+'/2').join(' · ');
+ const guide=route==='closed'?'귀환로가 막혔어요. 지휘관 한 명을 쓰러뜨리거나 같은 지휘관에게 월정서약으로 두 번 대응하세요. '+progress+'　':
+  route==='open'?'귀환로가 열렸어요. ':'';
+ const escort=op.exposed?'운반자 주변 두 칸 안에 동료가 없으면 피해를 '+op.exposed+' 더 받아요. ':'';
+ const cargo=op.kind==='cargo';
+ const task=op.carrier?(cargo?' 수송 중':' 동행 중'):(cargo?' 확보':' 구출');
+ return guide+escort+op.thing+task+' → 귀환 지점으로 이동. '+(cargo?'수송':'호위')+' 중 적을 모두 쓰러뜨려도 성공해요.';
 }
 function reachableGround(s){
  const seen=new Set(s.setup);
@@ -75,18 +91,32 @@ export function prepareOperation(s){
  if(wide)flanks(s,point);
  const ground=reachableGround(s),side=n%2?1:-1;
  const site=nearest(ground,kind==='defend'?point(0,6):point(-side*(wide&&kind!=='boss'?5:2),0));
+ // TEMP · 구출은 매복 경계, 수송은 귀로 차단을 중심에 둔다. 옛 명령의 좌표는 보존한다.
+ const escort=s.prep.deck?.version===1&&wide&&['rescue','cargo'].includes(kind);
  const path=ground.filter(p=>p!==site);
  const bushes=path.filter(p=>'rf'.includes(tile(s,p))&&dist(p,s.setup[0])>2);
- const hide=n===1?null:nearest(bushes.length?bushes:path,n===2&&!wide?'H10':point(side*3,1));
+ const hide=escort?nearest(path,point(-side*(kind==='rescue'?5:3),1)):n===1?null:nearest(bushes.length?bushes:path,n===2&&!wide?'H10':point(side*3,1));
  const waves=(kind==='boss'?[3,5]:wide?[3,4]:[3]).map((round,i)=>{
   const source=i?(wide?'wing'+(side>0?2:3):'hand'):s.units.bell?.role==='sentry'?'bell':'right';
-  const target=point((i?-side:side)*(s.width/2-2),i?-2:1);
+  const target=escort?point(-side*(i?2:7),i?5:1):point((i?-side:side)*(s.width/2-2),i?-2:1);
   const cells=path.filter(p=>p!==hide).sort((a,b)=>dist(a,target)-dist(b,target)||a.localeCompare(b)).slice(0,3);
   return {round,source,cells,status:'waiting'};
  });
  const op=s.operation={version:1,kind,n,site,thing:subject(n,kind)||'',exit:s.setup[3],carrier:null,
   breach:0,unsealed:false,hide,trap:hide?'hidden':'none',waves,spoken:[]};
- if(wide&&kind==='defend'){op.turns=6;op.required=3+s.difficulty}
+ // TEMP · 호위와 보스전을 끝없이 미루지 못하게 한다. 마지막 턴에도 아군 전원이 행동할 수 있다.
+ if(s.prep.deck?.version===1&&!s.prep.practice&&kind!=='defend'){
+  const base=kind==='boss'?{river:8,hunt:9,eclipse:10}[s.field]:n<=12?10:9;
+  s.limit=base-s.difficulty;
+ }
+ if(escort)op.exposed=3+Math.floor(n/13);
+ if(escort&&!s.prep.practice&&n>=19&&n<=51&&(n<=32?n%2===0:n%3!==0)){
+  op.blockade=true;op.answers={};
+ }
+ if(wide&&kind==='defend'){
+  op.turns=6;
+  op.required=3+s.difficulty+(s.prep.deck?.version===1?Math.min(4,Math.floor(n/6)):0);
+ }
  for(const {source} of waves){
   const u=s.units[source];if(!u)throw Error('의뢰 신호수 누락');
   const recruit=s.prep.traits===1&&['bat','guard'].includes(u.raid);
@@ -112,13 +142,19 @@ export function onSite(s,u,events){
  if(!['cargo','rescue'].includes(o.kind))return;
  if(!o.carrier&&p===o.site){
   o.carrier=u.id;
-  events.push({kind:'incident',text:o.thing+' 확보 · '+o.exit+' 귀환',p});banter(s,events,o.kind);
+  events.push({kind:'incident',text:o.thing+' 확보 · '+o.exit+' 귀환'+(o.exposed?' · 두 칸 안에서 호위하세요':''),p});banter(s,events,o.kind);
  }
- if(o.carrier===u.id&&p===o.exit)o.safe=true;
+ if(o.carrier===u.id){
+  if(o.blockade){
+   if(p===o.exit&&!o.safe&&blockade(s)==='closed')events.push({kind:'incident',text:'귀환로 봉쇄 · 지휘관 격파 또는 같은 대상에게 서약 대응 2회',p});
+   o.safe=p===o.exit;
+  }else if(p===o.exit)o.safe=true;
+ }
 }
 export function onFall(s,u,events){
  const o=s.operation;
  if(o?.carrier===u.id){
+  if(o.blockade)o.safe=false;
   o.carrier=null;o.site=pos(u);events.push({kind:'incident',text:o.thing+' 인계 필요 · '+o.site,p:o.site});
  }
 }
@@ -176,7 +212,7 @@ export function outcome(s,events,end=false){
   const boss=s.units.eclipse||s.units.bell;
   return !boss.hp&&(s.field==='hunt'||(s.field==='river'?s.boardChanges.gate:o.unsealed))?'win':null;
  }
- if(o.kind!=='defend')return o.safe||o.carrier&&clear?'win':null;
+ if(o.kind!=='defend')return o.safe&&blockade(s)!=='closed'||o.carrier&&clear?'win':null;
  if(clear)return 'win';
  if(end){
   o.breach=at(s,o.site)?.enemy?o.breach+1:0;

@@ -1,5 +1,6 @@
 import {allies,damage,dist,pos,tile,units} from './board.js';
 import {jobOf} from './crew.js';
+import {limitHit} from './oath-phases.js';
 
 // 원정 외전의 필살기. 영입 동료도 자기 이름과 대사를 쓰고 효과는 직군을 따른다.
 const arts={
@@ -29,7 +30,7 @@ export function secretCells(s,p,u){
 }
 export function canTarget(s,u,v,range,from=pos(u)){
  const d=dist(from,pos(v));
- return v.enemy&&v.hp>0&&d>0&&d<=range&&(d===1||tile(s,pos(v))!=='f');
+ return v.enemy&&v.hp>0&&d>0&&d<=range&&(d===1||tile(s,pos(v))!=='f')&&limitHit(s,v,1)>0;
 }
 export function secretArt(s,u){
  if(!s.field||s.prep?.secret!==1||!u||u.enemy||!Object.hasOwn(arts,u.id))return null;
@@ -46,11 +47,14 @@ export function secretActions(s,u){
  if(!art||art.reason)return [];
  return units(s).filter(v=>canTarget(s,u,v,art.range)).map(v=>{
   const base=damage(s,u,v);
-  const amount={yeoni:base*2,neo:base*3,luna:base+4,yun:base+5}[art.job];
+  const amount=limitHit(s,v,{yeoni:base*2,neo:base*3,luna:base+4,yun:base+5}[art.job]);
   const hits=[{id:v.id,amount:Math.min(v.hp,amount)}],heals=[],shields=[];
   if(art.job==='yeoni'){
    for(const w of units(s)){
-    if(w.enemy&&w!==v&&dist(pos(w),pos(v))<=2)hits.push({id:w.id,amount:Math.min(w.hp,base)});
+    if(w.enemy&&w!==v&&dist(pos(w),pos(v))<=2){
+     const splash=limitHit(s,w,base);
+     if(splash)hits.push({id:w.id,amount:Math.min(w.hp,splash)});
+    }
    }
   }else if(art.job==='luna'){
    for(const w of allies(s)){

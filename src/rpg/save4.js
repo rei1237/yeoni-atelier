@@ -6,6 +6,7 @@ import {dispatch,registerLab} from '../game/engine.js';
 import {SAVE_KEYS} from '../core/save.js';
 import {expedition,record,replay,step} from './battle.js';
 import {newCareer,progress,loadout} from './career.js';
+import {battleDeck} from './oath-deck.js';
 import {bondKey,ranks} from './bonds.js';
 import {ids,campaignIds} from './fields.js';
 export const key='yeoni-atelier.dev-expedition.v4';
@@ -84,7 +85,8 @@ export function make(id,prep={}){
  const cafe=readCafe();
  const owner=eligible(cafe,id,data.career.wins)?{requestOwner:cafe.meta.createdAt}:{};
  const charm=charmToday(cafe,charmDay())?{charm:cafe.fortuneCharm.id}:{};
- return expedition(id,{...loadout(data.career,today()),...prep,...charm,oath:2,court:1,raid:1,operation:1,growth:1,traits:1,pace:1,campaign:1,pincer:1,pressure:1,retarget:1,collection:1,secret:1,moonRank:moonClass(cafe,data.profile?.neo?.level).rank,...owner},613,data.profile);
+ return expedition(id,{...loadout(data.career,today()),...prep,...charm,oath:2,court:1,deck:battleDeck(data.career),
+  raid:1,operation:1,growth:1,traits:1,pace:1,campaign:1,pincer:1,pressure:1,retarget:1,collection:1,secret:1,moonRank:moonClass(cafe,data.profile?.neo?.level).rank,...owner},613,data.profile);
 }
 export function current(id){
  if(data.run?.mapId==='EXP/'+id)return savedRun();

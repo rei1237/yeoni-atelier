@@ -6,6 +6,7 @@ import {pairs,ranks} from './bonds.js';
 import {recipes} from '../data/field-meals.js';
 import {recordStars} from './stars.js';
 import {recordTrial} from './companion-trials.js';
+import {editDeck} from './oath-deck.js';
 // TEMP · 개발 카페 장부는 읽기만 한다. 정산 실적의 최고치와 사용한 광석만 보관한다.
 export const crafts={
  ...Object.fromEntries(extraHeroes.map(id=>[id,invitations[id].gear])),
@@ -60,6 +61,8 @@ export function progress(base,c){
   p.visits=Math.max(p.visits,Object.keys(a.ledger?.tips||{}).length);
   p.recipes=[...new Set([...p.recipes,...recipes(a)])];
   p.ore=Math.max(p.ore,Math.floor(p.points[2]/5)+2*sum('stage:')+p.points[0]+p.points[3]+p.points[4]+Math.floor(p.points[1]/3));
+ }else if(['deck.swap','deck.upgrade','deck.restore'].includes(c.type)){
+  if(!editDeck(p,c))return base;
  }else if(c.type==='forge'){
   if(!canDeploy(p,c.id)||![0,1,2].includes(c.slot))return base;
   const lv=p.gear[c.id][c.slot],n=price(lv);
