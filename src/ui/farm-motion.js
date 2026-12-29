@@ -13,9 +13,11 @@ export function farmMotionStep(ui,motion,now,target,aisle,reduced=false){
  const dt=Math.min(100,Math.max(0,now-(ui.farmMoveAt??now)));ui.farmMoveAt=now;
  ui.farmPosition??={x:aisle,y:24};
  // 회전·창 크기 변경은 보행으로 세지 않고 같은 통로로 옮긴다.
- const resize=aisle-(ui.farmTravel?.aisle??aisle);
+ const path=ui.farmTravel;
+ const resize=aisle-(path?.aisle??aisle);
  if(resize)ui.farmPosition.x+=resize;
- if(resize||ui.farmTravel?.motion!==motion||ui.farmTravel?.target.x!==target.x||ui.farmTravel?.target.y!==target.y){
+ // 스크롤 중 CSS 소수점 오차로 밭 앞까지 온 배우가 통로로 되돌아가지 않도록 한다.
+ if(!path||resize||path.motion!==motion||Math.hypot(path.target.x-target.x,path.target.y-target.y)>.5){
   const atTarget=Math.hypot(target.x-ui.farmPosition.x,target.y-ui.farmPosition.y)<.1;
   ui.farmTravel={motion,aisle,target:{...target},points:atTarget?[]:[{x:aisle,y:ui.farmPosition.y},{x:aisle,y:target.y},{...target}]};
  }

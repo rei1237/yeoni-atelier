@@ -2,6 +2,7 @@ import {paintStride} from './stride-art.js';
 import {act,allySheets} from './ensemble.js';
 // 기준 시트 1254px. 행마다 발이 닿는 선과 외곽 장식 여백이 다르다.
 const art=new Map(),enemies=new Map(),events=new EventTarget();
+const castSheets=new Set(Object.values(allySheets));
 let pending=false;
 export function artImage(file){
  const img=new Image();img.decoding='async';
@@ -19,7 +20,12 @@ export function atlas(id){
  // 적은 장면마다 바뀐다. 사용한 순서로 보관하고 로딩 중인 이미지는 버리지 않는다.
  const bank=id.startsWith('../stride/mob_')?enemies:art;
  let i=bank.get(id);
- if(!i)i=artImage('../lantern/'+id+'.png');
+ if(!i){
+  i=artImage('../lantern/'+id+'.png');
+  // 출전 준비에서 요청한 배우 시트는 첫 이동·타격 직전에 디코딩이 몰리지 않게 한다.
+  // 실패해도 아래의 기존 로딩 확인과 대체 시트 경로를 그대로 쓴다.
+  if(castSheets.has(id)||id.startsWith('../stride/'))i.decode?.().catch(()=>{});
+ }
  else if(bank===enemies)bank.delete(id);
  bank.set(id,i);
  if(bank===enemies&&bank.size>18)for(const [key,image] of bank){

@@ -2,11 +2,20 @@ import {titleFont,readingFont} from '../render/canvas-font.js';
 import {RHYTHM_GRID} from '../data/rhythm-grid.js';
 import {atlas} from '../render/lantern-art.js';
 import {strideArt} from '../render/stride-art.js';
+import {frames} from '../render/stride-frames.js';
 import {terraceScenery} from '../render/terrace-scenery.js';
 import {drawActor} from '../render/sprite-renderer.js';
 import {imageFor,loadAssetImages} from '../render/assets.js';
 
 const lamp=['#d495a9','#f3cf89','#aec9e7','#c7addc'];
+// concert 원화에서 신발 밑 8줄의 중심을 측정했다. 팔과 마이크를 움직여도 발은 같은 자리에 둔다.
+const concertFeet=[
+ 133,334,536,738,941,1144, 127,317,534,743,950,1144, 131,335,542,742,942,1144,
+ 129,330,531,733,936,1140, 128,331,533,733,938,1140, 128,331,532,735,937,1140
+];
+export function concertOffset(n,size,width){
+ return (frames.concert[n][4]-concertFeet[n])*size*6/width;
+}
 export function stageField(canvas,expedition=false){
   const c=canvas.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,8 +62,8 @@ export function stageField(canvas,expedition=false){
       const n=reduce?0:ending?12+Math.min(5,Math.floor((time-play.chart.end+1350)/225)):
         (fever?6:0)+Math.floor(phase%4*1.5);
       const size=Math.min(stage*.97,w*.34),gap=size*.47;
-      strideArt(c,concert,'concert',n,false,w*.5-gap,stage-1,size);
-      strideArt(c,concert,'concert',18+n,false,w*.5+gap,stage-1,size);
+      strideArt(c,concert,'concert',n,false,w*.5-gap+concertOffset(n,size,concert.width),stage-1,size);
+      strideArt(c,concert,'concert',18+n,false,w*.5+gap+concertOffset(18+n,size,concert.width),stage-1,size);
     }else for(const [actor,state,pos] of [['neo_stage',fever?'dance':'sing',.49],['yeoni_cheer',fever?'cheer':'clap',.66]]){
       drawActor(c,actor,{x:w*pos,y:stage-1,size:stage*.91,state,animationFrame:frame,t:ms,reducedMotion:reduce});
     }

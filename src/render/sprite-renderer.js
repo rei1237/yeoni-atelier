@@ -111,7 +111,8 @@ export function drawActor(ctx, key, o) {
 function drawFromSheet(ctx, def, img, st, o, k = 1) {
   const s = def.states[st];
   const row = def.stateRows[st] + (s.directional===false?0:Math.max(0, def.directions.indexOf(o.facing || 'down'))) * def.directionRows;
-  const frame = (s.frameOffset || 0) + (o.animationFrame==null?Math.floor((o.t / 1000) * s.fps) % s.frames:Math.max(0,Math.min(s.frames-1,o.animationFrame)));
+  const time=o.reducedMotion?0:o.t||0;
+  const frame = (s.frameOffset || 0) + (o.animationFrame==null?Math.floor((time / 1000) * s.fps) % s.frames:Math.max(0,Math.min(s.frames-1,o.animationFrame)));
   // 고해상도 원본을 실제 화면 크기에 맞춰 축소한다.
   const scale = o.size / def.frame.h;
   const sock = !o.backTray && !def.embeddedWorkProp && (o.carry || o.cleaning || o.servicePose?.kind==='serve') ? actorSocket(o.actorKey || '', o.facing || 'down') : null;
@@ -124,8 +125,11 @@ function drawFromSheet(ctx, def, img, st, o, k = 1) {
   const bow=o.actorKey?.startsWith('bambi_carry_')||o.actorKey?.endsWith('_service')||sock;
   const place=bow?bambiPlacePose(o):null;
   if(place){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(place.angle);ctx.scale(1,place.scaleY);ctx.translate(-o.x,-o.y);}
+  // 일러스트는 손에 든 접시와 같은 좌표를 쓰고, 구형 도트 시트만 격자에 맞춘다.
+  const snap=def.path.startsWith('assets/sprites/');
+  const left=o.x-def.anchor.x*scale,top=o.y-def.anchor.y*scale;
   ctx.drawImage(img, frame * def.frame.w * k, row * def.frame.h * k, def.frame.w * k, def.frame.h * k,
-    Math.round(o.x - def.anchor.x * scale), Math.round(o.y - def.anchor.y * scale), def.frame.w * scale, def.frame.h * scale);
+    snap?Math.round(left):left, snap?Math.round(top):top, def.frame.w * scale, def.frame.h * scale);
   if(place)ctx.restore();
   ctx.filter = 'none';
   if(o.flipX)ctx.restore();

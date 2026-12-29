@@ -105,17 +105,27 @@ function drawWardPulse(ctx, b, now, still) {
 
 // 이동한 거리마다 번갈아 꽃잎을 남긴다. 카메라가 움직여도 같은 지점에서 흩어진다.
 const footprints=new WeakMap();
+const strideLength=H.PLAYER_SPEED*.48;
+// 이동 거리로 보행 프레임과 발자국을 함께 진행한다. 멈춤·버프 전환·일시 정지로 보폭이 건너뛰지 않는다.
+export function huntStride(track,p){
+ const dx=p.x-track.x,dy=p.y-track.y,step=Math.hypot(dx,dy);
+ track.x=p.x;track.y=p.y;
+ if(!p.moving||step>strideLength)return track.phase;
+ const next=track.phase+step/strideLength;
+ track.phase=next%1;
+ return track.phase;
+}
 function drawSteps(c,p,hs,still){
- if(still){footprints.delete(p);return}
+ if(still){footprints.delete(p);return 0}
  const now=hs.elapsedMs;
  let track=footprints.get(p);
  if(!track){
-  track={x:p.x,y:p.y,side:1,marks:[]};footprints.set(p,track);
+  track={x:p.x,y:p.y,phase:0,marks:[]};footprints.set(p,track);
  }
- if(p.moving&&Math.hypot(track.x-p.x,track.y-p.y)>=22){
-  const offset=track.side*6;
-  track.marks.push({x:track.x-p.dirY*offset,y:track.y+11+p.dirX*offset,at:now,angle:Math.atan2(p.dirY,p.dirX)});
-  track.side=-track.side;track.x=p.x;track.y=p.y;
+ const previous=track.phase,phase=huntStride(track,p);
+ if((previous<.5)!==(phase<.5)){
+  const offset=phase<.5?-6:6;
+  track.marks.push({x:p.x-p.dirY*offset,y:p.y+11+p.dirX*offset,at:now,angle:Math.atan2(p.dirY,p.dirX)});
  }
  while(track.marks.length&&(now-track.marks[0].at>=550||track.marks.length>6))track.marks.shift();
  for(const mark of track.marks){
@@ -128,8 +138,14 @@ function drawSteps(c,p,hs,still){
   else crescent(c,4);
   c.restore();
  }
+ return phase;
 }
 
+// 카메라와 배우가 같은 소수 좌표를 써야 이동 중 화면 중앙에서 발이 흔들리지 않는다.
+export function huntCamera(p,vw,vh,now,shake){
+  const x=p.x-vw/2,y=p.y-vh/2;
+  return shake?{camX:x+Math.sin(now*.071)*4,camY:y+Math.cos(now*.097)*4}:{camX:x,camY:y};
+}
 export function drawHunt(ctx, state, world, w, h, opts = {}) {
   const t = opts.t || 0;
   const fx=(key,x,y,size)=>{const img=imageFor(`effects/${key}`);if(!img)return false;const frame=Math.floor((opts.reducedMotion?0:t)/100)%4;ctx.drawImage(img,frame*128,0,128,128,x-size/2,y-size/2,size,size);return true;};
@@ -142,14 +158,12 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   const now = hs.elapsedMs;
   beginMoon(t);
   const end=endPose(hs,t);
-  let camX = p.x-vw/2;
-  let camY = p.y-vh/2;
-  if (now < world.shakeUntil && !state.paused && !opts.reducedMotion) { camX += Math.sin(now*.071)*4; camY += Math.cos(now*.097)*4; }
+  const {camX,camY}=huntCamera(p,vw,vh,now,now<world.shakeUntil&&!state.paused&&!opts.reducedMotion);
 
   ctx.fillStyle = '#141a2b'; ctx.fillRect(0, 0, w, h);
   ctx.save();
   ctx.scale(scale, scale);
-  ctx.translate(-Math.round(camX), -Math.round(camY));
+  ctx.translate(-camX, -camY);
 
   const theme=fieldTheme(hs.depth),grove=theme==='hunt_garden'?sceneArt('../salon/grove'):
     (theme==='hunt_ruins'||theme==='hunt_heukwol')&&sceneArt('../salon/bramble');
@@ -301,7 +315,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   // 개다래 열매 버프: 발밑에 옅은 초록·금빛(끝나기 2초 전부터 옅어진다)
   const buff=catnipLeft(hs);if(buff>0){const g=ctx.createRadialGradient(p.x,p.y+14,6,p.x,p.y+14,58),a=Math.min(1,buff/2000)*(opts.reducedMotion?.5:.42+.12*Math.sin(now/180));g.addColorStop(0,`rgba(214,236,150,${a})`);g.addColorStop(1,'rgba(214,236,150,0)');ctx.fillStyle=g;ctx.fillRect(p.x-58,p.y-44,116,116);}
   // 영냥이
-  drawSteps(ctx,p,hs,opts.reducedMotion);
+  const walkPhase=drawSteps(ctx,p,hs,opts.reducedMotion);
   const hurt = now < p.hurtUntil;
   const st = p.action !== 'idle' ? p.action : p.moving ? 'walk' : 'idle';
   if (hurt && !end?.down && !opts.reducedMotion && Math.floor(t / 80) % 2) ctx.globalAlpha = 0.66;
@@ -309,15 +323,14 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   const form=hs.hunterId==='seohanbi'?'seohanbi_tiger':hs.hunterId==='yeoni_pig'?'yeoni_pig':'neo_cat';
   const facing=attacking?p.attackFacing:casting?p.cast.facing:p.facing;
   const action=attacking?'attack':casting?'special':hurt?'hit':p.moving?'walk':'idle';
-  const cycle=action==='walk'?480/Math.max(1,Math.min(1.36,m.speed)):2400;
-  const progress=attacking?(now-swing.at)/360:casting?(now-p.cast.at)/320:hurt?1-Math.min(1,(p.hurtUntil-now)/350):now%cycle/cycle;
+  const progress=attacking?(now-swing.at)/360:casting?(now-p.cast.at)/320:hurt?1-Math.min(1,(p.hurtUntil-now)/350):p.moving?walkPhase:now%2400/2400;
   const played=form==='neo_cat'
-    ?paintMoon(ctx,form,...catPose(p,now,end,opts.reducedMotion,m.speed),p.x,p.y+20,78)||
+    ?paintMoon(ctx,form,...catPose(p,now,end,opts.reducedMotion,m.speed,walkPhase),p.x,p.y+20,78)||
      drawMoonCat(ctx,p.x,p.y+20,opts.reducedMotion?'idle':action,facing,opts.reducedMotion?0:progress,now,opts.reducedMotion)
     :perform(ctx,form,compass[facing]??0,opts.reducedMotion?'idle':action,opts.reducedMotion?0:progress,p.x,p.y+20,78);
   if(!played){
   if(hs.hunterId==='yeoni_pig'){
-    const img=imageFor('ui/kfp_player'),frames=KFP_PLAYER.frames,fr=frames[opts.reducedMotion||!p.moving?0:Math.floor(now/110)%frames.length],k=72/KFP_PLAYER.height;
+    const img=imageFor('ui/kfp_player'),frames=KFP_PLAYER.frames,fr=frames[opts.reducedMotion||!p.moving?0:Math.floor(walkPhase*frames.length)],k=72/KFP_PLAYER.height;
     if(img){ctx.save();if(p.facing==='left'){ctx.translate(p.x*2,0);ctx.scale(-1,1);}ctx.drawImage(img,fr[0],0,fr[1],fr[2],p.x-fr[3]*k,p.y+20-fr[4]*k,fr[1]*k,fr[2]*k);ctx.restore();}
     else drawActor(ctx,'yeoni_pig',{x:p.x,y:p.y+20,size:72,state:st,facing:p.facing,t:now});
   }
@@ -325,8 +338,7 @@ export function drawHunt(ctx, state, world, w, h, opts = {}) {
   else{
     // 참격 > 시전 > 걷기. 공격·시전 셀은 192×160이라 크기 68×160/128=85로 몸 크기를 맞춘다
     const act=attacking?{key:'neo_cat_attack',at:swing.at,step:90,facing:p.attackFacing}:casting?{key:'neo_cat_cast',at:p.cast.at,step:80,facing:p.cast.facing}:null;
-    const walkFps=8+3*Math.max(0,Math.min(1,(m.speed-1)/.5));
-    const frame=opts.reducedMotion?1:act?Math.min(3,Math.floor((now-act.at)/act.step)):st==='walk'?Math.floor(now/1000*walkFps)%4:undefined;
+    const frame=opts.reducedMotion?1:act?Math.min(3,Math.floor((now-act.at)/act.step)):st==='walk'?Math.floor(walkPhase*4):undefined;
     drawActor(ctx,act?act.key:'neo_cat',{x:p.x,y:p.y+20,size:act?85:68,state:act?'walk':st,facing:act?act.facing:p.facing,t:now,animationFrame:frame});
   }
   }

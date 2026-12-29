@@ -69,7 +69,7 @@ export function endPose(h,t){
  }
  return {down,elapsed:Math.max(0,t-pose.at)};
 }
-export function catPose(p,t,end,reduced,speed){
+export function catPose(p,t,end,reduced,speed,walkPhase){
  const swing=p.swing&&t<p.swing.until?p.swing:null;
  const cast=!swing&&p.cast&&t<p.cast.until?p.cast:null;
  const dir=swing?p.attackFacing:cast?cast.facing:p.facing;
@@ -83,7 +83,7 @@ export function catPose(p,t,end,reduced,speed){
  if(cast)return [dir,'special',(t-cast.at)/(cast.until-cast.at)];
  if(p.moving){
   const cycle=480/Math.max(1,Math.min(1.36,speed));
-  return [dir,'walk',t%cycle/cycle];
+  return [dir,'walk',walkPhase??t%cycle/cycle];
  }
  return [dir,'idle',t%2400/2400];
 }

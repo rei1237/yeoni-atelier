@@ -16,13 +16,17 @@ test('고해상도 시트는 방향·동작 셀을 읽고 작은 화면 크기�
     const calls=[],ctx={imageSmoothingEnabled:false,filter:'none',drawImage(...a){calls.push(a);},clearRect(){}};
     drawActor(ctx,'neo',{x:50,y:70,size:32,state:'walk',facing:'right',t:200});
     assert.deepEqual(calls[0].slice(1,5),[128,256,128,128]);
-    assert.deepEqual(calls[0].slice(5),[34,40,32,32]);
+    assert.deepEqual(calls[0].slice(5),[34,39.5,32,32],'발의 앵커 122를 소수점까지 유지한다');
     assert.equal(ctx.imageSmoothingQuality,'high');
     drawPortrait(ctx,'neo','serious',96,96,{frame:2});
     assert.deepEqual(calls[1].slice(1,5),[0,0,384,403.20000000000005]);
     assert.ok(calls[1][5]>=0 && calls[1][7]<=96 && calls[1][8]<=96);
     drawPortrait(ctx,'neo','serious',96,96,{frame:0});
     assert.deepEqual(calls[1],calls[2],'대화 중 초상화는 프레임에 따라 흔들리지 않는다');
+    for(const d of [0,.25,.5,.75,1]){
+      drawActor(ctx,'neo',{x:50+d,y:70-d,size:32,state:'walk',facing:'right',t:d*1000,reducedMotion:true});
+      assert.deepEqual(calls.at(-1).slice(1),[0,256,128,128,34+d,39.5-d,32,32],'동작 축소 시에도 이동은 부드럽고 보행 셀은 고정된다');
+    }
     for(const def of [...Object.values(ASSETS.actors),...Object.values(ASSETS.enemies)]) {
       for(const [state,animation] of Object.entries(def.states)) {
         if(!animation)continue;
