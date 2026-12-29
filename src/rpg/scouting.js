@@ -3,16 +3,25 @@ import {units,xy,reach} from './board.js';
 import {raider,tactics} from './raiders.js';
 import {sightings,traitText} from './sighting.js';
 import {objectiveTip} from './operation.js';
+import {difficulties} from './fields.js';
 import {landscape} from './landscape.js';
 import {scenery} from './field-guide.js';
 
 const foes=s=>units(s).filter(u=>u.enemy);
 const label=(u,i)=>'<b>'+ (i+1)+'</b> '+u.name;
+function clock(s){
+ const defend=s.operation?.kind==='defend';
+ const turns=defend?s.operation.turns||4:s.limit;
+ return {difficulty:difficulties[s.difficulty]||difficulties[0],rule:defend?'방어':'제한',turns};
+}
+export function missionTime(s){
+ const {difficulty,rule,turns}=clock(s);
+ return difficulty+' · '+(turns?turns+'턴 '+rule:'제한 없음');
+}
 export function missionStats(s){
- const o=s.operation;
- const turns=o?.kind==='defend'?o.turns||4:s.limit;
+ const o=s.operation,{difficulty,rule,turns}=clock(s);
  const goal=o?.kind==='defend'?['최소 격파',(o.required||1)+'명']:['목표',({boss:'우두머리',cargo:'수송',rescue:'구출'})[o?.kind]||'전멸'];
- return '<div class="task-stats">'+[[o?.kind==='defend'?'방어 시간':'제한 시간',turns?turns+'턴':'제한 없음'],goal,['시작 적군',foes(s).length+'명']].map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('')+'</div>';
+ return '<div class="task-stats">'+[[turns?difficulty+' · '+rule:difficulty,turns?turns+'턴':'제한 없음'],goal,['시작 적군',foes(s).length+'명']].map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('')+'</div>';
 }
 const deployments=new WeakMap();
 export function deployment(canvas,s,team,focus){
@@ -58,7 +67,7 @@ export function scouting(s,quiz=false,only){
   if(quiz)selected=lesson.enemy;
   const type=raider(selected),weak=type?.weak;
   const dialogue=quiz?lesson.lines.map(([u,line])=>'<p><strong>'+u.name+'</strong> '+line+'</p>').join(''):'';
-  box.innerHTML='<header><div><small>'+(quiz?'영냥이의 작전 퀴즈　'+(index+1)+' / '+lessons.length:'출전 전 정찰')+'</small><h2>'+(quiz?selected.name:'적군 배치')+'</h2></div><button data-do="close">닫기 ×</button></header>'+
+  box.innerHTML='<header><div><small>'+(quiz?'영냥이의 작전 퀴즈　'+(index+1)+' / '+lessons.length+'　'+missionTime(s):'출전 전 정찰')+'</small><h2>'+(quiz?selected.name:'적군 배치')+'</h2></div><button data-do="close">닫기 ×</button></header>'+
   '<section><figure><canvas aria-label="적군과 아군 배치"></canvas><figcaption><b>● 적군</b>　<strong>● 아군</strong>　<em>■ 증원 후보</em></figcaption></figure><article>'+
   (quiz?'<div class="field-chat">'+dialogue+'</div><p>'+lesson.trait+'</p><h3>어떤 공격이 더 잘 통할까?</h3><div class="answers"><button data-do="aim">조준</button><button data-do="smash">강타</button></div><p role="status">연습에서는 행동을 쓰지 않아요.</p><button data-do="next" class="gold">다음 문제 ›</button>':
    missionStats(s)+'<p>'+objectiveTip(s)+'</p><h3>적군을 골라 보세요</h3><div class="enemy-list">'+enemies.map((u,i)=>'<button aria-pressed="'+(u===selected)+'" data-enemy="'+i+'">'+label(u,i)+'</button>').join('')+'</div>'+

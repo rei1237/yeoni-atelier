@@ -1,16 +1,21 @@
 /* 지도와 전장에서 같은 책을 열되 현재 전투 능력은 출전 시점의 장비를 쓴다. */
 #lab dialog.companion-dialog{
  width:100vw;height:100dvh;max-width:none;max-height:none;border:0;overflow:hidden;
- margin:0;padding:0;color:#fff6e2;background:linear-gradient(90deg,#10182eea,transparent 42%,#0b152dc9),url(../../assets/backgrounds/river_night.webp) center 42%/cover,#17253e
+ margin:0;padding:0
 }
+/* 공통 dialog에는 종이색과 먹색이 적용된다. 수첩 안쪽에서 밤 풍경과 글자색을 함께 지정한다. */
 .companion-hall{
  height:100%;display:grid;grid-template-columns:clamp(138px,17vw,267px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
  padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
- --edge-gold:#d5ac73;--champagne:#ffdd97;--panel:#101b32ed;gap:10px
+ --edge-gold:#d5ac73;--champagne:#ffdd97;--panel:#15233b;--book-text:#fff6e2;--book-note:#ffe6b5;gap:10px;
+ color:var(--book-text);
+ background:linear-gradient(#0c172ee6,#0c172ebf 18%,transparent 42%),
+  linear-gradient(90deg,#10182ef2,#10182ec9 19%,#10182e38 46%,#0b152dc9),
+  url(../../assets/backgrounds/river_night.webp) center 42%/cover,#17253e
 }
 .companion-hall h2{padding:0;border:none;color:inherit}
 .hall-top{display:flex;align-items:center;gap:12px;grid-column:1/-1;border-bottom:1px solid var(--edge-gold);padding:5px 0}
-.hall-top small,.portrait-rail p{color:#f0d8b0}
+.companion-hall :is(.hall-top small,.portrait-rail p,.portrait-rail small){color:var(--book-note)}
 .hall-top .glyph,.companion-hall h3,.portrait-sign small,.signature .glyph{color:var(--champagne)}
 #lab .companion-hall button{background:var(--panel);border:1px solid var(--edge-gold);min-width:44px;color:#fff0d3;margin:0}
 #lab .hall-top button{margin-left:auto}
@@ -18,14 +23,14 @@
 .portrait-rail button{flex-shrink:0}
 .portrait-rail{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1vh,14px)}
 #lab .portrait-rail button{display:grid;grid-template-columns:44% auto;justify-content:stretch;padding:0;text-align:left;gap:6px;font:700 clamp(16px,1.5vw,25px) var(--display);border-radius:7px;overflow:hidden}
-.portrait-rail small{display:block;font:500 14px var(--body);color:#f5cf90}
+.portrait-rail small{display:block;font:600 14px var(--body)}
 #lab .portrait-rail img{width:100%;height:clamp(52px,10vh,98px);object-fit:cover}
 #lab .portrait-rail button[aria-pressed=true]{color:#fffdf2;background:linear-gradient(115deg,#45152c,#95384f 76%,#4a1528);border-color:#ffebaa;box-shadow:inset 0 0 0 2px #cb9d5f,0 0 9px #faba6e77}
 .portrait-rail p{font-size:14px;padding:12px;text-align:center}
 .unit-page{display:grid;grid-template-columns:minmax(0,1fr) clamp(305px,32vw,535px);gap:8px;min-height:0}
 .portrait-stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;place-items:center;position:relative;isolation:isolate;text-align:center;padding:10px 0;min-height:0}
 .portrait-stage i{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 58% 7% at 50% 85%,#121124,transparent),radial-gradient(ellipse,#efe6bb77,transparent 68%)}
-.portrait-sign{text-shadow:0 2px 6px #0c0c2e,0 1px 7px black}
+.portrait-sign{position:relative;z-index:1;text-shadow:0 1px 3px #0c0c2e}
 .portrait-sign h2{font-size:clamp(24px,4vh,52px)}
 .full-portrait{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 7px #05082099)}
 .portrait-stage:is([data-cast=neo],[data-cast=yeoni],[data-cast=luna]) .full-portrait{height:120%;align-self:end}
@@ -36,6 +41,9 @@
 .signature{background:var(--panel);border-block:1px solid var(--edge-gold);display:flex;align-items:center;gap:14px;text-align:left;padding:7px 7%;font:700 clamp(17px,1.6vw,28px)/1.3 var(--display)}
 .signature small{display:block;font:600 13px var(--body);color:var(--champagne)}
 .captains-book{background:var(--panel);border:1px solid var(--edge-gold);box-shadow:inset 0 0 0 4px #b68d5018;display:flex;flex-direction:column;align-self:center;max-height:100%;min-height:0;overflow:hidden;border-radius:8px}
+.companion-hall :is(.captains-book,.signature){color:var(--book-text)}
+.companion-hall :is(.combat-book dt,.loadout-line small){color:#f6dabb}
+.companion-hall :is(.stat-tally,.combat-book dd){font-variant-numeric:tabular-nums}
 .book-body{overflow:auto;padding:clamp(8px,1.4vw,24px);scrollbar-color:#d1ad6e #172334}
 .book-body h3,.loadout-line,.ties>div,.stat-tally,.combat-book dl div{display:flex;align-items:center;gap:8px}
 .book-body h3{border-bottom:1px solid var(--edge-gold);padding-bottom:5px;margin:8px 0}
@@ -48,7 +56,7 @@
 .hp-rule i{display:block;height:100%;background:linear-gradient(#9ce9d6,#28afa2)}
 .loadout-line img,.ties img{width:42px;height:42px;object-fit:contain;border-radius:5px}
 .loadout-line{padding-block:3px;line-height:1.4}
-.loadout-line small{display:block;color:#f6dabb}
+.loadout-line small{display:block}
 .ties>div em{margin-left:auto}
 .book-tabs{display:none}
 @media(max-height:830px),(orientation:portrait),(max-width:900px){

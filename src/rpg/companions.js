@@ -3,12 +3,12 @@ import {jobOf,badgeId} from './crew.js';
 import {actors} from './board.js';
 import {equipment,crafts} from './career.js';
 import {pairs} from './bonds.js';
-import {passive} from './growth.js';
+import {passive,combatLevel} from './growth.js';
 import {names,ultimate} from './actions.js';
 import {glyph} from './glyph.js';
 import {cue} from '../audio/score.js';
 
-const jobs={neo:'근접 · 예고 차단',yeoni:'마법 · 이동 봉쇄',luna:'회복 · 위치 조정',yun:'근접 · 방어 약화'};
+const jobs={neo:'기동 · 예고 차단',yeoni:'마법 · 이동 봉쇄',luna:'회복 · 위치 조정',yun:'근접 · 방어 약화'};
 const skills={
  neo:[['cut','crescent','인접한 종지기나 우두머리의 공격 예고를 끊어요.']],
  yeoni:[['bind','aura','세 칸 안의 적을 묶어요.'],['bridge','orbit','연화 나루에서 끊긴 다리를 이어요.']],
@@ -38,7 +38,7 @@ export function companionInfo(s,id){
  }).filter(Boolean).sort((a,b)=>b.level-a.level);
  return {u,role:jobs[job],links,gear:crafts[id].map((name,i)=>({name,level:gear[i],line:lines[i],icon:icons[i]})),
   moves:skills[job].map(([type,icon,line])=>({name:names[type],icon,line})).concat(s.prep.growth===1?skillsFor(u).map(k=>({
-   name:names[k]+' · '+(u.level>=skillLevel(k)?'습득':'Lv.'+skillLevel(k)),icon:'aura',line:describeSkill(k)
+   name:names[k]+' · '+(u.level>=skillLevel(k)?'습득':combatLevel(u)>=skillLevel(k)?'합동 훈련':'Lv.'+skillLevel(k)),icon:'aura',line:describeSkill(k)
   })):[]),
   finisher:[...new Set([u.finisher,ultimate(u,'attack'),...skills[job].map(([type])=>ultimate(u,type))])]};
 }
@@ -59,6 +59,7 @@ function overview(s,id,battle){
   '<div class="signature">'+glyph(art?'secret':'moon')+'<span><small>'+(art?'필살기 · '+(art.used?'사용 완료':'HP −'+art.cost):'회심'+(resting?' · 휴식 중':''))+'</small>'+(art?art.name:finisher.join(' · '))+'</span></div></div>'+
   '<div class="captains-book" data-page="stats"><div class="book-body"><div class="combat-book"><h3>'+glyph('flag')+'전투 능력</h3>'+
   '<div class="stat-tally"><b>Lv. '+u.level+'</b><span>EXP '+u.xp+'</span></div>'+
+  (combatLevel(u)>u.level?'<div class="stat-tally">합동 훈련 <b>전장 Lv. '+combatLevel(u)+'</b></div>':'')+
   '<div class="stat-tally">HP <b>'+u.hp+' / '+u.maxHp+'</b></div>'+vitality(u,'hp-rule')+
   '<dl>'+stats.map(([n,v])=>'<div><dt>'+n+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'+
   (battle?'<p>'+(u.hp?status:'전투 이탈')+'</p>':'')+
@@ -68,7 +69,7 @@ function overview(s,id,battle){
   '<div class="skill-book"><h3>'+glyph('skills')+'기술</h3>'+
   (art?line(skillIcon('crescent'),art.name+' · HP −'+art.cost,art.desc+' · 전투마다 한 번')+line(skillIcon('bolt'),'회심',finisher.join(' · ')):'')+
   moves.map(m=>line(skillIcon(m.icon),m.name,m.line)).join('')+
-  line(skillIcon('luck'),u.level>=3?'특성 습득':'Lv. 3 특성',passive[id])+'</div>'+
+  line(skillIcon('luck'),u.level>=3?'특성 습득':combatLevel(u)>=3?'특성 · 합동 훈련':'Lv. 3 특성',passive[id])+'</div>'+
   '<div class="bond-book"><h3>'+glyph('heart')+'인연</h3><div class="ties">'+(!links.length?'<p>야영지 인연 대화가 없는 동료예요.</p>':'')+links.map(v=>
    '<div>'+badge(v.id)+'<span>'+actors[v.id][0]+'</span><em>Lv. '+v.level+'</em></div>').join('')+'</div></div></div>'+
   '<div class="book-tabs" role="group" aria-label="상세 항목">'+[['stats','능력'],['gear','장비'],['skill','기술'],['bond','인연']].map(([code,name])=>'<button data-page-id="'+code+'" aria-pressed="'+(code==='stats')+'">'+name+'</button>').join('')+'</div></div>';

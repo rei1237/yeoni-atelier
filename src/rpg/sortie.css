@@ -47,6 +47,48 @@
 #lab .rest-leaf .smith button{display:flex;flex-direction:column;gap:2px}
 #lab .rest-leaf article{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
 #lab .rest-leaf article p{grid-column:1/-1}
+/* 공방의 본문만 스크롤한다. 접히는 안내와 광석 획득처는 장비 아래에 둔다. */
+#lab dialog[open][data-tip=forge]{
+ height:min(94dvh,850px);grid-template-columns:minmax(0,1fr) minmax(485px,51%);
+ grid-template-rows:minmax(0,1fr);overflow:hidden
+}
+#lab [data-tip=forge] .rest-leaf{overflow:auto;scrollbar-gutter:stable;min-width:0;overscroll-behavior:contain}
+#lab [data-tip=forge] .rest-leaf h2{display:flex;align-items:center;justify-content:space-between}
+#lab .forge-ore{font:700 clamp(15px,1.4vw,19px) var(--body);font-variant-numeric:tabular-nums;color:#194f50}
+#lab [data-tip=forge] .smith button{flex-direction:row;gap:4px;margin:0;white-space:nowrap}
+#lab [data-tip=forge] .smith .on{background:#77324a;color:#fff6da;box-shadow:inset 0 0 0 2px #e7b86f}
+#lab [data-tip=forge] .forge-status{color:#703244;font-weight:650;min-height:1.5em}
+#lab [data-tip=forge] .forge-items article{grid-template-columns:40px 1fr;gap:6px 9px;padding:8px 0}
+#lab .forge-items article>div>b{font-size:17px;color:#542938}
+#lab .forge-items small{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+#lab .forge-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-height:50px}
+#lab .forge-complete{grid-column:1/-1;display:flex;align-items:center;gap:14px;color:#18544e;font-weight:700}
+#lab .forge-complete:before,#lab .forge-complete:after{content:'';height:5px;flex:1;background:linear-gradient(#af7943 1px,transparent 1px 4px,#d5b479 4px)}
+#lab .forge-links{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+#lab .forge-links a{padding-inline:10px}
+#lab .forge-links .field-note{margin:0 0 0 auto;flex:1 1 150px;min-width:0}
+#lab .forge-actions button{
+ display:flex;flex-direction:column;gap:2px;margin:0;background:#fef6e5;color:#4d3034;border:1px solid #ac8050;
+ box-shadow:inset 0 0 0 2px #f4dbb8;letter-spacing:0
+}
+#lab .forge-actions .forge-one{background:#1c5152;color:#fff9e6;box-shadow:inset 0 0 0 2px #39706b}
+#lab .forge-actions button:disabled{opacity:1;background:#ecdfc8;color:#74614f;border-color:#cdb896;box-shadow:none}
+#lab [data-tip=forge] .forge-confirm{width:min(92vw,430px);margin:auto;padding:20px}
+#lab .forge-confirm p{margin:10px 0}
+#lab .forge-confirm footer button{flex:1;margin:0;white-space:nowrap}
+@media(max-width:860px),(orientation:portrait){
+ #lab dialog[open][data-tip=forge]{display:block;overflow:auto}
+ #lab [data-tip=forge] .rest-view{height:clamp(66px,14dvh,135px)}
+ #lab [data-tip=forge] .rest-leaf{overflow:visible}
+}
+@media(max-width:480px){
+ #lab [data-tip=forge] .smith button{flex-direction:column;font-size:13px;padding:3px 1px}
+ #lab [data-tip=forge] .forge-status{min-height:3em;margin-bottom:0;font-size:14px}
+ #lab [data-tip=forge] .forge-actions button{font-size:14px;padding-inline:1px}
+ #lab .forge-items small{font-size:13px}
+ #lab [data-tip=forge] .forge-items article{grid-template-columns:32px 1fr}
+ #lab .forge-items article>div>b{font-size:15px}
+}
 #lab .constellations{clear:both;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-block:12px}
 #lab .constellations button{display:flex;flex-direction:column;background:#182442;color:#fff6d5;font-size:14px;min-height:108px;border:1px solid #bd8947;margin:0}
 #lab .constellations button.on{background:#79334d;opacity:1;outline:2px solid #df9832}

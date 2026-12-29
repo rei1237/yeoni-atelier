@@ -1,12 +1,13 @@
 import {defenseHint} from '../game/interference.js';
 import {side} from './pointer.js';
-import {missionStats,deployment,scouting} from './scouting.js';
+import {missionStats,missionTime,deployment,scouting} from './scouting.js';
 import {districts as regions,moonClass,routeSeal} from '../game/route-gifts.js';
 import {routes} from './access.js';
 import {objectiveTip} from './operation.js';
 import {recruitView} from '../game/economy.js';
 import {esc} from '../ui/dom.js';
-import {availableHeroes,invitations,badgeId,jobOf} from './crew.js';
+import {availableHeroes,invitations,badgeId,jobOf,mobileLevel} from './crew.js';
+import {sortieDefaults,chooseDifficulty,formationSnapshot,restoreFormation,rememberFormation,lastFormation,sameFormation} from './sortie-preferences.js';
 import {secretArt} from './secret-art.js';
 import {standby} from './standby.js';
 import {guideCard,rememberGuide} from './guide.js';
@@ -22,7 +23,8 @@ import {district,canVisit,nextBattle,chapterOf,routeNo,groundHint} from './road.
 import {request,money,receiptKey,portrait} from './requests.js';
 import {keepsakes} from './keepsakes.js';
 import {vitality} from './vitals.js';
-import {trialTeam,trialFor} from './companion-trials.js';
+import {trialFor} from './companion-trials.js';
+import {recommendSortie} from './sortie-recommendation.js';
 import {albumView,trialInvitation} from './album-view.js';
 import {advanceTea,teaPage} from './midnight-tea.js';
 import {starCard,starBook} from './stars.js';
@@ -34,14 +36,15 @@ import {lastWin,homeNote,routeNote,recollection} from './homecoming.js';
 import {episode,fieldOrder} from './episodes.js';
 import {fields,difficulties} from './fields.js';
 import {actors,pos,units} from './board.js';
-import {crafts,tracks,levels,threshold,benefits,price,equipment,blessings,loadout} from './career.js';
+import {crafts,tracks,levels,threshold,benefits,forgeQuote,equipment,blessings,loadout} from './career.js';
+import {forgeRows,forgeConfirm,saveForge} from './forge-view.js';
 import {pairs} from './bonds.js';
 import {converse} from './camp.js';
 import {loadAssetImages} from '../render/assets.js';
 import {art} from './paint.js';
 import {dailyCard} from '../game/fortune.js';
 import {gestures} from './gestures.js';
-import {gearIcons,gearLines,openCompanions} from './companions.js';
+import {gearIcons,openCompanions} from './companions.js';
 import {openOathBook,deckLoot} from './oath-book.js';
 const q=new URLSearchParams(location.search),root=document.getElementById('lab');
 const groups=[['garden','farm','home','hill'],['river','marsh','mill','camp'],['hunt','mine','forge','lookout'],['keep','forest','ruins','eclipse']];
@@ -176,7 +179,7 @@ function accessNote(zone){
 }
 function info(){
  const id=locationId,f=fields[id],wins=data.career.wins[id],zone=region(id);
- const lock=f&&lockFor(id),preview=f&&!lock?make(id,{front:1}):null;
+ const lock=f&&lockFor(id),preview=f&&!lock?make(id,sortieDefaults(localStorage,key)):null;
  const gift=routeSeal(zone);
  const c=document.querySelector('#place');
  c.classList.toggle('mission-card',!!f);
@@ -283,7 +286,32 @@ function map(){
  pick(locationId,true);
 }
 window.addEventListener('resize',()=>{if(root.className==='journey')ret.resize()});
-let tab='lineup';
+let tab='lineup',opening,recommended,setupCells=[],followSuggestion=true;
+function suggest(setup){
+ const members=availableHeroes(data.career),last=lastFormation(localStorage,key,setup,members);
+ const plan=recommendSortie(opening.team,locationId,crew.difficulty,data.career,data.profile,last?.team);
+ recommended={...plan,slots:opening.slots};
+ if(!followSuggestion)return;
+ Object.assign(crew,restoreFormation(recommended,setup,members));
+ slot=Math.max(0,crew.team.indexOf(trialFor(locationId)?.id));
+}
+function presets(setup){
+ const members=availableHeroes(data.career);
+ const suggested=restoreFormation(recommended,setup,members),last=lastFormation(localStorage,key,setup,members);
+ if(!suggested)return {};
+ if(last&&!sameFormation(last,suggested))return {last,suggested};
+ return sameFormation(crew,suggested)?{}:{suggested};
+}
+function formationButtons(setup){
+ const choices=Object.entries(presets(setup));
+ const title=followSuggestion?recommended.priority||'고난도 추천':'추천 · '+recommended.team.map(memberName).join(' · ');
+ const explanation=recommended.reason?'<p class="promotion"><b>'+title+'</b>　'+recommended.reason+'</p>':'';
+ if(!choices.length)return explanation;
+ return '<div class="formation-presets" role="group" aria-label="동료와 시작 위치 불러오기">'+choices.map(([kind,party])=>{
+  const active=sameFormation(crew,party);
+  return button('formation:'+kind,kind==='last'?'직전 편성':'추천 편성',active?'on':'',active);
+ }).join('')+'</div>'+explanation;
+}
 function squadSlots(s){
  const people=crew.team;
  const sequence=[...s.setup].sort((a,b)=>Number(a.slice(1))-Number(b.slice(1))||a.charCodeAt(0)-b.charCodeAt(0));
@@ -311,9 +339,11 @@ function prep(){
  const top=previous?.dataset.tab===tab?previous.scrollTop:0;
  const panelTop=previous?.querySelector('.deployment')?.scrollTop||0;
  const s=make(locationId,crew),id=crew.team[slot],u=s.units[id],field=fields[locationId];
+ setupCells=s.setup;
  const art=secretArt(s,u);
  const p=data.career,gear=p.gear[id],bonuses=equipment(gear);
- const rank=moonClass(cafeState,u.level);
+ const experience=mobileLevel(data.profile),rank=moonClass(cafeState,experience);
+ const training=u.training?'합동 훈련 · 이번 전투 Lv. '+u.training.level+' 기준으로 능력과 기술을 보정해요.':'';
  const links=Object.entries(s.bonds).filter(([pair])=>pair.split('.').includes(id)).map(([pair,level])=>actors[pair.split('.').find(k=>k!==id)][0]+' Lv.'+level);
  const enemies=units(s).filter(v=>v.enemy);
  const reserve=availableHeroes(p).filter(k=>!crew.team.includes(k));
@@ -324,18 +354,20 @@ function prep(){
  page('preparation',head('map','지도','출전 준비',deckButton()+button('members',guestLabel())+button('support','부대')+button('forge','공방')+button('camp','인연'))+
  '<nav>'+[['lineup','편성'],['detail','능력과 장비'],['survey',p.wins.river?'청토끼 정찰':'전장과 적군']].map(([k,v])=>button('tab:'+k,v,k===tab?'on':'')).join('')+'</nav>'+
  '<div class="roster" data-tab="'+tab+'"><article class="detail">'+img('illustrated/portraits/'+badgeId(u.form),'leader')+'<div><small>Lv. '+u.level+'　 EXP '+u.xp+'/100</small><h2>'+u.name+'</h2><b>회심 · '+u.finisher+'　·　'+(['neo','yun'].includes(jobOf(id))?'전투 기술':'마법')+'</b><p>HP '+u.hp+'　공격 '+u.atk+'　방어 '+u.def+'　이동 '+u.move+'</p><p>기량 '+u.skill+'　행운 '+u.luck+'　속도 '+u.speed+'</p>'+
+ (training?'<p class="promotion">'+training+'</p>':'')+
  (art?'<section class="sortie-secret"><b>필살기 · '+art.name+'</b><small>HP '+art.cost+' 소모 · 사거리 '+art.range+'칸 · 전투당 1회</small><p>'+art.desc+'</p></section>':'')+'<hr>'+
  '<div class="sortie-gear">'+crafts[id].map((n,i)=>'<span>'+img('sprites/icons/'+gearIcons(id)[i],'gearIcon')+n+' <b>+'+gear[i]+'</b></span>').join('')+'</div>'+'<small>장비 공격 +'+bonuses.atk+' · 방어 +'+bonuses.def+' · HP +'+bonuses.hp+'</small>'+
  '<p>인연　'+(links.join(' · ')||(invitations[id]?'이야기에서 합류':'야영지에서 대화하기'))+'</p></div></article>'+
- '<div class="lineup"><div class="deploy-rules">'+button('mission',glyph('flag')+' 목표','mission')+'<div class="mission-text"><div class="sortie-heading"><h2>'+glyph('flag')+field[1]+'</h2><strong class="request-pay">'+payLine(s)+'</strong></div><small>'+(locationId.startsWith('road')?groundHint(locationId)+' · ':'')+objectiveTip(s)+(enemies[0]?.level?' · 적 Lv.'+enemies[0].level:'')+' · '+enemies.length+'명 · <span style="white-space:nowrap">'+s.width+' × '+s.height+'</span>'+'</small></div><div>'+button('front',s.prep.front?'확장 전장':'기본 전장',s.prep.front?'on':'')+difficulties.map((t,i)=>button('diff:'+i,t,s.difficulty===i?'on':'')).join('')+'<span class="tactic-note" aria-live="polite">'+tactic+'</span></div></div>'+
+ '<div class="lineup"><div class="deploy-rules">'+button('mission',glyph('flag')+' 목표','mission')+'<div class="mission-text"><div class="sortie-heading"><h2>'+glyph('flag')+field[1]+'</h2><strong class="request-pay">'+payLine(s)+'</strong></div><small>'+missionTime(s)+' · '+(locationId.startsWith('road')?groundHint(locationId)+' · ':'')+objectiveTip(s)+(enemies[0]?.level?' · 적 Lv.'+enemies[0].level:'')+' · '+enemies.length+'명 · <span style="white-space:nowrap">'+s.width+' × '+s.height+'</span>'+'</small></div><div>'+button('front',s.prep.front?'확장 전장':'기본 전장',s.prep.front?'on':'')+difficulties.map((t,i)=>button('diff:'+i,t,s.difficulty===i?'on':'')).join('')+'<span class="tactic-note" aria-live="polite">'+tactic+'</span></div></div>'+
  '<div class="formation" aria-label="출전 순서">'+crew.team.map((k,i)=>{
   const member=s.units[k];
   return button('slot:'+i,'<span class="formation-picture"><canvas width="420" height="420" aria-hidden="true" hidden></canvas>'+img('illustrated/portraits/'+badgeId(member.form),'formation-art')+'</span>'+
    '<span class="formation-tag"><small>Lv.'+member.level+'</small>'+member.name+' <span class="position">'+roleOf(k)+'</span></span>'+
    '<span class="formation-hp">HP '+member.hp+' / '+member.maxHp+vitality(member,'hp-rule')+'</span>',slot===i?'on':'');
  }).join('')+'</div>'+
- '<div class="deployment"><div class="line-status" aria-live="polite"><b>'+u.name+'</b><span>공격 '+u.atk+'</span><span>방어 '+u.def+'</span><span>이동 '+u.move+'</span></div>'+trialInvitation(s,p)+
- (id==='neo'?'<p class="promotion"><b>'+rank.title+'　사거리 '+u.range+'칸</b> '+rank.hint+'</p>':'')+
+ '<div class="deployment"><div class="line-status" aria-live="polite"><b>'+u.name+'</b><span>공격 '+u.atk+'</span><span>방어 '+u.def+'</span><span>이동 '+u.move+'</span></div>'+formationButtons(s.setup)+trialInvitation(s,p)+
+ (training?'<p class="promotion">'+training+'</p>':'')+
+ (jobOf(id)==='neo'?'<p class="promotion"><b>'+rank.title+'　사거리 '+u.range+'칸'+(rank.rank?' · 공격 +'+rank.rank:'')+'</b><br>기동대 공유 · 최고 Lv. '+experience+'　'+rank.hint+'</p>':'')+
  '<h3 class="party-title">'+(slot+1)+'번 '+u.name+' · 자리 교환'+button('contacts','동료 합류 조건')+'</h3>'+
  '<div class="swaps">'+crew.team.map((k,i)=>button('swap:'+k,'<small>'+(i+1)+'</small>'+memberName(k),'active-slot',id===k)).join('')+
  '<strong class="reserve-title">대기 '+reserve.length+'명 <small>'+(reserve.length?'선택하면 '+u.name+' 대신 출전':'이야기에서 만난 동료가 이곳에 합류해요')+'</small></strong>'+
@@ -343,7 +375,7 @@ function prep(){
  '<h3>시작 위치</h3><div class="positions">'+squadSlots(s)+'</div>'+
  '<p class="basket">'+glyph('meal')+'<span>도시락　'+(s.recipes.map(k=>meals[k].name).join(' · ')||'농장에서 수확해 준비하세요')+'</span>'+glyph('moon')+'<span>축복　'+(blessings[s.prep.blessing]||'선택 전')+'</span></p>'+
  '<div class="start-map"><div><canvas aria-label="선택한 출발 칸과 아군 배치"></canvas><div><strong>'+u.name+' · '+(slot+1)+'번 선택'+'</strong><p>'+crew.team.map((k,i)=>'<span><i>'+(i+1)+'</i>'+memberName(k)+'　'+roleOf(k)+'</span>').join('')+'</p></div></div></div></div></div>'+
- '<div class="survey">'+button('quiz','영냥이의 작전 퀴즈')+'<canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>적군 '+enemies.length+'명 · 숫자는 아군 순서</p>'+(p.wins.river?button('scout',badge('cheongtokki')+'청토끼의 첫 턴 정찰','accent'):'')+'<div class="scouts">'+enemies.map(e=>'<span>'+e.name+' Lv.'+e.level+'　HP '+e.hp+'　공격 '+e.atk+'　방어 '+e.def+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');
+ '<div class="survey">'+button('quiz','영냥이의 작전 퀴즈')+'<canvas aria-label="지형과 출전 위치 미리보기"></canvas><p>'+missionTime(s)+' · 적군 '+enemies.length+'명 · 숫자는 아군 순서</p>'+(p.wins.river?button('scout',badge('cheongtokki')+'청토끼의 첫 턴 정찰','accent'):'')+'<div class="scouts">'+enemies.map(e=>'<span>'+e.name+' Lv.'+e.level+'　HP '+e.hp+'　공격 '+e.atk+'　방어 '+e.def+'</span>').join('')+'</div></div></div><footer>'+button('deploy',glyph('flag')+'출전하기','primary')+'</footer>');
  root.querySelector('.deploy-rules').insertAdjacentHTML('afterend','<div class="briefing">'+guideCard('prep')+'<div class="small-talk"></div></div>');
  const client=request(locationId);
  root.querySelector('.sortie-heading h2').innerHTML=button('mission',portrait(client.face)+field[1]+' 〉','read-request');
@@ -387,12 +419,63 @@ function support(){
  '<p>지명 '+p.visits+'회 · 열린 인연에 +'+Math.min(2,Math.floor(p.visits/5))+' 단계</p>'+button('lookout','오늘의 축복')+button('forge','공방'),'support');
 }
 function forge(){
- const p=data.career,ore=p.ore-p.spent,gear=p.gear[smith];
- pop('윤달의 공방　·　광석 '+ore+'개',memoryAt('forge')+'<div class="smith">'+availableHeroes(data.career).map(k=>button('smith:'+k,badge(k)+memberName(k),smith===k?'on':'')).join('')+'</div>'+
- crafts[smith].map((n,i)=>{
-  const lv=gear[i],cost=price(lv),next=[...gear];next[i]++;
-  return '<article>'+img('sprites/icons/'+gearIcons(smith)[i],'gearIcon')+'<b>'+n+' +'+lv+'</b>'+button('forgeItem:'+i,cost?'광석 '+cost+'개로 강화':'최고 단계','accent',!cost||cost>ore)+'<p>'+gearLines(gear)[i]+(cost?' → '+gearLines(next)[i]:'')+'</p></article>';
- }).join('')+'<p>영업·공연 완료, 방어 성공, 수확 3회 또는 사냥 5마리마다 광석 1개. 강화는 다음 출전부터 적용돼요.</p>'+visit('hunt','사냥')+visit('farm','농장'),'forge');
+ if(root.classList.contains('preparation'))smith=crew.team[slot];
+ const roster=availableHeroes(data.career);
+ pop('윤달의 공방 <span class="forge-ore"></span>','<div class="smith">'+roster.map(k=>
+  '<button type="button" data-smith="'+k+'">'+badge(k)+memberName(k)+'</button>').join('')+
+  '</div><p class="forge-status" tabindex="-1" role="status"></p><div class="forge-items"></div>'+memoryAt('forge')+
+  '<p>영업·공연 완료, 방어 성공, 수확 3회 또는 사냥 5마리마다 광석 1개. 강화는 다음 출전부터 적용돼요.</p><div class="forge-links">'+visit('hunt','사냥')+visit('farm','농장')+'</div>','forge');
+ const m=modal(),items=m.querySelector('.forge-items'),status=m.querySelector('.forge-status');
+ m.querySelector('.forge-links').append(m.querySelector('.field-note'));
+ let changed=false;
+ function refresh(message){
+  const p=data.career;
+  m.querySelector('.forge-ore').textContent='광석 '+(p.ore-p.spent)+'개';
+  for(const b of m.querySelectorAll('[data-smith]')){
+   const chosen=b.dataset.smith===smith;
+   b.classList.toggle('on',chosen);b.setAttribute('aria-pressed',String(chosen));
+  }
+  status.textContent=message||memberName(smith)+' · 한 단계씩 강화하거나 목표 단계를 고르세요.';
+  items.innerHTML=forgeRows(p,smith);
+ }
+ function commit(q){
+  try{
+   if(!saveForge(q,()=>data.career,update))return refresh('장비나 광석이 바뀌었어요. 다시 선택해 주세요.');
+  }catch(err){
+   status.textContent='강화를 저장하지 못했어요. '+err.message;
+   status.focus({preventScroll:true});status.scrollIntoView({block:'nearest'});return;
+  }
+  changed=true;
+  refresh(memberName(smith)+' · '+crafts[smith][q.slot]+' +'+q.target+' 완료　광석 −'+q.cost+'개');
+  const row=items.children[q.slot];
+  (row.querySelector('button:enabled')||m.querySelector('[data-smith].on')).focus({preventScroll:true});
+ }
+ m.querySelector('.smith').onclick=e=>{
+  const id=e.target.closest('[data-smith]')?.dataset.smith;
+  if(roster.includes(id)&&id!==smith){smith=id;refresh()}
+ };
+ items.onkeydown=e=>{if(e.repeat&&e.key==='Enter')e.preventDefault()};
+ items.onclick=e=>{
+  const b=e.target.closest('button[data-slot]');
+  if(!b||b.disabled||e.detail>1||m.querySelector('.forge-confirm'))return;
+  const q=forgeQuote(data.career,smith,+b.dataset.slot,+b.dataset.level,+b.dataset.target);
+  if(!q||q.remaining<0)return refresh('장비와 광석을 확인하고 다시 선택해 주세요.');
+  if(b.classList.contains('forge-one'))return commit(q);
+  const ask=document.createElement('dialog');
+  ask.className='forge-confirm';ask.setAttribute('aria-labelledby','forge-title');
+  ask.innerHTML=forgeConfirm(data.career,q,memberName(smith));m.append(ask);
+  ask.onclose=()=>ask.remove();
+  ask.onclick=e=>{
+   const action=e.target.closest('button');
+   if(!action||!ask.open||e.detail>1)return;
+   ask.close();
+   if(action.hasAttribute('data-confirm'))commit(q);
+  };
+  ask.showModal();
+ };
+ // 도움말을 접거나 장비를 바꿔도 목록 위치는 유지하고 출전 화면은 닫을 때 한 번 갱신한다.
+ m.addEventListener('close',()=>{if(changed&&root.classList.contains('preparation'))prep()},{once:true});
+ refresh();
 }
 function camp(){
  const p=data.career,bonuses=loadout(p,today()).bonds;
@@ -408,6 +491,7 @@ function chapters(zone){
  const page=zone??(front?region(front):3);
  const entries=fieldOrder.filter(id=>chapterOf(episode(id).number)===page);
  const highlighted=entries.includes(front)&&!lockFor(front)?front:entries.findLast(id=>wins[id]);
+ const preview=highlighted&&(highlighted===resume?active:make(highlighted,sortieDefaults(localStorage,key)));
  const rows=entries.map(id=>{
   const available=canVisit(id,wins)&&!lockFor(id);
   const label=id===resume?'전투 중':wins[id]?starIcons(starCard(data.career,id).count):available?'다음 전장':'잠김';
@@ -418,7 +502,7 @@ function chapters(zone){
  const count=entries.filter(id=>wins[id]).length;
  const scores=starBook(data.career).regions;
  pop('원정 이야기 <small>'+count+' / '+entries.length+'</small>', '<div class="route-tabs">'+regions.map((t,i)=>button('chapter:'+i,t+'<small>★ '+scores[i].count+' / '+scores[i].total+'</small>',i===page?'on':'')).join('')+'</div>'+
-  '<div class="route-spread">'+(highlighted?'<figure class="route-view">'+guide(highlighted)+'<figcaption><small>'+regions[page]+' · '+routeNo(highlighted)+'전</small><h3>'+episode(highlighted).title+'</h3><p>'+summary(highlighted)+'</p><small>'+routeNote(highlighted,wins)+'</small>'+
+  '<div class="route-spread">'+(highlighted?'<figure class="route-view">'+guide(highlighted)+'<figcaption><small>'+regions[page]+' · '+routeNo(highlighted)+'전 · '+missionTime(preview)+'</small><h3>'+episode(highlighted).title+'</h3><p>'+summary(highlighted)+'</p><small>'+routeNote(highlighted,wins)+'</small>'+
    (highlighted===resume?button('resume','이어하기','primary'):button('episode:'+highlighted,highlighted===front?'출전 준비':'다시 도전','primary'))+'</figcaption></figure>':
    accessNote(page))+
   '<div class="route-entries" tabindex="0" aria-label="'+regions[page]+' 전장 목록">'+rows+'</div></div>');
@@ -427,7 +511,8 @@ function chapters(zone){
 }
 function depart(){
  if(lockFor(locationId))return pop('출전 조건',lockFor(locationId));
- save(make(locationId,crew));leave(path(locationId));
+ const battle=make(locationId,crew);
+ save(battle);rememberFormation(localStorage,key,battle);leave(path(locationId));
 }
 function act(op){
  const [k,a]=op.split(':'),i=Number(a);
@@ -512,20 +597,28 @@ function act(op){
  case 'tab':tab=a;prep();break;
  case 'quiz':case 'layout':{
   if(lockFor(locationId))return;
-  scouting(make(locationId,root.classList.contains('preparation')?crew:{front:1}),k==='quiz');break;
+  scouting(make(locationId,root.classList.contains('preparation')?crew:sortieDefaults(localStorage,key)),k==='quiz');break;
  }
  case 'prep':{
   if(lockFor(locationId))return pop('출전 조건',lockFor(locationId));
   if(!campaignOpen())return pop('꽃등 상인회',defenseHint);
   fieldArt??=loadAssetImages(undefined,{keys:art});
   tab='lineup';
-  const s=make(locationId,{front:1}),baseTeam=Object.keys(s.units).filter(k=>!s.units[k].enemy);
-  const team=trialTeam(baseTeam,locationId,data.career);
-  crew={front:1,team,starts:baseTeam.map(k=>pos(s.units[k])),difficulty:0};
-  slot=Math.max(0,team.indexOf(trialFor(locationId)?.id));prep();break;
+  const defaults=sortieDefaults(localStorage,key),s=make(locationId,defaults),baseTeam=Object.keys(s.units).filter(k=>!s.units[k].enemy);
+  crew={...defaults,team:baseTeam,starts:baseTeam.map(k=>pos(s.units[k]))};
+  opening=formationSnapshot(crew,s.setup);followSuggestion=true;
+  suggest(s.setup);prep();break;
+ }
+ case 'formation':{
+  if(!crew||!root.classList.contains('preparation')||!['last','suggested'].includes(a))return;
+  const party=presets(setupCells)[a];
+  if(!party)return;
+  followSuggestion=a==='suggested';
+  Object.assign(crew,party);
+  slot=Math.max(0,party.team.indexOf(trialFor(locationId)?.id));prep();break;
  }
  case 'chat':case 'answer':case 'listen':case 'nextLine':waiting?.handle(k,i);break;
- case 'slot':slot=i;prep();break;
+ case 'slot':if(!crew?.team[i])return;slot=i;prep();break;
  case 'front':{
   const old=make(locationId,crew);
   const front=crew.front?0:1;
@@ -533,12 +626,22 @@ function act(op){
   crew.starts=crew.starts.map(p=>next.setup[old.setup.indexOf(p)]);
   crew.front=front;prep();break;
  }
- case 'diff':crew.difficulty=i;prep();break;
+ case 'diff':{
+  if(!crew||!root.classList.contains('preparation'))return;
+  const selected=chooseDifficulty(localStorage,key,a);
+  if(selected===null)return;
+  const changePlan=episode(locationId).number>=7&&(selected===2)!==(crew.difficulty===2);
+  crew.difficulty=selected;
+  if(changePlan)suggest(setupCells);
+  prep();break;
+ }
  case 'mission':pop(fields[locationId][1],'<p>'+summary(locationId)+'</p><p>'+root.querySelector('.mission-text small').textContent+'</p><p>'+root.querySelector('.tactic-note').textContent+'</p><p>'+root.querySelector('.request-pay').textContent+'</p>'+trialInvitation(make(locationId,crew),data.career)+starPanel(data.career,locationId));break;
  case 'contacts':recruitList();break;
  case 'pos':case 'swap':{
+  if(!crew||k==='pos'&&!setupCells.includes(a))return;
   if(k==='swap'&&!availableHeroes(data.career).includes(a))return;
   if(modal().open)modal().close();
+  followSuggestion=false;
   const items=k==='swap'?crew.team:crew.starts,j=items.indexOf(a);
   if(j>=0)items[j]=items[slot];items[slot]=a;prep();break;
  }
@@ -568,10 +671,8 @@ function act(op){
  }
  case 'support':support();break;
  case 'home':pop('연이의 아틀리에',guide('home') +memoryAt('home')+'<p>영업을 마치면 원정대의 보급 실적이 쌓여요. 지명 손님과 보낸 시간은 동료들의 인연에 힘을 더해요.</p>'+['home','host','performance','defense'].map((v,j)=>visit(v,['카페 영업','손님 지명','공연','방어전'][j])).join(''),'home');break;
- case 'smith':smith=a;forge();break;
- case 'deck':openOathBook(()=>data.career,update,{resume,reduce:pref.reduce,id:a});break;
+ case 'deck':openOathBook(()=>data.career,update,{resume,reduce:pref.reduce,id:a,field:locationId});break;
  case 'forge':forge();break;
- case 'forgeItem':update({type:'forge',id:smith,slot:i,level:data.career.gear[smith][i]});if(root.className==='preparation')prep();forge();break;
  case 'lookout':lookout();break;
  case 'bless':update({type:'bless',day:today(),choice:i});lookout();break;
  case 'camp':camp();break;
@@ -613,7 +714,7 @@ document.addEventListener('keydown',e=>{
   return;
  }
  if(cls==='preparation'){
-  const group=document.activeElement.closest('.formation,.positions,.swaps,.deploy-rules,nav');
+  const group=document.activeElement.closest('.formation,.formation-presets,.positions,.swaps,.deploy-rules,nav');
   const dir={ArrowLeft:-1,ArrowRight:1}[e.key];
   if(group&&dir){
    const items=[...group.querySelectorAll('button:enabled')],i=items.indexOf(document.activeElement);

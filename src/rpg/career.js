@@ -28,11 +28,21 @@ export const levels=points=>tracks.map((t,i)=>{
  return n;
 });
 export const benefits=points=>levels(points).map((lv,i)=>Math.round(lv*tracks[i][3]/10));
-export const price=n=>n>=10?0:2+Math.floor(n/2);
+export const forgeSteps=[3,6,10];
+export const price=n=>n>=forgeSteps.at(-1)?0:2+Math.floor(n/2);
+// 화면과 저장에서 같은 견적을 쓰고, 한 번에 선택한 장비 한 칸만 바꾼다.
+export function forgeQuote(p,id,slot,level,target=level+1){
+ if(!canDeploy(p,id)||![0,1,2].includes(slot)||!Number.isInteger(level)||level<0||p.gear[id]?.[slot]!==level)return null;
+ if(!Number.isInteger(target)||target<=level||target>forgeSteps.at(-1)||target!==level+1&&!forgeSteps.includes(target))return null;
+ let cost=0;
+ for(let n=level;n<target;n++)cost+=price(n);
+ const after=[...p.gear[id]];after[slot]=target;
+ return {id,slot,level,target,cost,after,remaining:p.ore-p.spent-cost};
+}
 export const equipment=gear=>{
  const [a,b,c]=gear;
- return {atk:[3,6,10].filter(v=>a>=v).length,skill:a,def:[3,6,10].filter(v=>b>=v).length,hp:b,
-  luck:c,crit:[3,6,10].filter(v=>c>=v).length*2};
+ return {atk:forgeSteps.filter(v=>a>=v).length,skill:a,def:forgeSteps.filter(v=>b>=v).length,hp:b,
+  luck:c,crit:forgeSteps.filter(v=>c>=v).length*2};
 };
 export const blessings=['花 · 전원 최대 HP +2','月 · 회심 +3%p','星 · 첫 턴 이동 +1'];
 export const newCareer=()=>({points:[0,0,0,0,0],ore:0,spent:0,visits:0,gear:Object.fromEntries(heroes.map(k=>[k,[0,0,0]])),wins:{},ranks:{},blessing:null,recipes:[]});
@@ -64,10 +74,9 @@ export function progress(base,c){
  }else if(['deck.swap','deck.upgrade','deck.restore'].includes(c.type)){
   if(!editDeck(p,c))return base;
  }else if(c.type==='forge'){
-  if(!canDeploy(p,c.id)||![0,1,2].includes(c.slot))return base;
-  const lv=p.gear[c.id][c.slot],n=price(lv);
-  if(!n||lv!==c.level||p.ore-p.spent<n)return base;
-  p.spent+=n;p.gear[c.id][c.slot]++;
+  const quote=forgeQuote(p,c.id,c.slot,c.level,c.target);
+  if(!quote||!(quote.remaining>=0))return base;
+  p.spent+=quote.cost;p.gear[c.id]=quote.after;
  }else if(c.type==='bond'){
   if(!pairs.includes(c.pair)||(p.ranks[c.pair]||0)!==c.level||c.level>=5)return base;
   p.ranks[c.pair]=c.level+1;
