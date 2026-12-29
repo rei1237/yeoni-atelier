@@ -90,6 +90,9 @@ export function damage(s,u,v,from=pos(u),to=pos(v)){
   if(!close&&v.raid==='guard')bonus-=2;
   if(v.raid==='cheongtokki'&&!s.boardChanges.gate)bonus-=2;
  }
- return Math.max(1,u.atk+bonus+Number(support(s,u,from)>0)+Number(support(s,u,from)>=5)-Number(support(s,v,to)>=2)-Number(support(s,v,to)>=4)+Number(tile(s,to)==='w')-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
+ const base=Math.max(1,u.atk+bonus+Number(support(s,u,from)>0)+Number(support(s,u,from)>=5)-Number(support(s,v,to)>=2)-Number(support(s,v,to)>=4)+Number(tile(s,to)==='w')-v.def-v.aura-(v.guard?2:0)-(dist(from,to)>=2&&tile(s,to)==='r'?2:0));
+ // TEMP · 예고에 대응하면 이번 턴 동안 수문장의 결계가 풀린다.
+ const ward=s.prep?.oath===2&&!v.commander&&s.oath?.target===v.id&&s.oath.broken!==s.round;
+ return ward?Math.ceil(base/2):base;
 }
 export const direction=(a,b)=>Math.abs(a.slice(1)-b.slice(1))>=Math.abs(a.charCodeAt(0)-b.charCodeAt(0))?(Number(a.slice(1))<Number(b.slice(1))?0:3):(a[0]<b[0]?2:1);

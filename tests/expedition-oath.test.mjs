@@ -28,7 +28,7 @@ test('서약은 새 세 보스전에서만 열고 모의전과 기존 전투 기
  assert.equal(practiceBattle(true).prep.requestOwner,undefined);
 });
 test('선택 순서·문양·근접 거리와 길운이 피해와 달빛을 바꾸고 미리보기는 상태를 보존한다',()=>{
- const s=practiceBattle(true),a=structuredClone(s);
+ const s=practiceBattle(true,1),a=structuredClone(s);
  const tide=readChain(s,[2,1,0]),leaf=readChain(s,[0,1,2]);
  assert.equal(tide.broken,true);assert.equal(leaf.broken,false);
  assert.ok(tide.shield>leaf.shield);assert.ok(leaf.light>tide.light);

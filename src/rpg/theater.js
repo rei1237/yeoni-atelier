@@ -31,6 +31,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
   else if(!['move','hit','miss'].includes(e.kind))battleCue(e);
   hint((enemy?'적 행동 중 · ':'')+report(e).replaceAll(/<[^>]*>/g,' '));
   if(e.kind==='oath'){
+   special=e.burst;moveName='oath';
    const combo=chainCutIn(flash,e);cue('charge');
    try{await play(e.burst?1060:780,t=>combo.frame(t))}finally{combo.close()}
   }else if(e.kind==='arrival'){
@@ -114,7 +115,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    if(strike&&defender)hint([u.name+' → '+defender.name,impactLabel.text,impactLabel.blocked].filter(Boolean).join(' · '));
    if(strike)announce?.(u);
    // 보스의 광역기와 아군 기술만 장면을 전환한다. 일반 적은 전장에서 공격 방향을 보여 준다.
-   const clash=(!strike||area)&&!e.splash&&defender&&stageClash(flash,u,defender,e,{quiet:pref.quiet,special,secret,skill:moveName});
+   const clash=!e.oath&&(!strike||area)&&!e.splash&&defender&&stageClash(flash,u,defender,e,{quiet:pref.quiet,special,secret,skill:moveName});
    if(clash){
     try{
      if(enemy&&!area)cue('windup');
@@ -133,13 +134,13 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
     if(!skip())paint({});
     continue;
    }
-   if(!area&&!e.splash){
+   if(!area&&!e.splash&&!e.oath){
     if(enemy)cue('windup');
     await play(windup*.6,t=>({...cast,t:t*.6}));
    }
    if(skip())break;
    if(v||!area||e.dodge)battleCue(e);
-   const follow=t=>!area&&!e.splash&&t<.5?{...cast,castT:.6+t*.8}:{};
+   const follow=t=>!area&&!e.splash&&!e.oath&&t<.5?{...cast,castT:.6+t*.8}:{};
    if(v&&e.kind==='hit'){
     const down=v.hp===e.amount,block=e.amount===0;
     const range=Math.max(1,Math.hypot(b[0]-a[0],b[1]-a[1]));
@@ -155,10 +156,10 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    }else if(!area||e.dodge)await play(strike?490:310,t=>({...follow(t),p:e.p,t,evade:e.dodge?defender?.id:null,
     text:e.dodge?'회피':'빗나감',enemyStrike:strike,...impactLabel}));
   }else if(e.kind==='heal'||e.kind==='shield'){
-   const gain=secret&&e.kind==='shield'?e.amount-v.shield:e.amount;
+   const gain=(secret||events[0]?.kind==='oath')&&e.kind==='shield'?e.amount-v.shield:e.amount;
    if(e.kind==='heal')v.hp+=e.amount;
    else v.shield=e.id===e.target&&events.some(w=>w.kind==='meal')?v.shield+e.amount:e.amount;
-   await play(460,t=>({guard:e.kind==='shield'?v.id:null,p:e.p,text:'+'+gain,t}));
+   await play(events[0]?.kind==='oath'?180:460,t=>({guard:e.kind==='shield'?v.id:null,p:e.p,text:'+'+gain,t}));
   }else if(e.kind==='gate'){
    view.objective.ground=null;view.boardChanges.gate=true;
    await play(480,()=>({text:'수문 개방',p:view.gate}));

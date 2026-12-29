@@ -1,4 +1,5 @@
-// 월정서약은 새 보스전에서만 열린다. 손패를 보는 동안 전장 난수와 행동은 그대로 둔다.
+// 월정서약은 새로 출전한 전장의 지휘관을 상대한다. 손패를 보는 동안 전장 난수와 행동은 그대로 둔다.
+import {weave,pattern,readArts,performArts} from './oath-patterns.js';
 import {allies,pos,dist} from './board.js';
 import {activity} from './growth.js';
 import {jobOf} from './crew.js';
@@ -11,23 +12,56 @@ export const signs={
 };
 const strengths={yeoni:'flame',luna:'tide',neo:'leaf',yun:'flame'};
 const cycles={river:['tide','leaf','flame'],hunt:['leaf','flame','tide'],eclipse:['flame','tide','leaf']};
+// 공세·수비·증원 경로는 유지하고 지휘관 두 명이 각각 다른 대응을 요구한다.
+const ranks={
+ left:['선봉대장','rush'],right:['수송대장','porter'],hand:['방패대장','guard'],
+ bat:['밤날개 대장','bat'],bell:['종탑 감찰관','bell']
+};
 export function openOath(s){
- if(s.prep.oath!==1||s.operation?.kind!=='boss')return;
- const boss=s.units.eclipse||s.units.bell;
- // TEMP · 권장 레벨의 부대가 두 번째 연계 전에 수문장을 쓰러뜨리지 않도록 한다.
- if(!s.prep.practice)boss.hp=boss.maxHp+=({river:12,hunt:24,eclipse:40})[s.field];
- s.oath={target:boss.id,round:0,light:charmEffect(s.prep.charm)?.bright?2:0};
+ if(![1,2].includes(s.prep.oath)||!s.operation)return;
+ const main=s.operation.kind==='boss',court=s.prep.oath===2&&s.prep.court===1;
+ if(!main&&!court)return;
+ const targets=[];
+ if(main){
+  const boss=s.units.eclipse||s.units.bell;
+  // TEMP · 권장 레벨의 부대에 맞춘 수문장 체력.
+  const extra=s.prep.oath===2?{river:28,hunt:86,eclipse:105}:{river:12,hunt:24,eclipse:40};
+  if(!s.prep.practice)boss.hp=boss.maxHp+=extra[s.field];
+  targets.push(boss.id);
+ }
+ if(court){
+  const n=s.operation.n;
+  const rear=s.units.bell&&!main&&n%3?'bell':n%2?'bat':'hand';
+  if(!main)targets.push(n%2?'left':'right');
+  targets.push(rear);
+  for(const id of targets.slice(Number(main))){
+   const u=s.units[id],[title,rank]=ranks[id];
+   u.commander=rank;u.name=title;
+   u.hp=u.maxHp+=4+Math.floor(n/5);
+  }
+ }
+ s.oath={target:targets[0],...(court?{targets}:{}),round:0,light:charmEffect(s.prep.charm)?.bright?2:0};
 }
-export function dealOath(s){
+export function oathTargets(s){
+ if(!s.oath)return [];
+ return (s.oath.targets||[s.oath.target]).filter(id=>s.units[id]?.hp>0);
+}
+export function dealOath(s,target){
  if(!s.oath||s.phase!=='player'||s.oath.round===s.round)return null;
- const boss=s.units[s.oath.target],team=allies(s);
- if(!boss.hp||!team.length)return null;
- const cycle=cycles[s.field],turn=s.round-1;
- const weak=cycle[(turn+Number(boss.hp*2<=boss.maxHp))%3];
+ const targets=oathTargets(s);
+ if(target!==undefined&&!targets.includes(target))return null;
+ const boss=s.units[target??targets[0]],team=allies(s);
+ if(!boss||!team.length)return null;
+ const cycle=cycles[s.field]||[cycles.river,cycles.hunt,cycles.eclipse][s.operation.n%3],turn=s.round-1;
+ const weak=cycle[(targets.indexOf(boss.id)+turn+Number(boss.hp*2<=boss.maxHp))%3];
  const style=(Math.abs(s.seed%3)+turn+s.operation.n)%3;
  // 세 속성은 항상 한 장 이상. 동료가 쓰러지면 살아남은 동료가 그 자리를 이어받는다.
- const hand=[];
- for(let i=0;i<5;i++){
+ const hand=[],v2=s.prep.oath===2;
+ if(v2)for(const {id,kind} of weave(s,team,cycle)){
+  const close=dist(pos(s.units[id]),pos(boss))<=3,affinity=strengths[jobOf(id)]===kind;
+  hand.push({id,kind,power:signs[kind].power+Number(close)+Number(affinity),close,affinity});
+ }
+ else for(let i=0;i<5;i++){
   const kind=i<3?cycle[(i+style)%3]:i===3?weak:cycle[(style+turn+1)%3];
   const order=team.map((_,j)=>team[(i+turn+j)%team.length]);
   const fresh=order.filter(u=>!hand.some(c=>c.id===u.id&&c.kind===kind));
@@ -35,15 +69,16 @@ export function dealOath(s){
   const close=dist(pos(u),pos(boss))<=3,affinity=strengths[jobOf(u.id)]===kind;
   hand.push({id:u.id,kind,power:signs[kind].power+Number(close)+Number(affinity),close,affinity});
  }
- const locked=s.field==='river'&&!s.boardChanges.gate?'수문 개방':s.field==='eclipse'&&!s.operation.unsealed?'봉인 해제':'';
+ const locked=boss.commander?'전장 공격':s.field==='river'&&!s.boardChanges.gate?'수문 개방':s.field==='eclipse'&&!s.operation.unsealed?'봉인 해제':'';
  const intent=s.intents.find(i=>i.id===boss.id);
  const distant=!hand.some(c=>c.close);
- return {boss,hand,weak,light:s.oath.light,locked,distant,reason:intent?.reason||'공격 준비 중'};
+ const rules=v2?{pattern:pattern(s,team,boss,weak,cycle,signs),rest:team.length>1&&s.oath.round===turn?s.oath.rest:null}:{};
+ return {...rules,targets,boss,hand,weak,light:s.oath.light,locked,distant,reason:intent?.reason||'공격 준비 중'};
 }
-export function readChain(s,picks){
+export function readChain(s,picks,target){
  if(!Array.isArray(picks)||picks.length!==3||new Set(picks).size!==3||
   !picks.every(k=>Number.isInteger(k)&&k>=0&&k<5))return null;
- const deal=dealOath(s);
+ const deal=dealOath(s,target);
  if(!deal)return null;
  const {boss,weak,hand,locked}=deal,cards=picks.map(k=>hand[k]);
  const first=cards[0].kind,broken=first===weak;
@@ -53,17 +88,20 @@ export function readChain(s,picks){
  const light=deal.light+count('leaf')+Number(first==='leaf')+Number(rainbow)+1;
  const burst=light>=6;
  const shield=count('tide')*2+Number(first==='tide')*2;
- const hit=cards.reduce((n,c)=>n+c.power,0)+(first==='flame'?2:0)+(broken?4:0)+(triple?6:0)+(burst?10:0);
+ let hit=cards.reduce((n,c)=>n+c.power,0)+(first==='flame'?2:0)+(broken?4:0)+(triple?6:0);
+ if(deal.pattern)return {target:boss.id,cards,broken,triple,rainbow,...readArts(s,deal,cards,{light,shield,hit,broken,rainbow})};
+ if(burst)hit+=10;
  const amount=Math.min(deal.distant?Math.ceil(hit/2):hit,Math.max(0,boss.hp-Number(!!locked)));
  return {cards,broken,triple,rainbow,burst,light:light%6,shield,amount,after:boss.hp-amount};
 }
-export function playOath(s,picks,events){
- const chain=readChain(s,picks);
+export function playOath(s,picks,events,target){
+ const chain=readChain(s,picks,target);
  if(!chain)return false;
  const {cards,amount,shield,light,burst}=chain;
- const u=s.units[cards[2].id],boss=s.units[s.oath.target];
+ const u=s.units[cards[2].id],boss=s.units[chain.target||s.oath.target];
  s.oath.round=s.round;s.oath.light=light;
- events.push({kind:'oath',id:u.id,target:boss.id,cards,amount,burst,shield});
+ const extra=chain.artist?{artist:chain.artist,art:chain.art?.name||'',countered:chain.countered,predicted:chain.predicted}:{};
+ events.push({kind:'oath',id:u.id,target:boss.id,cards,amount,burst,shield,...extra});
  if(amount){
   boss.hp-=amount;
   events.push({kind:'hit',id:u.id,target:boss.id,amount,p:pos(boss),oath:true});
@@ -72,6 +110,7 @@ export function playOath(s,picks,events){
   v.shield=(v.shield||0)+shield;
   events.push({kind:'shield',id:u.id,target:v.id,p:pos(v),amount:v.shield});
  }
- if(amount)activity(s,u,4,!boss.hp,events);
+ if(chain.artist)performArts(s,chain,events);
+ if(amount&&!boss.commander)activity(s,u,4,!boss.hp,events);
  return true;
 }

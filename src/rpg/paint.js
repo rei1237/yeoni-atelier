@@ -1,3 +1,4 @@
+import {labelFont} from '../render/canvas-font.js';
 import {drawVitality} from './vitals.js';
 import {reaction} from './motion.js';
 import {perform,prop} from '../render/lantern-art.js';
@@ -13,6 +14,20 @@ export const art=['objects/flower_cart','actors/cheongtokki','crops/tea-2','crop
  'portraits/yeoni_pig','portraits/luna','portraits/neo_cat','enemies/clock','enemies/shade_blob'];
 export const cam={x:0,y:0,zoom:1};
 export const focus=p=>{[cam.x,cam.y]=center(p)};
+// 조준을 시작할 때만 이동한다. 모든 목표가 안 들어오면 가장 가까운 적 한 명을 온전히 보인다.
+export function aimCenter(origin,targets,rect,size){
+ const from=center(origin);
+ if(!targets.length||!size)return from;
+ const points=targets.map(center);
+ const distance=p=>Math.abs(p[0]-from[0])+Math.abs(p[1]-from[1]);
+ const near=points.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+ return from.map((v,i)=>{
+  const room=Math.max(0,(i?rect.height:rect.width)*50/size-75);
+  const values=points.map(p=>p[i]);
+  const min=Math.min(...values),max=Math.max(...values),all=max-min<=room*2;
+  return Math.max((all?max:near[i])-room,Math.min(v,(all?min:near[i])+room));
+ });
+}
 export function cell(canvas,x,y){
  const r=canvas.getBoundingClientRect();
  return coord(Math.floor((x-r.left-cam.left)/cam.size),Math.floor((y-r.top-cam.top)/cam.size));
@@ -62,13 +77,20 @@ export function draw(canvas,s,ui,fx={}){
  c.drawImage(terrain(s,size*dpr,illustrated,!!(ui.id||ui.inspect)),0,0,s.width*100,s.height*100);
  c.lineWidth=3;c.strokeStyle='#f7da9b';c.strokeRect(0,0,s.width*100,s.height*100);
  if(!fx.flow)mini(s,r,fx);
- function label(text,x,y,color='#fff3d1',font=23,bg='#14223bf2',keepVisible=false){
-  c.font='700 '+font+'px AtelierSans,sans-serif';c.textAlign='center';c.textBaseline='middle';
-  const width=c.measureText(text).width+14;
+ function label(text,x,y,color='#fff3d1',font=23,bg='#14223bf2',keepVisible=false,commander=false){
+  c.font=labelFont(font,text);c.textAlign='center';c.textBaseline='middle';
+  const mark=commander?20:0;
+  const width=Math.min(r.width*100/size-6,c.measureText(text).width+14+mark);
   x=Math.max(width/2,Math.min(s.width*100-width/2,x));
   if(keepVisible)x=Math.max(width/2-left*100/size,Math.min((r.width-left)*100/size-width/2,x));
   if(bg){c.fillStyle=bg;c.beginPath();c.roundRect(x-width/2,y-font*.63,width,font*1.26,7);c.fill()}
-  c.fillStyle=color;c.fillText(text,x,y);
+  if(commander){
+   const a=x-width/2+13;
+   c.beginPath();c.moveTo(a,y-10);c.lineTo(a+8,y);c.lineTo(a,y+10);c.lineTo(a-8,y);c.closePath();
+   c.fillStyle='#ffca47';c.fill();c.strokeStyle='#fff4b4';c.lineWidth=2;c.stroke();
+   c.fillStyle='#833722';c.fillRect(a-2,y-2,4,4);
+  }
+  c.fillStyle=color;c.fillText(text,x+mark/2,y,Math.max(1,width-14-mark));
  }
  const board=ui.projection||ui.preview?.state||s;
  const actors=units(s),occupied=new Set(actors.map(pos));
@@ -277,7 +299,9 @@ export function draw(canvas,s,ui,fx={}){
   c.globalAlpha=moving?1-motion.stride.moving:Math.max(0,1-overlap*2);
   drawVitality(c,u,x,y,size,ui.projection?.units[u.id]);
   if(s.objective.holder===u.id)label('열쇠',x-23,y-28,'#ffd785',20);
-  if(u.role==='boss'||u.id==='eclipse'||u.id===ui.attackTarget||u.enemy&&ui.targets?.includes(pos(u)))label(u.hp,x+25,y+20,'#ffebe5',22,'#892941');
+  if(u.commander||u.role==='boss'||u.id==='eclipse'||u.id===ui.attackTarget||u.enemy&&ui.targets?.includes(pos(u))){
+   label(u.hp,x+(u.commander?13:25),y+18,u.commander?'#fff0bc':'#ffebe5',22,u.commander?'#5e2334':'#892941',false,u.commander);
+  }
   if(u.acted)label('✓',x+31,y+18,'#bcfbea');
   if(ui.pins?.ids.has(u.id)&&!moving)label('◆',x-33,y+17,'#f4d4ff',20,'#542876');
   if(u.bound||u.shield||u.guard||u.aura)label(u.bound?'묶임':u.shield?'막 '+u.shield:u.guard?'방어':'가호',x,y-35,'#fff',19);

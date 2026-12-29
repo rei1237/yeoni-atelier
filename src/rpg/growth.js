@@ -89,7 +89,17 @@ export function growthReceipt(s,id){
 
 // TEMP · 장 번호를 저장된 전장 ID에서 재구성한다. 증원도 같은 표를 쓴다.
 export function strengthen(s,u){
- if(!u.enemy)return;
+ if(!u.enemy){
+  // TEMP · 마지막 네 전투의 합동 훈련. 전투 중에만 적용하고 성장 수치와 보상은 보존한다.
+  if(s.prep.court===1&&s.operation.n>=49){
+   const support=Math.max(0,Math.floor((fieldLevel(s.operation.n)-u.level-3)/3));
+   if(support){
+    u.mentoring=support;
+    u.hp=u.maxHp+=support*2;u.atk+=support;u.def+=support;
+   }
+  }
+  return;
+ }
  if(s.prep?.traits===1){
   if(u.raid==='runner')u.move++;
   if(u.raid==='lurker')u.role='flank';

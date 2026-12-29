@@ -345,7 +345,8 @@ function prep(){
  root.querySelector('.deploy-rules').insertAdjacentHTML('afterend','<div class="briefing">'+guideCard('prep')+'<div class="small-talk"></div></div>');
  const client=request(locationId);
  root.querySelector('.sortie-heading h2').innerHTML=button('mission',portrait(client.face)+field[1]+' 〉','read-request');
- if(s.oath)root.querySelector('.tactic-note').insertAdjacentHTML('afterbegin','<span class="charm-line">월정서약 · 매 턴 카드 3장으로 보스와 대결</span>　');
+ if(s.oath)root.querySelector('.tactic-note').insertAdjacentHTML('afterbegin','<span class="charm-line">월정서약 · 매 턴 M을 눌러 표적과 카드 3장을 선택하세요</span>　');
+ if(u.mentoring)root.querySelector('.tactic-note').insertAdjacentHTML('beforeend','　합동 훈련 · '+u.name+' HP +'+2*u.mentoring+' · 공격과 방어 +'+u.mentoring+' (이번 전투)');
  if(charm)root.querySelector('.tactic-note').insertAdjacentHTML('afterbegin','<span class="charm-line">부적 · '+charm.label+'</span>　');
  if(tab==='lineup')waiting=standby(root,s,crew.team,slot,memberName,button,pref.reduce);
  const roster=root.querySelector('.roster');

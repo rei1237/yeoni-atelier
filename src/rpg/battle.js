@@ -122,7 +122,7 @@ function apply(s,c,events,roll){
    if(win)finish(s,'win',events);
   }
  }else if(c.type==='oath'){
-  if(!playOath(s,c.picks,events))return false;
+  if(!playOath(s,c.picks,events,c.target))return false;
  }else if(c.type==='pack'||c.type==='eat'){
   if(!provision(s,c,events))return false;
  }else if(c.type==='end'){
