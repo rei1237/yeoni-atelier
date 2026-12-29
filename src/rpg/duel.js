@@ -1,7 +1,7 @@
 import {techniqueNames} from './techniques.js';
 import {statNames,passive} from './growth.js';
 import {fields} from './fields.js';
-import {imageFor,hdImageFor} from '../render/assets.js';
+import {ASSETS,imageFor,hdImageFor} from '../render/assets.js';
 import {badgeId,costumedBoss} from './crew.js';
 import {motionRow} from './motion.js';
 import {drawClash} from './duel-canvas.js';
@@ -14,7 +14,20 @@ if(typeof document!=='undefined'){
 }
 
 const portrait=u=>'<img alt="" src="assets/illustrated/portraits/'+(u.id==='yun'?'yun':badgeId(u.form))+'.webp">';
-export const secretCutIn=(flash,unit,art,quiet)=>revealSecret(flash,unit,art,portrait,quiet);
+// 원화가 좌우로 같은 솔브와 레이븐은 공연과 마찬가지로 의상으로 구분한다.
+function secretPortrait(u){
+ if(u.id==='solv')return portrait({...u,form:'solv@solv_garden'});
+ const key=u.id==='yun'?'yun':u.form;
+ const sheet=ASSETS.talking[key];
+ if(!sheet||sheet.columns!==4)return portrait(u);
+ return '<img class="speaking" alt="" src="'+sheet.path+'" data-voice="'+key+'">';
+}
+export function secretCutIn(flash,unit,art,quiet){
+ const scene=revealSecret(flash,unit,art,secretPortrait,quiet);
+ const face=flash.querySelector('.speaking');
+ if(face)face.onerror=()=>{if(face.isConnected)face.outerHTML=portrait(unit)};
+ return scene;
+}
 const lines={
  neo:['다음엔 내 뒤에 숨지 않아도 되겠군.','그래도 위험하면 불러라. 들린다.'],
  yeoni:['꿀악! 아까보다 지팡이가 가벼워졌어!','오늘의 나한테는 별 다섯 개야!'],
@@ -74,6 +87,7 @@ export function stageClash(flash,attacker,defender,e,options){
  flash.innerHTML=status(ally)+status(foe);
  if(options.secret){
   flash.dataset.secret=options.secret.job;
+  flash.classList.toggle('secret-still',!!options.quiet);
   flash.insertAdjacentHTML('beforeend','<div class="secret-report"><strong>'+options.secret.name+
    '</strong>'+secretSummary(options.secret,defender.hp)+'</div>');
  }
@@ -87,7 +101,10 @@ export function stageClash(flash,attacker,defender,e,options){
   if(!w||!h)return;
   const dpr=Math.min(2,Math.max(devicePixelRatio,w>=960?1.5:1),Math.sqrt(5000000/(w*h)));
   const width=Math.round(w*dpr),height=Math.round(h*dpr);
-  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+  if(canvas.width!==width||canvas.height!==height||state.plateBottom==null){
+   canvas.width=width;canvas.height=height;
+   state.plateBottom=hud.offsetTop+hud.offsetHeight+5;
+  }
   c.imageSmoothingQuality='high';c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   drawClash(c,w,h,state,t,impact);
   if(impact&&!changed){
@@ -100,6 +117,6 @@ export function stageClash(flash,attacker,defender,e,options){
  return {frame,close(){
   canvas.width=canvas.height=0;
   flash.replaceChildren();
-  delete flash.dataset.scene;delete flash.dataset.contact;delete flash.dataset.attacker;delete flash.dataset.secret;
+  flash.classList.remove('secret-still');delete flash.dataset.scene;delete flash.dataset.contact;delete flash.dataset.attacker;delete flash.dataset.secret;
  }};
 }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {impactPlan} from '../src/rpg/duel-canvas.js';
+import {aimCenter,center} from '../src/rpg/paint.js';
 import {growthCard} from '../src/rpg/duel.js';
 import {expedition,record,step} from '../src/rpg/battle.js';
 import {gain,statNames} from '../src/rpg/growth.js';
@@ -57,4 +58,14 @@ test('필살 프레임과 원거리 주문은 일반 공격과 구별하되 판�
  assert.ok(spell.down);
  assert.deepEqual(impactPlan(event,0,true).ally,[2,4]);
  assert.deepEqual(impactPlan({...event,attacker:units.neo,skill:'cut'},0,true).ally,[3,4]);
+});
+
+test('조준 화면에 목표가 다 안 들어올 때도 가장 가까운 적 한 칸은 온전히 보인다',()=>{
+ const origin='H13',targets=['H3','H10','I10'],rect={width:568,height:139};
+ const [x,y]=aimCenter(origin,targets,rect,44);
+ const [tx,ty]=center('H10');
+ assert.ok(Math.abs(tx-x)*.44+33<=rect.width/2+1e-6);
+ assert.ok(Math.abs(ty-y)*.44+33<=rect.height/2+1e-6);
+ assert.deepEqual(aimCenter(origin,['H10','I10'],{width:1366,height:610},55),center(origin));
+ assert.deepEqual(aimCenter(origin,[],rect,44),center(origin));
 });

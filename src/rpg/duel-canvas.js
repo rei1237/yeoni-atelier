@@ -1,6 +1,7 @@
+import {labelFont} from '../render/canvas-font.js';
 import {reaction} from './motion.js';
 import {animated} from './reels.js';
-import {secretImpact,secretInk} from './secret-stage.js';
+import {secretImpact} from './secret-stage.js';
 // 원정 시트의 접근, 공격, 필살, 회피, 피격, 쓰러짐 행과 적 HD 동작을 이어 붙인다.
 // 단위는 전투원의 한 변 길이. 아군은 항상 왼쪽, 적은 항상 오른쪽을 지킨다.
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -71,18 +72,20 @@ export function drawClash(c,w,h,state,t,impact){
  const {actor,monster,attacker,quiet,special,e}=state;
  const {foe,cast,lunge,recoil,dodge,block,down,ally,enemy}=impactPlan(state,t,impact);
  const p=impact?t:0,dir=foe?-1:1,size=Math.min(w*.42,h*.57);
- const base=h*.81,margin=Math.max(.24*w,w*.5-size*1.02);
+ // 세로 전장에서는 발밑 여백을 남기고 반동이 끝날 때까지 적을 화면 안에 둔다.
+ const base=Math.min(h*.81,h*.55+size*.47),margin=Math.max(.24*w,w*.5-size*1.02);
+ const room=Math.max(0,margin-size*.52);
  const leap=cast?.07:.16;
  const reach=cast?.08*size:Math.max(0,w-2*margin-size*.86);
  const travel=reach*lunge-(impact?0:sweep(clamp(t*1.7))*.055*size);
  const hit=impact&&!foe&&!block&&!dodge?reaction(p,down):null;
- const retreat=hit?hit.shift*size:recoil*(dodge?.22:.145)*size;
+ const retreat=Math.min(room,hit?hit.shift*size:recoil*(dodge?.22:.145)*size);
  const left=margin+(foe?-retreat:travel),right=w-margin+(foe?-travel:retreat);
  const altitude=(cast?sweep(lunge):sweep(lunge*.66))*size*leap;
  const jump=recoil*(dodge?.28:.12)*size;
  const flying=['shade_bat','clock','heukwol_fragment'].includes(foe?attacker.form:state.defender.form);
  const alpha=hit?hit.alpha:down?clamp(1.85-2*p):1;
- const color=state.secret?secretInk(state.secret.job):ink[attacker.id]||'#be90ff';
+ const color=ink[attacker.id]||'#be90ff';
  c.save();
  if(impact&&!block&&!dodge&&!quiet)c.translate(Math.sin(t*34)*clamp(1-t*3)*(special?5:2.8),0);
  const shadow=(x,a)=>ellipse(c,x,base,size*.39,size*.067,'rgba(36,14,24,'+.47*a+')');
@@ -111,13 +114,13 @@ export function drawClash(c,w,h,state,t,impact){
  const contactX=foe?margin+size*.255:w-margin-size*.255;
  const x=cast&&!impact?(foe?w-margin:margin)*(1-lunge)+contactX*lunge:contactX;
  const y=base-size*.42;
- if(state.secret)secretImpact(c,state.secret.job,t,impact,size,right,y,left);
+ if(state.secret)secretImpact(c,attacker.id,t,impact,size,right,y,left,state.secret,quiet);
  c.save();c.translate(x,y);c.scale(size*dir,size);
- if(lunge>.42||impact){
+ if(!state.secret&&(lunge>.42||impact)){
   c.globalAlpha=clamp((lunge-.42)*2);
   trail(c,color,p*2,cast,special);
  }
- if(impact&&!dodge){
+ if(impact&&!dodge&&!state.secret){
   c.globalAlpha=1-t;
   if(block){
    c.strokeStyle='#c9ffff';c.lineWidth=.026;c.beginPath();c.arc(.21,0,.42,0,Math.PI*2);c.stroke();
@@ -125,7 +128,7 @@ export function drawClash(c,w,h,state,t,impact){
    const light=c.createRadialGradient(0,0,0,0,0,special?.66:.37);
    light.addColorStop(0,'#fff');light.addColorStop(.19,'#ffeda3');light.addColorStop(1,'#ffd06800');
    c.globalAlpha=clamp(1-t*2);ellipse(c,0,0,.68,.68,light);
-   c.globalAlpha=1-t;sparkles(c,t,color,special,(state.secret?.job||attacker.id)==='yeoni');
+   c.globalAlpha=1-t;sparkles(c,t,color,special,attacker.id==='yeoni');
   }
  }
  c.restore();
@@ -133,8 +136,8 @@ export function drawClash(c,w,h,state,t,impact){
   const number=dodge?'회피':block?'방어':String(e.amount);
   const font=Math.max(25,size*(dodge||block?.17:special?.33:.26));
   c.globalAlpha=clamp((1-p)*5);c.textAlign='center';c.lineJoin='round';
-  c.font='800 '+font+'px AtelierSans,sans-serif';
-  const x=foe?left:right,y=Math.max(58+font,base-size*(.72+.21*sweep(clamp(t*1.45))));
+  c.font=labelFont(font,number);
+  const x=foe?left:right,y=Math.max((state.plateBottom??58)+font,base-size*(.72+.21*sweep(clamp(t*1.45))));
   c.lineWidth=font*.09;c.strokeStyle='#5a2932';c.strokeText(number,x,y);
   c.fillStyle=special?'#ffe27e':'#fff5cf';c.fillText(number,x,y);
  }
