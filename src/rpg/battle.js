@@ -60,7 +60,7 @@ function enemyPhase(s,events){
   if(i.route.length){
    events.push({kind:'move',id:u.id,path:i.route});u.facing=direction(i.route.at(-2)||pos(u),i.route.at(-1));Object.assign(u,xy(i.route.at(-1)));
   }
-  const current=s.prep?.retarget===1;
+  const current=s.prep?.retarget===1||s.prep?.pursuit===1;
   const victims=current?targets(s,u,i):i.hits.map(h=>at(s,h.p));
   for(const v of victims){
    if(!v?.hp||v.enemy)continue;

@@ -5,19 +5,22 @@ import {passive} from './growth.js';
 import {ultimate} from './actions.js';
 import {pos,xy} from './board.js';
 import {stridePlan,swapPlan,facing as direction} from './stride.js';
-import {center} from './paint.js';
+import {center,cam} from './paint.js';
 import {battleCue,cue} from '../audio/score.js';
 import {impactText} from './enemy-report.js';
 const timing={neo:305,yeoni:428,luna:384,yun:472,bat:300};
 export async function animate(view,events,{paint,hint,flash,face,report,pref,skip,enemyTurn,announce}){
  if(pref.reduce)return;
  const play=(ms,frame=()=>({}))=>new Promise(resolve=>{
-  const start=performance.now();
+  const start=performance.now(),fromCamera={x:cam.x,y:cam.y};
   function draw(now){
    const t=Math.max(0,Math.min(1,(now-start)/(ms*(pref.fast?.32:1))));
    if(skip()||document.hidden)return resolve();
    const effect=frame(t);
-   if(effect)paint(effect);
+   if(effect){
+    const follow=!pref.quiet&&!pref.fast&&(effect.move||effect.arrival);
+    paint(follow?{...effect,fromCamera,panMs:ms*t}:effect);
+   }
    if(t===1)resolve();else requestAnimationFrame(draw);
   }
   draw(start);
@@ -36,7 +39,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    try{await play(e.burst?1060:780,t=>combo.frame(t))}finally{combo.close()}
   }else if(e.kind==='arrival'){
    view.units[e.id]=structuredClone(e.unit);
-   await play(670,t=>({p:e.p,text:e.id==='lurker'?'복병 등장':'증원 도착',guard:e.id,t}));
+   await play(670,t=>({arrival:true,p:e.p,text:e.id==='lurker'?'복병 등장':'증원 도착',guard:e.id,t}));
   }else if(e.kind==='incident'){
    if(e.oathBridge)view.boardChanges.oathBridge=e.oathBridge;
    if(view.operation&&'carrier' in e){

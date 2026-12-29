@@ -52,10 +52,13 @@ export async function verifyOrders(p,shot){
   await p.setViewportSize({width,height});
   await op('unit:neo').click();
   await shot('pick-'+width);
-  assert.ok(await menu('move').isVisible());
-  await menu('skills').click();await menu('cancel').click();
+  if(await menu('move').isVisible()){
+   await menu('skills').click();await menu('cancel').click();
+  }else{
+   await op('stay').click();await op('skills').click();await op('cancel').click();
+  }
   await op('unit:neo').click();
-  if(width===390)await menu('aimEnemy').click();
+  // 명령 없이 적을 먼저 고른 경우에만 자리 비교와 확정이 열린다.
   await tap(foe);await shot('target-'+width);
   assert.ok(await op('confirm').isVisible());
   if(await menu('strike:smash').isVisible())await menu('strike:smash').click();
@@ -86,12 +89,16 @@ export async function verifyOrders(p,shot){
  await tap(foe);
  if(s.prep.collection)assert.ok(await p.locator('#hint .claim-seal').isVisible());
  await shot('inspect');await op('cancel').click();
- await op('unit:neo').click();await tap(foe);await tap(foe);
+ await op('unit:neo').click();await op('aimEnemy').click();
+ await p.mouse.move(...await coordinates(foe));
+ assert.match(await p.locator('#cellInfo').innerText(),/피해/);
+ await tap(foe);
+ assert.equal(await op('confirm').isVisible(),false);
  const after=await record();assert.equal(after.commandLog.length,start.commandLog.length+1);
  assert.equal(after.commandLog.at(-1).target,'left');
  assert.equal(after.commandLog.at(-1).action,'attack');
  await op('rewind').click();await op('do:rewind').click();
- await op('unit:neo').click();await tap('G14');await menu('act:wait').click();
+ await op('unit:neo').click();await tap('G14');await op('act:wait').click();
  await op('menu').click();
  await p.locator('[data-pref=reduce]').uncheck();
  await p.locator('[data-pref=fast]').uncheck();
@@ -104,7 +111,13 @@ export async function verifyOrders(p,shot){
  await op('end').waitFor({timeout:35000});
  await shot('turn');
  const result=replay(await record()),hit=result.history.at(-1).events.find(e=>e.kind==='hit'&&e.id==='left');
- assert.equal(hit.target,'neo');assert.equal(hit.retargeted,true);
+ assert.ok(hit);
+ if(s.prep.pursuit===1){
+  assert.equal(hit.retargeted,false);
+  assert.equal(result.history.at(-1).events.filter(e=>e.kind==='hit'&&e.id==='left').length,1);
+ }else{
+  assert.equal(hit.target,'neo');assert.equal(hit.retargeted,true);
+ }
  assert.match(await p.locator('#hint').innerText(),/피해/);
- console.log('적 재조준',hit);
+ console.log(s.prep.pursuit===1?'적 추격':'적 재조준',hit);
 }

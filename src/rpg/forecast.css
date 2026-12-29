@@ -32,6 +32,17 @@ body #lab.battle section.orders{
  border-top:1px solid var(--brass);box-shadow:inset 0 3px #111f2f,inset 0 4px #ffe2a358,0 -3px 14px #040f2470;
  overflow:visible;
 }
+/* 재생 중에도 전장의 높이를 유지한다. 세로 화면의 건너뛰기 버튼은 한 줄 안에 놓는다. */
+body #lab.battle section.orders:has([data-op=skip]) #opts{align-self:center;grid-row:1/3}
+@media (orientation:portrait) and (min-height:600px){
+ body #lab.battle section.orders:has([data-op=skip]){
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px
+ }
+ body #lab.battle section.orders:has([data-op=skip]) #hint{
+  flex:none;max-height:55%;overflow:auto;text-align:center
+ }
+ body #lab.battle section.orders:has([data-op=skip]) #opts{flex:none;width:min(82%,340px);height:auto}
+}
 body #lab.battle section.orders #hint,body #lab.battle section.orders #coach:not([hidden]),body #lab.battle section.orders #hint small{color:#e5ecf2}
 body #lab.battle section.orders :is(#hint,#coach) b,body #lab.battle section.orders #coach button{color:var(--champagne)}
 body #lab.battle section.orders #hint .swap-line span{color:#a0ede2}

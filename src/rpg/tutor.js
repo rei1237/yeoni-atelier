@@ -18,7 +18,7 @@ function approach(s,u,stops){
   .sort((a,b)=>nearest(a.p)-nearest(b.p)||a.cost-b.cost)[0]?.p;
 }
 const targetHint={
- attack:'적을 누르고 피해를 살펴라. 한 번 더 누르면 공격한다.',
+ attack:'적을 가리키면 예상 피해가 보인다. 누르면 바로 공격한다.',
  bind:'움직임을 묶을 적을 골라라.',
  heal:'빛나는 동료 중 치료할 대상을 골라라.',
  pull:'당겨 올 동료가 설 자리를 골라라.',
@@ -30,7 +30,7 @@ export function lesson(s,ui){
  if(s.result)return null;
  const cue=(step,line,op=null,p=null)=>({step,line,op,p});
  if(s.pendingLink)return cue('link','인연이 길을 열었다. 한 칸 더 가거나 그대로 있어라.');
- if(ui.inspect)return cue('enemy',s.prep.retarget?'빨강은 공격 예고다. 그 자리가 비면 주황 점선 안에서 다시 노린다.':'점선은 적이 갈 길이다. 붉은 표식이 그놈의 공격 자리다.','cancel');
+ if(ui.inspect)return cue('enemy',s.prep.pursuit===1?'움직이면 적도 방향을 튼다. 붉은 표식으로 다음 공격을 확인해라.':s.prep.retarget?'빨강은 공격 예고다. 그 자리가 비면 주황 점선 안에서 다시 노린다.':'점선은 적이 갈 길이다. 붉은 표식이 그놈의 공격 자리다.','cancel');
  const u=s.units[ui.id],pv=ui.preview;
  if(!u||u.acted){
   const ready=allies(s).filter(v=>!v.acted);
@@ -44,7 +44,7 @@ export function lesson(s,ui){
   return cue('select',line,'unit:'+next.id,pos(next));
  }
  if(!pv){
-  if(ui.aiming)return cue('aim',ui.aiming==='secret'?targetHint.secret:'적을 골라라. 공격할 수 있는 자리를 표시해 주겠다.',null,ui.targets[0]);
+  if(ui.aiming)return cue('aim',ui.aiming==='secret'?targetHint.secret:'적을 가리켜라. 피해를 확인하고 누르면 바로 공격한다.',null,ui.targets[0]);
   const p=suggestedStep(s,u,ui.stops);
   if(!p){
    const to=approach(s,u,ui.stops);

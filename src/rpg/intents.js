@@ -1,5 +1,6 @@
 import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy,coord,cost,tile,travelCost} from './board.js';
 import {canCollect,collectionTarget,strikeOrder} from './collection.js';
+import {pursue,pursuitMap} from './pursuit.js';
 import {phaseInfo} from './oath-phases.js';
 
 // 4방향 가중 거리. 강을 건너는 우회 경로도 추적하고 같은 칸은 먼저 온 적에게 양보한다.
@@ -71,6 +72,11 @@ export function plan(s){
   if(id==='bell'){
    const roar=s.prep?.traits===1&&u.raid==='seohanbi_tiger';
    if(s.round%2)s.intents.push({id,path:[],cells:roar?Object.keys(s.board).filter(p=>dist(pos(u),p)>0&&dist(pos(u),p)<=2):neighbors(pos(u)),reason:u.form==='cheongtokki'?'홀수 턴 장부 봉인':u.form==='seohanbi_tiger'?'홀수 턴 포효':'홀수 라운드 울림'});
+   continue;
+  }
+  if(s.prep?.pursuit===1){
+   // 순서만 고정한다. 이동과 표적은 앞선 적의 행동을 반영한 refresh에서 정한다.
+   s.intents.push({id,path:[],cells:[]});
    continue;
   }
   if(s.field){
@@ -175,7 +181,8 @@ export function refresh(s){
  if(s.round===s.limit){s.intents=[];return}
  s.intents=s.intents.filter(i=>s.units[i.id].hp>0);
  const shadow={...s,units:structuredClone(s.units)};
- const occupied=s.prep?.retarget===1?new Set(Object.values(shadow.units).filter(u=>u.enemy&&u.hp).map(pos)):null;
+ const occupied=s.prep?.retarget===1||s.prep?.pursuit===1?new Set(Object.values(shadow.units).filter(u=>u.enemy&&u.hp).map(pos)):null;
+ const chase=s.prep?.pursuit===1&&pursuitMap(s);
  for(const intent of s.intents){
   const u=shadow.units[intent.id];
   // 끊기·침묵으로 사라진 공격은 복구하지 않는다. 적 이동 전의 위치가 실제 예고와 같다.
@@ -185,6 +192,9 @@ export function refresh(s){
     delete intent.mark;
     Object.assign(intent,phaseIntent(s,s.units[intent.id],phase));
    }
+  }
+  if(chase&&!intent.phase&&u.id!=='bell'&&u.id!=='eclipse'){
+   Object.assign(intent,pursue(shadow,u,chase));
   }
   let n=0;
   if(!u.bound)for(const [j,p] of intent.path.entries()){

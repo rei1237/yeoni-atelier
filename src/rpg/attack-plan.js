@@ -5,6 +5,24 @@ import {attackStyle} from './raiders.js';
 import {exposure} from './exposure.js';
 import {secretArt,canTarget} from './secret-art.js';
 
+// 공격 명령을 먼저 고른 경우에만 대상 클릭으로 실행한다. 자리 비교와 필살기에서는 확정을 유지한다.
+export function armed(ui){
+ return !ui.choice&&!ui.inspect&&!ui.aim&&!ui.skills&&ui.style!=='secret'&&
+  (ui.aiming===true||ui.action==='attack');
+}
+export function directAttack(s,ui,target){
+ if(!armed(ui)||!s.units[target]?.enemy||!ui.targets?.includes(pos(s.units[target])))return null;
+ const {id,preview:pv,style}=ui;
+ if(!pv)return attackPlan(s,id,target,null,style);
+ // 직접 걸어간 뒤에는 다른 자리로 자동 이동하지 않는다.
+ const base=pv.actions.find(a=>a.action==='attack'&&a.target===target);
+ if(!base)return null;
+ const choice=attackStyle(base,s.units[target],style)||base;
+ const after=project(pv,id,choice);
+ return {preview:pv,choice,positions:[{p:pv.p,damage:choice.chance.amount[0],
+  enemyHp:after.units[target].hp,...exposure(after,pv.p,after.units[id])}]};
+}
+
 // 거리와 지형을 먼저 거른 뒤, 엔진의 실제 이동·행동 후보로 확정한다.
 function inRange(s,u,target,p){
  return dist(p,pos(target))<=reach(s,u,p)&&damage(s,u,target,p)>0;

@@ -7,7 +7,7 @@ import {scenery,marker} from './field-guide.js';
 import {costumedBoss} from './crew.js';
 import {drawWalker,drawFooting,restFrame} from './walk-paint.js';
 import {motionRow} from './motion.js';
-import {restPose,advancePose,strikePose,placeBody} from './field-motion.js';
+import {panToActor,restPose,advancePose,strikePose,placeBody} from './field-motion.js';
 import {coord,xy,pos,tile,cost,units} from './board.js';
 import {imageFor,hdImageFor,fullImageFor} from '../render/assets.js';
 export const art=['objects/flower_cart','actors/cheongtokki','crops/tea-2','crops/dew-2','crops/rice-2','objects/hunt_obsidian','tiles/hunt_rabbit','actors/yun@yun_garden','portraits/yun@yun_garden','talking/yun','tiles/hunt_ruins','objects/moon_lamp','backgrounds/farm_ground','buildings/cafe_blossom','talking/cheongtokki','enemies/blue_rabbit','tiles/hunt_heukwol','enemies/heukwol_fragment','backgrounds/cafe_room','objects/basic_table','objects/lotus_pot','objects/garden_bench','objects/bamboo','buildings/cafe_original','talking/yeoni_pig','talking/neo_cat','talking/luna','ui/command-jewels','actors/neo_cat_attack','enemies/shade_bat','enemies/shade_hand','backgrounds/river_night','tiles/hunt_garden','actors/yeoni_pig','actors/neo_cat','actors/luna',
@@ -58,10 +58,7 @@ export function draw(canvas,s,ui,fx={}){
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  const c=canvas.getContext('2d'),size=cam.size=Math.min(124,Math.max(44,r.height/10.4,r.width/17.4))*cam.zoom;
  const point=fx.point||fx.p&&center(fx.p)||fx.b;
- if(point){
-  const clamp=(v,n)=>Math.sign(v)*Math.max(0,Math.abs(v)-Math.max(0,n/size/2-1.7)*100);
-  cam.x+=clamp(point[0]-cam.x,r.width);cam.y+=clamp(point[1]-cam.y,r.height);
- }
+ if(point)panToActor(cam,point,r,size,fx.fromCamera,fx.panMs);
  function offset(key,n,max){
   const half=n*50/size;
   cam[key]=half*2>=max?max/2:Math.min(max-half,Math.max(half,cam[key]));
@@ -76,7 +73,7 @@ export function draw(canvas,s,ui,fx={}){
  if(!illustrated&&left>0)gardenEdges(c,s,left*100/size);
  c.drawImage(terrain(s,size*dpr,illustrated,!!(ui.id||ui.inspect)),0,0,s.width*100,s.height*100);
  c.lineWidth=3;c.strokeStyle='#f7da9b';c.strokeRect(0,0,s.width*100,s.height*100);
- if(!fx.flow)mini(s,r,fx);
+ if(!fx.idleFrame)mini(s,r,fx);
  function label(text,x,y,color='#fff3d1',font=23,bg='#14223bf2',keepVisible=false,commander=false){
   c.font=labelFont(font,text);c.textAlign='center';c.textBaseline='middle';
   const mark=commander?20:0;
@@ -178,6 +175,7 @@ export function draw(canvas,s,ui,fx={}){
   }
  }
  if(ui.route)path(ui.route,'#ffe39a',false,true);
+ else if(ui.quickPath)path(ui.quickPath,'#ffe39a',false,true);
  else if(ui.preview&&!ui.inspect)path([origin,...ui.preview.path],'#ffe39a',false,true);
  else if(ui.stops&&!ui.inspect){
   const hover=ui.stops[ui.hover]||ui.stops[ui.cursor]||ui.stops[ui.beacon];

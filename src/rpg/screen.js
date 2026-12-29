@@ -23,7 +23,7 @@ import {oathSpoils} from './oath-book.js';
 import {showOath} from './oath-view.js';
 import {secretArt} from './secret-art.js';
 import {isPractice,practiceBattle} from './practice.js';
-import {attackable,attackPlan,secretTargets} from './attack-plan.js';
+import {attackable,attackPlan,secretTargets,armed,directAttack} from './attack-plan.js';
 import {comparePositions,swapLine} from './formation-view.js';
 import {fieldOrders,positionOrders} from './field-orders.js';
 import {enemyReport} from './enemy-report.js';
@@ -46,7 +46,7 @@ import {request,money,requestPayout,portrait} from './requests.js';
 import {raider,weakness,attackStyle,tactics} from './raiders.js';
 import {names,ultimate} from './actions.js';
 import {statNames,passive,growthReceipt,combatLevel} from './growth.js';
-import {cam,focus,art,cell,draw,center,aimCenter} from './paint.js';
+import {cam,focus,art,cell,draw as paintField,center,aimCenter} from './paint.js';
 import {animate} from './theater.js';
 import {save,current,key,pref,sync,data,lockFor,readCafe} from './save4.js';
 import {nextBattle,routeNo} from './road.js';
@@ -246,6 +246,12 @@ function readGround(p){
  const info=step?'이동 '+step.cost+' / '+s.units[ui.id].move:isFinite(price)?'비용 '+price:'통행 불가';
  el.innerHTML='<b>'+tileName[tile(s,p)]+'</b>'+' <small>'+info+'</small>';
 }
+function attackHint(){
+ const styles=ui.targets.some(p=>raider(at(s,p)));
+ const title=styles?['attack','aim','smash'].map(id=>btn('style:'+id,id==='attack'?'일반':tactics[id],
+  (ui.style||'attack')===id?'selected-style':'')).join(''):'<b>공격할 적을 고르세요</b>';
+ return title+'<br><small>적 클릭 즉시 공격 · '+(ui.style&&ui.style!=='attack'?'약점 +2, 그 외 −1':'가리키면 피해 표시')+'</small>';
+}
 function render(){
  if(busy)return;
  view=s;
@@ -323,7 +329,7 @@ function render(){
   if(practice&&u.id==='yeoni'&&!s.commandLog.length&&!ui.moving)hint='<b>필살기 · '+art.name+'</b><br>HP '+art.cost+'를 써서 여러 적을 함께 공격해요.';
   if(ui.aiming){
    ui.targets=ui.aiming==='secret'?ui.reachableSecrets:ui.reachableEnemies;
-   hint=ui.aiming==='secret'?'<b>'+art.name+' · HP −'+art.cost+'</b>　적을 선택하세요.<br>'+(practice&&u.id==='yeoni'&&!s.commandLog.length?'정면의 붉은 목도리를 두른 청토끼를 눌러 보세요.':art.desc):'<b>공격할 적을 선택하세요</b><br>이동할 위치와 예상 피해를 먼저 보여 드려요.';
+   hint=ui.aiming==='secret'?'<b>'+art.name+' · HP −'+art.cost+'</b>　적을 선택하세요.<br>'+(practice&&u.id==='yeoni'&&!s.commandLog.length?'정면의 붉은 목도리를 두른 청토끼를 눌러 보세요.':art.desc):attackHint();
    opts=cancel;
   }else if(!ui.moving)opts=btn('aimEnemy','공격','accent',!ui.reachableEnemies.length)+invokeButton(s,u,ui.reachableSecrets.length)+opts;
  }else{
@@ -360,11 +366,7 @@ function render(){
    const helpText=k==='swap'?'자리를 바꿀 동료를 고르세요. 그 동료는 아직 행동할 수 있어요.':techniqueNames[k]?describeSkill(k):help[k]||'표시된 대상을 선택하세요.';
    hint='<b>'+names[k]+' · '+radius(pv.state,v,k)+'칸</b>　'+part+'<br>'+(list.length?helpText+' · 금색 사거리 / 하늘색 효과':'지금은 대상이 없어요. 취소하면 다시 선택할 수 있어요.');
    if(k==='secret')hint='<b>'+art.name+' · HP −'+art.cost+'</b>　'+art.range+'칸 이내<br>'+art.desc;
-   const styles=k==='attack'&&list.some(a=>raider(s.units[a.target]));
-   if(styles){
-    hint='<b>공격 방식</b>　'+['attack','aim','smash'].map(id=>btn('style:'+id,id==='attack'?'일반':tactics[id],(ui.style||'attack')===id?'selected-style':'')).join('')+
-     '<br><small>적을 눌러 피해 확인 · '+(ui.style&&ui.style!=='attack'?'약점 +2, 그 외 −1':'회심 가능')+'</small>';
-   }
+   if(k==='attack'&&list.length)hint=attackHint();
    opts=list.map(a=>{
     const target=s.units[a.target],hit=styled(a);
     const effect=hit.chance?.amount?.[0];
@@ -450,6 +452,13 @@ function select(id){
   if(p){const [x,y]=center(p);cam.x=(cam.x+x)/2;cam.y=(cam.y+y)/2}
  }
 }
+// 하단 명령의 개수가 줄어도 재생 중 전장 크기와 발 위치가 바뀌지 않게 한다.
+const orders=$('opts').closest('.orders');
+function holdOrders(){
+ orders.style.height=orders.getBoundingClientRect().height+'px';
+}
+function releaseOrders(){orders.style.removeProperty('height')}
+window.addEventListener('resize',releaseOrders);
 let walking=false;
 async function destination(p){
  const pv=preview(s,ui.id,p);
@@ -459,7 +468,7 @@ async function destination(p){
  floating.replaceChildren();lastOrders='';
  ui.note=null;ui.hover=null;ui.skills=false;ui.choice=ui.action=ui.aim=null;
  if(pv.path.length&&!pref.reduce){
-  busy=walking=true;skip=false;
+  holdOrders();busy=walking=true;skip=false;
   $('cellInfo').hidden=$('coach').hidden=true;
   $('hint').textContent='이동 중 · '+pv.cost+' / '+s.units[ui.id].move;
   $('opts').innerHTML=btn('cancel','이동 취소');
@@ -470,7 +479,7 @@ async function destination(p){
     paint:fx=>draw(canvas,s,{route:[pos(s.units[ui.id]),...pv.path]},fx),
     hint:()=>{},report,pref,skip:()=>skip||!walking
    });
-  }finally{busy=false}
+  }finally{releaseOrders();busy=false}
   if(!walking){select(ui.id);render();return}
   walking=false;
  }
@@ -486,6 +495,21 @@ function execute(a){
  const move=styled(a);
  return send(command(s,ui.id,ui.preview.p,move.action,move.target,move.to));
 }
+// 마우스로 가리킨 자리와 실제 명령을 일치시킨다. 선택·이동·자세가 바뀌면 다시 계산한다.
+function quickPlan(target){
+ const last=ui.quick;
+ if(last&&last.state===s&&last.target===target&&last.style===ui.style&&last.pv===ui.preview)return last.plan;
+ const plan=directAttack(s,ui,target);
+ ui.quick={state:s,target,style:ui.style,pv:ui.preview,plan};
+ return plan;
+}
+function attackNow(target){
+ const plan=quickPlan(target);
+ if(!plan){cue('bad');return render()}
+ cue('target');
+ const {action,to}=plan.choice;
+ return send(command(s,ui.id,plan.preview.p,action,target,to));
+}
 function selectAttack(target,p,style=ui.style){
  const plan=attackPlan(s,ui.id,target,p,style);
  if(!plan){ui.note='이번 이동으로는 닿지 않아요. 적을 길게 눌러 상태를 확인하세요.';cue('bad');return false}
@@ -495,8 +519,12 @@ function selectAttack(target,p,style=ui.style){
 }
 function chooseAction(a){
  if(!a)return;
+ if(a.action!=='attack'&&a.action!=='secret'&&a.target)cue('target');
  if(a.action==='secret')selectAttack(a.target,ui.preview.p,'secret');
- else if(a.action==='attack')selectAttack(a.target,ui.preview.p);
+ else if(a.action==='attack'){
+  if(armed(ui))return attackNow(a.target);
+  selectAttack(a.target,ui.preview.p);
+ }
  else if(a.target){ui.action=a.action;ui.choice=a;ui.aim=null;ui.hover=null}
  else return execute(a);
  render();
@@ -515,7 +543,7 @@ function back(){
  else if(ui.attackTarget){
   const {id,chosenCell}=ui;select(id);
   if(chosenCell){
-   ui.preview=preview(s,id,chosenCell);ui.chosenCell=chosenCell;ui.stops=null;ui.action='attack';
+   ui.preview=preview(s,id,chosenCell);ui.chosenCell=chosenCell;ui.stops=null;
   }
  }
  else if(ui.moving||ui.aiming){ui.style='attack';ui.moving=ui.aiming=false;ui.note=null}
@@ -539,13 +567,13 @@ function tap(p){
  }
  if(ui.attackStops?.has(p)){selectAttack(ui.attackTarget,p);return render()}
  if(w?.enemy&&ui.id&&!s.units[ui.id].acted&&(!ui.action||ui.action==='attack')&&!ui.skills){
+  if(armed(ui)&&ui.targets.includes(p))return attackNow(w.id);
   if(!canStrikeHere(ui,w.id)||!selectAttack(w.id,ui.preview?.p))ui.inspect=w.id;
   return render();
  }
  if(w?.enemy&&(!ui.action||!ui.targets.includes(p)||ui.choice)){
   ui.inspect=w.id;ui.reply=null;cue('target');
  }else if(ui.preview&&ui.targets.includes(p)){
-  cue('target');
   const list=ui.preview.actions.filter(a=>targetCell(a)===p&&(!ui.action||ui.action===a.action));
   if(list.length===1)return chooseAction(list[0]);
   else if(list.length){ui.action=null;ui.aim=p}
@@ -651,14 +679,14 @@ function panel(op){
    close+btn('terrainOn','지형 안내 다시 보기','accent')+btn('terrainOff','건너뛰기'));
  }
  if(op==='guide')pop('<h2>전술 안내</h2><p>'+objectiveTip(s)+' 이동하기 전에 칸을 가리키면 조준한 적과 도착 후의 예상 체력을 볼 수 있어요. 연화 나루의 열쇠는 수문을 여는 데 써요. 돌다리와 덩굴길도 이용할 수 있어요.</p><p>발자국이나 청록색 모서리가 있는 칸을 눌러 이동하세요. 붉은 칸은 이동할 수 있어도 공격받을 수 있어요. 금빛 점선은 사거리, 밝은 테두리는 대상, 하늘색은 효과가 닿는 칸이에요. 적을 누르면 이동 경로와 붉게 표시한 공격 칸이 보여요. HP는 회심 없이 적의 다음 공격까지 받은 예상치예요.</p>'+(s.prep.secret?'<p>필살기는 동료마다 전투 중 한 번, 최대 HP의 25%를 올림해 소모해요. HP가 1 이상 남아야 해요. 대상을 고른 뒤 발동을 눌러야 소모돼요.</p>':'')+'<p> 달빛 되감기는 전투마다 5회 쓸 수 있어요.</p><p>드래그로 이동하고 휠이나 두 손가락으로 확대하세요. 축소도를 누르면 해당 위치로 이동해요.</p>'+
- '<h3>공격할 자리</h3><p>동료를 고른 뒤 적을 누르면 공격할 자리를 추천해요. 직접 이동한 뒤에는 그 자리에서 닿는 적만 공격해요. 검 표식이 여러 개면 자리 비교에서 공격력과 동료에게 돌아갈 피해를 살필 수 있어요. 적을 다시 누르거나 확정을 누르면 공격해요.</p>'+
+ '<h3>공격할 자리</h3><p>‘공격’을 누른 뒤 적을 클릭하면 바로 공격해요. 이동할 칸을 미리 골랐다면 그 자리에서만 공격해요. 다른 자리를 비교하려면 동료를 고른 뒤 ‘공격’을 누르지 말고 적을 먼저 눌러 보세요.</p>'+
  '<h3>자리 교대</h3><p>아직 행동하지 않은 동료 옆으로 이동한 뒤 교대를 누르세요. 자리를 바꾼 동료는 새 위치에서 움직일 수 있어요. 먼저 교대를 건 쪽은 행동을 마치며 대기의 방어 보너스가 없어요.</p>'+
  '<p>적을 길게 눌러 사거리를 고정할 수 있어요. 방향키나 WASD로 이동하고 Enter나 Space로 선택하세요. Tab으로 행동을 고르고 우클릭이나 Esc로 취소할 수 있어요.</p>',close+btn('terrain','지형 수첩')+(s.result?'':btn('teach','영냥이와 연습하기','accent')));
  if(op==='forecast'){
   const board=ui.preview?.state||s;
   const count=rangePins.count;
   const pinInfo=count?'보라색 ◆는 고정한 적 '+count+'명의 사거리예요. 숫자는 그 칸에 닿는 적의 수예요.':'적을 눌러 사거리를 고정하면 동료를 고른 뒤에도 범위를 볼 수 있어요.';
-  const legend=s.prep.retarget?'빨간 칸에 맞힐 동료가 없으면 주황 점선 안에서 한 명을 다시 노려요. 보스의 특수기는 예고한 칸에만 닿아요.':'조준한 칸은 바뀌지 않아요. 빈칸의 숫자는 방어 적용 전 공격력이에요.';
+  const legend=s.prep.pursuit===1?'아군이 움직이면 적이 다시 길을 잡아요. 적 차례에 붉은 표식의 동료 한 명을 공격해요. 보스의 특수기는 예고한 칸에만 닿아요.':s.prep.retarget?'빨간 칸에 맞힐 동료가 없으면 주황 점선 안에서 한 명을 다시 노려요. 보스의 특수기는 예고한 칸에만 닿아요.':'조준한 칸은 바뀌지 않아요. 빈칸의 숫자는 방어 적용 전 공격력이에요.';
   pop('<h2>이번 적 차례</h2><p>'+pinInfo+' 제자리와 예고된 이동 뒤의 범위를 합쳐 보여요. 빨간 조준점이 이번 공격이에요.</p><p>'+legend+'</p>'+board.intents.map(i=>{
    const targets=i.hits.map(h=>(at(board,h.p)?.name||side(s,h.p))+' '+(h.amount===null?'공격 '+h.attack:'피해 '+(h.loss??h.amount))).join(' / ');
    return '<article><b>'+(rangePins.has(i.id)?'◆ ':'')+s.units[i.id].name+' · '+(i.retargeted?'재조준':narrative(s,i.reason))+'</b><br>'+i.route.length+'칸 이동 · '+(targets||(i.fallbackCells?.length?'사거리 안으로 들어오면 공격':'공격 없음'))+'</article>';
@@ -673,7 +701,7 @@ function panel(op){
 async function send(cmd){
  if(busy)return;
  if(cmd.type==='retry')cmd.prep=s.prep;
- const arrived=cmd.type==='turn'&&ui.preview?.path.length?ui.preview.state:null;
+ const arrived=cmd.type==='turn'&&ui.preview?.path.length&&ui.chosenCell===ui.preview.p?ui.preview.state:null;
  const old = arrived||s,r=dispatch(s,{...cmd,revision:s.revision});
  if(!r.ok){cue('bad');return}
  // 보관하지 못한 승리나 보상은 화면에서도 확정하지 않는다.
@@ -687,6 +715,7 @@ async function send(cmd){
  if(!practice&&r.state.result==='win')rememberWin(localStorage,mode);
  $('cellInfo').hidden=true;canvas.style.cursor='';
  priorStars=beforeWin;previousCareer=beforeWin?beforeCareer:null;
+ if(!pref.reduce)holdOrders();
  busy=true;skip=false;modal.close();resetUI();s=r.state;
  rangePins.sync(s,cmd.type==='retry');
  floating.replaceChildren();lastOrders='';
@@ -707,6 +736,7 @@ async function send(cmd){
    enemyTurn:()=>{$('clock').textContent='적 차례 · '+units(s).filter(w=>w.enemy).length+'명 남음'}
   });
  }finally{
+  releaseOrders();
   for(const b of pausedControls)b.disabled=false;
   scoreScene(mode,s.result);
   busy=false;$('flash').innerHTML='';delete $('flash').dataset.scene;render();
@@ -756,7 +786,7 @@ function handle(op){
  if(k==='quit')return pop('<h2>전투를 포기할까요?</h2><p>이번 전투의 임시 성장만 사라져요.</p>',btn('close','취소')+btn('do:quit','포기하기','primary'));
  if(k==='do')return send({type:arg});
  if(k==='link')return send({type:'link',to:arg||null});
- if(k==='style'&&ui.action==='attack'){ui.style=arg;return render()}
+ if(k==='style'&&armed(ui)){ui.style=arg;return render()}
  if(k==='positions'&&ui.positions?.length&&ui.attackTarget){
   pop(comparePositions(s,ui,face),btn('close','돌아가기'));uniforms();
   return;
@@ -791,13 +821,13 @@ function handle(op){
  }
  else if(k==='aimEnemy'){
   if(ui.preview)choose('attack');
-  else{ui.aiming=true;ui.moving=false}
+  else{ui.aiming=true;ui.style='attack';ui.moving=false}
  }
  else if(k==='unit'){select(arg);ui.reply=arg}
  else if(k==='stay')destination(pos(s.units[ui.id]));
  else if(k==='skills'){if(!ui.preview){ui.preview=ui.here;ui.stops=null}ui.skills=true}
  else if(k==='act'){choose(arg);if(busy||!ui.preview)return}
- else if(k==='choice'){cue('target');return chooseAction(ui.preview.actions[Number(arg)])}
+ else if(k==='choice'){return chooseAction(ui.preview.actions[Number(arg)])}
  else return panel(k);
  if(ui.aiming&&(k==='invoke'||k==='aimEnemy')&&!overview()){
   const targets=ui.aiming==='secret'?ui.reachableSecrets:ui.reachableEnemies;
@@ -895,13 +925,25 @@ canvas.addEventListener('contextmenu',e=>{
 function displayProbe(p){
  const tip=$('cellInfo');
  tip.hidden=true;canvas.style.cursor='';ui.blocked=false;ui.arrival=null;delete tip.dataset.risk;
- if(!s.board[p]||busy||modal.open||lab.inert||s.result||ui.inspect||ui.effect?.includes(p))return;
+ ui.quickPath=null;
+ if(!s.board[p]||busy||modal.open||lab.inert||s.result||ui.inspect)return;
+ const enemy=armed(ui)&&ui.targets?.includes(p)&&at(s,p);
+ const quick=enemy?.enemy&&quickPlan(enemy.id);
+ if(!quick&&ui.effect?.includes(p))return;
  const {title,body,blocked}=probe(ui.preview?.state||s,ui,p),step=ui.stops?.[p];
  ui.blocked=!!blocked;canvas.style.cursor=blocked?'not-allowed':'pointer';
  const header=document.createElement('strong');
  header.style.cssText='display:block;color:#ffe7ac;font-size:15px';header.textContent=title;
  tip.replaceChildren(header,body);
- if(step&&!blocked&&!ui.inspect){
+ if(quick){
+  const best=quick.positions.find(o=>o.p===quick.preview.p);
+  const route=quick.preview.path;
+  ui.quickPath=route.length?[pos(s.units[ui.id]),...route]:null;
+  const report=document.createElement('em');
+  report.textContent=(route.length?'이동 '+route.length+'칸':'제자리')+' · '+(best.lethal?'쓰러질 위험':'예상 HP '+best.remaining);
+  tip.dataset.risk=best.lethal?'lethal':best.loss?'hit':'clear';
+  tip.replaceChildren(header,names[quick.choice.action]+' 피해 '+best.damage+' → 적 HP '+best.enemyHp,report);
+ }else if(step&&!blocked&&!ui.inspect){
   const pv=preview(s,ui.id,p);
   if(pv){
    const plan=compareArrival(pv.state,p,pv.state.units[ui.id]);
@@ -911,7 +953,7 @@ function displayProbe(p){
    tip.append(report);
   }
  }
- tip.style.background=blocked||ui.arrival?.risk==='lethal'?'#70293afa':'#10373ffa';tip.hidden=false;
+ tip.style.background=blocked||tip.dataset.risk==='lethal'?'#70293afa':'#10373ffa';tip.hidden=false;
  const [cx,cy]=center(p),x=cam.left+cx*cam.size/100,y=cam.top+cy*cam.size/100;
  const gap=cam.size*.61,W=tip.offsetWidth,H=tip.offsetHeight;
  tip.style.left=Math.max(3,Math.min(canvas.clientWidth-W-3,x+gap+W<canvas.clientWidth?x+gap:x-gap-W))+'px';
@@ -974,16 +1016,26 @@ new ResizeObserver(()=>{
  }
  draw(canvas,view,ui);positionMenu();
 }).observe(canvas);
-// 대기 동작은 낮은 빈도로, 경로는 조작 중에만 그린다.
-let flowTimer=0;
+// 입력, 카메라, 전투 연출이 모두 같은 시계를 쓴다. 다시 그려도 대기 자세가 첫 컷으로 돌아가지 않는다.
+function draw(canvas,state,selection,fx){
+ paintField(canvas,state,selection,{...fx,flow:pref.reduce?0:performance.now()/18});
+}
+let flowTimer=0,lastFrame=0;
+function canAnimate(){
+ return !document.hidden&&!busy&&!modal.open&&!lab.inert&&!pref.reduce&&!s.result;
+}
 function scheduleFlow(){
- if(flowTimer||document.hidden||busy||modal.open||lab.inert||pref.reduce||s.result||!(ui.inspect||ui.preview||s.operation))return;
- flowTimer=setTimeout(()=>requestAnimationFrame(now=>{
+ if(flowTimer||!canAnimate())return;
+ flowTimer=requestAnimationFrame(now=>{
   flowTimer=0;
-  if(!document.hidden&&!busy&&!modal.open&&!lab.inert&&!pref.reduce&&!s.result&&(ui.inspect||ui.preview||s.operation)){
-   draw(canvas,s,ui,{flow:now/18});scheduleFlow();
+  if(!canAnimate())return;
+  // 정지 중에는 30fps, 실제 이동과 공격은 theater의 화면 갱신 주기를 따른다.
+  if(now-lastFrame>=32){
+   lastFrame=now;
+   draw(canvas,s,ui,{idleFrame:true});
   }
- }),ui.inspect||ui.preview?42:60);
+  scheduleFlow();
+ });
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)skip=true;else scheduleFlow()});
 modal.addEventListener('close',scheduleFlow);

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {panToActor} from '../src/rpg/field-motion.js';
 import {stridePlan,paw} from '../src/rpg/stride.js';
 import {direction,xy} from '../src/rpg/board.js';
 
@@ -62,4 +63,20 @@ test('지연과 빠른 연출에서도 착지와 정지 좌표는 같고 비행�
    assert.deepEqual(last.point,center('B3'));near(last.load,0);near(last.lift,0);
   }
  }
+});
+
+test('먼 적에게 시점을 넘길 때만 부드럽게 따라가고 화면 안의 배우는 흔들지 않는다',()=>{
+ const rect={width:440,height:540},cam={x:250,y:450},start={...cam};
+ for(const t of [0,35,70,105,140]){
+  const prev=cam.x;
+  panToActor(cam,[900,450],rect,100,start,t);
+  if(t===0)assert.deepEqual(cam,start);
+  else assert.ok(cam.x>prev&&cam.x-prev<320);
+  near(cam.y,450);
+ }
+ near(cam.x,850);
+ panToActor(cam,[812,421],rect,100);
+ near(cam.x,850);near(cam.y,450);
+ panToActor(cam,[920,450],rect,100);
+ near(cam.x,870);
 });

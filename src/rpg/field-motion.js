@@ -16,6 +16,16 @@ export function restPose(u,flow,selected){
   progress:u.form==='shade_bat'?(t/505+key*.37)%1:(t/(2650+key%5*212)+key*.37)%1
  };
 }
+// 화면 밖에서 출발하는 배우에게 시선을 옮길 때만 첫 140ms를 쓴다.
+// 직선 이동 중에는 좌표를 매 프레임 그대로 따라가야 발과 타일이 어긋나지 않는다.
+export function panToActor(camera,point,rect,size,origin=camera,elapsed=140){
+ const f=Math.min(1,Math.max(0,elapsed/140)),mix=f*f*(3-2*f);
+ for(const [axis,p,span] of [['x',point[0],rect.width],['y',point[1],rect.height]]){
+  const margin=Math.max(0,span/size/2-1.7)*100;
+  const d=p-camera[axis],goal=camera[axis]+Math.sign(d)*Math.max(0,Math.abs(d)-margin);
+  camera[axis]=origin[axis]+mix*(goal-origin[axis]);
+ }
+}
 export function advancePose(stride){
  // 어깨는 먼저 나가고 착지 때 무게가 뒤에 남는다. 발판과 카메라는 stride.point를 그대로 따른다.
  const dx=stride.direction[0],turn=dx*(.054*stride.action-.059*stride.ready+.035*stride.land);

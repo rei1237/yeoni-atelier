@@ -8,7 +8,7 @@ export function exposure(state,p,ally){
   total+=hit.loss??hit.amount;
   threats.push(i.id);
  }
- const loss=state.prep?.retarget===1?total:Math.max(0,total-(ally.shield||0));
+ const loss=state.prep?.retarget===1||state.prep?.pursuit===1?total:Math.max(0,total-(ally.shield||0));
  return {threats,loss,remaining:Math.max(0,ally.hp-loss),lethal:loss>=ally.hp&&ally.hp>0};
 }
 export function compareArrival(state,p,ally){

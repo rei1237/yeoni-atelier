@@ -65,15 +65,17 @@ export function spawnUnits(clear=false,boss=false,hunt=false){
 // 같은 비용은 먼저 삽입된 경로를 보존한다. 아군을 지나갈 수 있지만 멈출 수는 없다.
 export const travelCost=(s,p,u)=>s.prep?.traits===1&&u.raid==='bat'&&'rf'.includes(tile(s,p))?1:cost(s,p);
 export function reachable(s,u){
+ // 같은 이동 탐색 중에는 점유가 바뀌지 않는다. 칸마다 전원을 다시 순회하지 않는다.
+ const occupied=new Map(units(s).map(v=>[pos(v),v]));
  const start=pos(u),queue=[{p:start,cost:0,path:[]}],pass={},stops={};
  while(queue.length){
   queue.sort((a,b)=>a.cost-b.cost);
   const item=queue.shift(),{p,path}=item;
   if(pass[p])continue;
   pass[p]=item;
-  if(start===p||!at(s,p))stops[p]=item;
+  if(start===p||!occupied.has(p))stops[p]=item;
   for(const q of neighbors(p)){
-   const other=at(s,q),n=item.cost+travelCost(s,q,u);
+   const other=occupied.get(q),n=item.cost+travelCost(s,q,u);
    if(n<=u.move&&!pass[q]&&(!other||other.enemy===u.enemy))queue.push({p:q,cost:n,path:[...path,q]});
   }
  }
