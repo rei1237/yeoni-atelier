@@ -1,0 +1,266 @@
+/* 지도와 준비 창을 그대로 둔 채, 세 문양으로 나눈 수첩을 펼친다. */
+@layer atelierWindows{
+ body #lab:is(.journey,.preparation)>header button[data-op=deck]{
+  background:var(--book-grain),#422439!important;color:#ffe5ab!important;border-color:#cb9b62!important
+ }
+ body #lab:is(.journey,.preparation)>header [data-op=deck] .glyph{color:#ffd88d!important}
+ body #lab #modal .prize a.oath-spoils{
+  display:flex;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-height:44px;margin:4px 0 0;
+  padding:4px 9px;font-size:14px!important;text-align:left;line-height:1.3;
+  color:#ffeed6!important;background:var(--book-grain),#3a253a!important;border:1px solid #d7a368!important
+ }
+}
+#lab #modal .prize .oath-spoils strong{margin-left:auto;white-space:nowrap;color:#f8cd8c}
+#lab #modal .prize .oath-spoils .moon-jewel{width:25px;height:25px;margin:0}
+#lab #modal .prize .oath-spoils b{display:block;color:#ffda9c}
+@media(orientation:landscape) and (min-height:741px) and (max-height:850px){
+ #lab.journey #place.mission-card .mini-plan canvas{height:calc(80dvh - 365px)}
+}
+
+#oath-book{
+ --gold:#e8bf81;--blush:#fff1d7;--shade:#211526;
+ width:min(96vw,1190px,max(910px,149dvh));height:min(94dvh,820px);max-width:none;max-height:none;
+ padding:4px;margin:auto;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ background:#281a30;color:var(--blush);border:2px solid var(--gold);border-radius:2px;
+ box-shadow:0 0 0 2px #3a2533,0 0 0 3px #aa7e58,0 18px 78px #110b1eda;
+ font:550 16px/1.45 var(--game-text);font-variant-numeric:tabular-nums;word-break:keep-all;text-align:left
+}
+#oath-book::backdrop{background:#120e1fc4;backdrop-filter:blur(5px)}
+#oath-book :is(button,h2,h3,small,p){margin:0;padding:0;border:0;letter-spacing:inherit}
+#oath-book button{background:none;cursor:pointer;font:inherit;font-family:var(--game-round);color:inherit;min-width:0}
+#oath-book button:disabled{cursor:default}
+#oath-book button:focus-visible{outline:3px solid #fff2a1;outline-offset:2px}
+#oath-book .oath-writing button:focus-visible{outline-color:#78354a}
+#oath-book h2,#oath-book h3{font:700 clamp(24px,2.15vw,34px)/1.24 var(--book-title);color:var(--blush)}
+#oath-book small{font-size:14px;line-height:1.3}
+#oath-book .flame{--seal:#91344c;--thread:#f59a84}
+#oath-book .leaf{--seal:#175a4e;--thread:#83dfba}
+#oath-book .tide{--seal:#314f86;--thread:#9dcff9}
+.oath-binding{
+ height:100%;min-height:550px;display:grid;grid-template-rows:auto 1fr;
+ border:1px solid #b88659;background:var(--book-grain),linear-gradient(#23172da1,#21172bf5 92%),
+ url(../../art/oath/lotus-court.webp) center 31%/cover
+}
+.oath-mast{
+ display:flex;align-items:center;gap:12px;padding:10px 16px 10px 22px;
+ background:linear-gradient(90deg,#210f26a0,transparent 65%,#1a112cd1);border-bottom:3px double #d6aa79ad
+}
+#oath-book .oath-mast h2{margin-right:auto}
+#oath-book .oath-mast .moon-jewel{width:42px;height:42px;margin:0}
+.oath-mast span{font-size:16px;white-space:nowrap;color:#f7dac2}
+.oath-mast b{color:#ffda90;margin-left:4px;font-size:19px}
+.oath-mast span+span{border-left:1px solid #cd9976a6;padding-left:18px;margin-left:6px}
+#oath-book [data-do=close]{
+ width:44px;height:44px;border:1px solid #cca36d;font:normal 30px/1 Georgia,serif;background:#281c32a6;margin-left:8px
+}
+#oath-book [data-do=close]:hover{background:#803953}
+.oath-pages{min-height:0;display:grid;grid-template-columns:minmax(0,1.63fr) minmax(340px,1fr)}
+.oath-shelf{
+ min-height:0;display:grid;grid-template-rows:auto auto 1fr;
+ padding:clamp(12px,2.1dvh,20px) clamp(16px,2vw,28px) clamp(16px,2.8dvh,30px)
+}
+.oath-loadout,.oath-folio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,20px)}
+#oath-book .oath-loadout button{
+ display:flex;align-items:center;justify-content:center;gap:6px;text-align:left;min-height:68px;
+ border-block:1px solid #ba977176;background:#24182bc9;padding:7px 3px;line-height:1.35;position:relative
+}
+#oath-book .oath-loadout button[aria-pressed=true]{
+ background:var(--book-grain),linear-gradient(#fff2,#160f2910 36%,#1a0e1f60),var(--seal);
+ border-color:#f7d49e;box-shadow:0 2px 0 #2d1b2c,inset 0 0 0 1px #e5bc7f70
+}
+#oath-book .oath-loadout button[aria-pressed=true]::after{
+ content:"";position:absolute;bottom:-5px;left:calc(50% - 4px);width:8px;height:8px;transform:rotate(45deg);background:#f7d397
+}
+.oath-loadout .moon-jewel{width:clamp(30px,3vw,40px);height:clamp(30px,3vw,40px);margin:0}
+.oath-loadout b{color:var(--thread);font-weight:760}
+.oath-loadout small{color:#f1d6bd;font-variant-numeric:tabular-nums}
+.oath-loadout strong{display:block;font-weight:640;font-size:clamp(14px,1.2vw,17px)}
+#oath-book .oath-shelf p{padding:clamp(8px,1.55dvh,16px) 0;font-size:15px;text-align:center;color:#f5dbc1}
+.oath-folio{grid-template-rows:repeat(2,minmax(0,1fr));min-height:0}
+#oath-book .oath-folio button{
+ position:relative;isolation:isolate;display:block;overflow:hidden;
+ border:2px solid #d7ab71;background:#22162d;box-shadow:0 4px 12px #100916b0,inset 0 0 0 2px #352135
+}
+#oath-book .oath-folio button.owned,.oath-cover{
+ background:var(--oath-wash)
+}
+#oath-book .oath-folio button::before,.oath-cover::before{
+ content:"";position:absolute;inset:3px;border:1px solid #ffda98a8;z-index:2;pointer-events:none
+}
+#oath-book .oath-folio button.sealed{border-color:#99744f}
+#oath-book .oath-folio button[aria-pressed=true]{
+ border-color:#ffda89;box-shadow:0 0 0 2px #3d2633,0 0 0 4px #ffcf78,0 0 19px #ffc46b66
+}
+#oath-book .oath-folio button:hover,#oath-book .oath-loadout button:hover{filter:brightness(1.16);border-color:#ffdda4}
+#oath-book .oath-folio button:focus-visible{outline-offset:4px}
+#oath-book .oath-folio img,#oath-book .oath-cover img,.oath-back{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 33%
+}
+#oath-book :is(.oath-folio,.oath-cover) img.portrait{object-fit:contain;object-position:50% 0;height:98%}
+#oath-book :is(.oath-folio,.oath-cover) img.costume{height:129%}
+#oath-book .moon-player{left:50%;top:-17%;translate:-50% 0;width:auto;height:130%}
+.oath-back{background:#2c233c}
+.oath-back::after{content:"";position:absolute;left:51%;top:33%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-26deg);border-radius:50%;box-shadow:-.52em .16em 0 #e5c98f}
+#oath-book .oath-ribbon{
+ position:absolute;top:8px;left:0;padding:4px 11px 4px 9px;line-height:1.2;color:#fff0c8;
+ background:var(--book-grain),var(--seal);border-block:1px solid var(--gold);box-shadow:1px 2px 4px #2c1328aa;font-size:14px
+}
+.oath-caption{
+ display:flex;flex-direction:column;justify-content:flex-end;gap:3px;position:absolute;inset:30% 0 0;
+ padding:0 4px clamp(10px,1.65vh,18px);line-height:1.2;text-shadow:0 2px 2px #150f21;
+ background:linear-gradient(transparent,#1e112900 10%,#211128db 63%,#1c1028 89%)
+}
+.oath-caption b{font:700 clamp(16px,1.45vw,21px)/1.3 var(--book-title)}
+.oath-caption small{color:#f0cf9e}
+.owned .oath-caption small{color:#fff2dc}
+.oath-details{
+ min-width:0;min-height:0;display:grid;grid-template-rows:minmax(125px,1fr) auto;overflow:auto;
+ background:var(--book-paper);color:#432d32;border-left:3px double #cd9e6d;scrollbar-width:thin
+}
+.oath-cover{position:relative;overflow:hidden;border-bottom:3px double #ac7b50}
+.oath-cover.sealed{background:#2c233c}
+.oath-cover .oath-back{height:88%;top:4%;width:auto;aspect-ratio:2/3;margin:auto;background-size:110% 108%;background-position:center}
+.oath-cover>div{
+ position:absolute;inset:auto 0 0;padding:48px 22px 18px;color:#ffe4ba;text-shadow:1px 2px 3px #361323;
+ background:linear-gradient(transparent,#160d24c7 54%,#1a1029f2)
+}
+#oath-book .oath-cover h3{margin-top:4px;font-size:clamp(28px,2.4vw,35px);letter-spacing:-.025em}
+.oath-writing{padding:clamp(12px,2dvh,22px) clamp(16px,1.7vw,24px);text-align:left}
+.oath-summary,.oath-summary b,.oath-next,.oath-actions{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.oath-summary{padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid #c9a578}
+.oath-summary b{color:var(--seal);font-size:17px}
+.oath-summary small{color:#7c5548}
+.oath-writing>strong{display:block;color:var(--seal);font-size:clamp(20px,1.57vw,25px);letter-spacing:-.02em}
+.oath-next{margin:8px 0 12px;padding:7px 9px;font-size:15px;color:#755248;background:#eed1a668}
+.oath-next b{color:#245647}
+#oath-book .oath-source{margin-top:14px;padding:10px 0;border-block:1px solid #cfaa78;color:#744235;font-size:17px;font-weight:700}
+.oath-actions{gap:8px;margin-top:8px}
+#oath-book .oath-actions button{
+ flex:1;min-height:46px;background:var(--book-lacquer);border:1px solid #72513e;box-shadow:var(--book-gilt);
+ padding:6px 3px;color:#fff7e1;font-weight:700
+}
+#oath-book .oath-actions button:last-child{flex:1.25;background:var(--book-wine)}
+#oath-book .oath-actions button:disabled{background:#e8d6b9;color:#735441;border-color:#bc9b77;box-shadow:none}
+#oath-book .oath-actions button:enabled:hover{filter:brightness(1.18)}
+#oath-book [data-do=reset]{display:block;margin:0 auto;padding:8px;min-height:36px;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:#7b3b4a}
+.oath-note{margin-top:9px;color:#775244;font-size:14px;min-height:2.85em}
+[data-do=reset]+.oath-note{margin-top:0}
+@media(prefers-reduced-motion:no-preference){
+ #oath-book:not([data-still]) .oath-cover>div{animation:oathInk .23s ease-out}
+ #oath-book:not([data-still]) .oath-folio button{transition:transform .15s,filter .15s}
+ #oath-book:not([data-still]) .oath-folio button:hover{transform:translateY(-2px)}
+}
+@keyframes oathInk{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-height:690px),(max-width:970px){
+ .oath-mast{padding:5px 12px}
+ .oath-shelf{padding:12px 14px 15px}
+ .oath-loadout,.oath-folio{gap:12px}
+ #oath-book .oath-loadout button{min-height:58px;padding-block:4px}
+ .oath-writing{padding:12px 14px}
+ .oath-summary{padding-bottom:4px;margin-bottom:5px}
+ .oath-cover>div{padding:34px 16px 10px}
+ .oath-note{margin-top:6px}
+ .oath-caption{gap:0}
+ #oath-book .oath-shelf p{font-size:14px}
+}
+@media(max-width:900px){
+ .oath-loadout .moon-jewel{width:24px;height:24px}
+ .oath-pages{grid-template-columns:minmax(0,1fr) 310px}
+ #oath-book .oath-loadout button{gap:2px}
+ .oath-loadout strong{font-size:13px}
+}
+@media(max-width:800px) and (min-height:541px),(max-width:699px){
+ #oath-book{width:min(98vw,550px);height:98dvh;padding:2px}
+ .oath-binding{height:auto;min-height:100%}
+ .oath-mast{gap:5px;position:sticky;top:0;z-index:4;padding:3px 5px;background:#2b1c33}
+ #oath-book .oath-mast h2{font-size:21px}
+ #oath-book .oath-mast .moon-jewel{width:28px;height:28px}
+ .oath-mast span,.oath-mast b{font-size:14px}
+ .oath-mast b{margin-left:1px}
+ .oath-mast span+span{padding-left:6px;margin-left:1px}
+ #oath-book [data-do=close]{margin:0;width:40px;height:40px}
+ .oath-pages{display:flex;flex-direction:column}
+ .oath-shelf{padding:7px 10px 12px}
+ .oath-loadout,.oath-folio{gap:9px}
+ #oath-book .oath-loadout button{display:block;text-align:center;min-height:52px}
+ .oath-loadout b{font-size:15px}
+ #oath-book .oath-loadout small{font-size:12px}
+ .oath-loadout .moon-jewel{width:20px;height:20px;vertical-align:middle}
+ #oath-book .oath-shelf p{font-size:13px;padding:6px 2px;text-wrap:balance}
+ .oath-folio{grid-template-rows:repeat(2,clamp(94px,min(34vw,15dvh),160px))}
+ .oath-caption{padding-bottom:7px;inset:15% 0 0}
+ .owned .oath-caption{background:linear-gradient(transparent 35%,#21112933 49%,#211128da 74%,#1c1028 92%)}
+ .oath-caption b{font-size:14px}
+ #oath-book .oath-caption small{font-size:12px}
+ #oath-book .owned .oath-caption small{display:none}
+ #oath-book .oath-ribbon{padding:3px 6px;font-size:12px;top:5px}
+ .oath-details{flex:auto;grid-template-rows:minmax(100px,1fr) auto;overflow:visible;border:0}
+ .oath-cover>div{inset:0;padding:14px 15px;display:flex;justify-content:center;flex-direction:column;background:linear-gradient(90deg,#21152e 10%,#21152ed1 49%,transparent 72%)}
+ #oath-book .oath-cover h3{font-size:21px}
+ #oath-book .oath-cover img{left:auto;width:50%;object-position:50% 31%}
+ #oath-book .oath-cover .moon-player{left:76%}
+ .oath-cover .oath-back{left:auto;right:14%}
+ .oath-writing{padding:8px 13px}
+ .oath-summary,.oath-next{padding-block:3px;margin-block:3px}
+ .oath-summary b,.oath-writing p{font-size:15px}
+ .oath-summary .moon-jewel{width:23px;height:23px}
+ .oath-next{font-size:14px}
+ .oath-actions{margin-top:6px}
+ .oath-note{font-size:13px}
+}
+@media(max-width:750px){
+ body #lab:is(.journey,.preparation)>header{gap:3px;padding-inline:5px}
+ body #lab:is(.journey,.preparation)>header button{padding-inline:5px;white-space:nowrap}
+ body #lab:is(.journey,.preparation)>header button svg{display:none}
+}
+@media(max-width:560px){
+ body #lab:is(.journey,.preparation)>header{gap:1px;padding-inline:3px}
+ body #lab:is(.journey,.preparation)>header button{padding-inline:3px}
+}
+@media(max-width:420px){
+ body #lab:is(.journey,.preparation)>header button:first-child{font-size:0}
+ body #lab:is(.journey,.preparation)>header button:first-child::before{content:"‹";font-size:25px}
+}
+@media(max-width:349px){
+ body #lab:is(.journey,.preparation)>header h1{position:absolute;clip-path:inset(50%);pointer-events:none}
+ body #lab:is(.journey,.preparation)>header button:first-child{margin-right:auto}
+}
+@media(max-width:370px){
+ #oath-book .oath-mast .moon-jewel{display:none}
+ .oath-loadout .moon-jewel{display:none}
+ #oath-book .oath-next{font-size:13px}
+ .oath-caption b{font-size:13px}
+}
+/* 가로로 짧은 화면에서는 설명과 편성이 동시에 보이도록 큰 원화만 줄인다. */
+@media(min-width:700px) and (max-height:540px){
+ #oath-book{height:97dvh;width:98vw;padding:2px}
+ .oath-binding{min-height:358px}
+ .oath-mast{padding:2px 8px}
+ #oath-book .oath-mast .moon-jewel{width:32px;height:32px}
+ #oath-book .oath-mast h2{font-size:22px}
+ #oath-book [data-do=close]{height:38px}
+ .oath-pages{grid-template-columns:minmax(0,1fr) 315px}
+ .oath-shelf{padding:8px 11px 11px}
+ .oath-loadout,.oath-folio{gap:9px}
+ #oath-book .oath-loadout button{min-height:44px;padding-block:1px}
+ #oath-book .oath-shelf p{font-size:12px;padding:4px 0}
+ #oath-book .oath-ribbon{font-size:12px;top:6px;padding:3px 7px}
+ .oath-caption{inset:18% 0 0;padding-bottom:7px}
+ .owned .oath-caption{background:linear-gradient(transparent 28%,#21112940 42%,#211128da 66%,#1c1028 90%)}
+ .oath-caption b{font-size:15px}
+ #oath-book .oath-caption small{font-size:12px}
+ .oath-details{grid-template-rows:minmax(82px,1fr) auto}
+ .oath-cover>div{inset:0;display:flex;justify-content:center;flex-direction:column;padding:7px 10px;background:linear-gradient(90deg,#21152ef9 15%,#21152e9b 50%,transparent)}
+ #oath-book .oath-cover h3{font-size:19px}
+ #oath-book .oath-cover img{width:48%;left:auto}
+ #oath-book .oath-cover .moon-player{left:76%}
+ .oath-cover .oath-back{left:auto;right:15%}
+ .oath-writing{padding:5px 10px;font-size:15px}
+ .oath-summary .moon-jewel{width:22px;height:22px}
+ .oath-summary b,.oath-writing>strong{font-size:16px}
+ .oath-next{font-size:13px;padding:4px;margin:3px 0}
+ .oath-actions{margin-top:3px}
+ #oath-book .oath-actions button{min-height:40px}
+ #oath-book [data-do=reset]{min-height:31px;padding-block:4px}
+ .oath-note{font-size:13px}
+}

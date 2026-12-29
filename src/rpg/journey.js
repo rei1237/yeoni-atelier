@@ -42,6 +42,7 @@ import {art} from './paint.js';
 import {dailyCard} from '../game/fortune.js';
 import {gestures} from './gestures.js';
 import {gearIcons,gearLines,openCompanions} from './companions.js';
+import {openOathBook,deckLoot} from './oath-book.js';
 const q=new URLSearchParams(location.search),root=document.getElementById('lab');
 const groups=[['garden','farm','home','hill'],['river','marsh','mill','camp'],['hunt','mine','forge','lookout'],['keep','forest','ruins','eclipse']];
 const sites={
@@ -65,6 +66,7 @@ const badge=k=>img('illustrated/portraits/'+form(k),'badge');
 const skill=k=>img('illustrated/skills/'+k,'gem');
 const guide=id=>'<img class="vista" alt="" src="art/routes/region'+region(id)+'.webp">';
 const button=(op,label,cls='',disabled=false)=>'<button data-op="'+op+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+const deckButton=()=>button('deck',glyph('moon')+'서약 덱');
 const visit=(id,label)=>'<a href="/?dev=1&visit='+id+'">'+label+' ›</a>';
 const path=id=>'lab.html?dev=1&stage='+id;
 const portraitTest=new Image();
@@ -181,7 +183,7 @@ function info(){
  c.innerHTML=f?'<article><small>'+regions[zone]+'　/　'+routeNo(id)+'전　'+(wins?difficulties[wins-1]+' 승리':'')+'</small><h2>'+name(id)+'</h2>'+
  (lock?'<p class="journey-lock">'+lock+'</p>':'<p>'+summary(id)+'</p>'+missionStats(preview)+
  '<button class="mini-plan" data-op="layout" aria-label="적군 배치 확대"><canvas></canvas><span>적군 배치 보기　↗</span></button>'+
- '<p class="mission-loot">'+(wins?'첫 승리 완료':'첫 승리　'+money(request(id).gold)+' · '+gift.name+' · 보급 상자')+'</p>'+
+ '<p class="mission-loot">'+(wins?'첫 승리 완료':'첫 승리　'+money(request(id).gold)+' · '+gift.name+' · 보급 상자'+deckLoot(id))+'</p>'+
  starPanel(data.career,id))+'</article><footer>'+
  (id===resume?button('resume','이어하기','accent'):'')+(lock?button('route','다음 전장 찾기','primary'):button('quiz','적군 연습')+button('prep','출전 준비','primary'))+'</footer>':
  guide(id)+'<article><small>'+regions[zone]+'　/　지원 거점</small><h2>'+name(id)+'</h2><p>'+sites[id][1]+'</p></article><footer>'+
@@ -209,7 +211,7 @@ function map(){
   const order=[[29,59],[29,41],[71,41],[71,59]];
   for(let i=0;i<4;i++)points[i]=order[i];
  }
- page('journey',head('title','타이틀','원정 지도',button('members',guestLabel())+button('support',glyph('flag')+'부대')+button('forge',glyph('forge')+'공방')+button('camp',glyph('heart')+'인연'))+
+ page('journey',head('title','타이틀','원정 지도',deckButton()+button('members',guestLabel())+button('support',glyph('flag')+'부대')+button('forge',glyph('forge')+'공방')+button('camp',glyph('heart')+'인연'))+
  '<nav>'+regions.map((t,i)=>button('region:'+i,t+(access(i).open?'':' <small>Lv.'+routes[i].level+'</small>'),access(i).open?'':'pending')).join('')+'</nav><div class="window"><div class="island"><canvas></canvas>'+
  area.map((id,i)=>'<div class="point" style="left:'+points[i][0]+'%;top:'+points[i][1]+'%">'+button('site:'+id,'<span>'+glyph(data.career.wins[id]?'confirm':fields[id]?'attack':'flag')+name(id)+'</span>',fields[id]?'war':'')+'</div>').join('')+
  '<div class="traveler">'+img('illustrated/portraits/yeoni_pig')+'</div></div><div class="scale">'+button('minus',glyph('out')+'<span>축소</span>')+button('fit','전체 지역')+button('route','이야기 '+fieldOrder.filter(id=>data.career.wins[id]).length+'/52')+button('plus',glyph('in')+'<span>확대</span>')+'</div></div><div id="place"></div>');
@@ -319,7 +321,7 @@ function prep(){
  const tactic=s.operation.n>=25?['수비대가 3턴부터 움직여요.','수비대가 2턴부터 길을 막아요.','첫 턴부터 수비대가 움직여요.'][s.difficulty]:
   s.operation.n>=13?['돌격대가 옆길까지 노려요.','돌격대가 두 칸까지 길을 막아요.','돌격대가 세 칸까지 길을 막아요.'][s.difficulty]:
   ['적이 노리는 칸을 피해 이동하세요.','목표 주변 한 칸까지 노려요.','목표 주변 두 칸까지 노려요.'][s.difficulty];
- page('preparation',head('map','지도','출전 준비',button('members',guestLabel())+button('support','부대')+button('forge','공방')+button('camp','인연'))+
+ page('preparation',head('map','지도','출전 준비',deckButton()+button('members',guestLabel())+button('support','부대')+button('forge','공방')+button('camp','인연'))+
  '<nav>'+[['lineup','편성'],['detail','능력과 장비'],['survey',p.wins.river?'청토끼 정찰':'전장과 적군']].map(([k,v])=>button('tab:'+k,v,k===tab?'on':'')).join('')+'</nav>'+
  '<div class="roster" data-tab="'+tab+'"><article class="detail">'+img('illustrated/portraits/'+badgeId(u.form),'leader')+'<div><small>Lv. '+u.level+'　 EXP '+u.xp+'/100</small><h2>'+u.name+'</h2><b>회심 · '+u.finisher+'　·　'+(['neo','yun'].includes(jobOf(id))?'전투 기술':'마법')+'</b><p>HP '+u.hp+'　공격 '+u.atk+'　방어 '+u.def+'　이동 '+u.move+'</p><p>기량 '+u.skill+'　행운 '+u.luck+'　속도 '+u.speed+'</p>'+
  (art?'<section class="sortie-secret"><b>필살기 · '+art.name+'</b><small>HP '+art.cost+' 소모 · 사거리 '+art.range+'칸 · 전투당 1회</small><p>'+art.desc+'</p></section>':'')+'<hr>'+
@@ -567,6 +569,7 @@ function act(op){
  case 'support':support();break;
  case 'home':pop('연이의 아틀리에',guide('home') +memoryAt('home')+'<p>영업을 마치면 원정대의 보급 실적이 쌓여요. 지명 손님과 보낸 시간은 동료들의 인연에 힘을 더해요.</p>'+['home','host','performance','defense'].map((v,j)=>visit(v,['카페 영업','손님 지명','공연','방어전'][j])).join(''),'home');break;
  case 'smith':smith=a;forge();break;
+ case 'deck':openOathBook(()=>data.career,update,{resume,reduce:pref.reduce,id:a});break;
  case 'forge':forge();break;
  case 'forgeItem':update({type:'forge',id:smith,slot:i,level:data.career.gear[smith][i]});if(root.className==='preparation')prep();forge();break;
  case 'lookout':lookout();break;
@@ -592,7 +595,7 @@ root.onchange=e=>{
  if(k){pref[k]=e.target.checked;localStorage.setItem(key+'.'+k,pref[k]?'1':'0')}
 };
 document.addEventListener('keydown',e=>{
- if(locked||e.defaultPrevented||modal().open||!document.getElementById('novel').hidden||e.altKey||e.ctrlKey)return;
+ if(locked||e.defaultPrevented||modal().open||document.getElementById('oath-book')?.open||!document.getElementById('novel').hidden||e.altKey||e.ctrlKey)return;
  const cls=root.classList[0];
  if(e.key==='Escape'){if(cls==='preparation')map();else if(cls==='journey')title();return}
  if(cls==='title'){
@@ -626,4 +629,5 @@ document.addEventListener('keydown',e=>{
 });
 if(q.get('stage')==='world'&&campaignOpen()){map();if(q.get('open')==='prep'&&locationId===q.get('at')&&fieldOrder.includes(locationId)&&!resume)act('prep')}else title();
 if(q.get('stage')==='world'&&!campaignOpen())pop('첫 원정 준비',accessNote(0));
+else if(q.get('stage')==='world'&&q.get('open')==='deck')act('deck:'+(q.get('card')||''));
 else if(['log','album','trials','postcards'].includes(q.get('open'))||campaignOpen()&&['camp','lookout','forge','members','route'].includes(q.get('open')))act(q.get('open'));

@@ -17,6 +17,8 @@ import {trialReport} from './album-view.js';
 import {trialState} from './companion-trials.js';
 import {combatForecast} from './forecast.js';
 import {dealOath,oathTargets} from './oath.js';
+import {starterDeck} from './oath-deck.js';
+import {oathSpoils} from './oath-book.js';
 import {showOath} from './oath-view.js';
 import {secretArt} from './secret-art.js';
 import {isPractice,practiceBattle} from './practice.js';
@@ -81,8 +83,8 @@ let lastOrders='';
 const positionMenu=()=>positionOrders(floating,canvas,cam,s,ui);
 $('hint').textContent=fields[mode][0]+'의 지형과 동료를 불러오고 있어요.';
 try{if(!practice)sync()}catch(e){$('notice').textContent=e.message}
-let s=practice?practiceBattle(moonPractice):current(mode),view=s,busy=false,skip=false,ui={};
-let priorStars=null;
+let s=practice?practiceBattle(moonPractice,2,starterDeck()):current(mode),view=s,busy=false,skip=false,ui={};
+let priorStars=null,previousCareer=null;
 for(const unit of Object.values(s.units)){
  const form=raidForm(unit);
  const sheet=allySheets[form];
@@ -236,10 +238,12 @@ function render(){
 
  const oath=$('mooncards');
  oath.hidden=!s.oath||!!s.result||!oathTargets(s).length;
- oath.disabled=!dealOath(s)||!!pv;
+ const hand=dealOath(s);
+ const finalHand=s.round===s.limit&&!!hand;
+ oath.disabled=!hand||!!pv;
  oath.textContent=s.oath?.round===s.round?'서약 완료':'월정서약';
- $('turn').textContent=s.round+' 턴';
- $('clock').textContent=missionText(s)+'　·　적 '+units(s).filter(w=>w.enemy).length;
+ $('turn').textContent=s.round+(s.limit?'/'+s.limit:'')+' 턴';
+ $('clock').textContent=missionText(s)+' · 적\u00a0'+units(s).filter(w=>w.enemy).length;
  $('dispatch').hidden=!s.operation||!!s.result;
  const mission=trialState(s);
  $('dispatch').innerHTML=operationGuide(s)+(mission&&!data.career.trials?.[mission.t.id]?'<small class="trial-badge">'+(mission.acted?'✓ ':'◇ ')+s.units[mission.t.id].name+'의 임무</small>':'');
@@ -287,6 +291,10 @@ function render(){
   const summary=enemyReport(s);
   const comment=summary&&!effect&&lastClaim(s);
   hint=moonPractice&&!s.commandLog.length?'<b>월정서약 · 모의전</b><br>수문을 열고 카드 세 장을 연계해 청토끼를 이기세요.':practice&&!s.commandLog.length?'<b>연이를 선택하고 필살기를 눌러 보세요.</b><br>모의전은 카페와 원정 기록에 남지 않아요.':ui.note||(last?.kind==='rewind'?report(last):summary?'<b>'+summary+'</b>'+(comment||'<br>'+(effect||'동료를 누르고 행동을 정하세요.')):effect||'<b>동료를 선택하세요</b><br>'+(s.prep.retarget?'동료를 고르면 이동할 칸과 적의 조준 범위가 보여요.':'붉은 표식은 이번 턴에 공격받는 칸이에요.'));
+  // 대화를 건너뛰거나 영냥이가 없는 부대에도 첫 행동 전에 귀환 조건을 알린다.
+  if(s.operation?.blockade&&!s.commandLog.length&&!ui.note)
+   hint='<b>월정서약 · 같은 지휘관에게 2회 대응</b><br>지휘관 한 명을 쓰러뜨려도 귀환로가 열려요.';
+  if(finalHand)hint='<b>마지막 턴 · 월정서약을 쓸 수 있어요</b><br>마지막 동료가 행동하기 전에 카드를 펼치세요.';
   opts=(s.operation&&sightings(s).length?btn('recon','작전 퀴즈','plain'):btn('guide','안내','plain'))+(!practice&&(!s.commandLog.length||s.packed)?btn('meal',s.ate?'사용함':s.packed?'먹기':'도시락',s.packed?'accent':'',s.ate):'')+btn('forecast','위험 보기')+btn('end','턴 종료','primary');
  }else if(u.acted){
   hint=u.name+' · 행동 완료 · Lv.'+u.level+' · EXP '+u.xp+'<br>'+u.finisher+' · '+forecast(s,pos(u),u);
@@ -294,6 +302,7 @@ function render(){
  }else if(!pv){
   hint='<b>'+u.name+'</b> Lv.'+u.level+' · EXP '+u.xp+' · 이동 '+u.move+' · '+(art?art.name:'회심 '+u.finisher)+'<br>'+(ui.note||'발자국을 누르거나 현재 칸에서 행동하세요.');
   opts=btn('stay','제자리 행동','accent')+btn('stats','능력치')+cancel;
+  if(finalHand&&allies(s).filter(v=>!v.acted).length===1&&!ui.aiming)hint='<b>마지막 행동 · '+u.name+'</b><br>월정서약은 이동을 확정하기 전에 쓸 수 있어요.';
   if(practice&&u.id==='yeoni'&&!s.commandLog.length&&!ui.moving)hint='<b>필살기 · '+art.name+'</b><br>HP '+art.cost+'를 써서 여러 적을 함께 공격해요.';
   if(ui.aiming){
    ui.targets=ui.aiming==='secret'?ui.reachableSecrets:ui.reachableEnemies;
@@ -529,7 +538,7 @@ function tap(p){
 function report(e){
  const w=s.units[e.id],target=s.units[e.target]?.name||'';
  switch(e.kind){
-  case 'oath':return (e.burst?'달꽃만개':e.art||'월정서약')+' → '+target+' · 피해 '+e.amount+(e.shield?' · 전원 보호 +'+e.shield:'')+(e.countered?' · 대응 성공':'');
+  case 'oath':return (e.burst?'달꽃만개':e.art||'월정서약')+' → '+target+' · 피해 '+e.amount+(e.imprint?' · '+e.imprint:'')+(e.shield?' · 전원 보호 +'+e.shield:'')+(e.countered?' · 대응 성공':'');
   case 'incident':return narrative(s,e.text);
   case 'arrival':return w.name+' 등장';
   case 'talk':return '<b>'+w.name+'</b>　'+e.a+'<br><b>'+s.units[e.other].name+'</b>　'+e.b;
@@ -554,9 +563,10 @@ function growthRow(id){
  const saved=s.initialProfile?.[id];
  const level=fresh?u.level:saved?.level??1,xp=fresh?u.xp:saved?.xp??0;
  const line=!fresh?(s.result==='win'?'이미 받은 보상':'저장된 경험치 유지'):
-  total?'활동 +'+active+' · 첫 승리 +'+bonus:'최고 레벨';
+  total?[active?'활동 +'+active:'',bonus?'첫 승리 +'+bonus:''].filter(Boolean).join(' · '):'최고 레벨';
+ const condition=u.hp?'HP '+u.hp:'이탈';
  const head=badge(u)+'<span><strong>'+u.name+'　Lv.'+level+'</strong> <small>'+(level===30?'MAX':xp+'/100')+'</small>'+
-  '<span class="xp"><i style="width:'+(level===30?100:xp)+'%"></i></span><small>'+line+'</small></span><b>'+(total?'EXP +'+total:'')+'</b>';
+  '<span class="xp"><i style="width:'+(level===30?100:xp)+'%"></i></span><small>'+condition+' · '+line+'</small></span><b>'+(total?'EXP +'+total:'')+'</b>';
  if(!fresh||!levels.length)return '<div class="growth">'+head+'</div>';
  return '<details><summary class="growth">'+head+'</summary>'+
   levels.map(e=>'<p>'+report(e)+'</p>').join('')+'</details>';
@@ -577,7 +587,7 @@ function result(){
  '<p class="epilogue"><b>'+difficulties[s.difficulty]+' · '+s.round+'턴</b>　'+(reason?reason+' ':'')+encounterEnding(mode,s.result,data.career,next,currentLetter(localStorage))+'</p>'+trialReport(s)+
  starPanel(data.career,mode,s,priorStars)+
  '<div class="growth-list">'+group.map(growthRow).join('')+'</div>'+
- '<p class="prize">'+(won?pay+reward+(mode==='river'?'<span>다음 출전부터 청토끼가 첫 턴을 정찰해 줘요.</span>':''):'이번 전투의 성장은 저장되지 않아요.')+'</p>',
+ '<p class="prize">'+(won?pay+reward+(previousCareer?oathSpoils(data.career,mode,previousCareer):'')+(mode==='river'?'<span>다음 출전부터 청토끼가 첫 턴을 정찰해 줘요.</span>':''):'이번 전투의 성장은 저장되지 않아요.')+'</p>',
  (canRewind(s)?btn('rewind','되감기 '+(5-s.rewinds)):'')+btn('retry','재도전')+
  (dest&&!lock?'<a href="lab.html?dev=1&stage=world&at='+dest+'&open=route">이야기 '+routeNo(dest)+'전</a>':'')+
  '<a href="'+world+'">원정 지도</a>'+'<a class="primary" href="./?dev=1&visit=home&story=return">카페로 귀환하기</a>');
@@ -639,6 +649,7 @@ async function send(cmd){
  const old = arrived||s,r=dispatch(s,{...cmd,revision:s.revision});
  if(!r.ok){cue('bad');return}
  // 보관하지 못한 승리나 보상은 화면에서도 확정하지 않는다.
+ const beforeCareer=data.career;
  const beforeWin=!practice&&r.state.result==='win'?starCard(data.career,mode):null;
  try{if(!practice)save(r.state)}catch(e){
   cue('bad');
@@ -647,7 +658,7 @@ async function send(cmd){
  }
  if(!practice&&r.state.result==='win')rememberWin(localStorage,mode);
  $('cellInfo').hidden=true;canvas.style.cursor='';
- priorStars=beforeWin;
+ priorStars=beforeWin;previousCareer=beforeWin?beforeCareer:null;
  busy=true;skip=false;modal.close();resetUI();s=r.state;
  rangePins.sync(s,cmd.type==='retry');
  floating.replaceChildren();lastOrders='';

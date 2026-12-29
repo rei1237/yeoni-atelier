@@ -1,8 +1,9 @@
 import {side} from './pointer.js';
 import {artImage} from './reels.js';
 import {district} from './road.js';
+import {phaseInfo} from './oath-phases.js';
 import {pos} from './board.js';
-import {objectiveTip} from './operation.js';
+import {blockade,objectiveTip} from './operation.js';
 
 const regions=['garden','hill','river','marsh','mine','hunt','keep','eclipse'];
 export function vista(id){
@@ -54,19 +55,24 @@ export function guide(s){
  if(!o)return '';
  const w=o.waves.find(w=>w.status==='waiting'),u=w&&s.units[w.source];
  const line=o.breach?'점령 중 · 입구 탈환':w?w.round+'턴 증원 · '+side(s,w.cells[0]):o.waves.some(w=>w.status==='joined')?'적 증원 도착':'증원 차단';
+ const phase=o.kind==='boss'?phaseInfo(s,s.units[s.oath?.target]):null;
+ const status=blockade(s)==='closed'?'귀환로 봉쇄 · 지휘관 저지':phase?phase.number+'단계 · '+phase.name:o.exposed?(o.carrier?'두 칸 안에서 호위':'고립 시 피해 +'+o.exposed):'';
  const note=w?'신호 · '+u.name:'';
  const trap=o.trap==='hidden'?side(s,o.hide)+' 발자국 · 3칸 내 정찰':'';
- return '<b>'+line+'</b>'+[note,trap].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
+ return '<b>'+line+'</b>'+[status,phase?.locked?(phase.threshold?'서약으로 HP '+phase.threshold+' 돌파':'서약 대응 후 처치'):note,trap].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
 }
 export function briefing(s){
  const o=s.operation;
- return '<h2>작전 수첩</h2><p>'+objectiveTip(s)+'</p>'+o.waves.map(w=>'<p><b>'+w.round+'턴 · '+side(s,w.cells[0])+' 진입로'+'</b><br>'+s.units[w.source].name+' · '+({waiting:'신호를 보내기 전에 쓰러뜨리거나 영냥이의 끊기로 막으세요. 세 칸을 모두 막아도 증원은 오지 않아요.',joined:'증원 도착',blocked:'진입로 차단',stopped:'신호 차단'})[w.status]+'</p>').join('')+(o.trap==='hidden'?'<p>'+side(s,o.hide)+'에 발자국이 있어요. 세 칸 안에서 정찰하면 방어하면서 복병을 쫓아냅니다. 바로 옆에서 행동을 마치면 복병이 나와요.</p>':'');
+ const phase=o.kind==='boss'?phaseInfo(s,s.units[s.oath?.target]):null;
+ const cue=phase?'<p><b>'+phase.number+'단계 · '+phase.name+'</b>　'+phase.rule+'<br>월정서약의 예고에 맞춰야 이번 턴에 '+(phase.threshold?'HP '+phase.threshold+' 경계를 넘을 수 있어요. 다음은 '+phase.next:'마지막 일격을 가할 수 있어요.')+'</p>':'';
+ return '<h2>작전 수첩</h2><p>'+objectiveTip(s)+'</p>'+cue+o.waves.map(w=>'<p><b>'+w.round+'턴 · '+side(s,w.cells[0])+' 진입로'+'</b><br>'+s.units[w.source].name+' · '+({waiting:'신호를 보내기 전에 쓰러뜨리거나 영냥이의 끊기로 막으세요. 세 칸을 모두 막아도 증원은 오지 않아요.',joined:'증원 도착',blocked:'진입로 차단',stopped:'신호 차단'})[w.status]+'</p>').join('')+(o.trap==='hidden'?'<p>'+side(s,o.hide)+'에 발자국이 있어요. 세 칸 안에서 정찰하면 방어하면서 복병을 쫓아냅니다. 바로 옆에서 행동을 마치면 복병이 나와요.</p>':'');
 }
 export function marker(s,p){
  const o=s.operation;
  if(!o)return;
  if(o.site===p&&o.kind!=='boss'&&!o.carrier)return [o.kind==='defend'?'방어':o.kind==='cargo'?'수송':'구출','#12615e'];
  if(p===o.site&&s.field==='eclipse'&&!o.unsealed)return ['봉인','#713d77'];
+ if(p===o.exit&&o.carrier&&blockade(s)==='closed')return ['봉쇄','#992347'];
  if(p===o.exit&&o.carrier)return ['귀환','#17645a'];
  if(p===o.hide&&o.trap==='hidden')return ['발자국','#85401e'];
  for(const w of o.waves)if(w.status==='waiting'&&w.round<=s.round+1){

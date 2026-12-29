@@ -1,25 +1,30 @@
 import {dealOath,readChain,signs} from './oath.js';
+import {blockade} from './operation.js';
+import {cardFor} from './oath-deck.js';
+import {phaseInfo} from './oath-phases.js';
 import {oathArts} from './oath-patterns.js';
 import {pos} from './board.js';
 import {cue} from '../audio/score.js';
 
-const art={yeoni:'yeon',neo:'neo',luna:'ln',yun:'yun',moka:'moka',seohanbi:'pje'};
 const base={neo:'neo_cat',yeoni:'yeoni_pig',bambi:'bambi_v2'};
 const scene={river:'연화 나루',hunt:'달빛 사냥터',eclipse:'흑월의 제단'};
 const jewel=kind=>'<i class="moon-jewel '+kind+'" aria-hidden="true"></i>';
 const illustration=(type,key)=>'assets/illustrated/'+type+'/'+key+'.webp';
-// 동료의 문양별로 기존 의상과 서약 원화, 전투 시트의 시전 동작을 배치한다.
+// 동료의 문양별로 배경이 없는 원본 초상과 전투 시트의 대기 동작을 쓴다.
 export function oathPortrait(id,kind){
  const key=base[id]||id;
  if(id==='bambi')return illustration('portraits',({flame:'bambi_v2',tide:'bambi_moon_v2',leaf:'bambi_garden_v2'})[kind]);
- if(['solv','museong','lune','raven'].includes(id))
+ if(['solv','museong','lune','raven','yun'].includes(id))
   return illustration('portraits',id+'@'+id+'_'+({flame:'formal',tide:'moon',leaf:'garden'})[kind]);
- if(id==='yun'&&kind!=='flame')return illustration('portraits','yun@yun_'+(kind==='leaf'?'garden':'moon'));
- if(id==='luna_sis'&&kind==='tide')return 'art/operations/cast/luna_sis-2.webp';
- const primary=({neo:'leaf',luna:'tide',moka:'tide',seohanbi:'leaf',yun:'flame',yeoni:'flame'})[id];
- if(primary===kind)return 'art/oath/'+art[id]+'.webp';
- if(kind==='flame'||kind==='leaf'&&primary==='flame')return 'art/operations/cast/'+key+'-0.webp';
- return illustration('portraits',key);
+ // 일부 카페 초상은 아래쪽에 이웃 프레임이 있어, 온전한 정면·좌우 대기 동작을 사용한다.
+ if(['luna','luna_sis','neo'].includes(id)){
+  const front=id==='luna'?'tide':'leaf';
+  return 'art/operations/cast/'+key+'-'+(kind===front?0:kind==='flame'?1:2)+'.webp';
+ }
+ const portrait={yeoni:'flame',seohanbi:'leaf',moka:'tide'}[id];
+ if(kind===portrait)return illustration('portraits',key);
+ const side=kind===({yeoni:'leaf',seohanbi:'tide',moka:'leaf'})[id];
+ return 'art/operations/cast/'+key+(side?'-2.webp':'-0.webp');
 }
 function foePic(s,boss){
  if(!boss.commander&&s.field==='hunt')return '<i class="moon-tiger"></i>';
@@ -34,22 +39,25 @@ function paintedCard(c){
 function cardHtml(s,c,k,deal){
  const sign=signs[c.kind],u=s.units[c.id];
  const skill=deal.pattern&&oathArts[c.id],rest=c.id===deal.rest;
+ const imprint=cardFor(s.prep.deck,c.kind);
  const detail=c.kind==='leaf'?'달빛 +1':c.kind==='tide'?'보호 +'+(deal.boss.commander?1:2):'공격';
  return `<button type="button" data-slot="${k}" class="moon-card ${c.kind}" data-hero="${c.id}" aria-pressed="false">
   ${paintedCard(c)}
   <kbd>${k+1}</kbd><span class="moon-index"></span>
   <span class="moon-name">${u.name}</span>
   ${skill?'<span class="moon-skill'+(rest?' rest':'')+'">'+(rest?'기술 휴식':skill.name)+'</span>':''}
-  <span class="moon-kind">${jewel(c.kind)}<b>${sign.name}</b></span>
+  <span class="moon-kind">${jewel(c.kind)}<b>${sign.name}</b>${imprint?'<small>'+imprint.name+(imprint.level?'<sup>+'+imprint.level+'</sup>':'')+'</small>':''}</span>
   <span class="moon-stat">피해 ${c.power}<em>${detail}</em></span></button>`;
 }
 function rules(s,deal){
+ const imprints=Object.keys(signs).map(kind=>cardFor(s.prep.deck,kind)).filter(Boolean);
+ const deckHelp=imprints.length?'<p>첫 장의 문양에 새긴 카드 한 장만 발동해. 강화한 효과도 부대장이나 거리에 따라 줄어들 수 있어.</p>'+imprints.map(c=>'<p><b>'+signs[c.kind].name+' · '+c.name+'</b>　'+c.text+'</p>').join('')+'<p>수문장의 HP 막대에 새긴 금빛 눈금이 경계야. 예고에 맞춘 턴에만 경계를 넘거나 마무리할 수 있어. 다음 단계에 들어가면 새 결계와 공격 범위를 확인해.</p>':'';
  const notes=deal.pattern?`<p>표적을 누르거나 Q, E로 바꿔. 카드에서 표적까지 끌어도 돼. 즉시 발동을 켜면 세 번째 카드를 고르는 순간 연계가 나가. 간파가 뜨면 다시 확인할 수 있어. 둘째 장의 동료가 고유 기술을 쓰고 다음 턴은 기술만 쉬어. 혼자 남으면 매 턴 쓸 수 있어. 순서표의 두 자리를 차례로 누르면 서로 바뀌어.</p>
   <p>부대장은 서약으로 HP 1까지 깎고 전장에서 마무리해. 예고에 맞추면 피해 60%, 놓치면 35%가 들어가. 보호 효과는 절반이야. 수문장은 직전과 같은 번호 순서나 문양 순서를 간파해 카드 피해를 막아. 수문장의 예고에 맞추면 그 턴에 전장 공격을 절반으로 줄이는 결계가 풀려.</p>
-  ${s.field==='hunt'?'<p>가장 가까운 동료에게 낙인이 찍혀. 보호막이 먼저 반격을 흡수하고 HP는 최소 1 남아. 검은 호랑이의 HP가 절반 이하면 반격이 강해져.</p>':''}
+  ${s.field==='hunt'&&!imprints.length?'<p>가장 가까운 동료에게 낙인이 찍혀. 보호막이 먼저 반격을 흡수하고 HP는 최소 1 남아. 검은 호랑이의 HP가 절반 이하면 반격이 강해져.</p>':''}
   ${[...new Set(deal.hand.map(c=>c.id))].map(id=>'<p><b>'+s.units[id].name+' · '+oathArts[id].name+'</b>　'+oathArts[id].text+'</p>').join('')}`:'';
  return `<details><summary>서약 규칙과 조작법</summary>
-  <p>한 턴에 한 번, 동료의 이동과 행동을 쓰지 않고 세 장을 연계해. 마지막 동료가 행동하기 전에 펼쳐 줘.</p>${notes}
+  <p>한 턴에 한 번, 동료의 이동과 행동을 쓰지 않고 세 장을 연계해. 마지막 동료가 행동하기 전에 펼쳐 줘.</p>${deckHelp}${notes}
   <p>첫 장은 홍련 피해 +2, 달물 전원 보호 +2, 잎새 달빛 +1 중 하나를 더해. 전원이 표적과 네 칸 이상 떨어지면 피해가 절반이야. 3칸 이내이거나 특기 문양이면 각각 피해 1이 붙어. 카드에 이미 포함한 값이야.</p>
   <p>같은 문양 세 장은 피해 +6, 서로 다른 세 장은 달빛 +1. 매번 달빛이 1씩 차고 6이 되면 달꽃만개로 피해 10을 더해. 보호막은 이번 적 차례까지 남아.</p>
   <p>1~5로 선택하거나 취소해. Enter로 발동하고 Esc로 돌아가. 전장에서 M을 누르면 다시 열려.</p></details>`;
@@ -77,6 +85,7 @@ export function showOath(s,submit,quiet){
    }).join('')}</div>
    <button type="button" data-back aria-label="전장으로 돌아가기">✕</button>
   </header>
+  <div class="moon-phase" hidden></div>
   <section class="moon-intent"></section>
   <section class="moon-rule"><b data-weak></b><small data-range></small><span>${jewel('lotus')}달빛 <i class="moon-pips"></i><b data-light></b></span></section>
   <div class="moon-hand"></div>
@@ -87,14 +96,33 @@ export function showOath(s,submit,quiet){
  const get=sel=>box.querySelector(sel),all=sel=>[...box.querySelectorAll(sel)];
  const foes=all('[data-foe]'),order=all('[data-order]');
  let cards;
+ const help=get('details');
+ help.ontoggle=()=>{
+  if(help.open)help.querySelector('summary').scrollIntoView({block:'start'});
+  else box.scrollTop=0;
+ };
  const quick=get('[data-instant]');
  quick.checked=instant;
  quick.onchange=()=>{instant=quick.checked;draw()};
  function prepare(){
   const {boss,weak,hand,pattern,distant,locked,reason}=deal;
+  const phase=phaseInfo(s,boss),bar=get('.moon-phase');
+  bar.hidden=!phase;
+  if(phase)bar.innerHTML='<b>'+phase.number+' / '+phase.total+'　'+phase.name+'</b><span>'+phase.rule+'</span><em>'+(phase.next?'다음　'+phase.next:boss.commander?'전장 공격으로 마무리':'예고에 맞춰 마지막 일격')+'</em>';
+  for(const el of foes){
+   const u=s.units[el.dataset.foe],p=phaseInfo(s,u);
+   if(!p||el.querySelector('.moon-notch'))continue;
+   const meter=el.querySelector('.moon-meter');
+   for(let i=1;i<p.total;i++){
+    const tick=document.createElement('span');
+    tick.className='moon-notch';tick.style.left=Math.floor(u.maxHp*i/p.total)/u.maxHp*100+'%';
+    meter.append(tick);
+   }
+  }
+  if(blockade(s)==='closed')bar.querySelector('em').textContent='귀환로 봉쇄 · '+boss.name+' 격파 또는 대응 '+(s.operation.answers[boss.id]||0)+'/2';
   get('[data-weak]').innerHTML=jewel(weak)+'첫 장 '+signs[weak].name+' <em>약점 +4</em>';
   get('[data-range]').textContent=(distant?'원거리 · 피해 절반':'3칸 안 · 근접 지원')+(locked&&!boss.commander?'　'+locked+' 필요':'');
-  get('.moon-intent').innerHTML=pattern?`<b>${pattern.name}</b><strong>${pattern.rule}</strong><span>${pattern.effect}</span>`:reason;
+  get('.moon-intent').innerHTML=pattern?`<b>${phase?'이번 예고':pattern.name}</b><strong>${pattern.rule}</strong><span>${pattern.effect}</span>`:reason;
   get('.moon-hand').innerHTML=hand.map((c,k)=>cardHtml(s,c,k,deal)).join('');
   cards=all('[data-slot]');
   cards.forEach((b,k)=>{
@@ -141,12 +169,16 @@ export function showOath(s,submit,quiet){
   const status=get('.moon-read');
   status.classList.toggle('warn',!!pattern&&!!chain&&!chain.countered);
   const tip=art?(skill.id===deal.rest?'기술 휴식 · 문양은 쓸 수 있어요.':art.name+' · '+art.text):'';
-  const effect=chain?[chain.art?.name,chain.march?'이동 +2':chain.silence?'공격 취소':chain.bind?'이동 봉쇄':'',chain.burst?'달꽃만개 +10':'',chain.broken?'약점 +4':'',chain.triple?'세 겹 +6':chain.rainbow?'삼색 +1':'',chain.shield?'전원 보호 +'+chain.shield:'',
+  const engraving=cardFor(s.prep.deck,hand[picks[0]??hover]?.kind);
+  const firstTip=engraving&&!picks.length?engraving.name+' · '+engraving.text:'';
+  const phase=phaseInfo(s,boss);
+  const crossed=phase?.threshold&&chain&&chain.after<=phase.threshold;
+  const effect=chain?[chain.countered&&blockade(s)==='closed'?(s.operation.answers[boss.id]?'귀환로 개방':'봉쇄 해제 1/2'):'',chain.imprint?.note?engraving?.name:'',chain.art?.name,chain.march?'이동 +2':chain.silence?'공격 취소':chain.bind?'이동 봉쇄':'',chain.burst?'달꽃만개 +10':'',chain.broken?'약점 +4':'',chain.triple?'세 겹 +6':chain.rainbow?'삼색 +1':'',chain.shield?'총 보호 +'+chain.shield:'',
    ...(chain.heals||[]).map(h=>s.units[h.target].name+' 회복 '+h.amount),chain.recoil?'반격 HP −'+chain.recoil.amount:'',
    locked&&chain.after===1?locked+' 필요':''].filter(Boolean).join(' · '):'';
-  const main=chain?.predicted?'간파 · 카드 피해 0':chain?(pattern?(chain.countered?boss.commander?'대응 성공':'결계 해제':boss.commander?'대응 실패':'결계 유지'):'연계')+'　'+(peek?'예상 ':'')+'피해 '+chain.amount:
+  const main=chain?.predicted?'간파 · 카드 피해 0':chain?(pattern?(crossed?'단계 전환':chain.countered?boss.commander?'대응 성공':'결계 해제':boss.commander?'대응 실패':'결계 유지'):'연계')+'　'+(peek?'예상 ':'')+'피해 '+chain.amount:
     !picks.length?'첫 장을 선택하세요':picks.length===1?'둘째 장의 동료가 기술을 써요':'마지막 한 장을 선택하세요';
-  status.innerHTML='<strong>'+main+'</strong><span>'+(pending?'다른 순서나 카드를 눌러 바꿔요.':chain?.predicted?'직전 턴과 번호 순서와 문양 순서를 다르게 놓으세요.':effect||tip||'첫 장은 약점, 둘째 장은 동료 기술을 확인하세요.')+'</span>';
+  status.innerHTML='<strong>'+main+'</strong><span>'+(pending?'다른 순서나 카드를 눌러 바꿔요.':chain?.predicted?'직전 턴과 번호 순서와 문양 순서를 다르게 놓으세요.':effect||firstTip||tip||(phase?.locked?'예고에 맞춰야 '+(phase.threshold?'HP '+phase.threshold+' 경계를 넘어요.':'마무리할 수 있어요.'):'첫 장에 새긴 카드와 둘째 장의 기술을 확인하세요.'))+'</span>';
   get('[data-clear]').disabled=!picks.length;
   get('[data-go]').disabled=picks.length!==3;
   get('[data-go]').textContent=picks.length===3?(chain.after?'연계 발동':'마지막 일격')+'　피해 '+chain.amount:(instant?'즉시 발동':'연계 발동')+'　'+picks.length+' / 3';
@@ -226,7 +258,7 @@ export function showOath(s,submit,quiet){
   if(e.ctrlKey||e.altKey||e.metaKey||drag?.beam)return;
   if(/^[1-5]$/.test(e.key)){e.preventDefault();if(!e.repeat){const k=Number(e.key)-1;choose(k);if(!cards[k].disabled)cards[k].focus({preventScroll:true})}}
   if(['KeyQ','KeyE'].includes(e.code)){e.preventDefault();foes[e.code==='KeyQ'?0:foes.length-1].click()}
-  if(e.key==='Enter'&&picks.length===3&&!e.target.matches('[data-clear],[data-back],[data-order],summary')){
+  if(e.key==='Enter'&&picks.length===3&&!e.target.matches('[data-clear],[data-back],[data-order],[data-foe],[data-instant],summary')){
    e.preventDefault();if(!e.repeat)go();
   }
  });

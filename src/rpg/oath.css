@@ -54,27 +54,28 @@ body #lab.battle header #mooncards:not([hidden]){
 .bloom .moon-pips i{background:#ffe594}
 .moon-hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,1.2vw,16px)}
 #moonbook .moon-card{
- --rim:#eab177;--band:#883251;--tint:#e1a193;
+ --rim:#eab177;--band:#883251;
  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:end;align-items:stretch;text-align:center;
  height:clamp(205px,min(27vw,38vh),325px);background:var(--band);padding:0;overflow:hidden;
  border:2px solid var(--rim);border-radius:28px 28px 3px 3px;
  box-shadow:0 0 0 2px #291826,0 6px 10px #16091f96,inset 0 0 0 2px #56283d
 }
-#moonbook .moon-card.tide{--band:#314f7c;--rim:#aad4ec;--tint:#a8caee}
-#moonbook .moon-card.leaf{--band:#1c564c;--rim:#abdbc2;--tint:#aadcb5}
+#moonbook .moon-card.tide{--band:#314f7c;--rim:#aad4ec}
+#moonbook .moon-card.leaf{--band:#1c564c;--rim:#abdbc2}
 .moon-art{position:absolute;inset:3px 3px 17%;border-radius:23px 23px 0 0;overflow:hidden;z-index:-2;
- background:linear-gradient(0deg,#31192ad4,transparent 66%),radial-gradient(ellipse at 50% 52%,var(--tint),transparent 84%),var(--scene,url(../../art/routes/region0.webp)) center/auto 100%}
-:is(.moon-card,.moon-seal).tide{--scene:url(../../art/routes/region1.webp)}
-:is(.moon-card,.moon-seal).leaf{--scene:url(../../art/routes/region3.webp)}
-.moon-player{display:block;position:absolute;width:114%;aspect-ratio:1;top:-5%;left:-7%;background-size:800% 800%;background-position:0 85.71429%;background-repeat:no-repeat}
+ background:var(--oath-wash)}
+/* 문양마다 같은 두 색을 사용해 손패, 수첩, 연계 연출의 바탕을 통일한다. */
+:is(.moon-card,.moon-seal,#oath-book .oath-folio,#oath-book .oath-cover).flame{--oath-wash:radial-gradient(ellipse at 50% 34%,#fbe5c9,#b75c67 80%)}
+:is(.moon-card,.moon-seal,#oath-book .oath-folio,#oath-book .oath-cover).tide{--oath-wash:radial-gradient(ellipse at 50% 34%,#e2eff4,#536d9b 80%)}
+:is(.moon-card,.moon-seal,#oath-book .oath-folio,#oath-book .oath-cover).leaf{--oath-wash:radial-gradient(ellipse at 50% 34%,#e7f3d3,#48796b 80%)}
+.moon-player{display:block;position:absolute;width:140%;aspect-ratio:1;top:-16%;left:-20%;background-size:800% 800%;background-position:0 0;background-repeat:no-repeat}
 @media(prefers-reduced-motion:no-preference){
  #moonbook:not([data-still]) .moon-card:is(:hover,[aria-pressed=true]) .moon-player{animation:castCard .78s steps(7,end) 1 both}
  @keyframes castCard{from{background-position-x:0}to{background-position-x:100%}}
 }
 .moon-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 16%;user-select:none}
-.moon-art img.cameo{object-position:center 8%}
-:is(.moon-card,.moon-seal):is([data-hero=neo],[data-hero=yeoni],[data-hero=moka]) .moon-art img.cameo{object-position:50% 42%;margin-top:-13%}
-.moon-card[data-hero=luna_sis] .moon-art img,.moon-card[data-hero=luna] .moon-art img.cameo{object-fit:contain;height:87%}
+.moon-art img.cameo{object-fit:contain;object-position:50% 0;height:115%;margin-top:-4%}
+:is(.moon-card,.moon-seal):is([data-hero=yeoni],[data-hero=moka]) .moon-art img.cameo{object-fit:cover;object-position:50% 38%;margin-top:-8%;height:102%}
 .moon-art:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,#1e122435 59%,#180f23ec 85%,#180f23)}
 .moon-card kbd,.moon-index{position:absolute;top:9px;left:9px;color:#ffe3a4;font:600 14px/23px var(--pixel);background:#21142ee3;width:25px;border:1px solid var(--rim);border-radius:50%}
 .moon-index{left:auto;right:8px;top:8px;background:#ffe6a1;color:#4d2034;box-shadow:0 0 0 2px #532939;width:34px;font:800 21px/32px var(--game-round)}
@@ -188,7 +189,7 @@ body #lab.battle header #mooncards:not([hidden]){
  .moon-hand{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 6px}
  .moon-card{grid-column:span 2}
  .moon-card:nth-child(4){grid-column:2/span 2}
- #moonbook .moon-card{height:clamp(128px,20dvh,177px)}
+ #moonbook .moon-card{height:clamp(128px,19.2dvh,177px)}
  .moon-name{font-size:11px;line-height:1.15}
  .moon-skill{font-size:12px;line-height:1.4}
  .moon-art:after{background:linear-gradient(transparent 42%,#22172a 92%)}
@@ -225,7 +226,7 @@ body #lab.battle header #mooncards:not([hidden]){
  #moonbook .moon-rule small{font-size:11px}
  #moonbook .moon-jewel{width:20px;height:20px;margin-right:2px}
  #moonbook .moon-card{height:clamp(115px,35vh,203px);border-radius:14px 14px 3px 3px}
- #moonbook .moon-player{height:105%;width:auto;left:50%;translate:-50% 0}
+ #moonbook .moon-player{height:140%;width:auto;left:50%;translate:-50% 0}
  #moonbook .moon-art{border-radius:10px 10px 0 0;inset:1px 1px 15%}
  #moonbook .moon-name{font:600 11px/1.15 var(--game-text)}
  #moonbook .moon-kind{font-size:13px}
@@ -286,10 +287,62 @@ body #lab.battle header #mooncards:not([hidden]){
  #moonbook .moon-order i{display:none}
 }
 
-#lab #flash .moon-seal .moon-art{inset:0;border-radius:0;--tint:#fae3ce94}
+#lab #flash .moon-seal .moon-art{inset:0;border-radius:0}
 #lab #flash .moon-seal .moon-art:after{background:linear-gradient(transparent 64%,#22102277)}
 #lab #flash .moon-seal img{width:100%;height:100%;box-shadow:none;border:none;border-radius:0;background:none;margin:0;object-fit:cover}
-#lab #flash .moon-seal .moon-player{top:3%}
+#lab #flash .moon-seal .moon-player{top:-13%}
 #lab #flash .moon-seal.tide{border-color:#a9dcff}
 #lab #flash .moon-seal.leaf{border-color:#9cdab2}
 #lab #flash .moon-seal.flame{border-color:#ffc193}
+
+/* 달력의 장식선을 HP 경계와 첫 장의 각인에 맞춘다. */
+.moon-meter{position:relative}
+.moon-notch{position:absolute;inset-block:0;width:2px;background:#ffe596;box-shadow:0 0 0 1px #592024}
+.moon-phase:not([hidden]){display:flex;align-items:center;gap:6px 14px;margin-top:9px;line-height:1.35;color:#f7e1cd;font-size:14px}
+.moon-phase b{color:#ffd795;font-family:var(--book-title)}
+.moon-phase em{margin-left:auto;font-style:normal;color:#c2e8e6}
+.moon-phase:not([hidden])+.moon-intent{margin-top:6px}
+.moon-kind:has(small){gap:3px;font-size:15px}
+.moon-kind small{font-size:13px;font-weight:600;color:#ffecbe}
+@media(max-height:800px) and (min-height:616px) and (min-width:761px){
+ #moonbook .moon-card{height:clamp(190px,35vh,280px)}
+ .moon-live{margin:6px 0}
+}
+@media(max-width:960px),(max-height:615px){
+ .moon-phase:not([hidden]){font-size:12px;gap:1px 7px;flex-wrap:wrap;margin-top:4px}
+ .moon-kind small{font-size:12px}
+ .moon-kind:has(small){font-size:13px}
+}
+@media(max-width:760px),(max-height:540px){
+ .moon-kind:has(small) b{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .moon-kind:has(small) .moon-jewel{width:15px;height:16px}
+ .moon-phase:not([hidden])+.moon-intent{margin-top:2px}
+ .moon-phase em{margin-left:0}
+}
+@media(max-width:545px){
+ .moon-phase em{flex-basis:100%}
+}
+@media(max-width:360px){
+ .moon-kind small{font-size:11px}
+}
+
+/* 순서 버튼의 문양이 갱신되는 동안에도 누른 버튼에서 손을 뗄 수 있게 한다. */
+.moon-order button>*{pointer-events:none}
+
+.moon-kind small{white-space:nowrap}
+.moon-kind sup{font:700 .8em/1 var(--game-text);margin-left:1px}
+@media(max-width:420px){
+ .moon-kind:has(small){gap:1px}
+ .moon-kind small{font-size:clamp(10px,2.9vw,12px);letter-spacing:-.04em}
+ .moon-kind:has(small) .moon-jewel{margin:0;width:13px;flex-shrink:1}
+}
+
+/* 찻잔을 든 무성의 소매 끝을 종이 바탕으로 부드럽게 잇는다. */
+:is(#moonbook,#oath-book,.moon-seal) img[src$="museong@museong_garden.webp"]{
+ mask-image:radial-gradient(ellipse 47% 62% at 50% 28%,black 70%,transparent 100%)
+}
+@media(min-width:761px) and (min-height:616px){
+ #oath-book .oath-cover img[src$="museong@museong_garden.webp"]{
+  mask-image:radial-gradient(ellipse 26% 63% at 50% 28%,black 72%,transparent 100%)
+ }
+}
