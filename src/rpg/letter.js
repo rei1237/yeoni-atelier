@@ -1,4 +1,4 @@
-import {routeAccess} from './access.js';
+import {routeAccess,routes,trained} from './access.js';
 import {registerDefenseRequests} from '../game/engine.js';
 import {verifiedReward,pendingRequests,money} from './requests.js';
 registerDefenseRequests(verifiedReward);
@@ -175,6 +175,17 @@ export function continueOpening(){
   if(!save({part:'arrival',index:0})){alert('저장 공간이 부족해요. 원정 기록을 확인해 주세요.');return}
   location.replace('/?dev=1&visit=home&story=arrival');
  },mark());
+}
+export function firstRequest(beats,state){
+ const {level,shifts}=routes[0];
+ const hint=trained(state,0)?'외출에서 주민 방어 의뢰를 열어 보세요. 타이틀에서 꽃등 모의전도 연습할 수 있어요.':
+  '연이 Lv.'+level+'와 영업 '+shifts+'회를 채우면 외출에서 첫 원정을 떠날 수 있어요.';
+ return [...beats.slice(0,-1),
+  {s:'nar',t:'문 밑으로 꽃등 상인회의 봉투가 쏙 들어왔다. 봉투 귀퉁이에는 작은 등불이 그려져 있었다.'},
+  {s:'luna',t:'언니, 첫 의뢰야! 골목을 지켜 주면 사례금을 주신대.'},
+  {s:'yeoni',t:'그럼 오늘은 빚도 조금 더 갚고, 이웃들한테 따뜻한 차도 한 잔씩 돌리자.'},
+  {s:'sys',t:hint},
+  {s:'sys',t:'거점 방어전에서는 동료를 배치해 배달길을 지켜요. 카페로 돌아오면 영업을 이어 가요.'}];
 }
 export function huntIntro(beats){
  const scene=beats.slice();

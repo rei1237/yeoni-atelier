@@ -2,6 +2,9 @@ import {allies,at,pos,dist,reachable,reach,neighbors,damage,xy,coord,cost,tile,t
 import {canCollect,collectionTarget,strikeOrder} from './collection.js';
 import {pursue,pursuitMap} from './pursuit.js';
 import {phaseInfo} from './oath-phases.js';
+import {counter,strike} from './counter.js';
+import {outcome} from './operation.js';
+export {strike};
 
 // 4방향 가중 거리. 강을 건너는 우회 경로도 추적하고 같은 칸은 먼저 온 적에게 양보한다.
 function distances(s,goal,u){
@@ -166,14 +169,15 @@ export function targets(s,u,i){
  return [other[0]];
 }
 
-// 미리보기에서는 복제한 동료만, 실제 적 차례에서는 현재 동료만 갱신한다.
-export function strike(s,u,v){
- const amount=damage(s,u,v);
- const guarded=v.guard?damage(s,u,{...v,guard:false})-amount:0;
- const absorbed=Math.min(v.shield,amount);
- const loss=Math.min(v.hp,amount-absorbed);
- v.hp-=loss;v.shield-=absorbed;
- return {target:v.id,p:pos(v),attack:u.atk,amount,guarded,absorbed,loss};
+// 한 번의 범위 공격을 먼저 모두 적용한다. 첫 동료가 반격으로 적을 쓰러뜨려도 나머지 칸은 맞는다.
+export function volley(s,u,victims){
+ const hits=victims.map(v=>strike(s,u,v));
+ if(s.prep?.counter===1)for(const h of hits){
+  if(!h.amount)continue;
+  const reply=counter(s,s.units[h.target],u);
+  if(reply)h.counter=reply;
+ }
+ return hits;
 }
 
 // 앞선 타격으로 쓰러진 동료와 소진한 보호막은 다음 적의 경로와 조준에도 반영한다.
@@ -181,9 +185,14 @@ export function refresh(s){
  if(s.round===s.limit){s.intents=[];return}
  s.intents=s.intents.filter(i=>s.units[i.id].hp>0);
  const shadow={...s,units:structuredClone(s.units)};
- const occupied=s.prep?.retarget===1||s.prep?.pursuit===1?new Set(Object.values(shadow.units).filter(u=>u.enemy&&u.hp).map(pos)):null;
+ const occupied=s.prep?.retarget===1||s.prep?.pursuit===1||s.prep?.counter===1?new Set(Object.values(shadow.units).filter(u=>u.enemy&&u.hp).map(pos)):null;
  const chase=s.prep?.pursuit===1&&pursuitMap(s);
+ let finished=false;
  for(const intent of s.intents){
+  if(finished){
+   Object.assign(intent,{route:[],hits:[],fallbackCells:[],retargeted:false});
+   continue;
+  }
   const u=shadow.units[intent.id];
   // 끊기·침묵으로 사라진 공격은 복구하지 않는다. 적 이동 전의 위치가 실제 예고와 같다.
   if(intent.phase){
@@ -210,7 +219,11 @@ export function refresh(s){
   }
   if(occupied){
    intent.fallbackCells=fallbackCells(shadow,u,intent,occupied);
-   intent.hits=targets(shadow,u,intent).map(v=>strike(shadow,u,v)).filter(h=>h.amount>0);
+   intent.hits=volley(shadow,u,targets(shadow,u,intent)).filter(h=>h.amount>0);
+   if(!u.hp){
+    occupied.delete(pos(u));
+    finished=outcome(shadow,[])==='win';
+   }
    continue;
   }
   intent.hits=intent.cells.filter(p=>dist(pos(u),p)<=reach(shadow,u)).map(p=>{

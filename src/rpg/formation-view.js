@@ -14,7 +14,8 @@ export function comparePositions(state,ui,face){
   return '<button class="stance-row" data-op="stance:'+row.p+'" aria-pressed="'+current+'">'+
    '<span class="stance-tile"><b>'+relative(pos(actor),row.p)+'</b><small>'+terrainNames[row.terrain]+' · 이동 '+row.cost+'</small></span>'+
    '<span class="stance-hit"><b>'+(row.enemyHp?'피해 '+row.damage:'격파')+'</b><small>'+(row.hpCost?'HP −'+row.hpCost:(row.support?'인연 '+row.support+' · ':'')+'회심 '+row.crit+'%')+'</small></span>'+
-   '<span class="stance-loss '+(row.lethal||row.allyDanger?'fatal':row.loss||row.allyLoss?'hurt':'clear')+'"><b>'+danger+'</b><small>'+pressure+'</small></span></button>';
+   '<span class="stance-loss '+(row.lethal||row.allyDanger?'fatal':row.loss||row.allyLoss?'hurt':'clear')+'"><b>'+danger+'</b>'+
+   (row.counter?'<small>반격 '+row.counter.amount+' · 적 턴 '+(row.loss-row.counter.amount)+'</small>':'')+'<small>'+pressure+'</small></span></button>';
  }).join('');
  return '<div class="stance-head">'+face(actor)+'<div><b>'+actor.name+' · '+(ui.choice.secret?.name||names[ui.choice.action])+'</b><h2>공격할 자리 고르기</h2></div>'+face(target)+'</div>'+
   '<p class="stance-note">'+target.name+' HP '+target.hp+' · '+(ui.choice.secret?'HP 소모 후':'회심을 제외한')+' 피해와 적의 다음 공격 예고예요. 자리를 고른 뒤 공격을 확정하세요.</p>'+

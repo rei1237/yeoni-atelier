@@ -36,7 +36,7 @@ import {lastWin,homeNote,routeNote,recollection} from './homecoming.js';
 import {episode,fieldOrder} from './episodes.js';
 import {fields,difficulties} from './fields.js';
 import {actors,pos,units} from './board.js';
-import {crafts,tracks,levels,threshold,benefits,forgeQuote,equipment,blessings,loadout} from './career.js';
+import {crafts,tracks,levels,threshold,benefits,forgeQuote,forgeSteps,equipment,blessings,loadout} from './career.js';
 import {forgeRows,forgeConfirm,saveForge} from './forge-view.js';
 import {pairs} from './bonds.js';
 import {converse} from './camp.js';
@@ -80,7 +80,7 @@ const allowed=id=>(zones.includes(id)||fieldOrder.includes(id)&&canVisit(id,data
 let locationId=[q.get('at'),saved,nextBattle(data.career.wins),'garden'].find(allowed)||'garden',crew,slot=0,smith='neo',ret;
 try{sync()}catch(e){alert(e.message)}
 const active=savedRun();
-const resume=active&&!active.result?active.field:null;
+const resume=active&&!active.result&&campaignOpen(active.field)?active.field:null;
 let locked=false;
 const cafe=localStorage.getItem(SAVE_KEYS.dev);
 const cafeState=readCafe();
@@ -152,8 +152,8 @@ function title(){
    ${resume?button('resume',name(resume)+' · '+active.round+'턴 이어하기','continue-raid'):''}
    <nav class="cafe-books" aria-label="게임 메뉴">
     ${link(ready?'map':'guide',ready?'objects/fire_lantern':'objects/lotus_pot',ready?'원정 지도':'게임 안내')}
-    ${link('practice','skills/crescent','모의전')}
-    ${link('moon','skills/tarot','월정서약')}
+    ${campaignOpen('garden')?link('practice','skills/crescent','모의전'):''}
+    ${campaignOpen('river')?link('moon','skills/tarot','월정서약'):''}
     ${link('album','ui/debt_ledger','업적 앨범')}
     ${cafe||phase==='arrival'||ready?link('log','objects/harvest_basket','이야기 수첩'):''}
     ${link('settings','objects/record_player','환경 설정')}
@@ -165,7 +165,7 @@ function welcomeGuide(){
  pop('첫 손님부터 원정까지',
   row('pantry/yeoni_moon_latte','첫 영업 · 10분','꾸미기와 대화는 나중에 해도 돼요. 영업을 시작하고 주문표를 누르세요. 음식이 완성되면 눌러서 전하고, 손님이 떠난 자리를 정리해요.')+
   row('objects/flower_cart','문을 열기 전','첫 영업을 마치면 영업 준비에서 오늘의 약속을 골라 보세요. 서로 다른 약속을 지키면 추억 엽서가 열려요.')+
-  row('objects/fire_lantern','주민의 첫 의뢰','5월 호스트 카페를 열고 인수 빚을 일부 갚으면 청토끼의 방해가 시작돼요. 연이의 레벨과 영업 횟수도 확인하세요.')+
+  row('objects/fire_lantern','꽃등 상인회의 편지','5월에 호스트 카페를 열고 인수 빚을 조금 갚으면 청토끼가 배달길을 막아요. 주민 방어 의뢰에서 첫 원정을 떠나거나 타이틀에서 모의전을 연습해 보세요.')+
   '<p class="journey-lock">'+(access(0).hint||'외출에서 주민 방어 의뢰를 확인할 수 있어요.')+'</p>'+
   button('cafe',cafe?'카페로 돌아가기':'카페 이야기 시작하기','primary'));
 }
@@ -175,7 +175,7 @@ const atFront=id=>{
 };
 function accessNote(zone){
  const rule=access(zone);
- return '<p class="journey-lock">'+rule.name+' · '+rule.hint+'</p><a class="primary" href="'+home+'">카페 운영하기</a>';
+ return '<p class="journey-lock">'+rule.name+' · '+rule.hint+'</p>'+button('cafe',cafe?'카페로 돌아가기':'카페 이야기 시작하기','primary');
 }
 function info(){
  const id=locationId,f=fields[id],wins=data.career.wins[id],zone=region(id);
@@ -348,9 +348,13 @@ function prep(){
  const enemies=units(s).filter(v=>v.enemy);
  const reserve=availableHeroes(p).filter(k=>!crew.team.includes(k));
  const charm=charmEffect(s.prep.charm);
- const tactic=s.operation.n>=25?['수비대가 3턴부터 움직여요.','수비대가 2턴부터 길을 막아요.','첫 턴부터 수비대가 움직여요.'][s.difficulty]:
-  s.operation.n>=13?['돌격대가 옆길까지 노려요.','돌격대가 두 칸까지 길을 막아요.','돌격대가 세 칸까지 길을 막아요.'][s.difficulty]:
-  ['적이 노리는 칸을 피해 이동하세요.','목표 주변 한 칸까지 노려요.','목표 주변 두 칸까지 노려요.'][s.difficulty];
+ const armorStep=forgeSteps.find(n=>n>gear[1]);
+ const armor=s.operation.n>=25&&armorStep&&forgeQuote(p,id,1,gear[1],armorStep);
+ const tactic=s.operation.kind==='boss'?'월정서약으로 각 단계의 결계를 푸세요.':
+  s.operation.blockade?'귀환 전에 봉쇄를 풀어야 해요.':
+  s.operation.exposed?'호위 동료를 두 칸 안에 두세요.':
+  s.operation.n>=9?'증원병은 두 칸 거리에서도 공격해요.':
+  s.operation.n>=6?'증원이 오기 전에 신호를 끊어요.':'사거리 밖에서 치면 반격을 피해요.';
  page('preparation',head('map','지도','출전 준비',deckButton()+button('members',guestLabel())+button('support','부대')+button('forge','공방')+button('camp','인연'))+
  '<nav>'+[['lineup','편성'],['detail','능력과 장비'],['survey',p.wins.river?'청토끼 정찰':'전장과 적군']].map(([k,v])=>button('tab:'+k,v,k===tab?'on':'')).join('')+'</nav>'+
  '<div class="roster" data-tab="'+tab+'"><article class="detail">'+img('illustrated/portraits/'+badgeId(u.form),'leader')+'<div><small>Lv. '+u.level+'　 EXP '+u.xp+'/100</small><h2>'+u.name+'</h2><b>회심 · '+u.finisher+'　·　'+(['neo','yun'].includes(jobOf(id))?'전투 기술':'마법')+'</b><p>HP '+u.hp+'　공격 '+u.atk+'　방어 '+u.def+'　이동 '+u.move+'</p><p>기량 '+u.skill+'　행운 '+u.luck+'　속도 '+u.speed+'</p>'+
@@ -366,6 +370,7 @@ function prep(){
    '<span class="formation-hp">HP '+member.hp+' / '+member.maxHp+vitality(member,'hp-rule')+'</span>',slot===i?'on':'');
  }).join('')+'</div>'+
  '<div class="deployment"><div class="line-status" aria-live="polite"><b>'+u.name+'</b><span>공격 '+u.atk+'</span><span>방어 '+u.def+'</span><span>이동 '+u.move+'</span></div>'+formationButtons(s.setup)+trialInvitation(s,p)+
+ (armor&&armor.remaining>=0?'<p class="promotion">'+button('forge',u.name+' 방어 장비 강화 보기','accent')+'　광석 '+armor.cost+'개 · +'+armor.target+'단계</p>':'')+
  (training?'<p class="promotion">'+training+'</p>':'')+
  (jobOf(id)==='neo'?'<p class="promotion"><b>'+rank.title+'　사거리 '+u.range+'칸'+(rank.rank?' · 공격 +'+rank.rank:'')+'</b><br>기동대 공유 · 최고 Lv. '+experience+'　'+rank.hint+'</p>':'')+
  '<h3 class="party-title">'+(slot+1)+'번 '+u.name+' · 자리 교환'+button('contacts','동료 합류 조건')+'</h3>'+
@@ -379,7 +384,7 @@ function prep(){
  root.querySelector('.deploy-rules').insertAdjacentHTML('afterend','<div class="briefing">'+guideCard('prep')+'<div class="small-talk"></div></div>');
  const client=request(locationId);
  root.querySelector('.sortie-heading h2').innerHTML=button('mission',portrait(client.face)+field[1]+' 〉','read-request');
- if(s.oath)root.querySelector('.tactic-note').insertAdjacentHTML('afterbegin','<span class="charm-line">월정서약 · 매 턴 M을 눌러 표적과 카드 3장을 선택하세요</span>　');
+ if(s.oath)root.querySelector('.tactic-note').insertAdjacentHTML('afterbegin','<span class="charm-line">월정서약 버튼 또는 M · 표적과 카드 3장 선택</span>　');
  if(u.mentoring)root.querySelector('.tactic-note').insertAdjacentHTML('beforeend','　합동 훈련 · '+u.name+' HP +'+2*u.mentoring+' · 공격과 방어 +'+u.mentoring+' (이번 전투)');
  if(charm)root.querySelector('.tactic-note').insertAdjacentHTML('afterbegin','<span class="charm-line">부적 · '+charm.label+'</span>　');
  if(tab==='lineup')waiting=standby(root,s,crew.team,slot,memberName,button,pref.reduce);
@@ -540,7 +545,7 @@ function act(op){
   return act(bookmark()?.part==='opening'?'continue':'new');
  case 'new':case 'continue':case 'read':{
   const dest=destination(bookmark(),!!cafe,resume);
-  if(k==='continue'&&dest==='world'){map();break}
+  if(k==='continue'&&dest==='world')return act('map');
   if(k==='continue'&&dest==='cafe'){leave(home+(!cafe?'&story=arrival':''));break}
   locked=true;root.setAttribute('aria-busy','true');
   import('./letter.js').then(mod=>{
@@ -653,7 +658,7 @@ function act(op){
   pop('청토끼의 첫 턴 정찰','<p>“여기, 발자국 보이죠? 제가 먼저 다녀왔어요.”</p>'+
    '<p>지금 배치에서 예상한 이동 경로와 공격 칸이에요. 아군이 움직이면 달라질 수 있어요.</p>'+
    s.intents.map(i=>'<article><b>'+s.units[i.id].name+' · '+(i.retargeted?'재조준':i.reason)+'</b><br>'+i.route.length+'칸 이동'+'<br>'+
-    (i.hits.map(h=>side(s,h.p)+' '+(h.amount===null?'공격 '+h.attack:'피해 '+(h.loss??h.amount))).join(' / ')||(i.fallbackCells?.length?'사거리 안으로 들어오면 공격':'공격 없음'))+'</article>').join(''));
+    (i.hits.map(h=>side(s,h.p)+' '+(h.amount===null?'공격 '+h.attack:'피해 '+(h.loss??h.amount)+(h.counter?' → 반격 '+h.counter.amount:''))).join(' / ')||(i.fallbackCells?.length?'사거리 안으로 들어오면 공격':'공격 없음'))+'</article>').join(''));
   break;
  }
  case 'members':if(root.classList.contains('preparation'))return recruitList();
@@ -729,6 +734,9 @@ document.addEventListener('keydown',e=>{
  root.querySelector('.point .on')?.focus({preventScroll:true});cue('paper');
 });
 if(q.get('stage')==='world'&&campaignOpen()){map();if(q.get('open')==='prep'&&locationId===q.get('at')&&fieldOrder.includes(locationId)&&!resume)act('prep')}else title();
-if(q.get('stage')==='world'&&!campaignOpen())pop('첫 원정 준비',accessNote(0));
+const blocked=q.get('locked');
+if(!campaignOpen()&&(q.get('stage')==='world'||fieldOrder.includes(blocked)))pop('첫 원정 준비',accessNote(0));
+else if(fieldOrder.includes(blocked)&&lockFor(blocked))pop(episode(blocked).title+' · 출전 조건',
+ '<p class="journey-lock">'+lockFor(blocked)+'</p>'+button('route','전장 목록','primary'));
 else if(q.get('stage')==='world'&&q.get('open')==='deck')act('deck:'+(q.get('card')||''));
 else if(['log','album','trials','postcards'].includes(q.get('open'))||campaignOpen()&&['camp','lookout','forge','members','route'].includes(q.get('open')))act(q.get('open'));

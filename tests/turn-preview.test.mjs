@@ -4,11 +4,19 @@ import {command,expedition,step,record,replay,project} from '../src/rpg/battle.j
 import {allies,pos} from '../src/rpg/board.js';
 import {attackPlan} from '../src/rpg/attack-plan.js';
 import {exposure} from '../src/rpg/exposure.js';
-import {defeatReason,previewEnd} from '../src/rpg/turn-preview.js';
+import {defeatReason,previewEnd,retryAdvice} from '../src/rpg/turn-preview.js';
 
 const field=(id='garden',extra={})=>expedition(id,{front:1,operation:1,raid:1,traits:1,growth:1,
  pace:1,campaign:1,pincer:1,pressure:1,storyCrew:true,moonRank:0,retarget:1,collection:1,...extra});
 const end=s=>step(s,{type:'end',revision:s.revision}).state;
+
+test('구출 중 전멸과 시간 초과는 서로 다른 재도전 방법을 안내한다',()=>{
+ const s={operation:{kind:'rescue',exposed:4},prep:{relay:1}};
+ assert.match(retryAdvice({...s,result:'wiped'}),/두 칸.*4/);
+ assert.match(retryAdvice({...s,result:'timeout'}),/인계/);
+ assert.equal(retryAdvice({...s,result:'win'}),'');
+ assert.equal(retryAdvice({...s,result:'quit'}),'');
+});
 
 test('확장 전장 3턴의 체력과 점령 패배 예측은 실제 판정과 같고 확인 취소는 기록을 남기지 않는다',()=>{
  let s=field();

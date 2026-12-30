@@ -9,6 +9,6 @@ export function practiceBattle(moon=false,oath=2,deck=null){
   ...(deck&&moon&&oath===2?{deck}:{}),
   ...(moon?{oath,...(oath===2?{court:1}:{})}:{}),
   practice:1,team:['neo','yeoni','luna'],front:1,raid:1,operation:1,growth:1,
-  traits:1,pace:1,campaign:1,pincer:1,pressure:1,retarget:1,pursuit:1,collection:1,secret:1,moonRank:0
+  traits:1,pace:1,campaign:1,pincer:1,pressure:1,retarget:1,pursuit:1,collection:1,secret:1,counter:1,moonRank:0
  });
 }

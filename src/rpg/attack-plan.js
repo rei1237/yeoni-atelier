@@ -5,7 +5,13 @@ import {attackStyle} from './raiders.js';
 import {exposure} from './exposure.js';
 import {secretArt,canTarget} from './secret-art.js';
 
-// 공격 명령을 먼저 고른 경우에만 대상 클릭으로 실행한다. 자리 비교와 필살기에서는 확정을 유지한다.
+function positionRisk(after,p,id){
+ const risk=exposure(after,p,after.units[id]);
+ if(after.prep?.counter!==1)return risk;
+ return {...risk,counter:after.counter,loss:risk.loss+(after.counter?.amount||0)};
+}
+
+// 공격 명령을 먼저 고르면 대상 위에 이동 경로와 피해를 미리 표시한다.
 export function armed(ui){
  return !ui.choice&&!ui.inspect&&!ui.aim&&!ui.skills&&ui.style!=='secret'&&
   (ui.aiming===true||ui.action==='attack');
@@ -20,7 +26,7 @@ export function directAttack(s,ui,target){
  const choice=attackStyle(base,s.units[target],style)||base;
  const after=project(pv,id,choice);
  return {preview:pv,choice,positions:[{p:pv.p,damage:choice.chance.amount[0],
-  enemyHp:after.units[target].hp,...exposure(after,pv.p,after.units[id])}]};
+  enemyHp:after.units[target].hp,...positionRisk(after,pv.p,id)}]};
 }
 
 // 거리와 지형을 먼저 거른 뒤, 엔진의 실제 이동·행동 후보로 확정한다.
@@ -52,9 +58,9 @@ export function attackPlan(s,id,targetId,preferred,style='attack'){
   if(!base)continue;
   const action=attackStyle(base,target,style)||base;
   const after=project(pv,id,action);
-  const {loss,lethal,remaining,threats}=exposure(after,p,after.units[id]);
+  const risk=positionRisk(after,p,id);
   const others=allies(after).filter(unit=>unit.id!==id).map(unit=>exposure(after,pos(unit),unit));
-  options.push({p,cost,loss,lethal,remaining,threats:threats.length,
+  options.push({p,cost,...risk,threats:risk.threats.length,
    damage:action.chance.amount[0],crit:action.chance.F,enemyHp:after.units[targetId].hp,hpCost:action.secret?.cost||0,
    terrain:tile(pv.state,p),support:support(pv.state,pv.state.units[id]),
    allyLoss:others.reduce((sum,w)=>sum+w.loss,0),allyDanger:others.some(w=>w.lethal)});

@@ -279,3 +279,45 @@ body #lab.battle .orders #opts button[data-op=end]{--icing-radius:5px 16px 5px 5
 body #lab.battle .orders #opts button[data-op=confirm]{--icing-radius:5px 15px}
 body #lab.battle .orders #opts button:not(:disabled) .glyph{stroke-width:1.7}
 @media(max-width:360px){body #lab.battle section.orders #party button b{font-size:12px}}
+/* 전장 명령, 반격과 성장 수첩 */
+body #lab.battle #fieldOrders .field-buttons button[aria-pressed=true]:enabled{
+ background:linear-gradient(#257871,#125158);border-color:#ffe395;box-shadow:inset 0 0 0 1px #ffd485
+}
+body #lab.battle #fieldOrders .field-buttons button.commit:enabled{
+ background:linear-gradient(#a6455c,#73203d);border-color:var(--brass)
+}
+body #lab.battle #fieldOrders .field-buttons button{border-radius:9px}
+#lab.battle.dueling #wings .riposte{color:#ffdb92}
+#lab.battle.dueling #wings .combat-flow:has(.riposte){gap:1px}
+body #lab.battle #growthOpen[hidden]{display:none}
+body #lab.battle #growthOpen:not([hidden]){
+ position:absolute;bottom:8px;left:8px;z-index:8;padding:0 14px;min-height:44px;
+ background:var(--lacquer);color:#ffe098;border:1px solid var(--brass);
+ border-radius:16px 5px;box-shadow:0 3px 8px #08142177;font:750 15px var(--game-round)
+}
+#lab.battle #modal:has(.level-book){
+ width:min(92vw,490px);padding:12px;border:2px solid var(--brass);
+ border-radius:24px 9px;color:#392531;font:650 16px/1.45 var(--game-round)
+}
+#lab.battle #modal .level-book{display:block;padding:6px 4px;word-break:keep-all}
+#lab.battle #modal .level-book .level-head{
+ display:flex;align-items:center;gap:10px;text-align:left;padding:10px 10px 6px;border-radius:14px 6px;color:var(--paper-white);
+ background:radial-gradient(ellipse at left bottom,#23637299,transparent 70%),var(--lacquer)
+}
+#lab.battle #modal .level-book img{width:25%;aspect-ratio:1;object-fit:contain;align-self:flex-end}
+#lab.battle #modal .level-book :is(small,h2){color:#ffdf97;text-align:left}
+#lab.battle #modal .level-book h2{margin:2px 0 6px;font-size:clamp(18px,5.2vw,23px);padding:0}
+#lab.battle #modal .level-book dl{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0;font-size:clamp(13px,3.6vw,16px)}
+#lab.battle #modal .level-book dl div{
+ display:flex;align-items:center;justify-content:space-between;gap:2px;padding:10px 5px;
+ border-radius:8px;background:#f5e6cd;color:#442d35;border-bottom:1px solid #d9ae74
+}
+#lab.battle #modal .level-book dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+#lab.battle #modal .level-book em{font-style:normal;margin-left:4px;color:#09645e}
+#lab.battle #modal .level-book p{color:#5d3140;margin:10px auto;font-size:15px;text-align:center}
+#lab.battle #modal .level-book p b{color:#913652;margin-right:5px}
+#lab.battle #modal .level-book nav{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+#lab.battle #modal .level-book nav button{min-height:44px;font-size:14px}
+#lab.battle #modal .level-book nav button[aria-pressed=true]{background:#145559;color:white;border-color:#ffe39e}
+#lab.battle #modal:has(.level-book) footer{background:transparent;margin:8px 0 0;padding:6px 0 0}
+@media(max-width:354px){#lab.battle #modal .level-book dl{grid-template-columns:1fr}}

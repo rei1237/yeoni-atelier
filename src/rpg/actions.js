@@ -6,6 +6,7 @@ import {randInt} from '../core/rng.js';
 import {units,allies,pos,dist,damage,reach,vacant,direction} from './board.js';
 import {support} from './bonds.js';
 import {secretActions,releaseSecret} from './secret-art.js';
+import {counter} from './counter.js';
 import {limitHit,phaseInfo,eclipseGuard,guardDamage,fieldHit} from './oath-phases.js';
 export const ultimate=(unit,action)=>unit.id==='luna'?({attack:'월광심판',pull:'은월의 인도'}[action]||unit.finisher):unit.finisher;
 import {activity,combatLevel} from './growth.js';
@@ -160,8 +161,13 @@ export function perform(s,u,a,events,arrive,roll){
   const w=closest(s,u);
   if(w){w.shield=Math.max(w.shield,3+Math.floor((level-1)/3));events.push({kind:'shield',id,target:w.id,amount:w.shield,p:pos(w)})}
  }
+ // 끊기는 예고와 반격을 함께 취소한다. 광역 기술은 직접 맞은 주 대상만 응수한다.
+ if(s.prep?.counter===1&&v?.enemy&&action!=='cut'&&chance?.amount?.[rank]>0){
+  const reply=counter(s,v,u);
+  if(reply)events.push(reply);
+ }
  activity(s,u,base,kill,events);
- if(link&&!s.linkUsed){
+ if(link&&u.hp&&!s.linkUsed){
   const cells=vacant(s,pos(u));
   if(cells.length){
    s.phase='link';s.linkUsed=true;s.pendingLink={id,cells};events.push({kind:'link',id});

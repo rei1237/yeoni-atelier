@@ -20,7 +20,8 @@ const orders=process.argv.includes('--orders'),quests=orders||process.argv.inclu
 const full=orders||quests&&process.argv.includes('--confirm');
 const patterns=orders&&process.argv.includes('--patterns');
 const controls=orders&&process.argv.includes('--controls');
-const dir=controls?(patterns?'tmp/collection-controls':'tmp/field-controls'):patterns?'tmp/collection52':orders?'tmp/orders52':quests?(full?'tmp/resident-confirm':'tmp/resident-quests'):process.argv.includes('--before')?'tmp/run52':'tmp/run52-after',profile=path.resolve(dir,'chrome'),origin='http://127.0.0.1:5281';
+const counterRun=process.argv.includes('--counter-run');
+const dir=counterRun?(controls?'tmp/counter-ui':'tmp/counter-run'):process.argv.includes('--counter-check')?'tmp/counter-check':controls?(patterns?'tmp/collection-controls':'tmp/field-controls'):patterns?'tmp/collection52':orders?'tmp/orders52':quests?(full?'tmp/resident-confirm':'tmp/resident-quests'):process.argv.includes('--before')?'tmp/run52':'tmp/run52-after',profile=path.resolve(dir,'chrome'),origin='http://127.0.0.1:5281';
 fs.mkdirSync(dir,{recursive:true});
 const marker=dir+'/url.txt',trace=dir+'/journey.jsonl';
 const ctx=await chromium.launchPersistentContext(profile,{executablePath:process.env.CHROME_PATH,
@@ -139,8 +140,32 @@ async function journey(){
  const op=k=>loc('[data-op="'+k+'"]:visible');
  if(controls&&!process.argv.includes('--hold')){
   if(new URL(p.url()).searchParams.get('stage')==='world')await op('deploy').click({timeout:20000});
+  if(counterRun&&process.argv.includes('--recheck')){
+   await loc('#modal[open] [data-op=retry]').click({timeout:20000});
+  }
+  if(counterRun&&process.argv.includes('--review-growth')){
+   let checked=false;
+   await fight(p,true,async()=>{
+    await pair('growth-trigger');
+    await loc('#growthOpen').click();
+    await pair('growth-live');
+    await loc('#modal [data-op=close]').click();
+    checked=true;
+   });
+   assert.ok(checked,'전투 중 성장 기록 확인');
+   return;
+  }
   const {verifyOrders}=await import('./field-controls.mjs');
-  await verifyOrders(p,shot);return;
+  await verifyOrders(p,shot);
+  if(counterRun&&process.argv.includes('--commit-order')){
+   const played=await fight(p);
+   assert.ok(played.levels.length);
+   await loc('#modal .level-review').click();await pair('level-final');
+   await loc('#modal .level-book nav button').first().click();await pair('level-first');
+   await loc('#modal [data-op=result]').click();
+   assert.ok(await loc('#modal .outcome').isVisible());
+  }
+  return;
  }
  for(;;){
   const stage=new URL(p.url()).searchParams.get('stage');
@@ -210,18 +235,55 @@ async function journey(){
   }
   const n=fieldOrder.indexOf(stage)+1;
   assert.ok(n>0);let s;
-  for(let attempt=1;attempt<=2;attempt++){
-   s=await fight(p,attempt===1);
+  const previous=rows.filter(r=>r.event==='battle'&&r.n===n&&r.result!=='win').length;
+  const retry=loc('#modal[open] [data-op=retry]');
+  const forged=rows.filter(r=>r.event==='forge').length;
+  if(counterRun&&n>=39&&previous>=2&&!won.has(n)&&forged<2){
+   await loc('#modal[open] a[href*="stage=world"]').click();
+   await op('prep').click();
+   await op('forge').click();
+   const target=forged?10:3;
+   for(const slot of (forged?[1,0,2]:[1,0]))for(const id of ['neo','yeoni','luna']){
+    await loc('[data-smith="'+id+'"]').click();
+    const item=loc('.forge-actions button:not(.forge-one)[data-slot="'+slot+'"][data-target="'+target+'"]:enabled');
+    if(await item.count()){
+     await item.click();await loc('.forge-confirm [data-confirm]').click();
+    }
+   }
+   await pair('forge-'+target);
+   const ore=await loc('.forge-ore').innerText();
+   await op('close').click();await op('support').click();await op('lookout').click();
+   if(await op('bless:0').isEnabled())await op('bless:0').click();
+   await op('close').click();
+   log({event:'forge',ore,stage,target});
+   await op('deploy').click();await p.waitForURL(u=>u.searchParams.get('stage')===stage);
+  }else if(previous&&!won.has(n)){
+   await loc('#party [data-op]').waitFor({state:'attached',timeout:60000});
+   if(await retry.isVisible())await retry.click();
+  }
+  for(let attempt=previous+1;attempt<=previous+2;attempt++){
+   s=await fight(p,attempt%2===1);
    if(quests){assert.ok(s.prep.charm);assert.equal(s.prep.pressure,1)}
    if(orders)assert.equal(s.prep.retarget,1);
    if(patterns)assert.equal(s.prep.collection,1);
+   if(counterRun){
+    assert.equal(s.prep.counter,1);
+    if(n<=4&&s.levels.length){
+     await loc('#modal .level-review').click();await pair('level-'+n);
+     const tabs=p.locator('.level-book nav button');
+     if(await tabs.count())await tabs.first().click();
+     await loc('#modal [data-op=result]').click();
+    }
+   }
    assert.equal(s.prep.requestOwner,owner);assert.equal(s.prep.front,1);
    if(!won.has(n)){
     const xp=u=>u?(u.level-1)*100+u.xp:0;
     const team=Object.values(s.units).filter(u=>!u.enemy).map(u=>({id:u.id,level:u.level,xp:u.xp,hp:u.hp,activity:u.activity,delta:xp(s.profile?.[u.id])-xp(s.initialProfile?.[u.id])}));
     assert.equal(n,won.size+1);
     const hits=s.history.flatMap(h=>h.events).filter(e=>e.kind==='hit'&&s.units[e.id]?.enemy);
-    log({event:'battle',n,id:s.field,result:s.result,attempt,round:s.round,commands:s.commandLog.length,rank:s.prep.moonRank,charm:s.prep.charm,pressure:s.prep.pressure,team,recruits:s.prep.recruits,gold:s.result==='win'?request(stage).gold:0,hits:hits.length,damage:hits.reduce((sum,e)=>sum+e.amount,0)});
+    const reactions=s.history.flatMap(h=>h.events).filter(e=>e.reaction);
+    const returned=reactions.filter(e=>!s.units[e.id].enemy).length;
+    log({event:'battle',n,returned,received:reactions.length-returned,id:s.field,result:s.result,attempt,round:s.round,commands:s.commandLog.length,rank:s.prep.moonRank,charm:s.prep.charm,pressure:s.prep.pressure,team,recruits:s.prep.recruits,gold:s.result==='win'?request(stage).gold:0,hits:hits.length,damage:hits.reduce((sum,e)=>sum+e.amount,0)});
     if(s.result==='win'){
     const amounts=await p.locator('#modal .growth b').allTextContents();
      assert.deepEqual(amounts,team.map(u=>u.delta?'EXP +'+u.delta:''));
@@ -229,7 +291,7 @@ async function journey(){
    }
    if([1,5,12,13,18,24,25,32,38,39,51,52].includes(n)||s.result!=='win')await pair('result'+n+'-'+attempt);
    if(s.result==='win'){won.add(n);break}
-   if(attempt<2)await op('retry').click();
+   if(attempt===previous+1)await retry.click();
   }
   assert.equal(s.result,'win');
   if((quests&&(!full||n===1))||[12,24,38,52].includes(n)){
@@ -261,6 +323,7 @@ async function audit(){
   assert.equal(proof.prep.requestOwner,cafe.meta.createdAt);
   if(orders)assert.equal(proof.prep.retarget,1);
   if(patterns)assert.equal(proof.prep.collection,1);
+  if(counterRun)assert.equal(proof.prep.counter,1);
   assert.equal(proof.prep.front,1);assert.equal(proof.prep.difficulty,0);
   assert.equal(proof.prep.campaign??0,process.argv.includes('--before')?0:1);
   if(full){
@@ -423,6 +486,15 @@ try{
     if(n===52)await pair('luna');
    }
   }
+ }else if(counterRun&&process.argv.includes('--review-gear')){
+  await p.goto(origin+'/lab.html?dev=1&stage=world&at=road39&open=prep');
+  await loc('[data-op="swap:moka"]').click({timeout:25000});
+  const gear=loc('.promotion [data-op=forge]');
+  await gear.scrollIntoViewIfNeeded();await shot('suggest');
+  await p.setViewportSize({width:390,height:844});
+  await gear.scrollIntoViewIfNeeded();await shot('suggest-phone');
+  await gear.click();await loc('.forge-one').first().waitFor();
+  assert.equal(await loc('[data-smith=moka]').getAttribute('aria-pressed'),'true');
  }else if(process.argv.includes('--revisit'))await revisit();
  else if(process.argv.includes('--audit'))await audit();
  else await journey();

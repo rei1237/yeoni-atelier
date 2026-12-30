@@ -1,6 +1,21 @@
 import {allies} from './board.js';
 import {step} from './battle.js';
-import {fallen} from './operation.js';
+import {blockade,fallen} from './operation.js';
+import {phaseInfo} from './oath-phases.js';
+
+export function retryAdvice(s){
+ const o=s.operation;
+ if(!o||s.result==='win'||s.result==='quit')return '';
+ if(o.kind==='boss'&&phaseInfo(s,s.units[s.oath?.target])?.locked)
+  return '월정서약으로 각 단계의 예고에 대응해야 결계를 넘을 수 있어요.';
+ if(s.result==='wiped'&&o.exposed)
+  return '호위할 동료를 두 칸 안에 두세요. 혼자 떨어지면 한 대에 피해를 '+o.exposed+' 더 받아요.';
+ if(s.result==='timeout'&&blockade(s)==='closed')
+  return o.pairedSeal?'두 지휘관에게 한 번씩 서약으로 대응해 귀환로를 여세요.':'한 지휘관에게 서약으로 두 번 대응하면 귀환로가 열려요.';
+ if(s.result==='timeout'&&o.exposed&&s.prep?.relay===1)
+  return '옆 칸에서 아직 행동하지 않은 동료에게 인계하면 같은 턴에 귀환 지점까지 더 갈 수 있어요.';
+ return '';
+}
 
 // 턴 종료 확인과 결산이 같은 패배 사유를 읽는다.
 export function defeatReason(s){
@@ -30,5 +45,6 @@ export function previewEnd(s){
  else if(next.result==='win')advice='방어 목표를 달성해요.';
  else if(breach)advice='입구를 내줘요. 다음 턴에 되찾아야 해요.';
  else if(reinforcements)advice='다음 턴에 적 '+reinforcements+'명이 합류해요.';
- return {party,waiting,out,advice,lost,result:next.result};
+ const responses=events.filter(e=>e.reaction);
+ return {party,waiting,out,advice,lost,result:next.result,responses};
 }

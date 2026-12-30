@@ -45,7 +45,7 @@ export function teaTable(s,ui){
   ${visit('farm','강가의 농장','식재료 수확과 도시락 준비',s)}
   ${visit('hunt','영냥이 사냥터','몰려오는 적을 피해 성장하기',s)}
   ${btn({action:'activities.performance',label:'<b>카페 공연</b><small>곡을 고르고 박자에 맞춰 연주</small>'})}
-  ${btn({action:'sheet.open',args:{sheet:'requests'},label:'<b>주민 방어 의뢰</b><small>동료 셋이 출전하는 턴제 전투</small>'})}
+  ${defenseOpen(s)?btn({action:'sheet.open',args:{sheet:'requests'},label:'<b>주민 방어 의뢰</b><small>동료 셋이 출전하는 턴제 전투</small>'}):''}
   ${btn({action:'sheet.open',args:{sheet:'grounds'},label:'<b>정원 경비 · '+towers.length+'개 배치</b><small>세 갈래 길에 방어 기물 놓기</small>'})}
   ${btn({action:'activities.defense',disabled:!defenseOpen(s),label:'<b>거점 방어전</b><small>'+(defenseOpen(s)?'별도 전장에서 전술 연습':'청토끼 사건 후 개방')+'</small>'})}
   </div><p class="tea-caption">${defenseOpen(s)?incident:defenseHint} 정원에 놓은 기물이 자동으로 공격해요. 빈 길은 직접 지원하세요.</p>

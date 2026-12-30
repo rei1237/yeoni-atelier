@@ -4,6 +4,13 @@ import {enemyReport,impactText} from '../src/rpg/enemy-report.js';
 import {threatZones} from '../src/rpg/tactical-tiles.js';
 import {animate} from '../src/rpg/theater.js';
 
+test('적의 즉시 반격과 아군의 응수를 적 차례에 받은 피해에 중복 합산하지 않는다',()=>{
+ const reply={kind:'hit',reaction:true,counter:true,amount:3};
+ const events=[reply,{kind:'enemy'},{kind:'hit',amount:6},reply,{kind:'round'}];
+ assert.equal(enemyReport({history:[{events}]}),'적 1회 공격 · 피해 6 · 아군 반격 1회 · 준 피해 3');
+ assert.equal(impactText(reply).text,'반격 3');
+});
+
 test('적 차례 요약은 직전 아군 공격과 다음 라운드 회복을 합산하지 않는다',()=>{
  const s={history:[]};
  assert.equal(enemyReport(s),'');
@@ -54,4 +61,9 @@ test('일반 적은 전장에서 한 번 타격하고 대상이 있는 회피는
  assert.ok(frames.some(f=>f.enemyStrike&&f.cast==='wing'&&f.a[1]<f.b[1]));
  assert.ok(frames.some(f=>f.text==='피해 3'&&f.blocked==='방어 1 · 보호막 2'));
  assert.ok(frames.some(f=>f.evade==='neo'&&f.text==='회피 · 피해 0'));
+ view.units.wing.hp=9;
+ await animate(view,[{kind:'hit',reaction:true,counter:true,id:'neo',target:'wing',p:'A1',amount:4}],opts);
+ assert.equal(view.units.wing.hp,5);
+ assert.ok(frames.some(f=>f.text==='반격 4'));
+ assert.ok(frames.some(f=>f.cast==='neo'&&f.a[1]>f.b[1]));
 });

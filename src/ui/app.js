@@ -373,6 +373,7 @@ function storyBeats(id) {
   if (id.startsWith('ending:')) return fiveYearEnding(state,ENDINGS[id.slice(7)]?.beats) || null;
   if (id.startsWith('bond:')) { const [, who, k] = id.split(':'); return BOND_STORIES[who]?.[Number(k) - 1] || castBondStory(who,Number(k)); }
   if (id.startsWith('branch:')) return branchStory(Number(id.slice(7)));
+  if (id==='ev:obstruction' && ui.expeditionVisit) return letter.firstRequest(EVENT_STORIES[id],state);
   if (id.startsWith('ev:')) return EVENT_STORIES[id] || null;
   if (id.startsWith('hanbi:')) return hanbiStory(state,id.slice(6)) || null;
   if (id.startsWith('rate:')) return RATE_STORIES[id.slice(5)] || null;

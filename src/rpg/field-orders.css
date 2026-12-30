@@ -68,8 +68,11 @@
 @media(max-width:600px){
  #lab.battle #fieldOrders{width:166px;font-size:14px}
  #lab.battle #fieldOrders button{font-size:14px;gap:2px}
- #lab.battle #fieldOrders:has(.primary-orders){width:min(318px,96%)}
- #lab.battle #fieldOrders .primary-orders{display:flex}
- #lab.battle #fieldOrders .primary-orders button{flex:1;flex-direction:column;min-height:49px}
+ #lab.battle #fieldOrders:has(.primary-orders){width:194px}
+ #lab.battle #fieldOrders .primary-orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #lab.battle #fieldOrders .primary-orders button{flex-direction:column;min-height:48px}
+ #lab.battle #fieldOrders .primary-orders>button:last-child:nth-child(odd){grid-column:auto}
+ #lab.battle #fieldOrders .primary-orders>button:last-child:nth-child(3n+1){grid-column:1/-1}
+ #lab.battle #fieldOrders .primary-orders button small{font-size:11px}
  #lab.battle #fieldOrders .primary-orders button:disabled .glyph{display:none}
 }

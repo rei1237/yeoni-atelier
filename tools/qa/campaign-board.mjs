@@ -1,10 +1,12 @@
 // 격리된 Chrome에 실제로 출전한 전투를 이어서 조작한다. 저장은 게임 화면만 쓴다.
 import assert from 'node:assert/strict';
 import {choose} from '../expedition.mjs';
+import {courtOrder} from './campaign-court.mjs';
 import {replay,step,preview} from '../../src/rpg/battle.js';
 import {pos,xy} from '../../src/rpg/board.js';
 
 function controls(s,c){
+ if(c.type==='oath')return {oath:c};
  if(c.type!=='turn')return {ops:c.type==='link'?['link']:['end','do:end']};
  const start=pos(s.units[c.id]),keys=[];
  let at=xy(start);
@@ -15,8 +17,8 @@ function controls(s,c){
  }
  const styled=['aim','smash'].includes(c.action),k=styled?'attack':c.action;
  const ops=[];
- if(!['attack','wait','return'].includes(k))ops.push('skills');
- ops.push('act:'+k);
+ if(!['attack','wait','return','secret','pass'].includes(k))ops.push('skills');
+ ops.push(k==='secret'?'invoke':'act:'+k);
  if(styled)ops.push('style:'+c.action);
  if(c.target){
   const pv=preview(s,c.id,c.path.at(-1)??start);
@@ -27,7 +29,7 @@ function controls(s,c){
  return {id:c.id,keys,ops};
 }
 
-export async function fight(p,avoidRisk=true){
+export async function fight(p,avoidRisk=true,onGrowth=null){
  await p.waitForSelector('#party [data-op]',{state:'attached',timeout:60000});
  await p.evaluate(()=>{
   if(document.querySelector('#lab').inert)document.querySelector('[data-nv=end]')?.click();
@@ -44,15 +46,28 @@ export async function fight(p,avoidRisk=true){
   return data.run;
  });
  let s=replay(initial);
+ const court=process.argv.includes('--counter-run')&&s.operation?.n>=18;
  while(!s.result){
-  const cmd=choose(s,avoidRisk);
-  const actual=await p.evaluate(async({id,keys,ops})=>{
+  const cmd=court?courtOrder(s,avoidRisk):choose(s,avoidRisk);
+  const actual=await p.evaluate(async({id,keys,ops,oath})=>{
    const store=await import('./src/rpg/save4.js');
    const click=op=>{
     const b=document.querySelector('[data-op="'+op+'"]:enabled');
     if(!b||!b.getClientRects().length)throw Error(op+' 조작 불가 · '+document.querySelector('#hint').innerText);
     b.click();
    };
+   if(oath){
+    click('oath');
+    const card=selector=>{
+     const b=document.querySelector('#moonbook[open] '+selector);
+     if(!b||b.disabled||!b.getClientRects().length)throw Error('월정서약 선택 불가 '+selector);
+     b.click();
+    };
+    if(oath.target)card('[data-foe="'+oath.target+'"]');
+    for(const k of oath.picks)card('[data-slot="'+k+'"]');
+    if(document.querySelector('#moonbook[open]'))card('[data-go]');
+    return store.data.run.commandLog.at(-1);
+   }
    if(id){
     click('unit:'+id);
     if(keys.length){
@@ -70,6 +85,10 @@ export async function fight(p,avoidRisk=true){
   const r=step(s,actual);
   assert.ok(r.ok);
   s=r.state;
+  if(onGrowth&&!s.result&&!s.pendingLink&&s.levels.length){
+   await onGrowth();
+   onGrowth=null;
+  }
  }
  await p.waitForSelector('#modal[open] .outcome');
  const run=await p.evaluate(async()=>(await import('./src/rpg/save4.js')).data.run);

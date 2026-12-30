@@ -18,7 +18,7 @@ function approach(s,u,stops){
   .sort((a,b)=>nearest(a.p)-nearest(b.p)||a.cost-b.cost)[0]?.p;
 }
 const targetHint={
- attack:'적을 가리키면 예상 피해가 보인다. 누르면 바로 공격한다.',
+ attack:'적을 눌러 피해를 확인해라. 한 번 더 누르면 공격한다.',
  bind:'움직임을 묶을 적을 골라라.',
  heal:'빛나는 동료 중 치료할 대상을 골라라.',
  pull:'당겨 올 동료가 설 자리를 골라라.',
@@ -44,7 +44,7 @@ export function lesson(s,ui){
   return cue('select',line,'unit:'+next.id,pos(next));
  }
  if(!pv){
-  if(ui.aiming)return cue('aim',ui.aiming==='secret'?targetHint.secret:'적을 가리켜라. 피해를 확인하고 누르면 바로 공격한다.',null,ui.targets[0]);
+  if(ui.aiming)return cue('aim',ui.aiming==='secret'?targetHint.secret:targetHint.attack,null,ui.targets[0]);
   const p=suggestedStep(s,u,ui.stops);
   if(!p){
    const to=approach(s,u,ui.stops);

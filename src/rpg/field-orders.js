@@ -1,5 +1,6 @@
 import {pos,xy,units} from './board.js';
 import {names} from './actions.js';
+import {raider,tactics} from './raiders.js';
 import {glyph} from './glyph.js';
 import {techniqueNames} from './techniques.js';
 
@@ -11,10 +12,19 @@ const back=()=>order('cancel','취소','cancel');
 export function fieldOrders(s,ui,pv,skills,targets){
  const u=s.units[ui.id],selected=ui.choice;
  if(!u||u.acted||!pv||ui.inspect||ui.aim||s.result||s.pendingLink||ui.moving)return '';
- // 공격을 고른 뒤에는 아래 예측창에 명령을 모아 보드를 비워 둔다.
- if(selected?.chance?.amount&&s.units[selected.target]?.enemy)return '';
+ // 미리보기와 같은 판정만 표시한다. 확정 전에는 전투 명령을 보내지 않는다.
+ if(selected?.chance?.amount&&s.units[selected.target]?.enemy){
+  const foe=s.units[selected.target],move=selected.action,reply=ui.projection?.counter;
+  const damage=Math.min(foe.hp,selected.chance.amount[0]);
+  const styles=raider(foe)?.weak&&(move==='attack'||Object.hasOwn(tactics,move));
+  const modes=styles?'<div class="field-styles">'+['attack',...Object.keys(tactics)].map(k=>
+   '<button data-field-order="strike:'+k+'" aria-pressed="'+(move===k)+'">'+(k==='attack'?'일반':names[k])+'</button>').join('')+'</div>':'';
+  const line=s.prep?.counter===1?' · 반격 '+(reply?reply.amount:'없음'):'';
+  return '<strong class="exchange-title">피해 '+damage+line+'</strong><div class="field-buttons">'+modes+
+   back()+order('confirm',selected.secret?'발동':styles?'공격':'확정','confirm','commit')+'</div>';
+ }
  const can=k=>pv.actions.some(a=>a.action===k);
- const skill=k=>order('act:'+k,names[k],k==='heal'?'heart':'skills','magic',can(k)?'':techniqueNames[k]&&u.skillRest>=s.round?'휴식 중':'대상 없음');
+ const skill=k=>order('act:'+k,k==='pass'&&pv.state?.operation?.carrier===u.id?'인계':names[k],k==='heal'?'heart':'skills','magic',can(k)?'':techniqueNames[k]&&u.skillRest>=s.round?'휴식 중':'대상 없음');
  let title=u.name,buttons='';
  if(selected){
   const foe=s.units[selected.target],hit=selected.chance?.amount;
@@ -28,8 +38,8 @@ export function fieldOrders(s,ui,pv,skills,targets){
  }else if(ui.skills){
   title=u.name+' · 기술';buttons=skills.map(skill).join('')+back();
  }else{
-  buttons=order('move','이동','flag')+order('aimEnemy','공격','attack','strike',targets.length?'':'대상 없음')+
-   order('skills','기술','skills','magic')+order('act:wait','대기','wait','guard');
+  buttons=(ui.preview?'':order('move','이동','flag'))+order('aimEnemy','공격','attack','strike',targets.length?'':'대상 없음')+
+   order('skills','기술','skills','magic')+order('act:wait',ui.escort?.label||'대기',ui.escort?.win?'flag':'wait',ui.escort?.win?'commit':'guard');
   const support=['pass','heal','pull','scout'].find(can);
   if(support)buttons+=skill(support);
   if(can('swap'))buttons+=order('act:swap','교대','swap','exchange');
@@ -65,15 +75,24 @@ export function positionOrders(box,canvas,cam,s,ui){
   protect.push({...rect,y:rect.y-head,h:rect.h+head});
  }
  const area=canvas.getBoundingClientRect();
- for(const el of canvas.parentElement.querySelectorAll('.lens,#dispatch:not([hidden])')){
+ for(const el of canvas.parentElement.querySelectorAll('.lens,#dispatch:not([hidden]),#growthOpen:not([hidden])')){
   const rect=el.getBoundingClientRect();
   if(rect.width)protect.push({x:rect.left-area.left,y:rect.top-area.top,w:rect.width,h:rect.height});
  }
- const choices=anchors.map(([x,y])=>({x:Math.round(clamp(x,W-w)),y:Math.round(clamp(y,H-h)),w,h}))
-  .filter(a=>!protect.some(b=>overlap(a,b)));
+ // 좁은 화면에서는 모서리보다 유닛 사이의 여백에 들어가는 경우가 많다.
+ const preferred=anchors.length;
+ if(W<760){
+  for(let top=5;top+h<=H-5;top+=12)for(let left=5;left+w<=W-5;left+=12)anchors.push([left,top]);
+ }
  const moves=Object.keys(ui.stops||{}).map(point);
- const covered=a=>moves.filter(b=>overlap(a,b)).length;
- const best=choices.sort((a,b)=>covered(a)-covered(b))[0];
+ let best=null,min=Infinity;
+ for(const [index,[left,top]] of anchors.entries()){
+  const a={x:Math.round(clamp(left,W-w)),y:Math.round(clamp(top,H-h)),w,h};
+  if(protect.some(b=>overlap(a,b)))continue;
+  let score=Math.hypot(a.x+w/2-x,a.y+h/2-y)+(index<preferred?0:gap);
+  for(const b of moves)if(overlap(a,b))score+=W+H;
+  if(score<min){best=a;min=score}
+ }
  if(!best)return hide();
  box.style.left=best.x+'px';box.style.top=best.y+'px';box.style.visibility='visible';
 }

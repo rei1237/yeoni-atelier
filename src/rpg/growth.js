@@ -140,12 +140,15 @@ export function strengthen(s,u){
   if(s.prep.campaign===1&&u.raid==='cheongtokki')u.hp=u.maxHp+=28;
   u.atk+=Math.floor(stage*.42)+extra;
   u.def+=Math.floor(stage*.19)+Math.floor(extra/2);
-  // TEMP · 초반은 신호수와 합류하는 지원병부터, 중후반에는 대열 전체에 압박을 준다.
+  // TEMP · 반격이 있는 원정에서는 첫 다섯 의뢰 동안 기본 성장만 적용한다.
+  // 시식대에서 증원이 강해지고 막차를 지킬 무렵부터 기존 수계 난이도로 합류한다.
   if(s.prep.deck?.version===1&&!s.prep.practice&&s.operation.n>=3){
    const n=s.operation.n;
-   u.atk+=1+Math.floor(n/7)+Number(!!u.joins);
+   if(s.prep.counter===1&&n<6)return;
+   const opening=s.prep.counter===1&&n<11;
+   u.atk+=1+(opening?0:Math.floor(n/7))+Number(!!u.joins);
    if(n>=9&&u.joins)u.range=2;
-   u.hp=u.maxHp+=Math.ceil(n/6);
+   u.hp=u.maxHp+=opening?1:Math.ceil(n/6);
   }
   return;
  }

@@ -85,6 +85,27 @@ test('첫 장부터 마지막 장까지 적 성장과 지원군이 같은 단계
  }
 });
 
+test('반격 도입 뒤에는 꽃등에서 공격력을 나눠 올리고 막차부터 옛 성장표와 합류한다',()=>{
+ const prep={...campaign,deck:{version:1},pressure:1,pursuit:1,retarget:1,collection:1};
+ const stats=(id,settings)=>{
+  const s=expedition(id,settings),events=[];
+  s.round=s.operation.waves[0].round;nextWaves(s,events);
+  const {atk,hp,range}=events.find(e=>e.kind==='arrival').unit;
+  return [s.units.bat.atk,s.units.bat.hp,atk,hp,range];
+ };
+ const curve=fieldOrder.map(id=>stats(id,{...prep,counter:1}));
+ for(const [i,row] of curve.entries()){
+  if(i)assert.ok(row.every((value,k)=>value>=curve[i-1][k]),fieldOrder[i]);
+  if(i>=10)assert.deepEqual(row,stats(fieldOrder[i],prep));
+ }
+ assert.deepEqual(curve[2],[5,7,4,7,1]);
+ assert.deepEqual(stats(fieldOrder[2],prep),[6,8,6,8,1]);
+ assert.deepEqual(curve[5],[6,9,6,9,1]);
+ assert.deepEqual(curve[8],[7,11,7,11,2]);
+ assert.deepEqual(curve[10],[9,12,9,12,2]);
+ assert.deepEqual(curve.at(-1),[25,38,25,38,2]);
+});
+
 test('길목 차단은 출전 난이도와 예고한 이동 후 사거리를 모두 지킨다',()=>{
  for(const difficulty of [0,1,2]){
   let multi=false;

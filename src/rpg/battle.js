@@ -6,7 +6,7 @@ import {ranks} from './bonds.js';
 import {provision} from './provisions.js';
 import {exchange} from './dialogue.js';
 import {HUNT,tile,spawnUnits,parseBoard,ECLIPSE,GARDEN,LAB,pos,at,xy,reachable,allies,tide,direction} from './board.js';
-import {plan,refresh,targets,strike} from './intents.js';
+import {plan,refresh,targets,strike,volley} from './intents.js';
 import {initGrowth,settle,activity,strengthen,trainMobile} from './growth.js';
 import {tactics,attackStyle} from './raiders.js';
 import {openOath,playOath} from './oath.js';
@@ -51,33 +51,56 @@ function finish(s,result,events){
  s.phase='result';s.result=result;s.pendingLink=null;
  settle(s,events);events.push({kind:'result',result});
 }
+function fall(s,v,events){
+ onFall(s,v,events);
+ if(s.objective.holder===v.id){
+  const p=pos(v);
+  s.objective.ground=p;s.objective.holder=null;s.objective.trail.push(p+' 낙하');
+  events.push({kind:'drop',id:v.id,p});
+ }
+}
 function enemyPhase(s,events){
  if(s.round===s.limit)return finish(s,'timeout',events);
  s.phase='enemy';refresh(s);
  events.push({kind:'enemy'});
+ // 다음 적의 피해 예고가 도중의 레벨업으로 달라지지 않도록 적 차례가 끝날 때 함께 정산한다.
+ const replies=[];
+ function close(result){
+  for(const e of replies)activity(s,s.units[e.id],4,e.defeated,events);
+  if(result)finish(s,result,events);
+ }
  for(const i of s.intents){
   const u=s.units[i.id];
   if(i.route.length){
    events.push({kind:'move',id:u.id,path:i.route});u.facing=direction(i.route.at(-2)||pos(u),i.route.at(-1));Object.assign(u,xy(i.route.at(-1)));
   }
-  const current=s.prep?.retarget===1||s.prep?.pursuit===1;
+  const current=s.prep?.retarget===1||s.prep?.pursuit===1||s.prep?.counter===1;
   const victims=current?targets(s,u,i):i.hits.map(h=>at(s,h.p));
-  for(const v of victims){
-   if(!v?.hp||v.enemy)continue;
+  const hits=s.prep?.counter===1?volley(s,u,victims):null;
+  for(const [j,v] of victims.entries()){
+   if(!hits&&(!v?.hp||v.enemy))continue;
    const p=pos(v);
    u.facing=direction(pos(u),p);
-   const {amount,loss,absorbed,guarded}=strike(s,u,v);
+   const {amount,loss,absorbed,guarded}=hits?hits[j]:strike(s,u,v);
    if(!amount){events.push({kind:'miss',id:u.id,p,dodge:true,...(current?{target:v.id}:{})});continue}
    events.push({kind:'hit',id:u.id,target:v.id,amount:loss,p,...(current?{absorbed,guarded,retargeted:i.retargeted}:{})});
-   if(!v.hp)onFall(s,v,events);
-   if(!v.hp&&s.objective.holder===v.id){
-    s.objective.ground=p;s.objective.holder=null;s.objective.trail.push(p+' 낙하');
-    events.push({kind:'drop',id:v.id,p});
+   if(!v.hp)fall(s,v,events);
+   if(!hits&&!allies(s).length)return close('wiped');
+  }
+  if(hits){
+   for(const h of hits)if(h.counter){
+    events.push(h.counter);replies.push(h.counter);
    }
-   if(!allies(s).length)return finish(s,'wiped',events);
+   if(!allies(s).length)return close('wiped');
+   if(!u.hp){
+    checkIncidents(s,events);
+    if(outcome(s,events)==='win')return close('win');
+   }
   }
  }
- if(s.operation){const result=outcome(s,events,true);if(result)return finish(s,result,events)}
+ const result=s.operation&&outcome(s,events,true);
+ close(result);
+ if(result)return;
  s.phase='terrain';s.round++;s.linkUsed=false;
  for(const u of Object.values(s.units)){
   if(u.extraMove){u.move-=u.extraMove;u.extraMove=0}
@@ -140,6 +163,10 @@ function apply(s,c,events,roll){
    const a=styled?attackStyle(base,s.units[c.target],c.action):base;
    if(!a)return false;
    perform(s,u,a,events,arrive,roll);
+   if(!u.hp){
+    fall(s,u,events);
+    if(!allies(s).length)finish(s,'wiped',events);
+   }
    const holder=s.units[s.objective.holder];
    if(holder&&pos(holder)==='D8')finish(s,'win',events);
   }
@@ -221,6 +248,11 @@ export function project(preview,id,a){
  const events=[];
  u.acted=true;
  perform(s,u,a,events,arrive,()=>9999);
+ if(s.prep?.counter===1){
+  s.counter=events.find(e=>e.reaction)||null;
+  if(!u.hp)fall(s,u,events);
+  if(!allies(s).length){s.intents=[];return s}
+ }
  if(s.operation)checkIncidents(s,events);
  refresh(s);
  if(s.clear&&outcome(s,[])==='win'||s.objective.holder&&pos(s.units[s.objective.holder])==='D8')s.intents=[];

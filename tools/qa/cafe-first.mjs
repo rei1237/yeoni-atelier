@@ -10,8 +10,18 @@ await mkdir(dir,{recursive:true});
 try {
  const p=await browser.newPage({viewport:{width:1536,height:900}});
  const errors=[];p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});p.setDefaultTimeout(35000);
+ const locked=async()=>{
+  assert.equal(await p.locator('[data-op=map],[data-op=practice],[data-op=moon],[data-op=resume],#turn').count(),0);
+ };
+ for(const stage of ['world&at=garden&open=prep','garden','garden&practice=1','river&practice=moon']){
+  await p.goto(origin+'/lab.html?dev=1&stage='+stage,{waitUntil:'commit'});
+  await p.waitForSelector('#lab.title dialog[open] .journey-lock');
+  assert.match(await p.locator('.journey-lock').innerText(),/호스트 카페/);
+  await locked();
+ }
  await p.goto(origin+'/lab.html?dev=1&stage=title');
  await p.waitForSelector('[data-op=cafe]');await p.waitForTimeout(950);
+ await locked();
  await p.screenshot({path:dir+'/title.png'});await p.click('[data-op=cafe]');await p.click('[data-nv=end]');await p.click('.skip-letter[open] button:last-child');await p.waitForURL('**/*story=arrival');await p.waitForSelector('#boot-screen',{state:'hidden',timeout:45000});await p.waitForTimeout(650);
  for(let i=0;i<6;i++){
  const b=p.locator('[data-nv=end]:visible,[data-action="guide.next"]:visible').first();
@@ -30,13 +40,14 @@ try {
   await p.setViewportSize({width,height});await shot('shop-'+width);
   const open=p.locator('[data-action="shift.start"]:visible').first();
   assert.ok(await open.isVisible());
-  assert.ok(await p.locator('[data-sheet=requests]:visible').count());
+  assert.equal(await p.locator('[data-sheet=requests]:visible').count(),0);
   assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
  }
  await p.setViewportSize({width:1536,height:900});
  await p.locator('.visit-stops [data-sheet=tea]').click();
  const scene=p.locator('.tea-scene');
  await scene.waitFor();await p.waitForTimeout(700);await shot('tea');
+ assert.equal(await p.locator('.tea-errands [data-sheet=requests]').count(),0);
  for(const i of [1,2]){
   await scene.locator('[data-no="'+i+'"]').click();await scene.locator('.tea-end').waitFor();await shot('answer'+i);
   await scene.locator('[data-no="0"]').click();
@@ -48,13 +59,10 @@ try {
  await p.waitForTimeout(500);await p.locator('.visit-stops [data-sheet=visit-neo]').click();await shot('hunt');
  await p.locator('#sheet [data-id=hunt]').first().waitFor({timeout:4000});
  await p.locator('#sheet [data-action="sheet.close"]').first().click();
- await p.locator('[data-sheet=requests]:visible').first().click();
- await p.locator('.bounty summary').click();
- assert.match(await p.locator('.bounty').innerText(),/10,000,000G/);await shot('request');
- await p.locator('#sheet .commission a').click();
- await p.waitForSelector('#lab.preparation');await shot('prep');
- assert.match(await p.locator('.request-pay').innerText(),/100,000G/);
- await p.locator('[data-op=deploy]').click();await p.locator('[data-nv=end]').first().click();await p.waitForSelector('#turn');await shot('deploy');
+ await p.locator('.visit-stops [data-sheet=visit-door]').click();
+ await p.locator('.outing-view').waitFor();
+ assert.match(await p.locator('.outing-view').innerText(),/호스트 카페/);await shot('request-locked');
+ assert.equal(await p.locator('#sheet [data-sheet=requests],#sheet .expedition-link:visible').count(),0);
  await p.close();
  const cafe=await browser.newPage({viewport:{width:1536,height:900},storageState:saved});
  cafe.on('pageerror',e=>errors.push(e.message));await cafe.goto(origin+'/?dev=1&visit=home');await cafe.waitForSelector('#boot-screen',{state:'hidden',timeout:45000});
@@ -64,5 +72,5 @@ try {
  await cafe.screenshot({path:dir+'/shift.png'});
  assert.equal(await cafe.evaluate(()=>localStorage.getItem('yeoni-atelier.save.v1')),null);
  assert.deepEqual(errors,[]);
- console.log('인간형 계산대 반응 · 4개 크기 · 첫 의뢰 준비와 출전 · 별도 영업 확인');
+ console.log('인간형 계산대 반응 · 4개 크기 · 첫 의뢰 전 타이틀·모의전·직행 잠금 · 별도 영업 확인');
 }finally{await browser.close()}

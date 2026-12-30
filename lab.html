@@ -25,7 +25,6 @@
  if(q.get('dev')!=='1')location.replace('/');
  else {
   const {campaignIds:ids}=await import('./src/rpg/fields.js');
-  const {isPractice}=await import('./src/rpg/practice.js');
   const {campaignOpen,unavailable}=await import('./src/rpg/save4.js');
   if(unavailable){
    const root=document.getElementById('lab');
@@ -34,7 +33,7 @@
     <section role="alert" class="cafe-welcome"><h2>원정 기록을 열 수 없어요</h2>
      <p>기존 기록은 그대로 두었어요. 브라우저의 저장 권한을 확인한 뒤 다시 열어 주세요.</p>
      <a class="primary" href="">다시 열기</a><a href="/?dev=1">카페 저장 메뉴로</a></section>`;
-  }else if(ids.includes(q.get('stage'))&&!isPractice(q)&&!campaignOpen(q.get('stage')))location.replace('/lab.html?dev=1&stage=title');
+  }else if(ids.includes(q.get('stage'))&&!campaignOpen(q.get('stage')))location.replace('/lab.html?dev=1&stage=title&locked='+q.get('stage'));
   else await import(ids.includes(q.get('stage'))?'./src/rpg/screen.js':'./src/rpg/journey.js');
  }
 </script>

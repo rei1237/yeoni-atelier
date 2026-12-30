@@ -58,9 +58,16 @@ export async function verifyOrders(p,shot){
    await op('stay').click();await op('skills').click();await op('cancel').click();
   }
   await op('unit:neo').click();
-  // 명령 없이 적을 먼저 고른 경우에만 자리 비교와 확정이 열린다.
+  // 공격 선택 경로와 관계없이 실행 전에 자리를 비교한다.
   await tap(foe);await shot('target-'+width);
   assert.ok(await op('confirm').isVisible());
+  if(s.prep.counter){
+   assert.ok(await menu('confirm').isVisible());
+   await op('positions').click();
+   await shot('positions-'+width);
+   assert.match(await p.locator('#modal .stance-list').innerText(),/반격/);
+   await p.locator('#modal [data-op=close]').click();
+  }
   if(await menu('strike:smash').isVisible())await menu('strike:smash').click();
   else await op('strike:smash').click();
   assert.equal(await op('strike:smash').getAttribute('aria-pressed'),'true');
@@ -93,7 +100,11 @@ export async function verifyOrders(p,shot){
  await p.mouse.move(...await coordinates(foe));
  assert.match(await p.locator('#cellInfo').innerText(),/피해/);
  await tap(foe);
- assert.equal(await op('confirm').isVisible(),false);
+ assert.deepEqual(await record(),start);
+ assert.ok(await op('confirm').isVisible());
+ if(s.prep.counter===1)assert.match(await p.locator('#wings').innerText(),/반격/);
+ if(await menu('confirm').isVisible())await menu('confirm').click();
+ else await tap(foe);
  const after=await record();assert.equal(after.commandLog.length,start.commandLog.length+1);
  assert.equal(after.commandLog.at(-1).target,'left');
  assert.equal(after.commandLog.at(-1).action,'attack');

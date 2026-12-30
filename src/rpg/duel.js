@@ -1,4 +1,4 @@
-import {techniqueNames} from './techniques.js';
+import {techniqueNames,describeSkill} from './techniques.js';
 import {statNames,passive} from './growth.js';
 import {fields} from './fields.js';
 import {ASSETS,imageFor,hdImageFor} from '../render/assets.js';
@@ -31,7 +31,7 @@ export function secretCutIn(flash,unit,art,quiet){
 const lines={
  neo:['다음엔 내 뒤에 숨지 않아도 되겠군.','그래도 위험하면 불러라. 들린다.'],
  yeoni:['꿀악! 아까보다 지팡이가 가벼워졌어!','오늘의 나한테는 별 다섯 개야!'],
- luna:['언니, 봤어? 나 이번엔 안 울었어!','다들 무사해서 정말 다행이야.'],
+ luna:['언니, 봤지? 별빛이 내 화살을 쫓아왔어!','다들 무사해서 정말 다행이야.'],
  yun:['빈틈이 보이는군. 다음은 내게 맡기게.','자네들 덕에 한 수 배웠군.'],
  luna_sis:['반죽을 치댄 보람이 있네요.','루나야, 이제 무거운 쪽은 언니가 들게.'],
  moka:['한 바퀴 더 뛰고 올까?','이제 배달도 더 빨리 다녀오겠어!'],
@@ -42,6 +42,22 @@ const lines={
  raven:['한 박자 먼저 들렸다.','놈이 숨을 들이쉴 때가 기회다.'],
  seohanbi:['제게도 지킬 자리가 생겼군요.','이번에는 놓치지 않겠어요.']
 };
+// 되감기 뒤에도 현재 전장의 레벨 기록만 다시 읽는다.
+export function growthPage(s,index){
+ const e=s.levels[index],u=s.units[e.id];
+ const gift=e.learned?'<b>'+techniqueNames[e.learned]+'</b> '+describeSkill(e.learned):
+  e.level===3?'<b>특성</b> '+passive[u.id]:'';
+ const rows=statNames.map((name,i)=>{
+  const gain=e.after[i]-e.before[i];
+  return '<div><dt>'+name+'</dt><dd>'+e.before[i]+' → <b>'+e.after[i]+'</b>'+(gain?'<em>+'+gain+'</em>':'')+'</dd></div>';
+ }).join('');
+ const tabs=s.levels.map((item,i)=>'<button data-op="growth:'+i+'" aria-pressed="'+(index===i)+'">'+
+  s.units[item.id].name+' Lv.'+item.level+'</button>').join('');
+ return '<div class="level-book"><div class="level-head">'+portrait(u)+'<div><small>레벨 업　'+(index+1)+' / '+s.levels.length+
+  '</small><h2>'+u.name+'　Lv.'+(e.level-1)+' → '+e.level+'</h2><span>'+lines[u.id][e.level%2]+'</span></div></div>'+
+  '<dl>'+rows+'</dl>'+(gift?'<p>'+gift+'</p>':'')+
+  (s.levels.length>1?'<nav aria-label="성장 기록 선택">'+tabs+'</nav>':'')+'</div>';
+}
 export function growthCard(u,e){
  const learned=e.learned&&techniqueNames[e.learned];
  const line=lines[u.id][e.level%2];

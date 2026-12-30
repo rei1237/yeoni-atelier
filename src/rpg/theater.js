@@ -109,22 +109,22 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
    }
   }else if(e.kind==='hit'||e.kind==='miss'){
    const a=center(pos(u)),b=center(e.p);
-   const area=['bell','eclipse'].includes(e.id);
-   const strike=enemy&&u.enemy;
+   const area=!e.reaction&&['bell','eclipse'].includes(e.id);
+   const strike=e.reaction||enemy&&u.enemy;
    const impactLabel=strike?impactText(e):null;
    const windup=strike?305:(timing[e.id]||365)*(special?1.43:1);
    u.facing=direction(a,b);
-   const cast={special,cast:u.id,dir:u.facing,a,b,skill:moveName,enemyStrike:strike};
+   const cast={special:!e.reaction&&special,cast:u.id,dir:u.facing,a,b,skill:e.reaction?'attack':moveName,enemyStrike:strike};
    if(area&&!bursts.has(e.id)){
     bursts.add(e.id);
-    const pulse=events.filter(w=>w.id===e.id&&['hit','miss'].includes(w.kind)).map(w=>w.p);
+    const pulse=events.filter(w=>!w.reaction&&w.id===e.id&&['hit','miss'].includes(w.kind)).map(w=>w.p);
     cue('windup');
     await play(540,t=>({cast:u.id,dir:0,t,a,b:a,skill:'attack',pulse}));
    }
 
    const defender=v||(e.dodge&&Object.values(view.units).find(w=>w.hp&&pos(w)===e.p));
    if(strike&&defender)hint([u.name+' → '+defender.name,impactLabel.text,impactLabel.blocked].filter(Boolean).join(' · '));
-   if(strike)announce?.(u);
+   if(strike&&!e.reaction)announce?.(u);
    // 보스의 광역기와 아군 기술만 장면을 전환한다. 일반 적은 전장에서 공격 방향을 보여 준다.
    const clash=!e.oath&&(!strike||area)&&!e.splash&&defender&&stageClash(flash,u,defender,e,{quiet:pref.quiet,special,secret,skill:moveName});
    if(clash){
@@ -146,7 +146,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
     continue;
    }
    if(!area&&!e.splash&&!e.oath){
-    if(enemy)cue('windup');
+    if(enemy||e.reaction)cue('windup');
     await play(windup*.6,t=>({...cast,t:t*.6}));
    }
    if(skip())break;
@@ -156,7 +156,7 @@ export async function animate(view,events,{paint,hint,flash,face,report,pref,ski
     const down=v.hp===e.amount,block=e.amount===0;
     const range=Math.max(1,Math.hypot(b[0]-a[0],b[1]-a[1]));
     const recoil=[(b[0]-a[0])/range,(b[1]-a[1])/range];
-    const impact=t=>({...follow(t),special,guard:block?v.id:null,hurt:block?null:v.id,down,recoil,t,p:e.p,text:block?'방어':'−'+e.amount,
+    const impact=t=>({...follow(t),special:cast.special,guard:block?v.id:null,hurt:block?null:v.id,down,recoil,t,p:e.p,text:block?'방어':'−'+e.amount,
      enemyStrike:strike,...impactLabel,
      shake:pref.quiet||block?0:(special?4:2.2)*Math.sin(36*t)*Math.max(0,1-4*t)});
     if(!area&&!block)await play(special?72:34,()=>impact(0));
