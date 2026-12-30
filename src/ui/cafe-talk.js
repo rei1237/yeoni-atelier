@@ -5,7 +5,8 @@ import {personName} from '../game/state.js';
 import {waitingSatisfaction} from '../game/reputation.js';
 import {cellToPx,prepSpots} from '../render/cafe-view.js';
 import {imageFor} from '../render/assets.js';
-import {occupiedChair} from '../render/customer-pose.js';
+import {cafeActorFrame,occupiedChair} from '../render/customer-pose.js';
+import {customerLook} from '../data/customer-looks.js';
 import {tightSeating} from '../render/seat-spacing.js';
 
 export const TALK_MS=3600,TALK_MAX=2,REPLY_DELAY=2400,STAFF_GAP=9000,SITU_GAP=25000,PREP_FIRST=2500,PREP_GAP=11000,PREP_LINE=2300;
@@ -136,7 +137,7 @@ export function anchorCell(state,who){
     const chair=occupiedChair(state,c);
     const seated=!!chair&&(c.checkoutWaiting||!['leaving','checkout','walking'].includes(c.state));
     const narrowSeat=seated&&tightSeating(state.interior.furniture).chairs.has(chair.chairUid);
-    return {x:c.x,y:c.y,seated,narrowSeat};
+    return {x:c.x,y:c.y,seated,narrowSeat,look:customerLook(c)};
   }
   if(state.stage?.activeUntil!=null&&state.people?.[who]?.activity==='performing')return null; // 야외 공연자의 말풍선을 실내에 띄우지 않는다.
   const s=state.staff?.[who];return s?{x:s.x,y:s.y,seated:false}:null;
@@ -145,7 +146,7 @@ export function anchorCell(state,who){
 // 화면 좌표(머리 위). 앉은 손님은 그림이 더 크고 발이 의자 위에 있어 조금 더 높다.
 export function talkPoint(state,view,who){
   const a=anchorCell(state,who);if(!a||!view)return null;
-  const p=cellToPx(view,a.x,a.y);return {x:p.x,y:p.y-view.tile*(a.narrowSeat?1.26:a.seated?1.75:1.45)};
+  const p=cellToPx(view,a.x,a.y);return {x:p.x,y:cafeActorFrame(view,p,a).body.y-6};
 }
 
 // 말풍선 하단 중앙을 기준으로 한다. 이름 띠(위 10px)와 꼬리까지 화면 안에 둔다.

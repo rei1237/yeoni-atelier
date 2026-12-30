@@ -5,7 +5,8 @@ import {counterRun,sunRoom,floorShadow} from './hall.js';
 import {drawCafeFloor} from './cafe-floor.js';
 import {tightSeating} from './seat-spacing.js';
 import {catCafeActive} from '../game/cat-cafe-rules.js';
-import {customerPose} from './customer-pose.js';
+import {cafeActorFrame,customerPose} from './customer-pose.js';
+import {guestOnChair} from '../game/cafe-traffic.js';
 import {cookingPose,staffCookingPose} from './cooking-pose.js';
 import {closingChore} from './staff-motion.js';
 import {runningJobs,queuedJobs,stationJobs,stationItems,activeSlotNames,heldKey} from '../game/station-slots.js';
@@ -46,7 +47,6 @@ export function wideCafeHall(state,bounds,w,h){
   &&!state.interior.draft&&['prep','shift'].includes(state.mode);
 }
 
-const ACTOR_SCALE=1.1;
 export function computeView(w,h,camera={}){
  const cols=camera.cols||12,rows=camera.rows||16;
  // 벽과 테두리는 논리 바닥 밖에 둔다. 모든 터치·배지·배우는 같은 바닥 좌표를 쓴다.
@@ -202,10 +202,17 @@ export function drawCafe(ctx, state, v, opts = {}) {
   const tablesByUid = new Map((state.tables || []).map(tb => [tb.uid, tb])),tableSurfaces=new Map();
   const tight=tightSeating(editing?state.interior.draft.furniture:state.interior.furniture,editing);
   const narrowGuests=new Set((state.tables||[]).filter(tb=>tb.customerId&&tight.chairs.has(tb.chairUid)).map(tb=>tb.customerId));
+  const occupiedChairs=new Set((state.tables||[]).filter(tb=>guestOnChair(tb,state.customers?.[tb.customerId])).map(tb=>tb.chairUid));
   for(const f of list){
     const def=FURNITURE[f.defId];if(isFloorDef(def))continue;
     if(salon&&!isFloorDef(def))floorShadow(ctx,P(f.x+.5,f.y+.94),T*sizeFactor*(def.table ? .94:.58));
-    if(def.chair){const k=T*(wide?Math.min(1.32,sizeFactor):sizeFactor),p=P(f.x+.5,f.y+1);p.x-=k/2;p.y-=k;pieces.push({depth:f.y+.65,paint:()=>drawChair(ctx,p,k,f.rot,luxurious)});if((state.tables||[]).some(tb=>tb.chairUid===f.uid&&tb.customerId))pieces.push({depth:f.y+.94,paint:()=>drawChairBack(ctx,p,k,f.rot)});continue;}
+    if(def.chair){
+      const k=T*(wide?Math.min(1.32,sizeFactor):sizeFactor),p=P(f.x+.5,f.y+1);
+      p.x-=k/2;p.y-=k;
+      pieces.push({depth:f.y+.65,paint:()=>drawChair(ctx,p,k,f.rot,luxurious)});
+      if(occupiedChairs.has(f.uid))pieces.push({depth:f.y+.94,paint:()=>drawChairBack(ctx,p,k,f.rot)});
+      continue;
+    }
     if(!def.table){const cells=furnitureCells(f);pieces.push({depth:Math.max(...cells.map(c=>c.y))+1,paint:()=>{if(!drawWhole(ctx,f,P,T,X))for(const c of cells)drawDecor(ctx,f.defId,def,P(c.x,c.y),T);}});continue;}
     const footprint=furnitureCells(f);if(def.table&&footprint.filter(c=>c.kind==='table').length>1){const box=cellsBox(footprint.map(c=>[c.x,c.y])),p=P(box.x,box.y),k=(Math.max(box.w,box.h)+.9)/1.9,origin={x:p.x+(box.w*X-k*T)/2,y:p.y+(box.h-k)*T/2};tableSurfaces.set(f.uid,{origin,size:T*k});pieces.push({depth:box.y+box.h+.1,paint:()=>drawTable(ctx,state,origin,T*k,f,tablesByUid.get(f.uid),t,luxurious,stageRain,v)});continue;}
     for(const c of footprint){const p=centered(c.x,c.y);
@@ -228,7 +235,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
     for (const c of Object.values(state.customers)) {
       if(c.enterWaiting)continue;
       const pose=customerPose(state,c,opts.reducedMotion);
-      actors.push({key:pose.key,x:c.x,y:c.y,seated:pose.seated,seatBlend:pose.seatBlend,narrowSeat:narrowGuests.has(c.id),cashierFront:layout.id==='legacy'&&c.state==='checkout'&&c.x>SPOTS.yeoniHome.x&&c.y<SPOTS.checkout.y+1.2,o:{state:pose.state,facing:pose.facing,walkDistance:c.walkDistance,animationFrame:pose.animationFrame,flipX:pose.flipX,name:null}});
+      actors.push({key:pose.key,x:c.x,y:c.y,look:customerLook(c),seated:pose.seated,seatBlend:pose.seatBlend,narrowSeat:narrowGuests.has(c.id),cashierFront:layout.id==='legacy'&&c.state==='checkout'&&c.x>SPOTS.yeoniHome.x&&c.y<SPOTS.checkout.y+1.2,o:{state:pose.state,facing:pose.facing,walkDistance:c.walkDistance,animationFrame:pose.animationFrame,flipX:pose.flipX,name:null}});
     }
     for (const s of Object.values(state.staff)) {
       if(onStage(state,s.id))continue; // 공연자는 아래 무대 줄에 한 번만 그린다
@@ -253,9 +260,7 @@ export function drawCafe(ctx, state, v, opts = {}) {
   const serviceDishes=[];
   const still=opts.reducedMotion||editing||state.paused||state.mode==='settlement';
   for(const a of actors){
-    const p=P(a.x,a.y),blend=a.seatBlend,seatSize=a.narrowSeat?1.55:2.2;
-    const actorSize=Math.min(1.58,Math.sqrt(X/T))*(blend==null?(a.seated?seatSize:1.8):1.8+(seatSize-1.8)*blend)*ACTOR_SCALE;
-    const foot=p.y+T*(blend==null?(a.seated?-.10:.32):.32+(-.10+17/128*seatSize*ACTOR_SCALE-.32)*blend);
+    const p=P(a.x,a.y),{size,foot,body}=cafeActorFrame(v,p,a);
     if(a.o.servicePose?.kind==='serve'){
       a.o.placeFood=(...dish)=>serviceDishes.push(dish);
       const table=state.tables.find(tb=>tb.no===a.o.servicePose.tableNo),visit=table?.customerId?state.visits[state.customers[table.customerId]?.visitId]:null;
@@ -265,14 +270,13 @@ export function drawCafe(ctx, state, v, opts = {}) {
     const worker=a.worker||(state.mode==='prep'?(a.key==='neo_cat_cafe'?'neo':a.key):null);
     const age=worker&&opts.response?.id===worker?performance.now()-opts.response.at:Infinity;
     const bounce=!still&&age<320?Math.sin(Math.PI*age/320)*T*.14:0;
-    if(worker&&opts.actorHits)opts.actorHits.push({id:worker,x:p.x,y:foot-T*actorSize*.44,width:T*actorSize*.61,height:T*actorSize*.84});
+    if(worker&&opts.actorHits)opts.actorHits.push({id:worker,x:p.x,y:foot-size*.44,width:size*.61,height:size*.84});
     pieces.push({depth:a.cashierFront?SPOTS.yeoniHome.y+1.1:a.y+(a.seated?.28:.32),paint:()=>{
-      if(a.key==='yeoni'&&counter(ctx,atlas('hostess'),a.o,t,age,p.x,foot-bounce,T*actorSize,still))return;
-      drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot-bounce,size:T*actorSize,idleMotion:!a.seated&&!still,reducedMotion:opts.reducedMotion,t:still?0:t});
+      if(a.key==='yeoni'&&counter(ctx,atlas('hostess'),a.o,t,age,p.x,foot-bounce,size,still))return;
+      drawActor(ctx,a.key,{...a.o,name:null,x:p.x,y:foot-bounce,size,idleMotion:!a.seated&&!still,reducedMotion:opts.reducedMotion,t:still?0:t});
     }});
-    const h=T*actorSize*(a.seated?.77:.88),w=T*actorSize*.49;
-    bodies.push({x:p.x,y:foot-h,w,h});
-    if(a.o.name)tags.push({text:a.o.name,x:p.x,y:frontDesk&&worker==='yeoni'&&a.y>12?P(0,desk.y+desk.h).y+1:foot+4,up:foot-h-26,bodyW:w,color:a.o.tagColor});
+    bodies.push(body);
+    if(a.o.name)tags.push({text:a.o.name,x:p.x,y:frontDesk&&worker==='yeoni'&&a.y>12?P(0,desk.y+desk.h).y+1:foot+4,up:body.y-26,bodyW:body.w,color:a.o.tagColor});
   }
   pieces.sort((a,b)=>a.depth-b.depth);for(const piece of pieces)piece.paint();
   // 접시는 테이블 상판 위로 이동한다. 직원의 발 깊이로 정렬하면 상판에 가려진다.
@@ -381,8 +385,9 @@ function drawTable(ctx, state, p, T, f, tb, t, luxurious, stageRain, view) {
     });
   }
   // 테이블 번호(색만이 아니라 숫자로)
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x + T * 0.2, p.y + T * 0.22, T * 0.16, 0, Math.PI * 2); ctx.fill();
-  label(ctx, String(f.tableNo), p.x + T * 0.2, p.y + T * 0.23, T * 0.24, '#5a3b22');
+  const front=tb?.facing==='up'&&tb.customerId,numberX=p.x+T*(front ? -.11 : .2),numberY=p.y+T*(front ? .08 : .22);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(numberX, numberY, T * 0.16, 0, Math.PI * 2); ctx.fill();
+  label(ctx, String(f.tableNo), numberX, numberY+T*.01, T * 0.24, '#5a3b22');
 }
 
 // 공연자는 외부 전용 무대에서 그린다.
@@ -496,6 +501,11 @@ function drawChair(ctx,p,T,rot,lux){
 // 등받이 앞부분만 마지막에 겹친다. 의자 전체로 손님을 가리지 않는다.
 function drawChairBack(ctx,p,T,rot){
  const direction=['up','right','down','left'][rot&3],img=imageFor('objects/chair_'+direction);if(!img||direction==='down')return;
- const box=direction==='up'?[.18,.35,.64,.20]:direction==='left'?[.60,.13,.27,.43]:[.13,.13,.27,.43];
+ if(direction==='up'){
+  // 원본 윗부분의 둥근 쿠션 전체를 허리 높이에 놓는다. 아랫단만 자르면 몸을 가로지르는 띠가 된다.
+  ctx.drawImage(img,img.width*.15,0,img.width*.70,img.height*.412,p.x+T*.15,p.y+T*.37,T*.70,T*.412);
+  return;
+ }
+ const box=direction==='left'?[.60,.13,.27,.43]:[.13,.13,.27,.43];
  const [x,y,w,h]=box;ctx.drawImage(img,x*img.width,y*img.height,w*img.width,h*img.height,p.x-T*.18+x*T*1.36,p.y-T*.3+y*T*1.36,w*T*1.36,h*T*1.36);
 }

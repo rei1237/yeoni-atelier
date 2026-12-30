@@ -48,7 +48,16 @@ body[data-mode=hunt]:has(#sheet-wrap:not([hidden])) .toasts{top:10px}
 .table-badge.dirty:not([aria-disabled=true]){animation:none}
 .table-badge .badge-pill{position:relative;display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:28px;padding:4px 10px;box-sizing:border-box;border:1.5px solid var(--tb);border-radius:999px;background:linear-gradient(180deg,#fffdf9,#fff5ec);box-shadow:0 0 0 2.5px #fffaf399,0 4px 10px #4a2c2424;color:#3b2a24;font-size:11.5px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
 .table-badge .badge-pill::after{content:'';position:absolute;left:50%;bottom:-5px;width:7px;height:7px;margin-left:-3.5px;background:#fff5ec;border:solid var(--tb);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.table-badge,.table-badge .badge-pill{overflow:visible}
 .table-badge .badge-pill>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.table-badge[data-dock=right],.table-badge[data-dock=left]{width:100%}
+.table-badge[data-dock=right]{justify-content:flex-start}
+.table-badge[data-dock=left]{justify-content:flex-end}
+.table-badge .badge-guest{flex:none;width:27px;height:27px;margin:-3px 1px -3px -7px;border-radius:50%;box-shadow:0 0 0 1px #d9b26a;background-color:#fbe3c9;background-size:680% 680%;background-repeat:no-repeat}
+.table-badge .badge-guest+.pixel-icon{margin-left:0}
+.table-badge[data-dock=right] .badge-pill::after,.table-badge[data-dock=left] .badge-pill::after{bottom:calc(50% - 4px);margin:0}
+.table-badge[data-dock=right] .badge-pill::after{left:-4px;transform:rotate(135deg)}
+.table-badge[data-dock=left] .badge-pill::after{left:auto;right:-4px;transform:rotate(-45deg)}
 .table-badge .pixel-icon{width:18px;height:18px;margin:0 0 0 -4px;flex:none}
 .table-badge.tone-dirty{--tb:#e08aa3;--tb-soft:#fde9ef}
 .table-badge.tone-dirty .badge-pill{padding-left:8px;color:#79394c}

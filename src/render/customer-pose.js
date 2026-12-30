@@ -1,6 +1,27 @@
 import {customerLook} from '../data/customer-looks.js';
 import {MENUS} from '../data/menus.js';
 import {guestOnChair} from '../game/cafe-traffic.js';
+
+// 128px 셀 안에서 신발이 끝나는 행. 착석 시트 기준점은 93, 이동·전환은 122다.
+// 옷색이 다른 손님도 같은 원화의 발선과 정수리 여백을 쓴다.
+const seats=[
+ {size:1.78,sole:121,crown:12}, // 원피스
+ {size:1.91,sole:118,crown:24}, // 학생
+ {size:1.92,sole:117,crown:23}, // 직장인
+ {size:1.92,sole:116,crown:24}, // 어르신
+ {size:1.98,sole:116,crown:26}, // 후드티
+ {size:1.92,sole:116,crown:24}, // 정장
+];
+export function cafeActorFrame(view,p,{seated=false,narrowSeat=false,seatBlend,look}={}){
+ const tile=view.tile,scale=tile*Math.min(1.58,Math.sqrt((view.pitch||tile)/tile))*1.1;
+ const blend=seatBlend??(seated?1:0),seat=seats[look>=8?look-4:look%4]||seats[0];
+ const size=scale*(1.8+((narrowSeat?1.46:seat.size)-1.8)*blend);
+ // 앉고 일어날 때도 같은 바닥을 딛는다. 좌석 그림을 확대해도 발이 아래로 밀리지 않는다.
+ const bottom=p.y+tile*(.32+.06*blend);
+ const foot=bottom-(seated?(seat.sole-93)*size/128:0);
+ const h=size*(seated?(seat.sole-seat.crown)/128:.88);
+ return {size,foot,body:{x:p.x,y:bottom-h,w:size*(look==null ? .49 : .59),h}};
+}
 // 실제 좌석에 도착한 손님만 앉힌다. 이동·결제 중에는 걷기 시트를 유지한다.
 export function occupiedChair(state,c){
  const table=state.tables?.find(t=>t.no===c.tableNo);
