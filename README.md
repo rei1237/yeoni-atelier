@@ -1,6 +1,28 @@
 # 연이의 아틀리에
 Code Destiny 세계관의 모바일 세로형 카페·농장·단계 사냥 게임. Canvas 2D와 ES modules로 실행한다. 원작 사실과 게임 오리지널 설정은 [WORLD](docs/WORLD.md)에서 구분한다.
 
+## 통합판 개발 시작
+
+이 브랜치에는 카페 경영과 52개 주민 의뢰, 데스티노바 공연을 연결한 개발판과 다음 제작 단계의 승인 자료가 있다. 기획서 속 시안과 새 장면의 실제 구현 여부는 코드와 최신 검수 기록에서 확인한다.
+
+- [통합 기획서와 자료 안내](docs/plan/atelier-2026-12-30/README.md) · [34쪽 PDF](docs/plan/atelier-2026-12-30/atelier-design.pdf) · [제작 마스터 프롬프트](docs/plan/atelier-2026-12-30/MASTER-PROMPT.md)
+- 로컬 서버를 켠 뒤 [통합 타이틀](http://127.0.0.1:5280/lab.html?dev=1&stage=title)에서 카페로 들어간다. 일반 카페와 개발판은 저장이 분리되어 있다. 검수할 때는 새 브라우저 프로필을 사용한다.
+- [프로젝트 지침](AGENTS.md) · [개발 안내](docs/DEV.md) · [전투·카페 검수 기록](docs/rpg/STATUS.md). 코드 실행에는 Node.js 20 이상이 필요하다. 브라우저 자동 검수는 별도 Chrome과 Playwright를 사용한다. 전체 원곡 음원과 개인 저장 데이터는 이 저장소에 포함되지 않는다.
+
+### 다른 PC에서 이어 개발하기
+
+최초 한 번만 개발 브랜치를 지정해 복제한다. 이미 프로젝트가 열려 있으면 기존 작업 폴더를 그대로 사용한다.
+
+```powershell
+git clone --branch game/lab01-20261213 https://github.com/rei1237/yeoni-atelier.git
+Set-Location -LiteralPath yeoni-atelier
+git status -sb
+npm.cmd test
+npm.cmd start
+```
+
+개발 브랜치는 `game/lab01-20261213`이다. 공개 저장소에 동기화하기 전에 개인 자료, 원본 저장, 브라우저 프로필, 인증 정보가 포함되지 않았는지 확인한다. 이 브랜치의 로컬 실행에는 GitHub 배포가 필요하지 않다.
+
 ## 실행
 Node 20 이상에서 `npm start` 후 http://127.0.0.1:5280 을 연다. Windows에서는 start.bat도 사용할 수 있다. file:// 실행은 지원하지 않는다. PORT 환경 변수로 포트를 바꿀 수 있다.
 
